@@ -77,10 +77,10 @@ class Queue:
 PRESETS: list[Preset] = [
 	Preset(gamemode="ffa", label="Free For All", color="green", description="First to 30 kills, 10 minutes", score_limit=30, time_limit=12000, min_players=2, map_field="spawning_points.general"),
 	Preset(gamemode="tdm", label="Team Deathmatch", color="yellow", description="First team to 50 kills, 10 minutes", score_limit=50, time_limit=12000, min_players=2, map_field="spawning_points.red"),
-	Preset(gamemode="dom", label="Domination", color="aqua", description="First team to 200 points, 10 minutes", score_limit=200, time_limit=12000, min_players=4, map_field="domination"),
-	Preset(gamemode="hp", label="Hardpoint", color="dark_purple", description="First team to 200 points, 10 minutes", score_limit=200, time_limit=12000, min_players=4, map_field="hardpoint"),
-	Preset(gamemode="snd", label="Search and Destroy", color="gold", description=f"First team to {WIN_ROUNDS} rounds, no respawn", score_limit=30, time_limit=12000, min_players=4, map_field="search_and_destroy"),
-	Preset(gamemode="demo", label="Demolition", color="red", description="Destroy both sites, one attack per team", score_limit=30, time_limit=12000, min_players=4, map_field="search_and_destroy"),
+	Preset(gamemode="dom", label="Domination", color="aqua", description="First team to 200 points, 10 minutes", score_limit=200, time_limit=12000, min_players=2, map_field="domination"),
+	Preset(gamemode="hp", label="Hardpoint", color="dark_purple", description="First team to 200 points, 10 minutes", score_limit=200, time_limit=12000, min_players=2, map_field="hardpoint"),
+	Preset(gamemode="snd", label="Search and Destroy", color="gold", description=f"First team to {WIN_ROUNDS} rounds, no respawn", score_limit=30, time_limit=12000, min_players=2, map_field="search_and_destroy"),
+	Preset(gamemode="demo", label="Demolition", color="red", description="Destroy both sites, one attack per team", score_limit=30, time_limit=12000, min_players=2, map_field="search_and_destroy"),
 ]
 """ Ten minute matches, with a score a full lobby reaches in about that time. """
 
