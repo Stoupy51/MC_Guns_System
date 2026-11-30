@@ -163,38 +163,38 @@ scoreboard players operation #damage {ns}.data /= #1000 {ns}.data
 	write_versioned_function("raycast/headshot_and_damage", f"""
 tag @s remove {ns}.raycast_target
 
-# Head zone: Y above 1400, relative to the entity.
 scoreboard players set #is_headshot {ns}.data 0
 scoreboard players set #headshot_multiplier {ns}.data 1000
-execute unless score $raycast.entry_point.y bs.lambda matches 1400.. at @s run return run function {ns}:v{version}/raycast/apply_damage
 
-# Centre of the trajectory through the head: ((entry_x + exit_x) / 2, (entry_z + exit_z) / 2).
+# Middle of the trajectory through the hitbox: ((entry + exit) / 2) on each axis.
 execute store result score #entry_x {ns}.data run scoreboard players get $raycast.entry_point.x bs.lambda
+execute store result score #entry_y {ns}.data run scoreboard players get $raycast.entry_point.y bs.lambda
 execute store result score #entry_z {ns}.data run scoreboard players get $raycast.entry_point.z bs.lambda
-execute store result score #exit_x {ns}.data run scoreboard players get $raycast.exit_point.x bs.lambda
-execute store result score #exit_z {ns}.data run scoreboard players get $raycast.exit_point.z bs.lambda
+scoreboard players operation #entry_x {ns}.data += $raycast.exit_point.x bs.lambda
+scoreboard players operation #entry_y {ns}.data += $raycast.exit_point.y bs.lambda
+scoreboard players operation #entry_z {ns}.data += $raycast.exit_point.z bs.lambda
+scoreboard players operation #entry_x {ns}.data /= #2 {ns}.data
+scoreboard players operation #entry_y {ns}.data /= #2 {ns}.data
+scoreboard players operation #entry_z {ns}.data /= #2 {ns}.data
 
-scoreboard players operation #exit_x {ns}.data += #entry_x {ns}.data
-scoreboard players operation #exit_z {ns}.data += #entry_z {ns}.data
-scoreboard players operation #exit_x {ns}.data /= #2 {ns}.data
-scoreboard players operation #exit_z {ns}.data /= #2 {ns}.data
+# Head box, relative to the entity: 0.25 blocks wide, from 1.525 to 1.775 high.
+execute unless score #entry_y {ns}.data matches 1525..1775 at @s run return run function {ns}:v{version}/raycast/apply_damage
 
-scoreboard players set #dist_sq {ns}.data 0
-scoreboard players operation #dist_sq {ns}.data = #exit_x {ns}.data
-scoreboard players operation #dist_sq {ns}.data *= #exit_x {ns}.data
-scoreboard players operation #exit_z {ns}.data *= #exit_z {ns}.data
-scoreboard players operation #dist_sq {ns}.data += #exit_z {ns}.data
+scoreboard players operation #dist_sq {ns}.data = #entry_x {ns}.data
+scoreboard players operation #dist_sq {ns}.data *= #entry_x {ns}.data
+scoreboard players operation #entry_z {ns}.data *= #entry_z {ns}.data
+scoreboard players operation #dist_sq {ns}.data += #entry_z {ns}.data
 
 # https://docs.mcbookshelf.dev/en/latest/modules/math/#square-root
 scoreboard players operation $math.isqrt.x bs.in = #dist_sq {ns}.data
 function #bs.math:isqrt
 scoreboard players operation #distance {ns}.data = $math.isqrt bs.out
 
-# 0.5 block.
-execute if score #distance {ns}.data matches 501.. run scoreboard players set #distance {ns}.data 500
+# Further than 0.125 blocks from the head's axis: a body shot.
+execute if score #distance {ns}.data matches 126.. at @s run return run function {ns}:v{version}/raycast/apply_damage
 
-# 2000 - distance x 2, or the weapon's Zombies multiplier instead of 2000.
-scoreboard players set #headshot_multiplier {ns}.data 2000
+# 1500 - distance x 2 in multiplayer, or the weapon's Zombies multiplier instead of 1500.
+scoreboard players set #headshot_multiplier {ns}.data 1500
 execute if score @n[tag={ns}.ticking] {ns}.zb.in_game matches 1 if data storage {ns}:gun all.stats.{ZOMBIES_HEADSHOT} store result score #headshot_multiplier {ns}.data run data get storage {ns}:gun all.stats.{ZOMBIES_HEADSHOT} 1000
 scoreboard players operation #distance {ns}.data *= #2 {ns}.data
 scoreboard players operation #headshot_multiplier {ns}.data -= #distance {ns}.data
