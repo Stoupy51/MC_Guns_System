@@ -5,8 +5,8 @@
 			"id": "minecraft:iron_helmet"
 		},
 		"title": {
-			"translate": "mgs.victor",
-			"fallback": "Victor"
+			"translate": "mgs.five_time_winner",
+			"fallback": "Five-Time Winner"
 		},
 		"description": {
 			"translate": "mgs.win_5_matches",

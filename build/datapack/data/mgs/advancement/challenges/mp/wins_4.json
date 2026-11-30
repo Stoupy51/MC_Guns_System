@@ -5,8 +5,8 @@
 			"id": "minecraft:golden_helmet"
 		},
 		"title": {
-			"translate": "mgs.reliable",
-			"fallback": "Reliable"
+			"translate": "mgs.double_digits",
+			"fallback": "Double Digits"
 		},
 		"description": {
 			"translate": "mgs.win_10_matches",

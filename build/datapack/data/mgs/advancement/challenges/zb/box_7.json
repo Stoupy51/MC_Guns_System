@@ -5,8 +5,8 @@
 			"id": "minecraft:white_wool"
 		},
 		"title": {
-			"translate": "mgs.teddy_bear_collector",
-			"fallback": "Teddy Bear Collector"
+			"translate": "mgs.century_of_guns",
+			"fallback": "Century Of Guns"
 		},
 		"description": {
 			"translate": "mgs.collect_100_weapons_from_the_box",

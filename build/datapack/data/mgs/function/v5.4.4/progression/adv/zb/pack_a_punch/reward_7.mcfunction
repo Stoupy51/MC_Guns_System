@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.fully_packed","fallback":"Fully Packed","color":"yellow"}',description:'{"translate":"mgs.upgrade_50_weapons","fallback":"Upgrade 50 weapons","color":"gray"}',xp:160,branch:"zb",chain:"pack_a_punch",tier:7}
+function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.fifty_punches","fallback":"Fifty Punches","color":"yellow"}',description:'{"translate":"mgs.upgrade_50_weapons","fallback":"Upgrade 50 weapons","color":"gray"}',xp:160,branch:"zb",chain:"pack_a_punch",tier:7}
 

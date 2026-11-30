@@ -16,9 +16,17 @@ def write_mystery_box_pull() -> None:
 	deny_not_enough_points: str = ZombiesCommon.deny_not_enough_points_cmd(ns, version, "#zb_mystery_box_price", f"{ns}.config")
 	owned_gun_cd: str = owned_gun_macro_cd(ns)
 
+	## The weighted choice of bs.random reads its loot from this pot: without it every roll fails and the buyer is refunded.
+	## The libraries place it where the load runs, which a /reload makes the first custom dimension, so the overworld one is never restored by them.
+	write_versioned_function("zombies/mystery_box/ensure_random_block", """
+execute in minecraft:overworld run forceload add -30000000 1600
+execute in minecraft:overworld unless block -30000000 0 1606 minecraft:decorated_pot run setblock -30000000 0 1606 minecraft:decorated_pot
+""")
+
 	## Run as the player, at the box; #cur_box is the box id.
 	write_versioned_function("zombies/mystery_box/try_use", f"""
 execute unless score @s {ns}.zb.points >= #zb_mystery_box_price {ns}.config run return run {deny_not_enough_points}
+function {ns}:v{version}/zombies/mystery_box/ensure_random_block
 
 # A stable player id lets the display record its buyer, so one player can run several pulls at once.
 scoreboard players operation @s {ns}.zb.points -= #zb_mystery_box_price {ns}.config

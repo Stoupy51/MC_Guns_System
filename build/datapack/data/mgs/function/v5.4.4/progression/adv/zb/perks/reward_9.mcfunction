@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.better_living","fallback":"Better Living","color":"yellow"}',description:'{"translate":"mgs.acquire_300_perks","fallback":"Acquire 300 perks","color":"gray"}',xp:275,branch:"zb",chain:"perks",tier:9}
+function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.walking_pharmacy","fallback":"Walking Pharmacy","color":"yellow"}',description:'{"translate":"mgs.acquire_300_perks","fallback":"Acquire 300 perks","color":"gray"}',xp:275,branch:"zb",chain:"perks",tier:9}
 

@@ -5,8 +5,8 @@
 			"id": "minecraft:netherite_helmet"
 		},
 		"title": {
-			"translate": "mgs.favourite",
-			"fallback": "Favourite"
+			"translate": "mgs.seasoned_winner",
+			"fallback": "Seasoned Winner"
 		},
 		"description": {
 			"translate": "mgs.win_35_matches",

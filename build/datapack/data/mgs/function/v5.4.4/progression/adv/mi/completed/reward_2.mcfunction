@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.second_tour","fallback":"Second Tour","color":"yellow"}',description:'{"translate":"mgs.complete_3_missions","fallback":"Complete 3 missions","color":"gray"}',xp:20,branch:"mi",chain:"completed",tier:2}
+function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.another_tour","fallback":"Another Tour","color":"yellow"}',description:'{"translate":"mgs.complete_3_missions","fallback":"Complete 3 missions","color":"gray"}',xp:20,branch:"mi",chain:"completed",tier:2}
 

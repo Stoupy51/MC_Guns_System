@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.victor","fallback":"Victor","color":"yellow"}',description:'{"translate":"mgs.win_5_matches","fallback":"Win 5 matches","color":"gray"}',xp:30,branch:"mp",chain:"wins",tier:3}
+function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.five_time_winner","fallback":"Five-Time Winner","color":"yellow"}',description:'{"translate":"mgs.win_5_matches","fallback":"Win 5 matches","color":"gray"}',xp:30,branch:"mp",chain:"wins",tier:3}
 

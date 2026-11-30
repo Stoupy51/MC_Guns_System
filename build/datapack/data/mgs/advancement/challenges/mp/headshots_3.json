@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.eyes_up",
-			"fallback": "Eyes Up"
+			"translate": "mgs.head_level",
+			"fallback": "Head Level"
 		},
 		"description": {
 			"translate": "mgs.land_50_headshot_kills",

@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.ten_thousand_skulls","fallback":"Ten Thousand Skulls","color":"yellow"}',description:'{"translate":"mgs.land_15000_headshot_kills","fallback":"Land 15,000 headshot kills","color":"gray"}',xp:340,branch:"zb",chain:"headshots",tier:10}
+function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.skull_mountain","fallback":"Skull Mountain","color":"yellow"}',description:'{"translate":"mgs.land_15000_headshot_kills","fallback":"Land 15,000 headshot kills","color":"gray"}',xp:340,branch:"zb",chain:"headshots",tier:10}
 

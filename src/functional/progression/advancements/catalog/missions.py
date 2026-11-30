@@ -35,7 +35,7 @@ MI_CHAINS: tuple[Chain, ...] = (
 		),
 		tiers=(
 			Tier(threshold=1,   xp=10,  title="First Deployment", icon="minecraft:compass", description="Complete a mission"),
-			Tier(threshold=3,   xp=20,  title="Second Tour",      icon="minecraft:map"),
+			Tier(threshold=3,   xp=20,  title="Another Tour",     icon="minecraft:map"),
 			Tier(threshold=5,   xp=30,  title="Operator",         icon="minecraft:filled_map"),
 			Tier(threshold=10,  xp=50,  title="Deployed",         icon="minecraft:lead"),
 			Tier(threshold=20,  xp=75,  title="Specialist",       icon="minecraft:spyglass"),

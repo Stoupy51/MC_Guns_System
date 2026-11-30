@@ -5,8 +5,8 @@
 			"id": "minecraft:splash_potion"
 		},
 		"title": {
-			"translate": "mgs.regular_round",
-			"fallback": "Regular Round"
+			"translate": "mgs.regular_customer",
+			"fallback": "Regular Customer"
 		},
 		"description": {
 			"translate": "mgs.acquire_25_perks",

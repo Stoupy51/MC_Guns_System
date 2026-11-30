@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.double_tap_certified","fallback":"Double Tap Certified","color":"yellow"}',description:'{"translate":"mgs.land_2000_headshot_kills","fallback":"Land 2,000 headshot kills","color":"gray"}',xp:110,branch:"zb",chain:"headshots",tier:6}
+function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.dead_aim","fallback":"Dead Aim","color":"yellow"}',description:'{"translate":"mgs.land_2000_headshot_kills","fallback":"Land 2,000 headshot kills","color":"gray"}',xp:110,branch:"zb",chain:"headshots",tier:6}
 

@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.steady_under_fire","fallback":"Steady Under Fire","color":"yellow"}',description:'{"translate":"mgs.land_250_headshot_kills","fallback":"Land 250 headshot kills","color":"gray"}',xp:30,branch:"zb",chain:"headshots",tier:3}
+function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.headshot_habit","fallback":"Headshot Habit","color":"yellow"}',description:'{"translate":"mgs.land_250_headshot_kills","fallback":"Land 250 headshot kills","color":"gray"}',xp:30,branch:"zb",chain:"headshots",tier:3}
 

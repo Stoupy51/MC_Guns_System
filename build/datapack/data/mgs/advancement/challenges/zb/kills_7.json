@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.thinning_them_out",
-			"fallback": "Thinning Them Out"
+			"translate": "mgs.mass_extinction",
+			"fallback": "Mass Extinction"
 		},
 		"description": {
 			"translate": "mgs.kill_10000_zombies",

@@ -5,8 +5,8 @@
 			"id": "minecraft:green_banner"
 		},
 		"title": {
-			"translate": "mgs.carrying",
-			"fallback": "Carrying"
+			"translate": "mgs.objective_carry",
+			"fallback": "Objective Carry"
 		},
 		"description": {
 			"translate": "mgs.complete_100_objective_plays",

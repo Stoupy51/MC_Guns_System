@@ -5,8 +5,8 @@
 			"id": "minecraft:experience_bottle"
 		},
 		"title": {
-			"translate": "mgs.chemically_bound",
-			"fallback": "Chemically Bound"
+			"translate": "mgs.perk_overdose",
+			"fallback": "Perk Overdose"
 		},
 		"description": {
 			"translate": "mgs.acquire_500_perks",

@@ -5,8 +5,8 @@
 			"id": "minecraft:glowstone_dust"
 		},
 		"title": {
-			"translate": "mgs.always_there",
-			"fallback": "Always There"
+			"translate": "mgs.squad_medic",
+			"fallback": "Squad Medic"
 		},
 		"description": {
 			"translate": "mgs.revive_35_teammates",

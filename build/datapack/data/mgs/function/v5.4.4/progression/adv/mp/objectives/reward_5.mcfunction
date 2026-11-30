@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.carrying","fallback":"Carrying","color":"yellow"}',description:'{"translate":"mgs.complete_100_objective_plays","fallback":"Complete 100 objective plays","color":"gray"}',xp:75,branch:"mp",chain:"objectives",tier:5}
+function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.objective_carry","fallback":"Objective Carry","color":"yellow"}',description:'{"translate":"mgs.complete_100_objective_plays","fallback":"Complete 100 objective plays","color":"gray"}',xp:75,branch:"mp",chain:"objectives",tier:5}
 

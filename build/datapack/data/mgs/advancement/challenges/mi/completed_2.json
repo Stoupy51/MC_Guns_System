@@ -5,8 +5,8 @@
 			"id": "minecraft:map"
 		},
 		"title": {
-			"translate": "mgs.second_tour",
-			"fallback": "Second Tour"
+			"translate": "mgs.another_tour",
+			"fallback": "Another Tour"
 		},
 		"description": {
 			"translate": "mgs.complete_3_missions",

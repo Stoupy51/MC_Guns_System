@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.thinning_them_out","fallback":"Thinning Them Out","color":"yellow"}',description:'{"translate":"mgs.kill_10000_zombies","fallback":"Kill 10,000 zombies","color":"gray"}',xp:160,branch:"zb",chain:"kills",tier:7}
+function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.mass_extinction","fallback":"Mass Extinction","color":"yellow"}',description:'{"translate":"mgs.kill_10000_zombies","fallback":"Kill 10,000 zombies","color":"gray"}',xp:160,branch:"zb",chain:"kills",tier:7}
 

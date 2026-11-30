@@ -5,8 +5,8 @@
 			"id": "minecraft:redstone_block"
 		},
 		"title": {
-			"translate": "mgs.overclocked",
-			"fallback": "Overclocked"
+			"translate": "mgs.upgrade_spree",
+			"fallback": "Upgrade Spree"
 		},
 		"description": {
 			"translate": "mgs.upgrade_35_weapons",

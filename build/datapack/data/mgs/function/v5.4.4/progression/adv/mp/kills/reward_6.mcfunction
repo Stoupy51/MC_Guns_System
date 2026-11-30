@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.hardened","fallback":"Hardened","color":"yellow"}',description:'{"translate":"mgs.kill_1000_players","fallback":"Kill 1,000 players","color":"gray"}',xp:110,branch:"mp",chain:"kills",tier:6}
+function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.thousand_club","fallback":"Thousand Club","color":"yellow"}',description:'{"translate":"mgs.kill_1000_players","fallback":"Kill 1,000 players","color":"gray"}',xp:110,branch:"mp",chain:"kills",tier:6}
 

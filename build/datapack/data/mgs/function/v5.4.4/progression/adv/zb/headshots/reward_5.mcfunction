@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.clean_work","fallback":"Clean Work","color":"yellow"}',description:'{"translate":"mgs.land_1000_headshot_kills","fallback":"Land 1,000 headshot kills","color":"gray"}',xp:75,branch:"zb",chain:"headshots",tier:5}
+function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.thousand_skulls","fallback":"Thousand Skulls","color":"yellow"}',description:'{"translate":"mgs.land_1000_headshot_kills","fallback":"Land 1,000 headshot kills","color":"gray"}',xp:75,branch:"zb",chain:"headshots",tier:5}
 

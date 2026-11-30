@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.regular","fallback":"Regular","color":"yellow"}',description:'{"translate":"mgs.kill_250_players","fallback":"Kill 250 players","color":"gray"}',xp:50,branch:"mp",chain:"kills",tier:4}
+function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.squad_wiper","fallback":"Squad Wiper","color":"yellow"}',description:'{"translate":"mgs.kill_250_players","fallback":"Kill 250 players","color":"gray"}',xp:50,branch:"mp",chain:"kills",tier:4}
 

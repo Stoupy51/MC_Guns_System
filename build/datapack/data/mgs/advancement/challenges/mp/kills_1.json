@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.first_blood",
-			"fallback": "First Blood"
+			"translate": "mgs.rookie_fragger",
+			"fallback": "Rookie Fragger"
 		},
 		"description": {
 			"translate": "mgs.kill_25_players",

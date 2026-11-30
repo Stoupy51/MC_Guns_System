@@ -5,8 +5,8 @@
 			"id": "minecraft:enchanted_book"
 		},
 		"title": {
-			"translate": "mgs.fully_packed",
-			"fallback": "Fully Packed"
+			"translate": "mgs.fifty_punches",
+			"fallback": "Fifty Punches"
 		},
 		"description": {
 			"translate": "mgs.upgrade_50_weapons",

@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.clean_work",
-			"fallback": "Clean Work"
+			"translate": "mgs.thousand_skulls",
+			"fallback": "Thousand Skulls"
 		},
 		"description": {
 			"translate": "mgs.land_1000_headshot_kills",

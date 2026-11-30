@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.precision_rot",
-			"fallback": "Precision Rot"
+			"translate": "mgs.rot_surgeon",
+			"fallback": "Rot Surgeon"
 		},
 		"description": {
 			"translate": "mgs.land_3500_headshot_kills",

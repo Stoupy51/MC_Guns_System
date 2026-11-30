@@ -6,6 +6,7 @@
 #
 
 execute unless score @s mgs.zb.points >= #zb_mystery_box_price mgs.config run return run function mgs:v5.4.4/zombies/deny/not_enough_points {score:"#zb_mystery_box_price",obj:"mgs.config"}
+function mgs:v5.4.4/zombies/mystery_box/ensure_random_block
 
 # A stable player id lets the display record its buyer, so one player can run several pulls at once.
 scoreboard players operation @s mgs.zb.points -= #zb_mystery_box_price mgs.config

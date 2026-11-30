@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.ray_gun_eventually",
-			"fallback": "Ray Gun Eventually"
+			"translate": "mgs.ray_gun_hunter",
+			"fallback": "Ray Gun Hunter"
 		},
 		"description": {
 			"translate": "mgs.collect_300_weapons_from_the_box",

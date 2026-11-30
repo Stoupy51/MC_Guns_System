@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.contact",
-			"fallback": "Contact"
+			"translate": "mgs.half_century",
+			"fallback": "Half Century"
 		},
 		"description": {
 			"translate": "mgs.kill_50_players",

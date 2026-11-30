@@ -5,8 +5,8 @@
 			"id": "minecraft:dragon_breath"
 		},
 		"title": {
-			"translate": "mgs.better_living",
-			"fallback": "Better Living"
+			"translate": "mgs.walking_pharmacy",
+			"fallback": "Walking Pharmacy"
 		},
 		"description": {
 			"translate": "mgs.acquire_300_perks",

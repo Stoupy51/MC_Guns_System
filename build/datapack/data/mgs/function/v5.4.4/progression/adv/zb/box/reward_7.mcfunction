@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.teddy_bear_collector","fallback":"Teddy Bear Collector","color":"yellow"}',description:'{"translate":"mgs.collect_100_weapons_from_the_box","fallback":"Collect 100 weapons from the box","color":"gray"}',xp:160,branch:"zb",chain:"box",tier:7}
+function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.century_of_guns","fallback":"Century Of Guns","color":"yellow"}',description:'{"translate":"mgs.collect_100_weapons_from_the_box","fallback":"Collect 100 weapons from the box","color":"gray"}',xp:160,branch:"zb",chain:"box",tier:7}
 

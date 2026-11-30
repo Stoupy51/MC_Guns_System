@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.seasoned",
-			"fallback": "Seasoned"
+			"translate": "mgs.lobby_terror",
+			"fallback": "Lobby Terror"
 		},
 		"description": {
 			"translate": "mgs.kill_500_players",

@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.hardened",
-			"fallback": "Hardened"
+			"translate": "mgs.thousand_club",
+			"fallback": "Thousand Club"
 		},
 		"description": {
 			"translate": "mgs.kill_1000_players",

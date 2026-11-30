@@ -5,8 +5,8 @@
 			"id": "minecraft:blue_banner"
 		},
 		"title": {
-			"translate": "mgs.useful",
-			"fallback": "Useful"
+			"translate": "mgs.point_taker",
+			"fallback": "Point Taker"
 		},
 		"description": {
 			"translate": "mgs.complete_25_objective_plays",

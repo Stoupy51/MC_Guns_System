@@ -45,6 +45,7 @@ scoreboard objectives add {ns}.mb.buyer dummy
 	write_load_file(f"""
 data modify storage {ns}:zombies mystery_box_catalog set value {{{",".join(catalog)}}}
 execute unless data storage {ns}:config zombies.mystery_box_pool run data modify storage {ns}:config zombies.mystery_box_pool set value [{",".join(default_pool)}]
+function {ns}:v{version}/zombies/mystery_box/ensure_random_block
 """)
 
 	## Run as the collecting player; the result carries the catalog entry.
@@ -60,6 +61,7 @@ function {ns}:v{version}/zombies/wallbuys/process_purchase with storage {ns}:tem
 	## Built once per game, before `#mgs:zombies/register_mystery_box_item` appends to it: the map's own pool when it has one, the global one otherwise.
 	## Weight 0 and ids missing from the catalog are left out.
 	write_versioned_function("zombies/mystery_box/build_pool", f"""
+function {ns}:v{version}/zombies/mystery_box/ensure_random_block
 data modify storage {ns}:zombies mystery_box_pool set value []
 data modify storage {ns}:zombies mystery_box_weights set value []
 scoreboard players set #mb_ray_index {ns}.data -1

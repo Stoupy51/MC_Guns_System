@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.double_tap_certified",
-			"fallback": "Double Tap Certified"
+			"translate": "mgs.dead_aim",
+			"fallback": "Dead Aim"
 		},
 		"description": {
 			"translate": "mgs.land_2000_headshot_kills",

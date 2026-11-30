@@ -5,6 +5,7 @@
 #			mgs:v5.4.4/zombies/start
 #
 
+function mgs:v5.4.4/zombies/mystery_box/ensure_random_block
 data modify storage mgs:zombies mystery_box_pool set value []
 data modify storage mgs:zombies mystery_box_weights set value []
 scoreboard players set #mb_ray_index mgs.data -1

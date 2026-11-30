@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.regular",
-			"fallback": "Regular"
+			"translate": "mgs.squad_wiper",
+			"fallback": "Squad Wiper"
 		},
 		"description": {
 			"translate": "mgs.kill_250_players",

@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.steady_under_fire",
-			"fallback": "Steady Under Fire"
+			"translate": "mgs.headshot_habit",
+			"fallback": "Headshot Habit"
 		},
 		"description": {
 			"translate": "mgs.land_250_headshot_kills",

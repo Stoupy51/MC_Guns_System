@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.contact","fallback":"Contact","color":"yellow"}',description:'{"translate":"mgs.kill_50_players","fallback":"Kill 50 players","color":"gray"}',xp:20,branch:"mp",chain:"kills",tier:2}
+function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.half_century","fallback":"Half Century","color":"yellow"}',description:'{"translate":"mgs.kill_50_players","fallback":"Kill 50 players","color":"gray"}',xp:20,branch:"mp",chain:"kills",tier:2}
 

@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.seasoned","fallback":"Seasoned","color":"yellow"}',description:'{"translate":"mgs.kill_500_players","fallback":"Kill 500 players","color":"gray"}',xp:75,branch:"mp",chain:"kills",tier:5}
+function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.lobby_terror","fallback":"Lobby Terror","color":"yellow"}',description:'{"translate":"mgs.kill_500_players","fallback":"Kill 500 players","color":"gray"}',xp:75,branch:"mp",chain:"kills",tier:5}
 

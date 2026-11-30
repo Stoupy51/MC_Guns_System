@@ -5,8 +5,8 @@
 			"id": "minecraft:netherite_scrap"
 		},
 		"title": {
-			"translate": "mgs.nothing_stock",
-			"fallback": "Nothing Stock"
+			"translate": "mgs.always_upgraded",
+			"fallback": "Always Upgraded"
 		},
 		"description": {
 			"translate": "mgs.upgrade_75_weapons",

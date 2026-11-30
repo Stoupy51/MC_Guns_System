@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.chemically_bound","fallback":"Chemically Bound","color":"yellow"}',description:'{"translate":"mgs.acquire_500_perks","fallback":"Acquire 500 perks","color":"gray"}',xp:340,branch:"zb",chain:"perks",tier:10}
+function mgs:v5.4.4/progression/adv/reward_zb {title:'{"translate":"mgs.perk_overdose","fallback":"Perk Overdose","color":"yellow"}',description:'{"translate":"mgs.acquire_500_perks","fallback":"Acquire 500 perks","color":"gray"}',xp:340,branch:"zb",chain:"perks",tier:10}
 

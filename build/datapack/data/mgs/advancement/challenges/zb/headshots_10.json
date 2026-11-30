@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.ten_thousand_skulls",
-			"fallback": "Ten Thousand Skulls"
+			"translate": "mgs.skull_mountain",
+			"fallback": "Skull Mountain"
 		},
 		"description": {
 			"translate": "mgs.land_15000_headshot_kills",

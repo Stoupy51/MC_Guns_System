@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.culling",
-			"fallback": "Culling"
+			"translate": "mgs.the_cull",
+			"fallback": "The Cull"
 		},
 		"description": {
 			"translate": "mgs.kill_500_zombies",

@@ -8,8 +8,8 @@
 			}
 		},
 		"title": {
-			"translate": "mgs.trigger_time",
-			"fallback": "Trigger Time"
+			"translate": "mgs.centurion",
+			"fallback": "Centurion"
 		},
 		"description": {
 			"translate": "mgs.kill_100_players",

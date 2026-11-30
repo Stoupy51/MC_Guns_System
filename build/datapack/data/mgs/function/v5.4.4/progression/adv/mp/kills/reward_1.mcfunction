@@ -7,5 +7,5 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.first_blood","fallback":"First Blood","color":"yellow"}',description:'{"translate":"mgs.kill_25_players","fallback":"Kill 25 players","color":"gray"}',xp:10,branch:"mp",chain:"kills",tier:1}
+function mgs:v5.4.4/progression/adv/reward_mp {title:'{"translate":"mgs.rookie_fragger","fallback":"Rookie Fragger","color":"yellow"}',description:'{"translate":"mgs.kill_25_players","fallback":"Kill 25 players","color":"gray"}',xp:10,branch:"mp",chain:"kills",tier:1}
 

@@ -5,8 +5,8 @@
 			"id": "minecraft:nether_star"
 		},
 		"title": {
-			"translate": "mgs.beyond_upgraded",
-			"fallback": "Beyond Upgraded"
+			"translate": "mgs.past_the_limit",
+			"fallback": "Past The Limit"
 		},
 		"description": {
 			"translate": "mgs.upgrade_150_weapons",
