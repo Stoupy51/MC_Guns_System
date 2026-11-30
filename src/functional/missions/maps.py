@@ -23,4 +23,3 @@ execute unless data storage {ns}:maps missions[{{id:"hijacked_mission"}}] run da
 execute unless data storage {ns}:maps missions[{{id:"guardian_guns"}}] run data modify storage {ns}:maps missions append value {guardian_guns_map}
 """, tags=[f"{ns}:missions/register_maps"])
 
-
