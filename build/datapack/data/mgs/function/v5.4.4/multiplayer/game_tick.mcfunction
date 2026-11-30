@@ -7,8 +7,11 @@
 
 execute unless score #in_multiplayer_map mgs.data matches 1 run return run function mgs:v5.4.4/shared/enter_map {mode:"multiplayer",fn:"mgs:v5.4.4/multiplayer/game_tick"}
 
-# Ahead of the end, so the deciding tick has its frame.
-execute if score #kc_window mgs.data matches 1 run function mgs:v5.4.4/multiplayer/kill_cam/record
+# The last stretch of a clocked match is recorded, in case its winner's last kill is replayed once time is up.
+execute unless score #kc_window mgs.data matches 1 unless score #kc_wait mgs.data matches 0.. if score #mp_mode_owns_timer mgs.data matches 0 if score #mp_timer mgs.data matches ..440 run function mgs:v5.4.4/multiplayer/kill_cam/check_time_window
+
+# Ahead of the end, so the deciding tick has its frame; the cool-down after it is not recorded.
+execute if score #kc_window mgs.data matches 1 unless score #kc_wait mgs.data matches 0.. run function mgs:v5.4.4/multiplayer/kill_cam/record
 
 # A win path requested the end (see multiplayer/request_end).
 execute if score #mp_end_tick mgs.data matches 1.. run return run function mgs:v5.4.4/multiplayer/end

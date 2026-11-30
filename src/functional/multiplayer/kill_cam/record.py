@@ -34,6 +34,12 @@ execute if data storage {ns}:multiplayer game{{gamemode:"snd"}} run scoreboard p
 execute if score #kc_lead {ns}.data >= #kc_threshold {ns}.data run function {kc}/open
 """)
 
+	## Run by game_tick near the end of the clock: Free-For-All and Team Deathmatch can end on it, replaying the winner's last kill.
+	write_versioned_function("multiplayer/kill_cam/check_time_window", f"""
+execute {modes} run return fail
+function {kc}/open
+""")
+
 	write_versioned_function("multiplayer/kill_cam/open", f"""
 scoreboard players set #kc_window {ns}.data 1
 data modify storage {ns}:kill_cam frames set value []
@@ -118,5 +124,7 @@ data modify storage {ns}:kill_cam deaths append value {{}}
 execute store result storage {ns}:kill_cam deaths[-1].t int 1 run scoreboard players get #total_tick {ns}.data
 execute store result storage {ns}:kill_cam deaths[-1].victim int 1 run scoreboard players get @s bs.id
 execute as @a[tag={ns}.temp_killer,limit=1] store result storage {ns}:kill_cam deaths[-1].killer int 1 run scoreboard players get @s bs.id
+execute as @a[tag={ns}.temp_killer,scores={{{ns}.mp.team=1}},limit=1] run data modify storage {ns}:kill_cam deaths[-1].team set value 1
+execute as @a[tag={ns}.temp_killer,scores={{{ns}.mp.team=2}},limit=1] run data modify storage {ns}:kill_cam deaths[-1].team set value 2
 """)
 

@@ -3,6 +3,7 @@
 #
 # @within	mgs:v5.4.4/dialog/close_then
 #			mgs:v5.4.4/multiplayer/kill_cam/check_window
+#			mgs:v5.4.4/multiplayer/kill_cam/check_time_window
 #
 
 scoreboard players set #kc_window mgs.data 1

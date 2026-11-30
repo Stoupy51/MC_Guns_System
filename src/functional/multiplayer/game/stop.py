@@ -6,6 +6,7 @@ from ...helpers.lifecycle import GameLifecycle
 from ...helpers.ranked import RankedStats
 from ...helpers.text import Text
 from ..gamemodes.dispatch import gm_dispatch
+from ..kill_cam.shared import END_WAIT
 
 
 # Functions
@@ -38,6 +39,11 @@ execute if entity @a[tag={ns}.temp_victim] run scoreboard players set #kc_final 
 
 	## Run by game_tick once an end is requested: the kill cam when a player kill ended the match, then stop.
 	write_versioned_function("multiplayer/end", f"""
+# A match with a kill cam waits first, with game_tick returning here every tick.
+execute if score #kc_window {ns}.data matches 1 unless score #kc_wait {ns}.data matches 0.. run scoreboard players set #kc_wait {ns}.data {END_WAIT}
+execute if score #kc_wait {ns}.data matches {END_WAIT} run effect give @a[scores={{{ns}.mp.in_game=1}}] minecraft:resistance 4 4 true
+execute if score #kc_wait {ns}.data matches 1.. run return run scoreboard players remove #kc_wait {ns}.data 1
+
 data modify storage {ns}:multiplayer game.state set value "ended"
 execute unless function {ns}:v{version}/multiplayer/kill_cam/start run function {ns}:v{version}/multiplayer/stop
 """)

@@ -12,5 +12,7 @@ execute as @e[type=minecraft:mannequin,tag=mgs.kc_puppet] at @s run function mgs
 kill @e[tag=mgs.kill_cam]
 function mgs:v5.4.4/multiplayer/kill_cam/close
 scoreboard players set #kc_final mgs.data 0
+scoreboard players set #kc_timeup mgs.data 0
+scoreboard players reset #kc_wait mgs.data
 data remove storage mgs:kill_cam frame
 

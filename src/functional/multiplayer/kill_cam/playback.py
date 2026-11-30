@@ -35,12 +35,16 @@ def write_kill_cam_playback() -> None:
 # A Search and Destroy wipe ends on its last death, logged on the deciding tick.
 execute if data storage {ns}:multiplayer game{{gamemode:"snd"}} store result score #kc_t {ns}.data run data get storage {ns}:kill_cam deaths[-1].t
 execute if data storage {ns}:multiplayer game{{gamemode:"snd"}} if score #kc_t {ns}.data = #mp_end_tick {ns}.data run scoreboard players set #kc_final {ns}.data 2
+execute if score #kc_timeup {ns}.data matches 1 unless score #kc_final {ns}.data matches 2 run function {kc}/pick_final_death
 execute unless score #kc_final {ns}.data matches 2 run return fail
 execute unless data storage {ns}:kill_cam deaths[-1].killer run return fail
 execute unless data storage {ns}:kill_cam frames[0] run return fail
 scoreboard players set #kc_window {ns}.data 0
 
 function {kc}/resolve_chain
+scoreboard players operation #kc_limit {ns}.data = #kc_final_t {ns}.data
+scoreboard players add #kc_limit {ns}.data {POST_ROLL}
+function {kc}/drop_late_frames
 
 # From PRE_ROLL before the first kill, and never on a frame without the killer: the camera is their eyes.
 scoreboard players operation #kc_cut {ns}.data = #kc_chain_start {ns}.data
@@ -216,6 +220,8 @@ execute as @e[type=minecraft:mannequin,tag={ns}.kc_puppet] at @s run function {k
 kill @e[tag={ns}.kill_cam]
 function {kc}/close
 scoreboard players set #kc_final {ns}.data 0
+scoreboard players set #kc_timeup {ns}.data 0
+scoreboard players reset #kc_wait {ns}.data
 data remove storage {ns}:kill_cam frame
 """)
 

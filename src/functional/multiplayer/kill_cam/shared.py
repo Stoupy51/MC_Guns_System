@@ -13,6 +13,8 @@ POST_ROLL: int = 30
 """ Ticks shown after the final kill, holding the last frame once the frames run out. """
 RECORD_TICKS: int = PRE_ROLL + (MAX_CHAIN - 1) * CHAIN_GAP
 """ Frames the buffer keeps, the longest stretch a chain can need. """
+END_WAIT: int = 60
+""" Ticks between the deciding kill and the replay, for everyone to cool down (3 s). """
 INTRO_TICKS: int = 20
 """ Ticks the first frame holds under the titles, the length of a mannequin's death animation:
 the copies `multiplayer/death_animation` leaves cannot be selected, and are gone once it ends. """

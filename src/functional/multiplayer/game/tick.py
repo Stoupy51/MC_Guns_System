@@ -7,6 +7,7 @@ from ...core.weapon_drop import WeaponDrop
 from ...helpers import MGS_TAG
 from ...helpers.probes import Probe
 from ..gamemodes.dispatch import gm_dispatch
+from ..kill_cam.shared import RECORD_TICKS
 
 
 # Functions
@@ -21,8 +22,11 @@ execute if data storage {ns}:multiplayer game{{state:"ended"}} run function {ns}
 """)
 
 	write_versioned_function("multiplayer/game_tick", f"""
-# Ahead of the end, so the deciding tick has its frame.
-execute if score #kc_window {ns}.data matches 1 run function {ns}:v{version}/multiplayer/kill_cam/record
+# The last stretch of a clocked match is recorded, in case its winner's last kill is replayed once time is up.
+execute unless score #kc_window {ns}.data matches 1 unless score #kc_wait {ns}.data matches 0.. if score #mp_mode_owns_timer {ns}.data matches 0 if score #mp_timer {ns}.data matches ..{RECORD_TICKS} run function {ns}:v{version}/multiplayer/kill_cam/check_time_window
+
+# Ahead of the end, so the deciding tick has its frame; the cool-down after it is not recorded.
+execute if score #kc_window {ns}.data matches 1 unless score #kc_wait {ns}.data matches 0.. run function {ns}:v{version}/multiplayer/kill_cam/record
 
 # A win path requested the end (see multiplayer/request_end).
 execute if score #mp_end_tick {ns}.data matches 1.. run return run function {ns}:v{version}/multiplayer/end
@@ -97,6 +101,7 @@ execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} run function {ns
 """)
 
 	write_versioned_function("multiplayer/time_up", f"""
+scoreboard players set #kc_timeup {ns}.data 1
 # FFA: most kills wins.
 execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} run function {ns}:v{version}/multiplayer/ffa_time_up
 

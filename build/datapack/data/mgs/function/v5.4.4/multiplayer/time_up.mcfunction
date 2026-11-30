@@ -5,6 +5,7 @@
 #			mgs:v5.4.4/multiplayer/game_tick
 #
 
+scoreboard players set #kc_timeup mgs.data 1
 # FFA: most kills wins.
 execute if data storage mgs:multiplayer game{gamemode:"ffa"} run function mgs:v5.4.4/multiplayer/ffa_time_up
 

@@ -8,12 +8,16 @@
 # A Search and Destroy wipe ends on its last death, logged on the deciding tick.
 execute if data storage mgs:multiplayer game{gamemode:"snd"} store result score #kc_t mgs.data run data get storage mgs:kill_cam deaths[-1].t
 execute if data storage mgs:multiplayer game{gamemode:"snd"} if score #kc_t mgs.data = #mp_end_tick mgs.data run scoreboard players set #kc_final mgs.data 2
+execute if score #kc_timeup mgs.data matches 1 unless score #kc_final mgs.data matches 2 run function mgs:v5.4.4/multiplayer/kill_cam/pick_final_death
 execute unless score #kc_final mgs.data matches 2 run return fail
 execute unless data storage mgs:kill_cam deaths[-1].killer run return fail
 execute unless data storage mgs:kill_cam frames[0] run return fail
 scoreboard players set #kc_window mgs.data 0
 
 function mgs:v5.4.4/multiplayer/kill_cam/resolve_chain
+scoreboard players operation #kc_limit mgs.data = #kc_final_t mgs.data
+scoreboard players add #kc_limit mgs.data 30
+function mgs:v5.4.4/multiplayer/kill_cam/drop_late_frames
 
 # From PRE_ROLL before the first kill, and never on a frame without the killer: the camera is their eyes.
 scoreboard players operation #kc_cut mgs.data = #kc_chain_start mgs.data
