@@ -37,6 +37,7 @@ scoreboard players set #mp_has_boundary mgs.data 0
 scoreboard players set @a mgs.mp.kills 0
 scoreboard players set @a mgs.mp.deaths 0
 scoreboard players set @a[scores={mgs.mp.in_game=1}] mgs.mp.death_count 0
+scoreboard players set @a mgs.mp.player_kills 0
 
 # Per-match XP for the after-action line; lifetime totals stay.
 scoreboard players set @a mgs.mp.xp_session 0

@@ -616,6 +616,7 @@ data modify storage mgs:multiplayer classes_list set value [{id:"assault",name:"
 scoreboard objectives add mgs.mp.class dummy
 
 scoreboard objectives add mgs.mp.death_count deathCount
+scoreboard objectives add mgs.mp.player_kills playerKillCount
 
 scoreboard objectives add mgs.class_menu minecraft.used:minecraft.warped_fungus_on_a_stick
 

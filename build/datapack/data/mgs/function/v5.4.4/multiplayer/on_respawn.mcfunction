@@ -18,8 +18,11 @@ scoreboard players add @s mgs.st.mp.deaths 1
 
 # Vanilla damage kills land here, melee included (knives are an attack_damage attribute, not a raycast),
 # so the kill is credited through signals/on_kill like a bullet kill.
+# The respawned player has no attacker any more, so the killer is whoever's player kill count just rose.
 tag @s add mgs.temp_victim
 execute on attacker run tag @s add mgs.temp_killer
+execute unless entity @a[tag=mgs.temp_killer] run tag @a[scores={mgs.mp.player_kills=1..},limit=1,sort=random] add mgs.temp_killer
+scoreboard players set @a mgs.mp.player_kills 0
 
 # Self-damage: no kill credit, and the fall-through prints a self-death message.
 execute if entity @s[tag=mgs.temp_killer] run tag @s remove mgs.temp_killer

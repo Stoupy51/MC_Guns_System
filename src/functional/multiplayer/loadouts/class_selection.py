@@ -29,6 +29,7 @@ def generate_class_selection() -> None:
 scoreboard objectives add {ns}.mp.class dummy
 
 scoreboard objectives add {ns}.mp.death_count deathCount
+scoreboard objectives add {ns}.mp.player_kills playerKillCount
 
 scoreboard objectives add {ns}.class_menu minecraft.used:minecraft.warped_fungus_on_a_stick
 """)
@@ -194,8 +195,11 @@ scoreboard players add @s {ns}.st.mp.deaths 1
 
 # Vanilla damage kills land here, melee included (knives are an attack_damage attribute, not a raycast),
 # so the kill is credited through signals/on_kill like a bullet kill.
+# The respawned player has no attacker any more, so the killer is whoever's player kill count just rose.
 tag @s add {ns}.temp_victim
 execute on attacker run tag @s add {ns}.temp_killer
+execute unless entity @a[tag={ns}.temp_killer] run tag @a[scores={{{ns}.mp.player_kills=1..}},limit=1,sort=random] add {ns}.temp_killer
+scoreboard players set @a {ns}.mp.player_kills 0
 
 # Self-damage: no kill credit, and the fall-through prints a self-death message.
 execute if entity @s[tag={ns}.temp_killer] run tag @s remove {ns}.temp_killer
