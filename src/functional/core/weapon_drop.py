@@ -64,7 +64,7 @@ execute if data storage {ns}:temp _dropmag run data modify storage {ns}:temp _dr
 
 # Bookshelf raycast straight down, so mid-air deaths drop on the first surface below.
 data modify storage {ns}:input with set value {{}}
-data modify storage {ns}:input with.blocks set value "function #bs.hitbox:callback/get_block_shape_with_fluid"
+data modify storage {ns}:input with.blocks set value "function #bs.hitbox:callback/get_block_shape"
 data modify storage {ns}:input with.piercing set value 0
 data modify storage {ns}:input with.max_distance set value 100
 data modify storage {ns}:input with.ignored_blocks set value "#{ns}:v{version}/empty"
