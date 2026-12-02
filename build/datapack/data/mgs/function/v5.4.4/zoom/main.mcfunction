@@ -7,8 +7,8 @@
 #			mgs:v5.4.4/dialog/close_then
 #
 
-# Spectators see no crosshair.
-execute if entity @s[gamemode=spectator] run return run function mgs:v5.4.4/zoom/crosshair_clear
+# Spectators see no crosshair and no scope: a death while aiming leaves both applied.
+execute if entity @s[gamemode=spectator] run return run function mgs:v5.4.4/zoom/spectator_clear
 
 # No gun.
 execute unless data storage mgs:gun all.gun run return run function mgs:v5.4.4/zoom/check_slowness

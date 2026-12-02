@@ -3,6 +3,7 @@
 #
 # @within	mgs:v5.4.4/dialog/close_then
 #			mgs:v5.4.4/zoom/fx_enter
+#			mgs:v5.4.4/zoom/spectator_clear
 #
 
 execute if score @s mgs.zoom_fx matches 1 run posteffect remove @s mgs:zoom_iron

@@ -11,8 +11,8 @@ def main() -> None:
 	version: str = Mem.ctx.project_version
 
 	write_versioned_function("zoom/main", f"""
-# Spectators see no crosshair.
-execute if entity @s[gamemode=spectator] run return run function {ns}:v{version}/zoom/crosshair_clear
+# Spectators see no crosshair and no scope: a death while aiming leaves both applied.
+execute if entity @s[gamemode=spectator] run return run function {ns}:v{version}/zoom/spectator_clear
 
 # No gun.
 execute unless data storage {ns}:gun all.gun run return run function {ns}:v{version}/zoom/check_slowness
@@ -32,6 +32,16 @@ execute if score #is_sneaking {ns}.data matches 1 unless score @s {ns}.zoom matc
 ## The scope overlay while aiming, the spread crosshair otherwise; the crosshair is hidden behind the scope.
 execute if score @s {ns}.zoom matches 1 run return run function {ns}:v{version}/zoom/crosshair_clear
 function {ns}:v{version}/zoom/crosshair_spread
+""")
+
+	write_versioned_function("zoom/spectator_clear", f"""
+function {ns}:v{version}/zoom/crosshair_clear
+execute unless score @s {ns}.zoom matches 1 unless score @s {ns}.zoom_fx matches ..-1 unless score @s {ns}.zoom_fx matches 1.. run return 0
+
+# The scope and its fade-out are removed at once, with no ramp.
+function {ns}:v{version}/zoom/fx_clear
+scoreboard players reset @s {ns}.zoom
+effect clear @s slowness
 """)
 
 	write_versioned_function("zoom/remove", f"""
