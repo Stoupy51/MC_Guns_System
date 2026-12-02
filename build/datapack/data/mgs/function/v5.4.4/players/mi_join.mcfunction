@@ -13,5 +13,5 @@ execute if score @s mgs.mi.in_game matches 0 if data storage mgs:missions game{s
 scoreboard players set @s mgs.mi.in_game 1
 scoreboard players set @s mgs.mp.team 1
 team join mgs.missions @s
-tellraw @s ["",{"translate":"mgs.joined_the","fallback":"Joined the ","color":"white"},{"translate":"mgs.mission","fallback":"Mission","color":"aqua","bold":true}]
+tellraw @s ["",{"translate":"mgs.joined_the","fallback":"Joined the ","color":"white"},{"translate":"mgs.mission_2","fallback":"Mission","color":"aqua","bold":true}]
 

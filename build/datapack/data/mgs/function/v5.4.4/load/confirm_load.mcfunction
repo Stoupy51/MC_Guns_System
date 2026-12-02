@@ -204,16 +204,19 @@ team add mgs.red
 team modify mgs.red color red
 team modify mgs.red friendlyFire false
 team modify mgs.red nametagVisibility hideForOtherTeams
+team modify mgs.red prefix {"text":"[MP] ","color":"gray"}
 
 team add mgs.blue
 team modify mgs.blue color blue
 team modify mgs.blue friendlyFire false
 team modify mgs.blue nametagVisibility hideForOtherTeams
+team modify mgs.blue prefix {"text":"[MP] ","color":"gray"}
 
 team add mgs.ffa
 team modify mgs.ffa color gold
 team modify mgs.ffa friendlyFire true
 team modify mgs.ffa nametagVisibility never
+team modify mgs.ffa prefix {"text":"[MP] ","color":"gray"}
 
 team add mgs.zombies
 team modify mgs.zombies color yellow
@@ -224,6 +227,7 @@ team add mgs.missions
 team modify mgs.missions color aqua
 team modify mgs.missions friendlyFire false
 team modify mgs.missions nametagVisibility hideForOtherTeams
+team modify mgs.missions prefix {"translate":"mgs.mission","fallback":"[Mission] ","color":"gray"}
 
 team add mgs.mi_mobs
 team modify mgs.mi_mobs color dark_red
