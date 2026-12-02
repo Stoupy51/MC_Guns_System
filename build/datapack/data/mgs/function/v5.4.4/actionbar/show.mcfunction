@@ -34,5 +34,9 @@ execute if score #capacity mgs.data matches ..15 run function mgs:v5.4.4/actionb
 
 function mgs:v5.4.4/actionbar/add_dps
 
+# One bar holds one message: a bomb carrier reads the reminder after the gun, instead of a second message hiding the gun.
+execute if entity @s[tag=mgs.snd_carrier] run data modify storage mgs:temp actionbar.list append value {"translate":"mgs.you_have_the_bomb_plant_at_a_site","fallback":"    💣 You have the bomb: plant at a site","color":"gold"}
+execute if entity @s[tag=mgs.demo_atk] run data modify storage mgs:temp actionbar.list append value {"translate":"mgs.you_are_carrying_a_bomb_sneak_at_a_site_to_plant","fallback":"    💣 You are carrying a bomb - sneak at a site to plant","color":"gold"}
+
 function mgs:v5.4.4/actionbar/display with storage mgs:temp actionbar
 

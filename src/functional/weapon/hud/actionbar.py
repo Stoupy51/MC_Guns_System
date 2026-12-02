@@ -39,6 +39,10 @@ execute if score #capacity {ns}.data matches ..15 run function {ns}:v{version}/a
 
 function {ns}:v{version}/actionbar/add_dps
 
+# One bar holds one message: a bomb carrier reads the reminder after the gun, instead of a second message hiding the gun.
+execute if entity @s[tag={ns}.snd_carrier] run data modify storage {ns}:temp actionbar.list append value {{"text":"    💣 You have the bomb: plant at a site","color":"gold"}}
+execute if entity @s[tag={ns}.demo_atk] run data modify storage {ns}:temp actionbar.list append value {{"text":"    💣 You are carrying a bomb - sneak at a site to plant","color":"gold"}}
+
 function {ns}:v{version}/actionbar/display with storage {ns}:temp actionbar
 """)
 

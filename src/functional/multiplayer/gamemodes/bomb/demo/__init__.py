@@ -71,7 +71,7 @@ execute if score #demo_sb_tick {ns}.data matches 0 run function {ns}:v{version}/
 execute unless score #demo_round_active {ns}.data matches 1 run return 0
 
 # Before the site channels, so a plant in progress overwrites it with its progress.
-title @a[tag={ns}.demo_atk,gamemode=!spectator] actionbar [{{"text":"💣 ","color":"white"}},{{"text":"You are carrying a bomb - sneak at a site to plant","color":"gold"}}]
+execute as @a[tag={ns}.demo_atk,gamemode=!spectator] unless items entity @s weapon.mainhand *[custom_data~{{{ns}:{{gun:true}}}}] run title @s actionbar [{{"text":"💣 ","color":"white"}},{{"text":"You are carrying a bomb - sneak at a site to plant","color":"gold"}}]
 
 {DemoSites.tick_lines(self)}
 
