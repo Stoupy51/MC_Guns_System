@@ -110,6 +110,9 @@ tp @s ~ ~ ~ ~ ~
 
 	## Every tick in the "ended" state, from the tick file.
 	write_versioned_function("multiplayer/kill_cam/tick", f"""
+# Only a replay in progress: the end screen keeps the "ended" state for 15 s after multiplayer/stop, which must not run again every tick.
+execute unless score #kc_final {ns}.data matches 2 run return 0
+
 # Sneaking stops spectating, so every viewer is put back on the camera; setCamera ignores the camera a viewer already has.
 execute as {viewers} run spectate {camera} @s
 execute if score #kc_hold {ns}.data matches 1.. run return run scoreboard players remove #kc_hold {ns}.data 1

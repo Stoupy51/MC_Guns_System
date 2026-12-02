@@ -7,6 +7,9 @@
 
 execute unless score #in_multiplayer_map mgs.data matches 1 run return run function mgs:v5.4.4/shared/enter_map {mode:"multiplayer",fn:"mgs:v5.4.4/multiplayer/kill_cam/tick"}
 
+# Only a replay in progress: the end screen keeps the "ended" state for 15 s after multiplayer/stop, which must not run again every tick.
+execute unless score #kc_final mgs.data matches 2 run return 0
+
 # Sneaking stops spectating, so every viewer is put back on the camera; setCamera ignores the camera a viewer already has.
 execute as @a[tag=mgs.kc_viewer] run spectate @n[type=minecraft:item_display,tag=mgs.kc_camera] @s
 execute if score #kc_hold mgs.data matches 1.. run return run scoreboard players remove #kc_hold mgs.data 1
