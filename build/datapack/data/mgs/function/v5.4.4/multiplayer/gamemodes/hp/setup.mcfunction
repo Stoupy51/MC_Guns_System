@@ -26,5 +26,7 @@ scoreboard players set #hp_score_timer mgs.data 20
 # XP throttles: the hold counter, and the once-per-hill capture flag that load_zone clears.
 scoreboard players set #hp_xp_hold mgs.data 5
 
+execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.4.4/multiplayer/gamemodes/hp/receive_waypoints
+
 function mgs:v5.4.4/multiplayer/gamemodes/hp/load_zone
 

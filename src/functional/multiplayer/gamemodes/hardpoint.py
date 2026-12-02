@@ -43,7 +43,16 @@ scoreboard players set #hp_score_timer {ns}.data 20
 # XP throttles: the hold counter, and the once-per-hill capture flag that load_zone clears.
 scoreboard players set #hp_xp_hold {ns}.data {HOLD_XP_SECONDS}
 
+execute as @a[scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/multiplayer/gamemodes/hp/receive_waypoints
+
 function {ns}:v{version}/multiplayer/gamemodes/hp/load_zone
+""")
+
+		## Run as each player, at setup and when joining late.
+		self.sub("receive_waypoints", """
+# The locator bar shows the hill alone: players stop transmitting, and receive from anywhere on the map.
+attribute @s minecraft:waypoint_transmit_range base set 0
+attribute @s minecraft:waypoint_receive_range base set 512
 """)
 
 		## Summons the first zone in the list, offset from the base.
@@ -53,6 +62,7 @@ scoreboard players set #hp_xp_captured {ns}.data 0
 
 kill @e[tag={ns}.hp_marker]
 kill @e[tag={ns}.hp_label]
+kill @e[tag={ns}.hp_waypoint]
 
 execute store result score #rx {ns}.data run data get storage {ns}:multiplayer game.hp_zones[0][0]
 execute store result score #ry {ns}.data run data get storage {ns}:multiplayer game.hp_zones[0][1]
@@ -81,6 +91,8 @@ playsound minecraft:block.note_block.chime player @a[scores={{{ns}.mp.in_game=1}
 
 		self.sub("summon_marker", f"""
 $summon minecraft:marker $(x) $(y) $(z) {{Tags:["{ns}.hp_marker","{ns}.multiplayer_entity"]}}
+$summon minecraft:armor_stand $(x) $(y) $(z) {{Tags:["{ns}.hp_waypoint","{ns}.multiplayer_entity"],Invisible:true,Marker:true,NoGravity:true,Invulnerable:true,attributes:[{{id:"minecraft:waypoint_transmit_range",base:512.0}}]}}
+execute as @n[type=minecraft:armor_stand,tag={ns}.hp_waypoint] run waypoint modify @s color light_purple
 $summon minecraft:text_display $(x) $(y) $(z) {{Tags:["{ns}.hp_label","{ns}.multiplayer_entity","{ns}.hp_$(label)"],billboard:"vertical",text:{{"text":"$(label)","color":"dark_purple","bold":true}},transformation:{{translation:[0.0f,2.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[3.0f,3.0f,3.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}},shadow:true,see_through:true}}
 """)
 
@@ -181,6 +193,7 @@ function #bs.sidebar:refresh {{objective:"{ns}.sidebar"}}
 		self.sub("cleanup", f"""
 kill @e[tag={ns}.hp_marker]
 kill @e[tag={ns}.hp_label]
+kill @e[tag={ns}.hp_waypoint]
 tag @a remove {ns}.in_hp_zone
 """)
 

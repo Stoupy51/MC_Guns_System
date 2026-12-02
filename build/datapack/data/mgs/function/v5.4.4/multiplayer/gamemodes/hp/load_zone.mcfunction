@@ -11,6 +11,7 @@ scoreboard players set #hp_xp_captured mgs.data 0
 
 kill @e[tag=mgs.hp_marker]
 kill @e[tag=mgs.hp_label]
+kill @e[tag=mgs.hp_waypoint]
 
 execute store result score #rx mgs.data run data get storage mgs:multiplayer game.hp_zones[0][0]
 execute store result score #ry mgs.data run data get storage mgs:multiplayer game.hp_zones[0][1]

@@ -32,6 +32,9 @@ execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} unless score
 	"joined the game!",
 	"yellow",
 	allow_preparing=True,
-	setup_extra_lines="attribute @s minecraft:waypoint_receive_range base set 0.0",
+	setup_extra_lines=f"""
+attribute @s minecraft:waypoint_receive_range base set 0.0
+execute if data storage {ns}:multiplayer game{{gamemode:"hp"}} run function {ns}:v{version}/multiplayer/gamemodes/hp/receive_waypoints
+""",
 ))
 

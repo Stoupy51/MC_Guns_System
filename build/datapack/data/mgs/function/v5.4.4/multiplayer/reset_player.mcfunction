@@ -10,6 +10,7 @@
 attribute @s minecraft:movement_speed base reset
 attribute @s minecraft:jump_strength base reset
 attribute @s minecraft:waypoint_receive_range base reset
+attribute @s minecraft:waypoint_transmit_range base reset
 effect clear @s darkness
 effect clear @s blindness
 effect clear @s night_vision

@@ -34,6 +34,7 @@ execute unless data storage mgs:multiplayer game{gamemode:"ffa"} unless score @s
 gamemode adventure @s
 
 attribute @s minecraft:waypoint_receive_range base set 0.0
+execute if data storage mgs:multiplayer game{gamemode:"hp"} run function mgs:v5.4.4/multiplayer/gamemodes/hp/receive_waypoints
 
 # Reset stamina so the stamina system re-inits this player at full (it owns the hunger bar)
 scoreboard players set @s mgs.stam_seen 0
