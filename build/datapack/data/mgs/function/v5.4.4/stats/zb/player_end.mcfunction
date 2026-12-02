@@ -6,5 +6,4 @@
 #
 
 function mgs:v5.4.4/stats/board/levels with storage mgs:temp _st_one
-function mgs:v5.4.4/stats/board/zb_round with storage mgs:temp _st_one
 

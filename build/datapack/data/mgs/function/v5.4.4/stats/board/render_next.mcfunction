@@ -22,7 +22,7 @@ execute store result score #lb_s mgs.data run scoreboard players operation #lb_v
 data modify storage mgs:temp _lb_row.pad set value ""
 execute if score #lb_s mgs.data matches ..9 run data modify storage mgs:temp _lb_row.pad set value "0"
 execute store result storage mgs:temp _lb_row.sec int 1 run scoreboard players get #lb_s mgs.data
-function mgs:v5.4.4/stats/board/row_player with storage mgs:temp _lb_row
+execute if data storage mgs:temp _lb_row.uuid run function mgs:v5.4.4/stats/board/row_player with storage mgs:temp _lb_row
 $function mgs:v5.4.4/stats/board/row_$(kind) with storage mgs:temp _lb_row
 
 data remove storage mgs:temp _lb_walk[0]

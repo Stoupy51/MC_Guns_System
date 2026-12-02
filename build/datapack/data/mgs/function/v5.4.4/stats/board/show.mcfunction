@@ -20,6 +20,7 @@ execute unless data storage mgs:temp _lb_lines[0] run data modify storage mgs:te
 
 $data modify storage mgs:temp _lb_walk set from storage mgs:stats leaderboards.$(path)
 data modify storage mgs:temp _lb_me set from entity @s UUID
+data modify storage mgs:temp _lb_my.u set from entity @s UUID
 scoreboard players set #lb_k mgs.data 1
 execute store success score #lb_found mgs.data run function mgs:v5.4.4/stats/board/find_me
 execute if score #lb_found mgs.data matches 1 store result storage mgs:temp _lb_rank.k int 1 run scoreboard players get #lb_k mgs.data

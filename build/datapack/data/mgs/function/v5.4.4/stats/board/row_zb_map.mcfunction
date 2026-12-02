@@ -6,9 +6,9 @@
 #
 # @args		players (int)
 #			rank (unknown)
-#			name (unknown)
 #			value (unknown)
+#			members (unknown)
 #
 
-$data modify storage mgs:temp _lb_lines append value ["",{text:"#$(rank) ",color:"gold"},{text:"$(name)",color:"yellow"},{text:" - Round $(value)",color:"red"},{text:" ($(players)P)",color:"gray"},"\n"]
+$data modify storage mgs:temp _lb_lines append value ["",{text:"#$(rank) ",color:"gold"},{text:"Round $(value)",color:"red"},{text:" ($(players)P) ",color:"gray"},$(members),"\n"]
 

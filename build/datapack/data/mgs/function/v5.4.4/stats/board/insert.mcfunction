@@ -3,8 +3,6 @@
 #
 # @within	mgs:v5.4.4/dialog/close_then
 #			mgs:v5.4.4/stats/board/levels with storage mgs:temp _lb
-#			mgs:v5.4.4/stats/board/zb_round with storage mgs:temp _lb
-#			mgs:v5.4.4/stats/board/zb_round_bucket with storage mgs:temp _lb
 #			mgs:v5.4.4/stats/board/mi_time with storage mgs:temp _lb
 #
 # @args		path (string)

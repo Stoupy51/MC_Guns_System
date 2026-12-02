@@ -62,10 +62,8 @@ function {ns}:v{version}/stats/mi/game_end
 	## Macro {uuid, name, map_id}, once per roster player at a game end, after their snapshot.
 	board: str = f"{ns}:v{version}/stats/board"
 	write_versioned_function("stats/mp/player_end", f"function {board}/levels with storage {ns}:temp _st_one")
-	write_versioned_function("stats/zb/player_end", f"""
-function {board}/levels with storage {ns}:temp _st_one
-function {board}/zb_round with storage {ns}:temp _st_one
-""")
+	write_versioned_function("stats/zb/player_end", f"function {board}/levels with storage {ns}:temp _st_one")
+	write_versioned_function("stats/zb/game_end", f"function {board}/zb_game", prepend=True)
 	write_versioned_function("stats/mi/player_end", f"""
 function {board}/levels with storage {ns}:temp _st_one
 execute if score #st_mi_won {ns}.data matches 1 run function {board}/mi_time with storage {ns}:temp _st_one
