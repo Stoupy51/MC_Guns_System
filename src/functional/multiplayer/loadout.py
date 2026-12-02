@@ -1,8 +1,18 @@
 """ Applies a loadout to a player, slot by slot. """
 # Imports
+import json
+
 from stewbeet import Mem, write_load_file, write_versioned_function
 
+from ...config.stats.weapons.melee import MELEE_WEAPONS, Melee
 from .classes import MultiplayerClasses
+
+# Constants
+GREY_CHEST: int = 10263702
+RED_CHEST: int = 11546150
+BLUE_CHEST: int = 3949738
+MULTIPLAYER_KNIFE_DAMAGE: int = 40
+""" With 24 armor points, a swing charged to about 85 % or more kills a 20 HP player; spamming the knife does not. """
 
 
 # Functions
@@ -32,8 +42,19 @@ $scoreboard players set #bullets {ns}.data $(bullets)
 $item modify entity @s $(slot) {ns}:v{version}/set_consumable_count
 """)
 
-	# The loadout's camo suffix ("" for none).
+	# The loadout's camo suffix ("" for none). In multiplayer the knife hits hard enough to kill through the armor, but only when the swing is charged:
+	# the vanilla cooldown scales a partial swing down, and armor absorbs more of a weak hit.
+	knife: Melee = MELEE_WEAPONS[0]
+	knife_modifier: str = json.dumps({
+		"type": "minecraft:set_attributes",
+		"modifiers": [
+			{"attribute": "minecraft:attack_damage", "id": "minecraft:base_attack_damage", "amount": MULTIPLAYER_KNIFE_DAMAGE, "operation": "add_value", "slot": "mainhand"},
+			{"attribute": "minecraft:attack_speed", "id": "minecraft:base_attack_speed", "amount": knife.attack_speed, "operation": "add_value", "slot": "mainhand"},
+			{"attribute": "minecraft:entity_interaction_range", "id": f"{ns}:knife_range", "amount": knife.reach_modifier, "operation": "add_value", "slot": "mainhand"},
+		],
+	}, separators=(",", ":"))
 	write_versioned_function("multiplayer/apply_knife", f"""$loot replace entity @s hotbar.0 loot {ns}:i/combat_knife$(camo)
+execute if score @s {ns}.mp.in_game matches 1 run item modify entity @s hotbar.0 {knife_modifier}
 """)
 
 	write_versioned_function("multiplayer/apply_next_slot", f"""
@@ -48,12 +69,22 @@ data remove storage {ns}:temp slots[0]
 execute if data storage {ns}:temp slots[0] run function {ns}:v{version}/multiplayer/apply_next_slot
 """)
 
+	## The chestplate shows the team of a multiplayer player: red, blue, and grey for free-for-all and for the other modes.
+	chest_item: str = f'leather_chestplate[dyed_color=%d,unbreakable={{}},attribute_modifiers=[{{type:"minecraft:armor",id:"{ns}:armor_chest",amount:8,operation:"add_value",slot:"chest"}}]]'
+	chest_guards: dict[int, str] = {
+		RED_CHEST: f"if score @s {ns}.mp.in_game matches 1 if score @s {ns}.mp.team matches 1",
+		BLUE_CHEST: f"if score @s {ns}.mp.in_game matches 1 if score @s {ns}.mp.team matches 2",
+	}
+	chest_lines: str = f"item replace entity @s armor.chest with {chest_item % GREY_CHEST}\n" + "\n".join(
+		f"execute {guard} run item replace entity @s armor.chest with {chest_item % color}" for color, guard in chest_guards.items()
+	)
+
 	## Run after copying the class into {ns}:temp current_class.
 	write_versioned_function("multiplayer/apply_class_dynamic", f"""
 clear @s
 
 item replace entity @s armor.head with air
-item replace entity @s armor.chest with leather_chestplate[dyed_color=10263702,unbreakable={{}},attribute_modifiers=[{{type:"minecraft:armor",id:"{ns}:armor_chest",amount:8,operation:"add_value",slot:"chest"}}]]
+{chest_lines}
 item replace entity @s armor.legs with chainmail_leggings[unbreakable={{}},attribute_modifiers=[{{type:"minecraft:armor",id:"{ns}:armor_legs",amount:8,operation:"add_value",slot:"legs"}}]]
 item replace entity @s armor.feet with iron_boots[unbreakable={{}},attribute_modifiers=[{{type:"minecraft:armor",id:"{ns}:armor_feet",amount:8,operation:"add_value",slot:"feet"}}]]
 

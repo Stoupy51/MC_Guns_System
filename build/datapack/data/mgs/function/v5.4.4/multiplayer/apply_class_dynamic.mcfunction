@@ -10,6 +10,8 @@ clear @s
 
 item replace entity @s armor.head with air
 item replace entity @s armor.chest with leather_chestplate[dyed_color=10263702,unbreakable={},attribute_modifiers=[{type:"minecraft:armor",id:"mgs:armor_chest",amount:8,operation:"add_value",slot:"chest"}]]
+execute if score @s mgs.mp.in_game matches 1 if score @s mgs.mp.team matches 1 run item replace entity @s armor.chest with leather_chestplate[dyed_color=11546150,unbreakable={},attribute_modifiers=[{type:"minecraft:armor",id:"mgs:armor_chest",amount:8,operation:"add_value",slot:"chest"}]]
+execute if score @s mgs.mp.in_game matches 1 if score @s mgs.mp.team matches 2 run item replace entity @s armor.chest with leather_chestplate[dyed_color=3949738,unbreakable={},attribute_modifiers=[{type:"minecraft:armor",id:"mgs:armor_chest",amount:8,operation:"add_value",slot:"chest"}]]
 item replace entity @s armor.legs with chainmail_leggings[unbreakable={},attribute_modifiers=[{type:"minecraft:armor",id:"mgs:armor_legs",amount:8,operation:"add_value",slot:"legs"}]]
 item replace entity @s armor.feet with iron_boots[unbreakable={},attribute_modifiers=[{type:"minecraft:armor",id:"mgs:armor_feet",amount:8,operation:"add_value",slot:"feet"}]]
 
