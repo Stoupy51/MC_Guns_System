@@ -25,8 +25,8 @@ Not a sourced value, tune it in game.
 """
 DEFUSE_TICKS: int = 100
 """ 5 s to defuse. Not a sourced value, tune it in game. """
-BOMB_FUSE_TICKS: int = 200
-""" 10 s from plant to detonation: the clock stops while a bomb is down and a defuse does not end the round, so a long fuse would be dead time.
+BOMB_FUSE_TICKS: int = 1200
+""" 60 s from plant to detonation, long enough for the defenders to cross the map and defuse. The round clock stops while a bomb is down.
 Not a sourced value, tune it in game.
 """
 SITE_RANGE: float = 3.0

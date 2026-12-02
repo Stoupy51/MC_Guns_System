@@ -6,7 +6,7 @@
 #
 
 scoreboard players set @s mgs.demo_state 1
-scoreboard players set @s mgs.demo_fuse 200
+scoreboard players set @s mgs.demo_fuse 1200
 scoreboard players set @s mgs.demo_prog 0
 scoreboard players operation @s mgs.demo_owner = #demo_attackers mgs.data
 
