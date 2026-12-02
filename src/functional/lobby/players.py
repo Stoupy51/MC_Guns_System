@@ -1,6 +1,6 @@
 """ Players around the queues: joining one, going back to the lobby, and logging back in. """
 # Imports
-from stewbeet import Mem, write_versioned_function
+from stewbeet import Mem, write_load_file, write_versioned_function
 
 from ...config.catalogs import TRIG_LOBBY_LEAVE
 from ..helpers import MGS_TAG
@@ -40,9 +40,20 @@ execute unless entity @a[scores={{{queue.in_game}=1}}] {running} run function {n
 		f'execute if data storage {ns}:{mode} game{{state:"{state}"}} as {members} unless score @s {queue.in_game} matches 1 run function {ns}:v{version}/{mode}/join_game'
 		for state in queue.joinable_states
 	)
+	## A player waiting in the queue is told apart in the tab list; the game's own team replaces this one on start and the second after the game's reset brings it back.
+	team: str = f"{ns}.queue_{p}"
+	write_load_file(f"""
+team add {team}
+team modify {team} color {queue.color}
+team modify {team} friendlyFire false
+team modify {team} prefix {{"text":"[{queue.tab_name} queue] ","color":"gray"}}
+""")
 	write_versioned_function(f"lobby/{mode}/second", f"""
 execute store result score #lv_{p}_count {ns}.data if entity {members}
 {late_joins}
+
+execute as @a[team={team}] unless score @s {ns}.lobby.queue matches {q} run team leave @s
+execute as {members} unless score @s {queue.in_game} matches 1 run team join {team} @s
 
 execute if score #lv_{p}_round {ns}.data matches 1.. unless score #lv_{p}_count {ns}.data matches {queue.min_players}.. run function {path}/cancel_vote
 execute unless score #lv_{p}_round {ns}.data matches 1.. if score #lv_{p}_count {ns}.data matches {queue.min_players}.. if data storage {ns}:{mode} game{{state:"lobby"}} run function {path}/open_vote

@@ -56,6 +56,8 @@ class Queue:
 	""" Value of `mgs.lobby.queue`, also the tens of the vote trigger values. """
 	label: str
 	emoji: str
+	tab_name: str
+	""" Name in the tab list prefix of a player waiting in this queue. """
 	color: str
 	min_players: int
 	map_field: str
@@ -91,7 +93,7 @@ def queues() -> list[Queue]:
 	version: str = Mem.ctx.project_version
 	return [
 		Queue(
-			mode="multiplayer", prefix="mp", queue_id=1, label="Multiplayer", emoji="⚔", color="red",
+			mode="multiplayer", prefix="mp", queue_id=1, label="Multiplayer", emoji="⚔", tab_name="MP", color="red",
 			min_players=min(preset.min_players for preset in PRESETS), map_field="",
 			joinable_states=("active", "preparing"),
 			leave_lines=f"""
@@ -100,13 +102,13 @@ function {ns}:v{version}/multiplayer/reset_player
 """,
 		),
 		Queue(
-			mode="zombies", prefix="zb", queue_id=2, label="Zombies", emoji="🧟", color="dark_green",
+			mode="zombies", prefix="zb", queue_id=2, label="Zombies", emoji="🧟", tab_name="Zombies", color="dark_green",
 			min_players=1, map_field="spawning_points.players",
 			joinable_states=("active",),
 			leave_lines=f"function {ns}:v{version}/zombies/reset_player",
 		),
 		Queue(
-			mode="missions", prefix="mi", queue_id=3, label="Missions", emoji="🎯", color="gold",
+			mode="missions", prefix="mi", queue_id=3, label="Missions", emoji="🎯", tab_name="Mission", color="gold",
 			min_players=1, map_field="spawning_points.mission",
 			joinable_states=("active",),
 			leave_lines=f"function {ns}:v{version}/missions/reset_player",

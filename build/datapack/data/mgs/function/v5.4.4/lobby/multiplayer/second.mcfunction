@@ -9,6 +9,9 @@ execute store result score #lv_mp_count mgs.data if entity @a[scores={mgs.lobby.
 execute if data storage mgs:multiplayer game{state:"active"} as @a[scores={mgs.lobby.queue=1}] unless score @s mgs.mp.in_game matches 1 run function mgs:v5.4.4/multiplayer/join_game
 execute if data storage mgs:multiplayer game{state:"preparing"} as @a[scores={mgs.lobby.queue=1}] unless score @s mgs.mp.in_game matches 1 run function mgs:v5.4.4/multiplayer/join_game
 
+execute as @a[team=mgs.queue_mp] unless score @s mgs.lobby.queue matches 1 run team leave @s
+execute as @a[scores={mgs.lobby.queue=1}] unless score @s mgs.mp.in_game matches 1 run team join mgs.queue_mp @s
+
 execute if score #lv_mp_round mgs.data matches 1.. unless score #lv_mp_count mgs.data matches 2.. run function mgs:v5.4.4/lobby/multiplayer/cancel_vote
 execute unless score #lv_mp_round mgs.data matches 1.. if score #lv_mp_count mgs.data matches 2.. if data storage mgs:multiplayer game{state:"lobby"} run function mgs:v5.4.4/lobby/multiplayer/open_vote
 execute if score #lv_mp_round mgs.data matches 1.. run function mgs:v5.4.4/lobby/multiplayer/vote_second

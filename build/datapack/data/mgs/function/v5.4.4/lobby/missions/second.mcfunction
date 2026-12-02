@@ -8,6 +8,9 @@
 execute store result score #lv_mi_count mgs.data if entity @a[scores={mgs.lobby.queue=3}]
 execute if data storage mgs:missions game{state:"active"} as @a[scores={mgs.lobby.queue=3}] unless score @s mgs.mi.in_game matches 1 run function mgs:v5.4.4/missions/join_game
 
+execute as @a[team=mgs.queue_mi] unless score @s mgs.lobby.queue matches 3 run team leave @s
+execute as @a[scores={mgs.lobby.queue=3}] unless score @s mgs.mi.in_game matches 1 run team join mgs.queue_mi @s
+
 execute if score #lv_mi_round mgs.data matches 1.. unless score #lv_mi_count mgs.data matches 1.. run function mgs:v5.4.4/lobby/missions/cancel_vote
 execute unless score #lv_mi_round mgs.data matches 1.. if score #lv_mi_count mgs.data matches 1.. if data storage mgs:missions game{state:"lobby"} run function mgs:v5.4.4/lobby/missions/open_vote
 execute if score #lv_mi_round mgs.data matches 1.. run function mgs:v5.4.4/lobby/missions/vote_second

@@ -8,6 +8,9 @@
 execute store result score #lv_zb_count mgs.data if entity @a[scores={mgs.lobby.queue=2}]
 execute if data storage mgs:zombies game{state:"active"} as @a[scores={mgs.lobby.queue=2}] unless score @s mgs.zb.in_game matches 1 run function mgs:v5.4.4/zombies/join_game
 
+execute as @a[team=mgs.queue_zb] unless score @s mgs.lobby.queue matches 2 run team leave @s
+execute as @a[scores={mgs.lobby.queue=2}] unless score @s mgs.zb.in_game matches 1 run team join mgs.queue_zb @s
+
 execute if score #lv_zb_round mgs.data matches 1.. unless score #lv_zb_count mgs.data matches 1.. run function mgs:v5.4.4/lobby/zombies/cancel_vote
 execute unless score #lv_zb_round mgs.data matches 1.. if score #lv_zb_count mgs.data matches 1.. if data storage mgs:zombies game{state:"lobby"} run function mgs:v5.4.4/lobby/zombies/open_vote
 execute if score #lv_zb_round mgs.data matches 1.. run function mgs:v5.4.4/lobby/zombies/vote_second

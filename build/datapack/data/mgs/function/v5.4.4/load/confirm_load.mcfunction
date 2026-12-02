@@ -751,6 +751,21 @@ scoreboard objectives add mgs.lobby.choice dummy
 scoreboard objectives add mgs.lobby.vote trigger
 scoreboard objectives add mgs.lobby.seen dummy
 
+team add mgs.queue_mp
+team modify mgs.queue_mp color red
+team modify mgs.queue_mp friendlyFire false
+team modify mgs.queue_mp prefix {"translate":"mgs.mp_queue","fallback":"[MP queue] ","color":"gray"}
+
+team add mgs.queue_zb
+team modify mgs.queue_zb color dark_green
+team modify mgs.queue_zb friendlyFire false
+team modify mgs.queue_zb prefix {"translate":"mgs.zombies_queue","fallback":"[Zombies queue] ","color":"gray"}
+
+team add mgs.queue_mi
+team modify mgs.queue_mi color gold
+team modify mgs.queue_mi friendlyFire false
+team modify mgs.queue_mi prefix {"translate":"mgs.mission_queue","fallback":"[Mission queue] ","color":"gray"}
+
 # Set scoreboard constants for mgs.data
 scoreboard players set #1 mgs.data 1
 scoreboard players set #2 mgs.data 2
