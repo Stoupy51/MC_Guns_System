@@ -8,6 +8,9 @@
 
 function mgs:v5.4.4/multiplayer/kill_cam/on_death
 
+# A stuck grenade stays where the player died instead of following them to their respawn.
+scoreboard players reset @s mgs.stuck_id
+
 # First, while the gun is still held: it can be picked up for 30 s.
 execute at @s run function mgs:v5.4.4/multiplayer/drop_held_weapon
 

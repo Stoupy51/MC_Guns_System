@@ -53,6 +53,9 @@ function {ns}:v{version}/multiplayer/enter_death_spectate
 
 	## Run as the dying player; the caller may tag {ns}.temp_killer. Used by simulate_death and on_respawn.
 	write_versioned_function("multiplayer/enter_death_spectate", f"""
+# A stuck grenade stays where the player died instead of following them to their respawn.
+scoreboard players reset @s {ns}.stuck_id
+
 # First, while the gun is still held: it can be picked up for 30 s.
 execute at @s run function {ns}:v{version}/multiplayer/drop_held_weapon
 
