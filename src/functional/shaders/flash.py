@@ -36,7 +36,10 @@ PAP_TINT: list[float] = [0.6, 0.0, 1.0]
 PAP_OBSERVER_ALPHA: float = 0.15
 """ Opacity of the particle other players see for a Pack-a-Punch shot: the purple one is a full-screen blind at point blank. """
 
-OBSERVER_MUZZLE: str = "^-0.35 ^-0.3 ^1"
+PAP_OBSERVER_MIN_DISTANCE: int = 4
+""" Blocks under which other players see no Pack-a-Punch flash particle: it fills the whole screen at close range. """
+
+OBSERVER_MUZZLE: str ="^-0.35 ^-0.3 ^1"
 """ Where other players see the flash particle, from the shooter's eyes: the third-person gun is held right and low. """
 
 
@@ -212,10 +215,12 @@ def write_functions(ns: str) -> None:
 execute store success score #has_pap_level {ns}.data if data storage {ns}:gun all.stats.pap_level
 execute if score #has_pap_level {ns}.data matches 1 unless data storage {ns}:gun all.stats.grenade_type run function {ns}:v{version}/player/apply_pap_flash
 execute if score #has_pap_level {ns}.data matches 0 unless data storage {ns}:gun all.stats.grenade_type run function {ns}:v{version}/player/apply_flash
-execute if score #has_pap_level {ns}.data matches 1 unless data storage {ns}:gun all.stats.grenade_type at @s anchored eyes run particle flash{{color:{[*PAP_TINT, PAP_OBSERVER_ALPHA]}}} {OBSERVER_MUZZLE} 0 0 0 0 1 force @a[distance=0.01..48]
-execute if score #has_pap_level {ns}.data matches 0 unless data storage {ns}:gun all.stats.grenade_type at @s anchored eyes run particle flash{{color:{[*FLASH_TINT, 1.0]}}} {OBSERVER_MUZZLE} 0 0 0 0 1 force @a[distance=0.01..48]
 """)
 
+	observer_flash: dict[bool, str] = {
+		False: f"at @s anchored eyes run particle flash{{color:{[*FLASH_TINT, 1.0]}}} {OBSERVER_MUZZLE} 0 0 0 0 1 force @a[distance=0.01..48]",
+		True: f"at @s anchored eyes run particle flash{{color:{[*PAP_TINT, PAP_OBSERVER_ALPHA]}}} {OBSERVER_MUZZLE} 0 0 0 0 1 force @a[distance={PAP_OBSERVER_MIN_DISTANCE}..48]",
+	}
 	for name, pap in (("apply_flash", False), ("apply_pap_flash", True)):
 		adds: McFunction = ""
 		for variant in (v for v in FLASH_VARIANTS if v.pap == pap):
@@ -232,6 +237,9 @@ execute if score #has_pap_level {ns}.data matches 0 unless data storage {ns}:gun
 execute if score @s {ns}.last_muzzle_flash > #total_tick {ns}.data run return 0
 scoreboard players set @s {ns}.last_muzzle_flash {COOLDOWN_TICKS}
 scoreboard players operation @s {ns}.last_muzzle_flash += #total_tick {ns}.data
+
+# The cooldown above also paces what other players see: a gun firing every tick would stack the particles into a wall.
+execute {observer_flash[pap]}
 
 # Swap the previous burst for the other slot, so the new one is always a fresh chain.
 # The sprite sits at the muzzle, which moves on ADS, so the variant follows the shooter's aim.

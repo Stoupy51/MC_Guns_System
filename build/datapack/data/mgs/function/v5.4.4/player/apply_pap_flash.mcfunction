@@ -10,6 +10,9 @@ execute if score @s mgs.last_muzzle_flash > #total_tick mgs.data run return 0
 scoreboard players set @s mgs.last_muzzle_flash 2
 scoreboard players operation @s mgs.last_muzzle_flash += #total_tick mgs.data
 
+# The cooldown above also paces what other players see: a gun firing every tick would stack the particles into a wall.
+execute at @s anchored eyes run particle flash{color:[0.6, 0.0, 1.0, 0.15]} ^-0.35 ^-0.3 ^1 0 0 0 0 1 force @a[distance=4..48]
+
 # Swap the previous burst for the other slot, so the new one is always a fresh chain.
 # The sprite sits at the muzzle, which moves on ADS, so the variant follows the shooter's aim.
 function mgs:v5.4.4/player/flash_clear
