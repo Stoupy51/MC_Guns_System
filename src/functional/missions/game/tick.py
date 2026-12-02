@@ -45,6 +45,9 @@ scoreboard players operation #mi_compass_phase {ns}.data = #total_tick {ns}.data
 scoreboard players operation #mi_compass_phase {ns}.data %= #10 {ns}.data
 execute if score #alive {ns}.data matches 1.. if score #mi_compass_phase {ns}.data matches 0 as @a[scores={{{ns}.mi.in_game=1}}] at @s run function {ns}:v{version}/missions/update_compass
 
+# The last enemies glow through walls, so a straggler far from everyone can still be found.
+execute if score #alive {ns}.data matches 1..3 if score #mi_compass_phase {ns}.data matches 0 run effect give @e[tag={ns}.mission_enemy] glowing 2 0 true
+
 # Around one in-game player (@r would pay a random sort every tick).
 execute at @a[scores={{{ns}.mi.in_game=1}},limit=1] run kill @e[type=experience_orb,distance=..200]
 
