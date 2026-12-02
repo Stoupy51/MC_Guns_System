@@ -27,14 +27,19 @@ scoreboard players set #snd_defuse_progress mgs.data 0
 scoreboard players set #snd_round_timer mgs.data 3000
 scoreboard players set #mp_timer mgs.data 3000
 
-# S&D deaths skip the respawn countdown.
+# S&D deaths skip the respawn countdown: the dead stay spectators until here.
+scoreboard players set @a[scores={mgs.mp.in_game=1}] mgs.mp.spectate_timer 0
 execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2},gamemode=spectator] run spectate @s
 execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2},gamemode=spectator] run gamemode adventure @s
 
 tag @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2},gamemode=!spectator] add mgs.snd_alive
 
-execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"red"}
-execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=2}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"blue"}
+# Spawns follow the role: after the halftime swap each team starts at the other colour's spawns.
+execute store success score #snd_home mgs.data if score #snd_attackers mgs.data = #snd_spawn_atk mgs.data
+execute if score #snd_home mgs.data matches 1 as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"red"}
+execute if score #snd_home mgs.data matches 1 as @a[scores={mgs.mp.in_game=1,mgs.mp.team=2}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"blue"}
+execute if score #snd_home mgs.data matches 0 as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"blue"}
+execute if score #snd_home mgs.data matches 0 as @a[scores={mgs.mp.in_game=1,mgs.mp.team=2}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"red"}
 tag @e[tag=mgs.spawn_used] remove mgs.spawn_used
 execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2}] at @s run function mgs:v5.4.4/multiplayer/apply_class
 
@@ -42,8 +47,8 @@ execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2}] at @s run function mgs
 tag @a remove mgs.snd_carrier
 kill @e[tag=mgs.snd_loose]
 kill @e[tag=mgs.snd_carrier_label]
-execute if score #snd_attackers mgs.data matches 1 at @e[tag=mgs.spawn_red,limit=1] run function mgs:v5.4.4/multiplayer/gamemodes/snd/spawn_loose_bomb
-execute if score #snd_attackers mgs.data matches 2 at @e[tag=mgs.spawn_blue,limit=1] run function mgs:v5.4.4/multiplayer/gamemodes/snd/spawn_loose_bomb
+execute if score #snd_spawn_atk mgs.data matches 1 at @e[tag=mgs.spawn_red,limit=1] run function mgs:v5.4.4/multiplayer/gamemodes/snd/spawn_loose_bomb
+execute if score #snd_spawn_atk mgs.data matches 2 at @e[tag=mgs.spawn_blue,limit=1] run function mgs:v5.4.4/multiplayer/gamemodes/snd/spawn_loose_bomb
 
 # A map with only general spawns would otherwise start the round with no bomb.
 execute unless entity @e[tag=mgs.snd_loose_at] at @e[tag=mgs.spawn_point,limit=1] run function mgs:v5.4.4/multiplayer/gamemodes/snd/spawn_loose_bomb

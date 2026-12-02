@@ -48,14 +48,19 @@ scoreboard players set #snd_defuse_progress {ns}.data 0
 scoreboard players set #snd_round_timer {ns}.data {ROUND_TICKS}
 scoreboard players set #mp_timer {ns}.data {ROUND_TICKS}
 
-# S&D deaths skip the respawn countdown.
+# S&D deaths skip the respawn countdown: the dead stay spectators until here.
+scoreboard players set @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.spectate_timer 0
 execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=spectator] run spectate @s
 execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=spectator] run gamemode adventure @s
 
 tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=!spectator] add {ns}.snd_alive
 
-execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"red"}}
-execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"blue"}}
+# Spawns follow the role: after the halftime swap each team starts at the other colour's spawns.
+execute store success score #snd_home {ns}.data if score #snd_attackers {ns}.data = #snd_spawn_atk {ns}.data
+execute if score #snd_home {ns}.data matches 1 as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"red"}}
+execute if score #snd_home {ns}.data matches 1 as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"blue"}}
+execute if score #snd_home {ns}.data matches 0 as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"blue"}}
+execute if score #snd_home {ns}.data matches 0 as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"red"}}
 tag @e[tag={ns}.spawn_used] remove {ns}.spawn_used
 execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}}] at @s run function {ns}:v{version}/multiplayer/apply_class
 
@@ -63,8 +68,8 @@ execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}}] at @s run function
 tag @a remove {ns}.snd_carrier
 kill @e[tag={ns}.snd_loose]
 kill @e[tag={ns}.snd_carrier_label]
-execute if score #snd_attackers {ns}.data matches 1 at @e[tag={ns}.spawn_red,limit=1] run function {ns}:v{version}/multiplayer/gamemodes/snd/spawn_loose_bomb
-execute if score #snd_attackers {ns}.data matches 2 at @e[tag={ns}.spawn_blue,limit=1] run function {ns}:v{version}/multiplayer/gamemodes/snd/spawn_loose_bomb
+execute if score #snd_spawn_atk {ns}.data matches 1 at @e[tag={ns}.spawn_red,limit=1] run function {ns}:v{version}/multiplayer/gamemodes/snd/spawn_loose_bomb
+execute if score #snd_spawn_atk {ns}.data matches 2 at @e[tag={ns}.spawn_blue,limit=1] run function {ns}:v{version}/multiplayer/gamemodes/snd/spawn_loose_bomb
 
 # A map with only general spawns would otherwise start the round with no bomb.
 execute unless entity @e[tag={ns}.snd_loose_at] at @e[tag={ns}.spawn_point,limit=1] run function {ns}:v{version}/multiplayer/gamemodes/snd/spawn_loose_bomb

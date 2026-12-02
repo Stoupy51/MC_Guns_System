@@ -35,5 +35,8 @@ execute if data storage mgs:temp _snd_iter[0] run function mgs:v5.4.4/multiplaye
 # Sides depend on the map geometry; multiplayer/start summons the spawns before this setup.
 function mgs:v5.4.4/multiplayer/gamemodes/snd/pick_sides
 
+# The colour whose spawns are the attack base; the sides swap at halftime, the bases do not.
+scoreboard players operation #snd_spawn_atk mgs.data = #snd_attackers mgs.data
+
 function mgs:v5.4.4/multiplayer/gamemodes/snd/start_round
 

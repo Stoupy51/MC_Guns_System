@@ -54,6 +54,9 @@ scoreboard players set #mp_mode_owns_timer {ns}.data 1
 # Sides depend on the map geometry; multiplayer/start summons the spawns before this setup.
 function {ns}:v{version}/multiplayer/gamemodes/snd/pick_sides
 
+# The colour whose spawns are the attack base; the sides swap at halftime, the bases do not.
+scoreboard players operation #snd_spawn_atk {ns}.data = #snd_attackers {ns}.data
+
 function {ns}:v{version}/multiplayer/gamemodes/snd/start_round
 """)
 
@@ -142,9 +145,10 @@ scoreboard players add @s {ns}.mp.kills 1
 # First, while the carrier tag and its label still exist.
 execute if entity @s[tag={ns}.snd_carrier] run function {ns}:v{version}/multiplayer/gamemodes/snd/drop_bomb
 
-# No respawn in S&D.
+# No respawn in S&D: a timer the match cannot run down keeps the respawn countdown from matching this spectator; start_round resets it.
 tag @s remove {ns}.snd_alive
 gamemode spectator @s
+scoreboard players set @s {ns}.mp.spectate_timer 1000000
 """)
 
 		## Runs before the multiplayer_entity sweep of multiplayer/stop: the world is restored from the marker positions, so the markers must still exist.
