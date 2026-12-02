@@ -64,6 +64,7 @@ scoreboard players set @s {ns}.mi.in_game 1
 scoreboard players set @s {ns}.mp.team 1
 team join {ns}.missions @s
 scoreboard players set @s {ns}.mi.kills 0
+scoreboard players operation @s {ns}.mi.kill_base = @s {ns}.mi.kill_total
 scoreboard players set @s {ns}.mi.deaths 0
 scoreboard players set @s {ns}.mp.death_count 0
 scoreboard players set @s {ns}.mp.spectate_timer 0

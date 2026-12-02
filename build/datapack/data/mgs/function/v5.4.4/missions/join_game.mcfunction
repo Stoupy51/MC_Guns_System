@@ -22,6 +22,7 @@ scoreboard players set @s mgs.mi.in_game 1
 scoreboard players set @s mgs.mp.team 1
 team join mgs.missions @s
 scoreboard players set @s mgs.mi.kills 0
+scoreboard players operation @s mgs.mi.kill_base = @s mgs.mi.kill_total
 scoreboard players set @s mgs.mi.deaths 0
 scoreboard players set @s mgs.mp.death_count 0
 scoreboard players set @s mgs.mp.spectate_timer 0
