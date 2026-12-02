@@ -208,8 +208,21 @@ execute if entity @a[tag={ns}.temp_killer] run function {ns}:v{version}/multipla
 execute unless entity @a[tag={ns}.temp_killer] run function {ns}:v{version}/multiplayer/random_death_message
 tag @s remove {ns}.temp_victim
 
+# Vanilla moved the player to their respawn point, the lobby: they spectate from where they died, as after a simulated death.
+function {ns}:v{version}/multiplayer/return_to_death_spot
+
 function {ns}:v{version}/multiplayer/enter_death_spectate
 """)
+
+	write_versioned_function("multiplayer/return_to_death_spot", f"""
+data modify storage {ns}:temp _death set value {{}}
+data modify storage {ns}:temp _death.dimension set from entity @s LastDeathLocation.dimension
+execute store result storage {ns}:temp _death.x int 1 run data get entity @s LastDeathLocation.pos[0]
+execute store result storage {ns}:temp _death.y int 1 run data get entity @s LastDeathLocation.pos[1]
+execute store result storage {ns}:temp _death.z int 1 run data get entity @s LastDeathLocation.pos[2]
+execute if data storage {ns}:temp _death.dimension run function {ns}:v{version}/multiplayer/tp_to_death_spot with storage {ns}:temp _death
+""")
+	write_versioned_function("multiplayer/tp_to_death_spot", "$execute in $(dimension) run tp @s $(x) $(y) $(z)")
 
 	## Run as the victim, with {ns}.temp_killer on the attacker. Same credit as simulate_death_fire_kill: the gamemode's on_kill and the on-kill perks.
 	write_versioned_function("multiplayer/vanilla_kill_credit", f"""

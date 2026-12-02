@@ -31,5 +31,8 @@ execute if entity @a[tag=mgs.temp_killer] run function mgs:v5.4.4/multiplayer/va
 execute unless entity @a[tag=mgs.temp_killer] run function mgs:v5.4.4/multiplayer/random_death_message
 tag @s remove mgs.temp_victim
 
+# Vanilla moved the player to their respawn point, the lobby: they spectate from where they died, as after a simulated death.
+function mgs:v5.4.4/multiplayer/return_to_death_spot
+
 function mgs:v5.4.4/multiplayer/enter_death_spectate
 
