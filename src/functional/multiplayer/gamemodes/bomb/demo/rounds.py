@@ -62,8 +62,12 @@ execute if score #demo_attackers {ns}.data matches 2 run tag @a[scores={{{ns}.mp
 execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=spectator] run spectate @s
 execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=spectator] run gamemode adventure @s
 scoreboard players set @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}}] {ns}.mp.spectate_timer 0
-execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"red"}}
-execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"blue"}}
+# Spawns follow the role: once the sides are swapped each team starts at the other colour's spawns.
+execute store success score #demo_home {ns}.data if score #demo_attackers {ns}.data = #demo_spawn_atk {ns}.data
+execute if score #demo_home {ns}.data matches 1 as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"red"}}
+execute if score #demo_home {ns}.data matches 1 as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"blue"}}
+execute if score #demo_home {ns}.data matches 0 as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"blue"}}
+execute if score #demo_home {ns}.data matches 0 as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}] at @s run function {ns}:v{version}/multiplayer/pick_spawn {{type:"red"}}
 tag @e[tag={ns}.spawn_used] remove {ns}.spawn_used
 execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}}] at @s run function {ns}:v{version}/multiplayer/apply_class
 

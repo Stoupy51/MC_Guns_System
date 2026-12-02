@@ -43,8 +43,12 @@ execute if score #demo_attackers mgs.data matches 2 run tag @a[scores={mgs.mp.in
 execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2},gamemode=spectator] run spectate @s
 execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2},gamemode=spectator] run gamemode adventure @s
 scoreboard players set @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2}] mgs.mp.spectate_timer 0
-execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"red"}
-execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=2}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"blue"}
+# Spawns follow the role: once the sides are swapped each team starts at the other colour's spawns.
+execute store success score #demo_home mgs.data if score #demo_attackers mgs.data = #demo_spawn_atk mgs.data
+execute if score #demo_home mgs.data matches 1 as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"red"}
+execute if score #demo_home mgs.data matches 1 as @a[scores={mgs.mp.in_game=1,mgs.mp.team=2}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"blue"}
+execute if score #demo_home mgs.data matches 0 as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"blue"}
+execute if score #demo_home mgs.data matches 0 as @a[scores={mgs.mp.in_game=1,mgs.mp.team=2}] at @s run function mgs:v5.4.4/multiplayer/pick_spawn {type:"red"}
 tag @e[tag=mgs.spawn_used] remove mgs.spawn_used
 execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2}] at @s run function mgs:v5.4.4/multiplayer/apply_class
 

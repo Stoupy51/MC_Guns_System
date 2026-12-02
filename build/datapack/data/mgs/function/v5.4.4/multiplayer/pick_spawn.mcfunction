@@ -3,8 +3,8 @@
 #
 # @within	mgs:v5.4.4/dialog/close_then
 #			mgs:v5.4.4/multiplayer/respawn_tp {type:"general"}
-#			mgs:v5.4.4/multiplayer/respawn_tp {type:"red"}
 #			mgs:v5.4.4/multiplayer/respawn_tp {type:"blue"}
+#			mgs:v5.4.4/multiplayer/respawn_tp {type:"red"}
 #			mgs:v5.4.4/multiplayer/gamemodes/demo/start_round {type:"red"} [ at @s ]
 #			mgs:v5.4.4/multiplayer/gamemodes/demo/start_round {type:"blue"} [ at @s ]
 #			mgs:v5.4.4/multiplayer/gamemodes/snd/start_round {type:"red"} [ at @s ]

@@ -51,6 +51,9 @@ scoreboard players set #mp_mode_owns_timer {ns}.data 1
 # Sides depend on the map geometry; multiplayer/start summons the spawns before this setup.
 function {ns}:v{version}/multiplayer/gamemodes/demo/pick_sides
 
+# The colour whose spawns are the attack base; the sides swap, the bases do not.
+scoreboard players operation #demo_spawn_atk {ns}.data = #demo_attackers {ns}.data
+
 function {ns}:v{version}/multiplayer/gamemodes/demo/start_round
 """)
 
