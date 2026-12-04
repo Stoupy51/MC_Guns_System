@@ -192,7 +192,10 @@ function {ns}:v{version}/ammo/compute_reserve
 	}), max_level=-1)
 	write_versioned_function("multiplayer/note_killer", f"""
 advancement revoke @s only {ns}:v{version}/multiplayer/killed_by_entity
-execute if score @s {ns}.mp.in_game matches 1 store result score @s {ns}.mp.killed_by on attacker run scoreboard players get @s bs.id
+execute unless score @s {ns}.mp.in_game matches 1 unless score @s {ns}.mi.in_game matches 1 run return 0
+# A mission enemy has no bs.id until it kills someone.
+execute on attacker unless score @s bs.id matches 0.. run function #bs.id:give_suid
+execute store result score @s {ns}.mp.killed_by on attacker run scoreboard players get @s bs.id
 """)
 
 	Mem.ctx.data[ns].predicates[f"v{version}/multiplayer/is_noted_killer"] = set_json_encoder(Predicate({

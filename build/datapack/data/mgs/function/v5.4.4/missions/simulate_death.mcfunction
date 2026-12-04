@@ -15,8 +15,15 @@ effect give @s instant_health 1 100 true
 scoreboard players add @s mgs.mi.deaths 1
 scoreboard players add @s mgs.st.mi.deaths 1
 
+# `mgs:input with` is shared scratch that the damage signal reuses.
+data modify storage mgs:temp _mi_death set from storage mgs:input with
+scoreboard players set #mp_kill_headshot mgs.data 0
+execute store result score #mp_kill_headshot mgs.data run data get storage mgs:temp _mi_death.headshot
+
 # Hit effects, hitmarker and DPS, for hits.
-execute if data storage mgs:input with.amount run function #mgs:signals/damage with storage mgs:input with
+execute if data storage mgs:temp _mi_death.amount run function #mgs:signals/damage with storage mgs:temp _mi_death
+
+execute if data storage mgs:temp _mi_death.attacker run function mgs:v5.4.4/missions/tag_attacker with storage mgs:temp _mi_death
 
 # No vanilla death: the body is still where it fell, so the camera stays there instead of snapping to a teammate.
 scoreboard players set @s mgs.mi.died_here 1

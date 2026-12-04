@@ -405,7 +405,6 @@
 	"mgs.destroyed_2": "Destroyed",
 	"mgs.destroyed_both_sites": "destroyed both sites!",
 	"mgs.didnt_throw_the_grenade_far_enough": "didn't throw the grenade far enough",
-	"mgs.died": "died.",
 	"mgs.dimension_any_id_like": "Dimension: any id, like",
 	"mgs.dimension_minecraft_overworld_mgs_zombies_or_any_other_also_chan": "dimension: minecraft:overworld, mgs:zombies or any other, also changed later from Settings in the map list.",
 	"mgs.disable_global_damage_debug": "Disable global damage debug",

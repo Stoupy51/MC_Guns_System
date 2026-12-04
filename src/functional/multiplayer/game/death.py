@@ -3,6 +3,7 @@
 from stewbeet import Mem, write_versioned_function
 
 from ....config.stats.keys import REMAINING_BULLETS
+from ...core.death_messages import KillCopy, write_death_messages
 from ...helpers.probes import Probe
 from ...helpers.text import Text
 from ...helpers.titles import TitleTimes
@@ -129,62 +130,13 @@ scoreboard players operation #drop_ammo {ns}.data = @s {ns}.{REMAINING_BULLETS}
 function {ns}:v{version}/shared/drops/drop
 """)
 
-	## Self-deaths (OOB, environment).
-	write_versioned_function("multiplayer/random_death_message", f"""
-execute store result score #random_message {ns}.data run random value 1..5
-execute if score #random_message {ns}.data matches 1 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{Text.player(ns, "@s")}," ",{{"text":"made a terrible mistake","color":"gray"}}]
-execute if score #random_message {ns}.data matches 2 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{Text.player(ns, "@s")}," ",{{"text":"forgot how gravity works","color":"gray"}}]
-execute if score #random_message {ns}.data matches 3 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{Text.player(ns, "@s")}," ",{{"text":"played themselves","color":"gray"}}]
-execute if score #random_message {ns}.data matches 4 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{Text.player(ns, "@s")}," ",{{"text":"left the battlefield","color":"gray"}}]
-execute if score #random_message {ns}.data matches 5 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{Text.player(ns, "@s")}," ",{{"text":"embraced the void","color":"gray"}}]
-""")
-
-	## Own grenade, RPG or explosion.
-	write_versioned_function("multiplayer/random_self_kill_message", f"""
-execute store result score #random_message {ns}.data run random value 1..5
-execute if score #random_message {ns}.data matches 1 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{Text.player(ns, "@s")}," ",{{"text":"blew themselves up","color":"gray"}}]
-execute if score #random_message {ns}.data matches 2 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{Text.player(ns, "@s")}," ",{{"text":"got a taste of their own medicine","color":"gray"}}]
-execute if score #random_message {ns}.data matches 3 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{Text.player(ns, "@s")}," ",{{"text":"found out the blast radius the hard way","color":"gray"}}]
-execute if score #random_message {ns}.data matches 4 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{Text.player(ns, "@s")}," ",{{"text":"didn't throw the grenade far enough","color":"gray"}}]
-execute if score #random_message {ns}.data matches 5 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{Text.player(ns, "@s")}," ",{{"text":"is their own worst enemy","color":"gray"}}]
-""")
-
-	## Kill messages, shared by simulate_death and on_respawn. Each verb exists with and without the headshot marker
-	## (chosen on #mp_kill_headshot), since a tellraw cannot be appended to after it is sent.
-	kill_verbs: list[tuple[str, str]] = [
-		("eliminated",  ""),
-		("took down",   ""),
-		("dispatched",  ""),
-		("sent",        "to the shadow realm"),
-		("wiped",       "off the map"),
-	]
-	## Each line is sent twice: to the killer with the XP the kill was worth, and to everyone else without it.
-	## Both copies share the #random_message guard, so the verb matches.
-	kill_lines: list[str] = []
-	for idx, (verb, tail) in enumerate(kill_verbs, start=1):
-		body: str = (
-			f'["",{Text.player(ns, f"@a[tag={ns}.temp_killer]")}," ",{{"text":"{verb}","color":"gray"}}'
-			f',[" ",{Text.player(ns, f"@a[tag={ns}.temp_victim]")}]'
-		)
-		body += f',[" ",{{"text":"{tail}","color":"gray"}}]' if tail else ""
-		for hs, hs_check in ((True, "matches 1"), (False, "matches 0")):
-			marker: str = ',[" ",{"text":"💀 ","color":"white"},{"text":"HEADSHOT","color":"red","bold":true}]' if hs else ""
-			# Kill plus headshot, and the killer's line says so.
-			earned: int = MP_AWARDS["kill"].amount + (MP_AWARDS["headshot"].amount if hs else 0)
-			for who, xp in (
-				(f"@a[scores={{{ns}.mp.in_game=1..}},tag=!{ns}.temp_killer]", ""),
-				(f"@a[tag={ns}.temp_killer]", f',[" ",{{"text":"+{earned} XP","color":"gold"}}]'),
-			):
-				kill_lines.append(
-					f"execute if score #random_message {ns}.data matches {idx}"
-					f" if score #mp_kill_headshot {ns}.data {hs_check}"
-					f" run tellraw {who} {body}{marker}{xp}]"
-				)
-	newline: str = "\n"
-	write_versioned_function("multiplayer/random_kill_message", f"""
-execute store result score #random_message {ns}.data run random value 1..{len(kill_verbs)}
-{newline.join(kill_lines)}
-""")
+	others: str = f"@a[scores={{{ns}.mp.in_game=1..}},tag=!{ns}.temp_killer]"
+	killer: str = Text.player(ns, f"@a[tag={ns}.temp_killer]")
+	write_death_messages("multiplayer", f"@a[scores={{{ns}.mp.in_game=1..}}]", [
+		KillCopy(audience=others, killer=killer),
+		# The killer's own line says what the kill was worth.
+		KillCopy(audience=f"@a[tag={ns}.temp_killer]", killer=killer, kill_xp=MP_AWARDS["kill"].amount, headshot_xp=MP_AWARDS["headshot"].amount),
+	])
 
 	## Dispatched to the gamemode.
 	write_versioned_function("multiplayer/on_kill_signal", f"""

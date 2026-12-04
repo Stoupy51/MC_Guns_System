@@ -6,7 +6,12 @@
 #			mgs:v5.4.4/missions/on_respawn
 #
 
-tellraw @a[scores={mgs.mi.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],["",{"text":"[","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.mp.xp_level"},"color":"gold"},{"text":"] ","color":"dark_gray"},{"selector":"@s","color":"red"}],[{"text":" ","color":"gray"}, {"translate":"mgs.died","fallback":"died."}]]
+tag @s add mgs.temp_victim
+execute if entity @s[tag=mgs.temp_killer] run function mgs:v5.4.4/missions/random_self_kill_message
+execute unless entity @s[tag=mgs.temp_killer] if entity @e[tag=mgs.temp_killer] run function mgs:v5.4.4/missions/random_kill_message
+execute unless entity @e[tag=mgs.temp_killer] run function mgs:v5.4.4/missions/random_death_message
+tag @e[tag=mgs.temp_killer] remove mgs.temp_killer
+tag @s remove mgs.temp_victim
 
 # A stuck grenade stays where the player died instead of following them to their respawn.
 scoreboard players reset @s mgs.stuck_id

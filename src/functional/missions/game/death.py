@@ -2,7 +2,7 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
-from ...helpers import MGS_TAG
+from ...core.death_messages import KillCopy, write_death_messages
 from ...helpers.text import Text
 from ...helpers.titles import TitleTimes
 
@@ -24,8 +24,15 @@ effect give @s instant_health 1 100 true
 scoreboard players add @s {ns}.mi.deaths 1
 scoreboard players add @s {ns}.st.mi.deaths 1
 
+# `{ns}:input with` is shared scratch that the damage signal reuses.
+data modify storage {ns}:temp _mi_death set from storage {ns}:input with
+scoreboard players set #mp_kill_headshot {ns}.data 0
+execute store result score #mp_kill_headshot {ns}.data run data get storage {ns}:temp _mi_death.headshot
+
 # Hit effects, hitmarker and DPS, for hits.
-execute if data storage {ns}:input with.amount run function #{ns}:signals/damage with storage {ns}:input with
+execute if data storage {ns}:temp _mi_death.amount run function #{ns}:signals/damage with storage {ns}:temp _mi_death
+
+execute if data storage {ns}:temp _mi_death.attacker run function {ns}:v{version}/missions/tag_attacker with storage {ns}:temp _mi_death
 
 # No vanilla death: the body is still where it fell, so the camera stays there instead of snapping to a teammate.
 scoreboard players set @s {ns}.mi.died_here 1
@@ -39,8 +46,14 @@ function {ns}:v{version}/missions/enter_death_spectate
 scoreboard players set @s {ns}.mp.death_count 0
 
 # Already handled as a simulated death in the same tick.
-execute if score @s {ns}.mp.spectate_timer matches 1.. run return 0
-execute if entity @s[gamemode=spectator] run return 0
+execute if score @s {ns}.mp.spectate_timer matches 1.. run return run scoreboard players reset @s {ns}.mp.killed_by
+execute if entity @s[gamemode=spectator] run return run scoreboard players reset @s {ns}.mp.killed_by
+
+# An enemy's melee is a vanilla death, credited from multiplayer/note_killer.
+scoreboard players operation #temp {ns}.mp.killed_by = @s {ns}.mp.killed_by
+tag @e[predicate={ns}:v{version}/multiplayer/is_noted_killer] add {ns}.temp_killer
+scoreboard players reset @s {ns}.mp.killed_by
+scoreboard players set #mp_kill_headshot {ns}.data 0
 
 scoreboard players add @s {ns}.mi.deaths 1
 scoreboard players add @s {ns}.st.mi.deaths 1
@@ -49,9 +62,24 @@ scoreboard players set @s {ns}.mi.died_here 0
 function {ns}:v{version}/missions/enter_death_spectate
 """)
 
-	## Run as the dying player, for both paths above.
+	## Run as the victim; $(attacker) is the attacker selector.
+	write_versioned_function("missions/tag_attacker", f"$tag $(attacker) add {ns}.temp_killer")
+
+	## The killer is an enemy, or a teammate whose lethal shot skipped friendly fire.
+	players: str = f"@a[scores={{{ns}.mi.in_game=1}}]"
+	write_death_messages("missions", players, [
+		KillCopy(audience=players, killer=Text.player(ns, f"@a[tag={ns}.temp_killer]"), condition=f" if entity @a[tag={ns}.temp_killer]"),
+		KillCopy(audience=players, killer=f'{{"selector":"@e[tag={ns}.temp_killer,limit=1]"}}', condition=f" unless entity @a[tag={ns}.temp_killer]"),
+	])
+
+	## Run as the dying player, for both paths above, with {ns}.temp_killer on whoever killed them.
 	write_versioned_function("missions/enter_death_spectate", f"""
-tellraw @a[scores={{{ns}.mi.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", color="red")},{{"text":" died.","color":"gray"}}]
+tag @s add {ns}.temp_victim
+execute if entity @s[tag={ns}.temp_killer] run function {ns}:v{version}/missions/random_self_kill_message
+execute unless entity @s[tag={ns}.temp_killer] if entity @e[tag={ns}.temp_killer] run function {ns}:v{version}/missions/random_kill_message
+execute unless entity @e[tag={ns}.temp_killer] run function {ns}:v{version}/missions/random_death_message
+tag @e[tag={ns}.temp_killer] remove {ns}.temp_killer
+tag @s remove {ns}.temp_victim
 
 # A stuck grenade stays where the player died instead of following them to their respawn.
 scoreboard players reset @s {ns}.stuck_id

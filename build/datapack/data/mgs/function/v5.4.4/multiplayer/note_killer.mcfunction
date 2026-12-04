@@ -8,5 +8,8 @@
 #
 
 advancement revoke @s only mgs:v5.4.4/multiplayer/killed_by_entity
-execute if score @s mgs.mp.in_game matches 1 store result score @s mgs.mp.killed_by on attacker run scoreboard players get @s bs.id
+execute unless score @s mgs.mp.in_game matches 1 unless score @s mgs.mi.in_game matches 1 run return 0
+# A mission enemy has no bs.id until it kills someone.
+execute on attacker unless score @s bs.id matches 0.. run function #bs.id:give_suid
+execute store result score @s mgs.mp.killed_by on attacker run scoreboard players get @s bs.id
 
