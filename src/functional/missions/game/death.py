@@ -2,6 +2,8 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+from ...helpers import MGS_TAG
+from ...helpers.text import Text
 from ...helpers.titles import TitleTimes
 
 
@@ -49,6 +51,8 @@ function {ns}:v{version}/missions/enter_death_spectate
 
 	## Run as the dying player, for both paths above.
 	write_versioned_function("missions/enter_death_spectate", f"""
+tellraw @a[scores={{{ns}.mi.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", color="red")},{{"text":" died.","color":"gray"}}]
+
 # A stuck grenade stays where the player died instead of following them to their respawn.
 scoreboard players reset @s {ns}.stuck_id
 
