@@ -204,40 +204,47 @@ team add mgs.red
 team modify mgs.red color red
 team modify mgs.red friendlyFire false
 team modify mgs.red nametagVisibility hideForOtherTeams
+team modify mgs.red deathMessageVisibility never
 team modify mgs.red prefix {"text":"[MP] ","color":"gray"}
 
 team add mgs.blue
 team modify mgs.blue color blue
 team modify mgs.blue friendlyFire false
 team modify mgs.blue nametagVisibility hideForOtherTeams
+team modify mgs.blue deathMessageVisibility never
 team modify mgs.blue prefix {"text":"[MP] ","color":"gray"}
 
 team add mgs.ffa
 team modify mgs.ffa color gold
 team modify mgs.ffa friendlyFire true
 team modify mgs.ffa nametagVisibility never
+team modify mgs.ffa deathMessageVisibility never
 team modify mgs.ffa prefix {"text":"[MP] ","color":"gray"}
 
 team add mgs.zombies
 team modify mgs.zombies color yellow
 team modify mgs.zombies friendlyFire false
 team modify mgs.zombies nametagVisibility hideForOtherTeams
+team modify mgs.zombies deathMessageVisibility never
 
 team add mgs.missions
 team modify mgs.missions color aqua
 team modify mgs.missions friendlyFire false
 team modify mgs.missions nametagVisibility hideForOtherTeams
+team modify mgs.missions deathMessageVisibility never
 team modify mgs.missions prefix {"translate":"mgs.mission","fallback":"[Mission] ","color":"gray"}
 
 team add mgs.mi_mobs
 team modify mgs.mi_mobs color dark_red
 team modify mgs.mi_mobs friendlyFire true
 team modify mgs.mi_mobs nametagVisibility always
+team modify mgs.mi_mobs deathMessageVisibility never
 
 team add mgs.downed
 team modify mgs.downed color gold
 team modify mgs.downed friendlyFire false
 team modify mgs.downed nametagVisibility never
+team modify mgs.downed deathMessageVisibility never
 
 # Ticks before a dropped gun despawns.
 scoreboard objectives add mgs.drop_timer dummy
@@ -620,7 +627,8 @@ data modify storage mgs:multiplayer classes_list set value [{id:"assault",name:"
 scoreboard objectives add mgs.mp.class dummy
 
 scoreboard objectives add mgs.mp.death_count deathCount
-scoreboard objectives add mgs.mp.player_kills playerKillCount
+# bs.id of whoever killed the player, from multiplayer/note_killer.
+scoreboard objectives add mgs.mp.killed_by dummy
 
 scoreboard objectives add mgs.class_menu minecraft.used:minecraft.warped_fungus_on_a_stick
 

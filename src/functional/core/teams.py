@@ -48,6 +48,7 @@ team add {ns}.{team.suffix}
 team modify {ns}.{team.suffix} color {team.color}
 team modify {ns}.{team.suffix} friendlyFire {str(team.friendly_fire).lower()}
 team modify {ns}.{team.suffix} nametagVisibility {team.nametag_visibility}
+team modify {ns}.{team.suffix} deathMessageVisibility never
 """
 		if team.prefix:
 			shared_teams += f"team modify {ns}.{team.suffix} prefix {team.prefix}\n"

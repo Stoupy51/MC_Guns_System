@@ -4,9 +4,11 @@
 import json
 
 from stewbeet import (
+	Advancement,
 	Dialog,
 	DialogTag,
 	Mem,
+	Predicate,
 	set_json_encoder,
 	write_load_file,
 	write_versioned_function,
@@ -29,7 +31,8 @@ def generate_class_selection() -> None:
 scoreboard objectives add {ns}.mp.class dummy
 
 scoreboard objectives add {ns}.mp.death_count deathCount
-scoreboard objectives add {ns}.mp.player_kills playerKillCount
+# bs.id of whoever killed the player, from multiplayer/note_killer.
+scoreboard objectives add {ns}.mp.killed_by dummy
 
 scoreboard objectives add {ns}.class_menu minecraft.used:minecraft.warped_fungus_on_a_stick
 """)
@@ -182,24 +185,39 @@ execute if score @s {ns}.special.quick_fix matches 1 run effect give @s minecraf
 function {ns}:v{version}/ammo/compute_reserve
 """)
 
+	## Granted to the victim inside the death itself: by the next tick vanilla may have respawned them as a new entity with no attacker.
+	Mem.ctx.data[ns].advancements[f"v{version}/multiplayer/killed_by_entity"] = set_json_encoder(Advancement({
+		"criteria": {"requirement": {"trigger": "minecraft:entity_killed_player"}},
+		"rewards": {"function": f"{ns}:v{version}/multiplayer/note_killer"},
+	}), max_level=-1)
+	write_versioned_function("multiplayer/note_killer", f"""
+advancement revoke @s only {ns}:v{version}/multiplayer/killed_by_entity
+execute if score @s {ns}.mp.in_game matches 1 store result score @s {ns}.mp.killed_by on attacker run scoreboard players get @s bs.id
+""")
+
+	Mem.ctx.data[ns].predicates[f"v{version}/multiplayer/is_noted_killer"] = set_json_encoder(Predicate({
+		"type": "minecraft:entity_scores",
+		"entity": "this",
+		"scores": {"bs.id": {"type": "minecraft:score", "target": {"type": "minecraft:fixed", "name": "#temp"}, "score": f"{ns}.mp.killed_by"}},
+	}), max_level=-1)
+
 	## Run from player tick on a real vanilla death (environmental only).
 	write_versioned_function("multiplayer/on_respawn", f"""
 scoreboard players set @s {ns}.mp.death_count 0
 
 # Already spectating: this vanilla death was handled as a simulated death in the same tick.
-execute if score @s {ns}.mp.spectate_timer matches 1.. run return 0
-execute if entity @s[gamemode=spectator] run return 0
+execute if score @s {ns}.mp.spectate_timer matches 1.. run return run scoreboard players reset @s {ns}.mp.killed_by
+execute if entity @s[gamemode=spectator] run return run scoreboard players reset @s {ns}.mp.killed_by
 
 scoreboard players add @s {ns}.mp.deaths 1
 scoreboard players add @s {ns}.st.mp.deaths 1
 
 # Vanilla damage kills land here, melee included (knives are an attack_damage attribute, not a raycast),
 # so the kill is credited through signals/on_kill like a bullet kill.
-# The respawned player has no attacker any more, so the killer is whoever's player kill count just rose.
 tag @s add {ns}.temp_victim
-execute on attacker run tag @s add {ns}.temp_killer
-execute unless entity @a[tag={ns}.temp_killer] run tag @a[scores={{{ns}.mp.player_kills=1..}},limit=1,sort=random] add {ns}.temp_killer
-scoreboard players set @a {ns}.mp.player_kills 0
+scoreboard players operation #temp {ns}.mp.killed_by = @s {ns}.mp.killed_by
+tag @a[predicate={ns}:v{version}/multiplayer/is_noted_killer] add {ns}.temp_killer
+scoreboard players reset @s {ns}.mp.killed_by
 
 # Self-damage: no kill credit, and the fall-through prints a self-death message.
 execute if entity @s[tag={ns}.temp_killer] run tag @s remove {ns}.temp_killer

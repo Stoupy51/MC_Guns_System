@@ -28,7 +28,7 @@ scoreboard players set #mp_has_boundary {ns}.data 0
 scoreboard players set @a {ns}.mp.kills 0
 scoreboard players set @a {ns}.mp.deaths 0
 scoreboard players set @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.death_count 0
-scoreboard players set @a {ns}.mp.player_kills 0
+scoreboard players reset @a {ns}.mp.killed_by
 
 # Per-match XP for the after-action line; lifetime totals stay.
 scoreboard players set @a {ns}.mp.xp_session 0
