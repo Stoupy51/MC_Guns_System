@@ -65,6 +65,10 @@ execute if entity @s[type=player,scores={mgs.mp.in_game=1,mgs.special.flak_jacke
 # PhD Flopper (zombies): no explosive damage.
 execute if entity @s[type=player,scores={mgs.special.phd_flopper=1}] run scoreboard players set #expl_dmg mgs.data 0
 
+# A blast on its own shooter is plain explosion damage, which Easy cuts to min(d / 2 + 1, d): applied here so Normal deals what Easy did.
+execute if data storage mgs:zombies game{state:"active"} if entity @s[type=player,tag=mgs.temp_shooter] if score #expl_dmg mgs.data matches 21.. run scoreboard players add #expl_dmg mgs.data 20
+execute if data storage mgs:zombies game{state:"active"} if entity @s[type=player,tag=mgs.temp_shooter] if score #expl_dmg mgs.data matches 41.. run scoreboard players operation #expl_dmg mgs.data /= #2 mgs.data
+
 # Below 0.1 damage.
 execute if score #expl_dmg mgs.data matches ..0 run return fail
 

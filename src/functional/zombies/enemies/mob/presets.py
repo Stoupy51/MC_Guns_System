@@ -15,7 +15,9 @@ class RoundSpeed:
 
 @dataclass(frozen=True)
 class EnemyPreset:
-	""" Looks and stats a mob of this entity type gets before the map's nbt, which may override any of them. """
+	""" Looks and stats a mob of this entity type gets before the map's nbt, which may override any of them.
+	attack_damage is what a hit does on Normal. Easy deals min(d / 2 + 1, d) and Hard 1.5 d, so 8.5 gives 5.25 on Easy and 12.75 on Hard.
+	"""
 	entity: str
 	nbt: str
 	attack_damage: float
@@ -25,9 +27,9 @@ class EnemyPreset:
 # Constants
 PRESETS: list[EnemyPreset] = [
 	# Silent: the zombie vocals are played for them (see vocals).
-	EnemyPreset(entity="minecraft:zombie", nbt="{Silent:1b}", attack_damage=15.0, scale=1.0),
+	EnemyPreset(entity="minecraft:zombie", nbt="{Silent:1b}", attack_damage=8.5, scale=1.0),
 	# The hound: a black wolf 1.5x the size, biting below a zombie since it reaches you far more often.
-	EnemyPreset(entity="minecraft:wolf", nbt='{variant:"minecraft:black"}', attack_damage=12.0, scale=1.5),
+	EnemyPreset(entity="minecraft:wolf", nbt='{variant:"minecraft:black"}', attack_damage=7.0, scale=1.5),
 ]
 
 HORDE_SPEEDS: list[RoundSpeed] = [

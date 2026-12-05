@@ -69,7 +69,7 @@ Co-op PvE. Every enemy placed on the map spawns at the start, a compass points a
 
 Round-based survival in the style of Black Ops. One map ships with the pack, Kino der Toten.
 
-The server difficulty is never forced and scales zombie damage: a zombie hits for 15, so on Hard (x1.5) it kills a 20 HP player in one hit. Easy is the intended setting.
+The server difficulty is never forced and scales what hits players: a zombie hits for 8.5 on Normal (hounds 7), 5.25 on Easy and 12.75 on Hard, and armed zombies' bullets and a player's own blast follow the same curve. Normal is the intended setting; traps and the turret are not scaled.
 
 - Zombies get faster and tougher by round. Special zombies join at round 5 (fast), 10 (tank), 15 (armed with a gun) and 20 (an aura zombie that shields the horde). Special rounds bring hounds, and every 10th round from round 8 is a chicken jockey round.
 - Points from kills and repairs pay for doors, wallbuys, the power switch, traps and the Mystery Box.

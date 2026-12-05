@@ -214,6 +214,10 @@ execute if score #is_headshot {ns}.data matches 1 run data modify storage {ns}:s
 execute if score #is_headshot {ns}.data matches 1 store result storage {ns}:signals on_headshot.damage float 0.1 run scoreboard players get #damage {ns}.data
 execute if score #is_headshot {ns}.data matches 1 run function #{ns}:signals/on_headshot
 
+# An armed zombie's bullet hits a player as Normal, with Easy's min(d / 2 + 1, d) already applied (see zombies/mob/presets).
+execute if entity @s[type=player] if entity @n[tag={ns}.ticking,tag={ns}.zombie_round] if score #damage {ns}.data matches 21.. run scoreboard players add #damage {ns}.data 20
+execute if entity @s[type=player] if entity @n[tag={ns}.ticking,tag={ns}.zombie_round] if score #damage {ns}.data matches 41.. run scoreboard players operation #damage {ns}.data /= #2 {ns}.data
+
 execute store result storage {ns}:input with.amount float 0.1 run scoreboard players get #damage {ns}.data
 data modify storage {ns}:input with.weapon set from storage {ns}:gun all
 execute store result storage {ns}:input with.headshot int 1 run scoreboard players get #is_headshot {ns}.data

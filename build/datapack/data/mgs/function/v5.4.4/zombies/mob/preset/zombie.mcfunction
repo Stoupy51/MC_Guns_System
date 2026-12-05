@@ -6,6 +6,6 @@
 #
 
 data merge entity @s {Silent:1b}
-attribute @s minecraft:attack_damage base set 15.0
+attribute @s minecraft:attack_damage base set 8.5
 attribute @s minecraft:knockback_resistance base set 1024
 
