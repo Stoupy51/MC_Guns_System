@@ -17,10 +17,10 @@ from beet import FragmentShader, Texture
 from PIL import Image
 from stewbeet import (
 	POST_SHADER_HEADER,
-	SCREENQUAD_VERTEX_SHADER,
 	JsonDict,
 	Mem,
 	post_uniform,
+	screen_vertex_shader,
 	timed_post_effect,
 	write_load_file,
 	write_versioned_function,
@@ -470,13 +470,13 @@ def register_sight(ns: str, sight: Sight, fading_out: bool) -> None:
 		],
 		pre_passes=[
 			{
-				"vertex_shader": SCREENQUAD_VERTEX_SHADER,
+				"vertex_shader": screen_vertex_shader(),
 				"fragment_shader": f"{ns}:post/lens_blocks",
 				"inputs": [{"sampler_name": "In", "target": "minecraft:main"}],
 				"output": "lens_blocks",
 			},
 			{
-				"vertex_shader": SCREENQUAD_VERTEX_SHADER,
+				"vertex_shader": screen_vertex_shader(),
 				"fragment_shader": f"{ns}:post/lens_centre",
 				"inputs": [
 					{"sampler_name": "Blocks", "target": "lens_blocks"},
@@ -486,7 +486,7 @@ def register_sight(ns: str, sight: Sight, fading_out: bool) -> None:
 				"output": "lens_next",
 			},
 			{
-				"vertex_shader": SCREENQUAD_VERTEX_SHADER,
+				"vertex_shader": screen_vertex_shader(),
 				"fragment_shader": f"{ns}:post/copy",
 				"inputs": [{"sampler_name": "In", "target": "lens_next"}],
 				"output": "lens",

@@ -28,7 +28,7 @@
 	},
 	"passes": [
 		{
-			"vertex_shader": "minecraft:core/screenquad",
+			"vertex_shader": "minecraft:core/screentriangle",
 			"fragment_shader": "mgs:post/lens_blocks",
 			"inputs": [
 				{"sampler_name": "In","target": "minecraft:main"}
@@ -36,7 +36,7 @@
 			"output": "lens_blocks"
 		},
 		{
-			"vertex_shader": "minecraft:core/screenquad",
+			"vertex_shader": "minecraft:core/screentriangle",
 			"fragment_shader": "mgs:post/lens_centre",
 			"inputs": [
 				{"sampler_name": "Blocks","target": "lens_blocks"},
@@ -46,7 +46,7 @@
 			"output": "lens_next"
 		},
 		{
-			"vertex_shader": "minecraft:core/screenquad",
+			"vertex_shader": "minecraft:core/screentriangle",
 			"fragment_shader": "mgs:post/copy",
 			"inputs": [
 				{"sampler_name": "In","target": "lens_next"}
@@ -54,7 +54,7 @@
 			"output": "lens"
 		},
 		{
-			"vertex_shader": "minecraft:core/screenquad",
+			"vertex_shader": "minecraft:core/screentriangle",
 			"fragment_shader": "mgs:post/clock",
 			"inputs": [
 				{"sampler_name": "Clock","target": "clock"}
@@ -62,7 +62,7 @@
 			"output": "clock_next"
 		},
 		{
-			"vertex_shader": "minecraft:core/screenquad",
+			"vertex_shader": "minecraft:core/screentriangle",
 			"fragment_shader": "mgs:post/copy",
 			"inputs": [
 				{"sampler_name": "In","target": "clock_next"}
@@ -70,7 +70,7 @@
 			"output": "clock"
 		},
 		{
-			"vertex_shader": "minecraft:core/screenquad",
+			"vertex_shader": "minecraft:core/screentriangle",
 			"fragment_shader": "mgs:post/sight",
 			"inputs": [
 				{"sampler_name": "Clock","target": "clock_next"},
@@ -85,7 +85,7 @@
 			}
 		},
 		{
-			"vertex_shader": "minecraft:core/screenquad",
+			"vertex_shader": "minecraft:core/screentriangle",
 			"fragment_shader": "mgs:post/copy",
 			"inputs": [
 				{"sampler_name": "In","target": "swap"}
