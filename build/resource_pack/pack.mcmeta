@@ -1,13 +1,13 @@
 {
 	"pack": {
-		"pack_format": 97,
-		"description": "MC Guns System [5.4.4] by TheBradqq, Stoupy51",
+		"pack_format": 104,
+		"description": "MC Guns System [5.4.5] by TheBradqq, Stoupy51",
 		"min_format": [
-			97,
-			1
+			104,
+			0
 		],
 		"max_format": [
-			1000,
+			9999,
 			0
 		]
 	},

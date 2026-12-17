@@ -160,7 +160,6 @@ def setup_gun(ns: str, item: str, obj: Item, gun_stats: JsonDict) -> None:
 	obj.components["consumable"] = {
 		"consume_seconds": 1_000_000,  # Very high value to avoid actual consumption
 		"animation": "spear",   # Not "none" because of "use" animation still present, but "spear" has minimal animation
-		"sound": "minecraft:intentionally_empty",
 		"has_consume_particles": False
 	}
 	obj.components["use_effects"] = {

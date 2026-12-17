@@ -26,6 +26,6 @@
 		}
 	},
 	"rewards": {
-		"function": "mgs:v5.4.4/progression/adv/zb/headshots/reward_4"
+		"function": "mgs:v5.4.5/progression/adv/zb/headshots/reward_4"
 	}
 }

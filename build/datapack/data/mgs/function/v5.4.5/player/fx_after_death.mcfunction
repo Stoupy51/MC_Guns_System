@@ -1,0 +1,12 @@
+
+#> mgs:v5.4.5/player/fx_after_death
+#
+# @executed	as @e[type=player,sort=random] & at @s
+#
+# @within	mgs:v5.4.5/player/tick
+#			mgs:v5.4.5/dialog/close_then
+#
+
+function mgs:v5.4.5/player/fx_reset
+scoreboard players set @s mgs.fx_deaths 0
+

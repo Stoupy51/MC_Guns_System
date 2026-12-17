@@ -8,9 +8,9 @@ description: ""
 # Author(s) name(s) displayed in pack.mcmeta, also used to add 'convention.debug' tag to the players of the same name(s) <-- showing additionnal displays like datapack loading
 author: "TheBradqq, Stoupy51"
 # Project version in semantic versioning format: major.minor.patch (e.g., 1.0.0 or 2.84.615).
-version: "5.4.4"
+version: "5.4.5"
 # Minecraft version. Determines what resources beet loads (plugins like `mecha` determine what commands to use). Defaults: Latest
-minecraft: "26.3"
+minecraft: "26.4"
 
 # Defines the directory that beet uses for the base path
 directory: "."
@@ -70,6 +70,8 @@ pipeline:
 
 # Generic dict which holds extra information usable by plugins
 meta:
+    mc_supports: ["26.4", "26.4.1", "infinite"]
+
     # Enable incremental output: only write new/changed files, delete removed ones
     output:
         incremental: true

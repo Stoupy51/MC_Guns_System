@@ -1,6 +1,6 @@
 {
 	"values": [
-		"mgs:v5.4.4/zombies/inventory/on_new_item",
-		"mgs:v5.4.4/zombies/powerups/intercept_item"
+		"mgs:v5.4.5/zombies/inventory/on_new_item",
+		"mgs:v5.4.5/zombies/powerups/intercept_item"
 	]
 }
