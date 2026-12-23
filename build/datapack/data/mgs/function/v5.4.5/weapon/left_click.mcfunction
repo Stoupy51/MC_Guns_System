@@ -5,6 +5,9 @@
 #			enchantment mgs:left_click
 #
 
+execute if score @s mgs.mb.hover >= #total_tick mgs.data if predicate mgs:v5.4.5/is_sneaking at @s at @n[type=interaction,tag=mgs.mystery_box_pos,distance=..7] run function mgs:v5.4.5/zombies/mystery_box/share_at_box
+
+
 # A left click can land on the frame the weapon changes, so the main hand is checked again.
 execute unless items entity @s weapon.mainhand *[custom_data~{mgs:{gun:true}}] run return 0
 

@@ -53,6 +53,9 @@ execute at @n[tag=bs.interaction.target] run function {ns}:v{version}/zombies/my
 
 	## Run as the player, at the box.
 	write_versioned_function("zombies/mystery_box/hover_at_box", f"""
+scoreboard players operation @s {ns}.mb.hover = #total_tick {ns}.data
+scoreboard players add @s {ns}.mb.hover 1
+
 execute if entity @n[tag={ns}.mb_display,distance=..3,scores={{{ns}.mb.anim=1..}}] run return run function {ns}:v{version}/zombies/mystery_box/hud_spinning
 # Ready: name the waiting weapon, else a generic prompt.
 data remove storage {ns}:temp _mb_hover_name

@@ -25,9 +25,10 @@
 									}
 								},
 								"minecraft:rarity": "common",
-								"minecraft:piercing_weapon": {
-									"min_reach": 0.0,
+								"minecraft:piercing_weapon": {},
+								"minecraft:attack_range": {
 									"max_reach": 0.0,
+									"max_creative_reach": 0.0,
 									"hitbox_margin": 0.0
 								},
 								"minecraft:enchantments": {

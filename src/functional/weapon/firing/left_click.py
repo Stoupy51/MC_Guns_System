@@ -1,6 +1,6 @@
 """ Left-click detection.
 
-Minecraft has no "player swung" event, but a zero-reach `piercing_weapon` plus a `post_piercing_attack` enchantment turns any left click (even at air) into a function call.
+Minecraft has no "player swung" event, but a `piercing_weapon` plus a `post_piercing_attack` enchantment turns any left click (even at air) into a function call.
 Left click is the reload key here, or fires the second gun of a dual wield; fire mode is on the drop key (switch).
 The enchantment and its function live here; the item components that arm it are added to every gun in config/stats/items (add_item).
 """

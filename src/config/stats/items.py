@@ -56,10 +56,11 @@ class ItemBuilder:
 			if model:
 				ItemBuilder.mirror_to_left_hand(model)
 
-			# Left-click detection (weapon/left_click): a zero-reach piercing_weapon makes every swing fire the enchantment's post_piercing_attack, even at air,
-			# which reloads. The enchantment is hidden from the tooltip and its glint suppressed.
+			# Left-click detection (weapon/left_click): piercing_weapon makes every swing fire the enchantment's post_piercing_attack, even at air,
+			# which reloads. The zero attack_range keeps that swing from hitting anyone. The enchantment is hidden from the tooltip and its glint suppressed.
 			components |= {
-				"piercing_weapon": {"min_reach": 0.0, "max_reach": 0.0, "hitbox_margin": 0.0},
+				"piercing_weapon": {},
+				"attack_range": {"max_reach": 0.0, "max_creative_reach": 0.0, "hitbox_margin": 0.0},
 				"enchantments": {f"{ns}:left_click": 1},
 				"enchantment_glint_override": False,
 				"tooltip_display": {"hidden_components": ["minecraft:enchantments"]},

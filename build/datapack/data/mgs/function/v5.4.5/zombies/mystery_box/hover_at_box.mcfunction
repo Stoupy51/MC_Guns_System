@@ -5,6 +5,9 @@
 #			mgs:v5.4.5/zombies/mystery_box/on_hover [ at @n[tag=bs.interaction.target] ]
 #
 
+scoreboard players operation @s mgs.mb.hover = #total_tick mgs.data
+scoreboard players add @s mgs.mb.hover 1
+
 execute if entity @n[tag=mgs.mb_display,distance=..3,scores={mgs.mb.anim=1..}] run return run function mgs:v5.4.5/zombies/mystery_box/hud_spinning
 # Ready: name the waiting weapon, else a generic prompt.
 data remove storage mgs:temp _mb_hover_name

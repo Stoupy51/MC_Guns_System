@@ -2,6 +2,7 @@
 #> mgs:v5.4.5/zombies/mystery_box/share_at_box
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/weapon/left_click [ at @s & at @n[type=interaction,tag=mgs.mystery_box_pos,distance=..7] ]
 #			mgs:v5.4.5/zombies/mystery_box/on_left_click [ at @n[tag=bs.interaction.target] ]
 #
 

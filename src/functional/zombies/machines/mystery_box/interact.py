@@ -44,6 +44,11 @@ execute unless data storage {ns}:zombies game{{state:"active"}} run return fail
 execute at @n[tag=bs.interaction.target] run function {ns}:v{version}/zombies/mystery_box/share_at_box
 """)
 
+	## A gun's left click reaches no entity, the box included, so the one looked at comes from the hover.
+	write_versioned_function("weapon/left_click", f"""
+execute if score @s {ns}.mb.hover >= #total_tick {ns}.data if predicate {ns}:v{version}/is_sneaking at @s at @n[type=interaction,tag={ns}.mystery_box_pos,distance=..7] run function {ns}:v{version}/zombies/mystery_box/share_at_box
+""", prepend=True)
+
 	## Run as the player, at the box.
 	write_versioned_function("zombies/mystery_box/share_at_box", f"""
 # A spinning pull has no weapon yet.
