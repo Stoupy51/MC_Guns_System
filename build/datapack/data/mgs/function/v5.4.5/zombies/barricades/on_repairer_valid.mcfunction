@@ -7,6 +7,15 @@
 
 # Run as the repairing player.
 scoreboard players set #barricade_repair_valid mgs.data 1
-data modify storage smithed.actionbar:input message set value {json:[{"text":"🔧 ","color":"white"},{"translate":"mgs.repairing_barricade","fallback":"Repairing barricade... ","color":"aqua"},{"score":{"name":"#barricade_rp_cur","objective":"mgs.data"},"color":"yellow"},{"text":"/30","color":"gray"}],priority:"conditional",freeze:2}
+scoreboard players set #barricade_done mgs.data 30
+scoreboard players operation #barricade_done mgs.data -= #barricade_rp_cur mgs.data
+scoreboard players operation #gauge mgs.data = #barricade_done mgs.data
+scoreboard players operation #gauge mgs.data *= #30 mgs.data
+scoreboard players operation #gauge mgs.data /= #30 mgs.data
+execute unless score #gauge mgs.data matches 0.. run scoreboard players set #gauge mgs.data 0
+execute if score #gauge mgs.data matches 30.. run scoreboard players set #gauge mgs.data 30
+execute store result storage mgs:temp gauge.steps int 1 run scoreboard players get #gauge mgs.data
+function mgs:v5.4.5/shared/set_gauge with storage mgs:temp gauge
+data modify storage smithed.actionbar:input message set value {json:["🔧  ",{"translate":"mgs.repairing","fallback":"Repairing  ","color":"aqua"},{"storage":"mgs:temp","nbt":"gauge.text","interpret":true,"color":"aqua"}],priority:"conditional",freeze:2}
 function #smithed.actionbar:message
 

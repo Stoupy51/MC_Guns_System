@@ -89,7 +89,7 @@ scoreboard players operation {dest} {ns}.data *= #xp_lvl_m1 {ns}.data"""
 			awards: That side's table.
 			extra_lines: Award key -> extra commands that row's function carries.
 		"""
-		# xp_session feeds the end-of-match report, so only multiplayer keeps one.
+		# xp_session feeds the ranking of the matches and the missions, both paid on this side.
 		targets: list[str] = ["xp_total", "xp_prog"] + (["xp_session"] if side == "mp" else [])
 		for key, award in awards.items():
 			# Scaled rows carry their value in a score; flat ones are a literal the codegen already knows.
@@ -131,12 +131,13 @@ function {ns}:v{version}/progression/{side}/settle
 		return f"execute {clauses} run {call}" if clauses else call
 
 	@staticmethod
-	def write(ns: str, version: str, side: str, label: str) -> None:
+	def write(ns: str, version: str, side: str, label: str, modes: tuple[str, ...]) -> None:
 		""" Write every curve function for one side.
 
 		Args:
 			side: `mp` or `zb`, naming both the objectives and the function folder.
 			label: Human name for the level-up message, ex: "Multiplayer".
+			modes: Score prefixes of the modes whose players see this level on their XP bar.
 		"""
 		base: str = f"{ns}:v{version}/progression/{side}"
 
@@ -148,7 +149,6 @@ scoreboard players set @s {ns}.{side}.xp_level 1
 
 # XP with no level: a first run of this system or a retune of awards; the total is the only trustworthy number, so the caches are rebuilt from it.
 execute if score @s {ns}.{side}.xp_total matches 1.. run function {base}/recompute
-function {base}/refresh_bar
 """)
 
 		## After an award moves the scores: once per award, never per level.
@@ -190,8 +190,11 @@ data modify storage {ns}:signals on_level_up set value {{side:"{side}"}}
 function #{ns}:progression/on_level_up
 """)
 
+		## Only for the players of its games: everywhere else the bar holds vanilla XP, which a host datapack may use.
 		## Uninitialised players are skipped: a level of 0 would divide by the cost of a level that does not exist.
+		in_game: str = " ".join(f"unless score @s {ns}.{mode}.in_game matches 1" for mode in modes)
 		write_versioned_function(f"progression/{side}/refresh_bar", f"""
+execute {in_game} run return 0
 execute unless score @s {ns}.{side}.xp_level matches 1.. run return 0
 
 {Curve.xp_required_lines(ns, side)}

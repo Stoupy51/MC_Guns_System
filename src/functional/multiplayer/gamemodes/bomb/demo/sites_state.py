@@ -14,8 +14,11 @@ That makes the channel rate one per site (a single `+=` per marker, whatever the
 """
 # Imports
 from .....helpers import MGS_TAG
+from .....helpers.gauges import Gauge
 from .....progression import EARNER_TAG, Xp
 from ...base import GameModeVariant
+from ...zones import BOMB_DESTROYED, BOMB_SITE, RED, paint_zone
+from ..sites import SITE_RANGE
 from ..visuals import BombVisuals
 
 # Constants
@@ -29,8 +32,6 @@ BOMB_FUSE_TICKS: int = 1200
 """ 60 s from plant to detonation, long enough for the defenders to cross the map and defuse. The round clock stops while a bomb is down.
 Not a sourced value, tune it in game.
 """
-SITE_RANGE: float = 3.0
-""" Blocks from a site marker where it can be planted or defused. """
 BLAST_RANGE: float = 8.0
 """ Blocks from a detonating site that get killed by it. """
 TIME_BONUS: int = 1200
@@ -71,36 +72,40 @@ execute as @e[tag={ns}.demo_obj,scores={{{ns}.demo_state=1}}] at @s run function
 # One NBT write per planted site per second, on whole-second boundaries, with no extra per-entity objective.
 execute store result score #demo_sec_tick {ns}.data run scoreboard players get #total_tick {ns}.data
 scoreboard players operation #demo_sec_tick {ns}.data %= #20 {ns}.data
-execute if score #demo_sec_tick {ns}.data matches 0 as @e[tag={ns}.demo_obj,scores={{{ns}.demo_state=1}}] at @s run function {ns}:v{version}/multiplayer/gamemodes/demo/site_hud
-
-# Ambient marker on the sites still standing.
-execute at @e[tag={ns}.demo_obj,scores={{{ns}.demo_state=0}}] run particle dust{{color:[1.0,0.6,0.0],scale:1.0}} ~ ~1 ~ 1.0 0.5 1.0 0 5"""
+execute if score #demo_sec_tick {ns}.data matches 0 as @e[tag={ns}.demo_obj,scores={{{ns}.demo_state=1}}] at @s run function {ns}:v{version}/multiplayer/gamemodes/demo/site_hud"""
 
 	@staticmethod
 	def write(variant: GameModeVariant) -> None:
 		""" Write every per-site function: restore, channels, fuse, HUD, defuse and destruction. """
 		ns, version = variant.ns, variant.version
+		bomb: str = f"function {ns}:v{version}/multiplayer/gamemodes/bomb"
+		sneaking: str = f"predicate={ns}:v{version}/is_sneaking,gamemode=!spectator,distance=..{SITE_RANGE}"
+		planters: str = f"@a[tag={ns}.demo_atk,{sneaking}]"
 
-		## Run as a site, at it. The floating letter is never touched: it is only known at summon time,
-		## so destruction is shown with added entities.
-		variant.sub("restore_site", """
+		## Run as a site, at it.
+		variant.sub("restore_site", f"""
 setblock ~ ~ ~ chest
 setblock ~ ~1 ~ barrier
+{paint_zone(BOMB_SITE)}
 """)
 
 		## Run as an intact site, at it. Exactly one side is armed each round, so #demo_ch only counts the attackers channeling here.
 		variant.sub("site_plant_tick", f"""
-execute store result score #demo_ch {ns}.data if entity @a[tag={ns}.demo_atk,predicate={ns}:v{version}/is_sneaking,gamemode=!spectator,distance=..{SITE_RANGE}]
+execute store result score #demo_ch {ns}.data if entity {planters}
 
 # The += is here, not per player, so a crowd plants no faster than one attacker.
 execute if score #demo_ch {ns}.data matches 0 run scoreboard players set @s {ns}.demo_prog 0
 execute if score #demo_ch {ns}.data matches 1.. run scoreboard players operation @s {ns}.demo_prog += #tick_delta {ns}.data
 
-# Mirrored into a fake player: a score component naming @s would resolve for the reader, not the site.
 scoreboard players operation #demo_prog_shown {ns}.data = @s {ns}.demo_prog
-execute if score #demo_ch {ns}.data matches 1.. run title @a[tag={ns}.demo_atk,predicate={ns}:v{version}/is_sneaking,gamemode=!spectator,distance=..{SITE_RANGE}] actionbar [{{"text":"Planting... ","color":"gold"}},{{"score":{{"name":"#demo_prog_shown","objective":"{ns}.data"}},"color":"yellow"}},{{"text":"/{PLANT_TICKS}"}}]
+execute if score #demo_ch {ns}.data matches 1.. run function {ns}:v{version}/multiplayer/gamemodes/demo/show_plant
 
 execute if score @s {ns}.demo_prog matches {PLANT_TICKS}.. run function {ns}:v{version}/multiplayer/gamemodes/demo/site_planted
+""")
+
+		variant.sub("show_plant", f"""
+{Gauge.fill("#demo_prog_shown", f"#{PLANT_TICKS}")}
+execute as {planters} run {bomb}/show_plant
 """)
 
 		## Run as the site, at it: the planters are the players channeling in range, tagged before the announce so it pays them.
@@ -111,40 +116,42 @@ scoreboard players set @s {ns}.demo_prog 0
 scoreboard players operation @s {ns}.demo_owner = #demo_attackers {ns}.data
 
 tag @a remove {ns}.{EARNER_TAG}
-tag @a[tag={ns}.demo_atk,predicate={ns}:v{version}/is_sneaking,gamemode=!spectator,distance=..{SITE_RANGE}] add {ns}.{EARNER_TAG}
+tag {planters} add {ns}.{EARNER_TAG}
 {Xp.give("mp", "bomb_plant", f"@a[tag={ns}.{EARNER_TAG}]")}
 
 {BombVisuals.planted_entities(ns, "demo_bomb", "demo_bomb_vis", "demo_bomb_hud", "PLANTED")}
+{paint_zone(RED)}
 
-{BombVisuals.announce_site_lines(variant, "BOMB PLANTED AT {letter}!", xp_key="bomb_plant")}
+{BombVisuals.announce_site(ns, "BOMB PLANTED AT", "!", xp_key="bomb_plant")}
 tag @a remove {ns}.{EARNER_TAG}
 playsound minecraft:block.note_block.pling player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 0.5
 """)
 
 		## Run as a planted site, at it. Keyed on demo_owner, so each site says who may defuse it and the two stay independent.
 		variant.sub("site_defuse_tick", f"""
-scoreboard players set #demo_ch {ns}.data 0
-execute if score @s {ns}.demo_owner matches 1 store result score #demo_ch {ns}.data if entity @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}},predicate={ns}:v{version}/is_sneaking,gamemode=!spectator,distance=..{SITE_RANGE}]
-execute if score @s {ns}.demo_owner matches 2 store result score #demo_ch {ns}.data if entity @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}},predicate={ns}:v{version}/is_sneaking,gamemode=!spectator,distance=..{SITE_RANGE}]
-
+# The defending side alone: an attacker crouched by their own bomb is not defusing it.
+execute if score @s {ns}.demo_owner matches 1 run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}},{sneaking}] add {ns}.demo_defuser
+execute if score @s {ns}.demo_owner matches 2 run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}},{sneaking}] add {ns}.demo_defuser
+execute store result score #demo_ch {ns}.data if entity @a[tag={ns}.demo_defuser]
 # #demo_ch counts defusers and is only tested against zero.
 execute if score #demo_ch {ns}.data matches 0 run scoreboard players set @s {ns}.demo_prog 0
 execute if score #demo_ch {ns}.data matches 1.. run scoreboard players operation @s {ns}.demo_prog += #tick_delta {ns}.data
 
-# Only the defending side sees it, or an attacker crouched by their own bomb would read that they are defusing.
 scoreboard players operation #demo_prog_shown {ns}.data = @s {ns}.demo_prog
-execute if score #demo_ch {ns}.data matches 1.. if score @s {ns}.demo_owner matches 1 run title @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}},predicate={ns}:v{version}/is_sneaking,gamemode=!spectator,distance=..{SITE_RANGE}] actionbar [{{"text":"Defusing... ","color":"aqua"}},{{"score":{{"name":"#demo_prog_shown","objective":"{ns}.data"}},"color":"yellow"}},{{"text":"/{DEFUSE_TICKS}"}}]
-execute if score #demo_ch {ns}.data matches 1.. if score @s {ns}.demo_owner matches 2 run title @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}},predicate={ns}:v{version}/is_sneaking,gamemode=!spectator,distance=..{SITE_RANGE}] actionbar [{{"text":"Defusing... ","color":"aqua"}},{{"score":{{"name":"#demo_prog_shown","objective":"{ns}.data"}},"color":"yellow"}},{{"text":"/{DEFUSE_TICKS}"}}]
+execute if score #demo_ch {ns}.data matches 1.. run function {ns}:v{version}/multiplayer/gamemodes/demo/show_defuse
 
 execute if score @s {ns}.demo_prog matches {DEFUSE_TICKS}.. run function {ns}:v{version}/multiplayer/gamemodes/demo/site_defused
+tag @a remove {ns}.demo_defuser
+""")
+		variant.sub("show_defuse", f"""
+{Gauge.fill("#demo_prog_shown", f"#{DEFUSE_TICKS}")}
+execute as @a[tag={ns}.demo_defuser] run {bomb}/show_defuse
 """)
 
 		## Run as the site, at it. The round goes on: the attackers keep their bombs and may plant again (why Demolition rounds run longer).
-		## demo_owner names the defusers, so it is read before being cleared below.
 		variant.sub("site_defused", f"""
 tag @a remove {ns}.{EARNER_TAG}
-execute if score @s {ns}.demo_owner matches 1 run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}},predicate={ns}:v{version}/is_sneaking,gamemode=!spectator,distance=..{SITE_RANGE}] add {ns}.{EARNER_TAG}
-execute if score @s {ns}.demo_owner matches 2 run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}},predicate={ns}:v{version}/is_sneaking,gamemode=!spectator,distance=..{SITE_RANGE}] add {ns}.{EARNER_TAG}
+tag @a[tag={ns}.demo_defuser] add {ns}.{EARNER_TAG}
 {Xp.give("mp", "bomb_defuse", f"@a[tag={ns}.{EARNER_TAG}]")}
 
 scoreboard players set @s {ns}.demo_state 0
@@ -154,8 +161,9 @@ scoreboard players set @s {ns}.demo_owner 0
 kill @e[tag={ns}.demo_bomb,distance=..2]
 kill @e[tag={ns}.demo_bomb_vis,distance=..2]
 kill @e[tag={ns}.demo_bomb_hud,distance=..2]
+{paint_zone(BOMB_SITE)}
 
-{BombVisuals.announce_site_lines(variant, "BOMB DEFUSED AT {letter}!", color="aqua", xp_key="bomb_defuse")}
+{BombVisuals.announce_site(ns, "BOMB DEFUSED AT", "!", xp_key="bomb_defuse", color="aqua")}
 tag @a remove {ns}.{EARNER_TAG}
 playsound minecraft:block.note_block.bit player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 1.5
 """)
@@ -195,15 +203,16 @@ playsound minecraft:entity.generic.explode player @a[scores={{{ns}.mp.in_game=1}
 execute as @a[distance=..{BLAST_RANGE},gamemode=!creative,gamemode=!spectator,scores={{{ns}.mp.in_game=1..}}] run data modify storage {ns}:input with set value {{}}
 execute as @a[distance=..{BLAST_RANGE},gamemode=!creative,gamemode=!spectator,scores={{{ns}.mp.in_game=1..}}] run function {ns}:v{version}/multiplayer/simulate_death
 
-# No chest to plant on: rubble and a struck-out label.
+# No chest to plant on: rubble and a dead badge.
 kill @e[tag={ns}.demo_bomb,distance=..2]
 kill @e[tag={ns}.demo_bomb_vis,distance=..2]
 kill @e[tag={ns}.demo_bomb_hud,distance=..2]
 setblock ~ ~ ~ air
 summon minecraft:block_display ~ ~ ~ {{Tags:["{ns}.demo_rubble","{ns}.multiplayer_entity"],block_state:"minecraft:polished_blackstone",transformation:{{translation:[-0.3f,0.0f,-0.3f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.6f,0.2f,0.6f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}}}
-summon minecraft:text_display ~ ~ ~ {{Tags:["{ns}.demo_wreck","{ns}.multiplayer_entity"],billboard:"vertical",text:[{{"text":"💥 ","color":"white"}},{{"text":"DESTROYED","color":"dark_gray"}}],transformation:{{translation:[0.0f,1.4f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.5f,1.5f,1.5f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}},shadow:true,see_through:true}}
+summon minecraft:text_display ~ ~ ~ {{Tags:["{ns}.demo_wreck","{ns}.multiplayer_entity"],billboard:"vertical",background:0,text:[{{"text":"💥 ","color":"white"}},{{"text":"DESTROYED","color":"gray"}}],transformation:{{translation:[0.0f,1.4f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.5f,1.5f,1.5f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}},shadow:true,see_through:true}}
+{paint_zone(BOMB_DESTROYED)}
 
-{BombVisuals.announce_site_lines(variant, "BOMB SITE {letter} DESTROYED!", xp_key="site_destroyed")}
+{BombVisuals.announce_site(ns, "BOMB SITE", " DESTROYED!", xp_key="site_destroyed")}
 tag @a remove {ns}.{EARNER_TAG}
 
 # Time to reach the other site.

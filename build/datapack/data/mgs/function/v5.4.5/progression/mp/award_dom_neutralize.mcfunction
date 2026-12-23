@@ -2,8 +2,8 @@
 #> mgs:v5.4.5/progression/mp/award_dom_neutralize
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/multiplayer/gamemodes/dom/capture_red [ as @a[tag=mgs.dom_capturer] ]
-#			mgs:v5.4.5/multiplayer/gamemodes/dom/capture_blue [ as @a[tag=mgs.dom_capturer] ]
+#			mgs:v5.4.5/multiplayer/gamemodes/dom/neutralize_red [ as @a[tag=mgs.xp_earner] ]
+#			mgs:v5.4.5/multiplayer/gamemodes/dom/neutralize_blue [ as @a[tag=mgs.xp_earner] ]
 #
 
 # Domination zone dragged back to neutral, the halfway state

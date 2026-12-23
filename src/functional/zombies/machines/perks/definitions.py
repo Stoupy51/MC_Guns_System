@@ -237,7 +237,7 @@ RECOMMENDED_PRICES: dict[str, int] = {
 }
 
 PERK_DESCRIPTIONS: dict[str, list[str]] = {
-	"juggernog": ["Raises your max health to 40 (x4).", "Survive far more hits before going down."],
+	"juggernog": ["Doubles your max health, to 40.", "Survive far more hits before going down."],
 	"speed_cola": ["Reload all your weapons much faster.", "About twice the reload speed."],
 	"double_tap": ["Every bullet deals double damage."],
 	"quick_revive": ["Revive downed teammates faster.", "Solo: revives you after you go down."],
@@ -272,8 +272,6 @@ scoreboard players set {selector} {ns}.zb.dw_uses 0
 scoreboard players set {selector} {ns}.zb.dw_cd 0
 scoreboard players set {selector} {ns}.zb.dw_timer 0
 scoreboard players set {selector} {ns}.stam_bonus 0
-tag {selector} remove {ns}.perk.speed_cola
-tag {selector} remove {ns}.perk.double_tap
 tag {selector} remove {ns}.perk.quick_revive
 {SpecialScores.reset_special_scores_lines(ns, selector)}
 """.strip()

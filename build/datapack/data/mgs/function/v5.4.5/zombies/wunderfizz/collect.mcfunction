@@ -22,7 +22,6 @@ execute if score #wf_pick mgs.data matches 11 run data modify storage mgs:temp _
 execute if score #wf_pick mgs.data matches 12 run data modify storage mgs:temp _wf_grant.perk_id set value "dying_wish"
 execute if score #wf_pick mgs.data matches 13 run data modify storage mgs:temp _wf_grant.perk_id set value "widows_wine"
 execute if data storage mgs:temp _wf_grant.perk_id run function mgs:v5.4.5/zombies/perks/apply with storage mgs:temp _wf_grant
-execute if data storage mgs:temp _wf_grant.perk_id run function #mgs:zombies/on_new_perk
 kill @n[type=item_display,tag=mgs.wunderfizz_orb,distance=..3]
 playsound minecraft:entity.experience_orb.pickup ambient @s ~ ~ ~ 0.8 1.25
 

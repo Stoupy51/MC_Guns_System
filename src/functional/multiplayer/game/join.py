@@ -20,6 +20,7 @@ def write_multiplayer_join() -> None:
 scoreboard players set @s {ns}.mp.in_game 1
 scoreboard players set @s {ns}.mp.kills 0
 scoreboard players set @s {ns}.mp.deaths 0
+scoreboard players set @s {ns}.mp.xp_session 0
 scoreboard players set @s {ns}.mp.death_count 0
 scoreboard players set @s {ns}.mp.spectate_timer 0
 scoreboard players set @s {ns}.last_hit 0
@@ -31,10 +32,10 @@ execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} unless score
 	f"{ns}:v{version}/multiplayer/respawn_tp",
 	"joined the game!",
 	"yellow",
-	allow_preparing=True,
 	setup_extra_lines=f"""
-attribute @s minecraft:waypoint_receive_range base set 0.0
-execute if data storage {ns}:multiplayer game{{gamemode:"hp"}} run function {ns}:v{version}/multiplayer/gamemodes/hp/receive_waypoints
+function {ns}:v{version}/multiplayer/gamemodes/zones/receive_waypoints
+execute if data storage {ns}:multiplayer game{{gamemode:"snd"}} run function {ns}:v{version}/multiplayer/gamemodes/snd/late_join
+execute if data storage {ns}:multiplayer game{{gamemode:"demo"}} if score @s {ns}.mp.team = #demo_attackers {ns}.data run tag @s add {ns}.demo_atk
 """,
 ))
 

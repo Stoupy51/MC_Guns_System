@@ -27,11 +27,7 @@ execute as @a[scores={mgs.mi.in_game=1}] run attribute @s minecraft:jump_strengt
 
 execute as @a[scores={mgs.mi.in_game=1}] run attribute @s minecraft:waypoint_receive_range base reset
 
-execute as @a[scores={mgs.mi.in_game=1}] at @s unless score @s mgs.mp.class matches 0 run function mgs:v5.4.5/multiplayer/apply_class
-
-# `add 0` initializes unset scores, so the `matches 0` test below can succeed.
-scoreboard players add @a mgs.mp.class 0
-execute as @a[scores={mgs.mi.in_game=1}] at @s if score @s mgs.mp.class matches 0 if score @s mgs.mp.default matches 1.. run function mgs:v5.4.5/multiplayer/auto_apply_default
+execute as @a[scores={mgs.mi.in_game=1}] at @s run function mgs:v5.4.5/multiplayer/apply_class
 
 execute as @a[scores={mgs.mi.in_game=1}] run function mgs:v5.4.5/multiplayer/select_class
 
@@ -40,6 +36,8 @@ execute as @a[scores={mgs.mi.in_game=1}] run scoreboard players operation @s mgs
 
 # Prep lasts 9 s.
 schedule function mgs:v5.4.5/missions/end_prep 180t
+scoreboard players set #mi_prep mgs.data 9
+function mgs:v5.4.5/missions/countdown
 
 tellraw @a[scores={mgs.mi.in_game=1}] ["",{"text":"","color":"aqua","bold":true},"🎯 ",{"translate":"mgs.preparing_choose_your_class_mission_starts_in_9_seconds","fallback":"Preparing! Choose your class! Mission starts in 9 seconds!","color":"yellow"}]
 

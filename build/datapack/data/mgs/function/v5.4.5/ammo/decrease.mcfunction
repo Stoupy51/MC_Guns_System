@@ -14,6 +14,3 @@ execute if score @s mgs.special.infinite_ammo matches 1.. run return run functio
 scoreboard players remove @s mgs.remaining_bullets 1
 execute if score @s mgs.remaining_bullets matches ..0 run function mgs:v5.4.5/ammo/reload
 
-# Read by the mid-reload sound check.
-execute if data storage mgs:gun all.sounds.playermid run tag @s add mgs.reload_mid_sound
-

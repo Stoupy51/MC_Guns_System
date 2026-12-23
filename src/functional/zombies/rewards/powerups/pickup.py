@@ -4,6 +4,7 @@ from stewbeet import Mem, write_versioned_function
 
 from ....progression import Xp
 from ...common import ZombiesCommon
+from .icons import icon
 from .types import POWERUP_TYPES, pu_activate_sound, pu_snd
 
 
@@ -52,7 +53,7 @@ execute store result score #pu_pap_sel {ns}.data run data get entity @s Selected
 execute if score #pu_pap_sel {ns}.data matches 1 if items entity @s hotbar.1 *[custom_data~{gun_cd}] run scoreboard players set #pu_pap_ok {ns}.data 1
 execute if score #pu_pap_sel {ns}.data matches 2 if items entity @s hotbar.2 *[custom_data~{gun_cd}] run scoreboard players set #pu_pap_ok {ns}.data 1
 execute if score #pu_pap_sel {ns}.data matches 3 if items entity @s hotbar.3 *[custom_data~{gun_cd}] run scoreboard players set #pu_pap_ok {ns}.data 1
-execute if score #pu_pap_ok {ns}.data matches 0 run data modify storage smithed.actionbar:input message set value {{json:["✦ ",{{"text":"Free Pack-a-Punch","color":"aqua"}},{{"text":" - ","color":"gray"}},{{"text":"Hold a weapon to take it","color":"red"}}],priority:"conditional",freeze:5}}
+execute if score #pu_pap_ok {ns}.data matches 0 run data modify storage smithed.actionbar:input message set value {{json:["",{icon("free_pap")},{{"text":" Free Pack-a-Punch","color":"aqua"}},{{"text":"   Hold a weapon to take it","color":"red"}}],priority:"conditional",freeze:5}}
 execute if score #pu_pap_ok {ns}.data matches 0 run function #smithed.actionbar:message
 """)
 

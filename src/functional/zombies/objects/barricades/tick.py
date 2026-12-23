@@ -2,9 +2,11 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+from ....helpers.gauges import Gauge
 from ....progression import Xp
 
 # Constants
+REPAIR_TICKS: int = 30
 SOUND_BANG: str = "zombies/barricade/bang"
 """ 5 variants, 20-34 ticks: a zombie pounding the boards while it tears them off. """
 SOUND_SNAP: str = "zombies/barricade/snap"
@@ -135,7 +137,7 @@ execute if score @s {ns}.zb.barricade.rp_timer matches 0 if score @s {ns}.zb.bar
 # Run as the barricade display; $(radius) is the sphere radius. Picks the nearest sneaking in-game player.
 scoreboard players set #barricade_found_repairer {ns}.data 0
 $execute as @a[scores={{{ns}.zb.in_game=1}},predicate={ns}:v{version}/is_sneaking,distance=..$(radius),tag=!{ns}.barricade_repairing,limit=1,sort=nearest] run function {ns}:v{version}/zombies/barricades/start_repairing_player
-execute if score #barricade_found_repairer {ns}.data matches 1 run scoreboard players set @s {ns}.zb.barricade.rp_timer 30
+execute if score #barricade_found_repairer {ns}.data matches 1 run scoreboard players set @s {ns}.zb.barricade.rp_timer {REPAIR_TICKS}
 """)
 
 	write_versioned_function("zombies/barricades/start_repairing_player", f"""
@@ -170,7 +172,10 @@ execute if score #barricade_repair_valid {ns}.data matches 1 if score @s {ns}.zb
 	write_versioned_function("zombies/barricades/on_repairer_valid", f"""
 # Run as the repairing player.
 scoreboard players set #barricade_repair_valid {ns}.data 1
-data modify storage smithed.actionbar:input message set value {{json:[{{"text":"🔧 ","color":"white"}},{{"text":"Repairing barricade... ","color":"aqua"}},{{"score":{{"name":"#barricade_rp_cur","objective":"{ns}.data"}},"color":"yellow"}},{{"text":"/30","color":"gray"}}],priority:"conditional",freeze:2}}
+scoreboard players set #barricade_done {ns}.data {REPAIR_TICKS}
+scoreboard players operation #barricade_done {ns}.data -= #barricade_rp_cur {ns}.data
+{Gauge.fill("#barricade_done", f"#{REPAIR_TICKS}")}
+data modify storage smithed.actionbar:input message set value {{json:["🔧  ",{{"text":"Repairing  ","color":"aqua"}},{Gauge.component("aqua")}],priority:"conditional",freeze:2}}
 function #smithed.actionbar:message
 """)
 

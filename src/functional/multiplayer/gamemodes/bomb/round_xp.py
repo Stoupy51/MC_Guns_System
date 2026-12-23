@@ -6,10 +6,7 @@ Only the wording differs, so the four win functions of the two modes all come th
 # Imports
 from ....helpers import MGS_TAG
 from ....progression import Xp
-
-# Constants
-TEAMS: dict[int, tuple[str, str]] = {1: ("Red", "red"), 2: ("Blue", "blue")}
-""" Team score value mapped to its display name and colour. """
+from ..base import TEAMS
 
 
 # Classes

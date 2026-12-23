@@ -8,9 +8,6 @@
 #			mgs:v5.4.5/zombies/wallbuys/compute_effective_price {slot:1,weapon_id:"$(weapon_id)"}
 #			mgs:v5.4.5/zombies/wallbuys/compute_effective_price {slot:2,weapon_id:"$(weapon_id)"}
 #			mgs:v5.4.5/zombies/wallbuys/compute_effective_price {slot:3,weapon_id:"$(weapon_id)"}
-#			mgs:v5.4.5/zombies/wallbuys/replace_selected {slot:1,weapon_id:"$(weapon_id)"}
-#			mgs:v5.4.5/zombies/wallbuys/replace_selected {slot:2,weapon_id:"$(weapon_id)"}
-#			mgs:v5.4.5/zombies/wallbuys/replace_selected {slot:3,weapon_id:"$(weapon_id)"}
 #
 # @args		slot (int)
 #			weapon_id (string)

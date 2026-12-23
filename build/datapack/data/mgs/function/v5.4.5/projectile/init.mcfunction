@@ -2,8 +2,10 @@
 #> mgs:v5.4.5/projectile/init
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/projectile/summon [ anchored eyes & positioned ^-0.3 ^-0.2 ^0.69 & facing ^0.3 ^0.2 ^10 ]
+#			mgs:v5.4.5/projectile/summon [ anchored eyes & positioned ^0.3 ^-0.2 ^0.69 & facing ^-0.3 ^0.2 ^10 ]
 #			mgs:v5.4.5/projectile/summon [ anchored eyes & positioned ^ ^ ^0.69 ]
-#			mgs:v5.4.5/projectile/summon [ anchored eyes & positioned ^ ^ ^0 ]
+#			mgs:v5.4.5/projectile/summon [ anchored eyes & positioned ^ ^ ^ ]
 #
 
 tag @s add mgs.slow_bullet

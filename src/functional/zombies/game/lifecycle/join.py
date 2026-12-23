@@ -43,7 +43,8 @@ attribute @s minecraft:entity_interaction_range base set 5
 		class_menu_lines=(
 			"# Zombies has no class selection: give the fixed starting loadout (knife + pistol), matching "
 			"the start function\n"
-			f"function {ns}:v{version}/zombies/inventory/give_starting_loadout"
+			f"function {ns}:v{version}/zombies/inventory/give_starting_loadout\n"
+			f"function {ns}:v{version}/zombies/passive_ability_menu"
 		),
 	))
 

@@ -132,7 +132,8 @@ execute if score #pmag_count {ns}.data matches 1.. run function {fn}/append_mag_
 # 5: secondary magazines (continuing from #inv_slot)
 execute if data storage {ns}:temp _build.secondary_data run function {fn}/start_secondary_mags
 
-function {fn}/set_name with storage {ns}:temp editor
+execute if data storage {ns}:temp editor{{secondary:""}} run data modify storage {ns}:temp _new_loadout.name set from storage {ns}:temp editor.primary_name
+execute unless data storage {ns}:temp editor{{secondary:""}} run function {fn}/set_name with storage {ns}:temp editor
 function {fn}/set_main_gun_display with storage {ns}:temp editor
 data modify storage {ns}:temp _new_loadout.secondary_gun_display set value "None"
 execute unless data storage {ns}:temp editor{{secondary:""}} run function {fn}/set_sec_gun_display with storage {ns}:temp editor
@@ -143,7 +144,7 @@ execute if score @s {ns}.mp.edit_target matches 1.. run function {fn}/save_repla
 
 scoreboard players set @s {ns}.mp.edit_target 0
 
-function {fn}/notify_saved with storage {ns}:temp editor
+function {fn}/notify_saved with storage {ns}:temp _new_loadout
 function {ns}:v{version}/multiplayer/my_loadouts/browse
 """)
 
@@ -233,7 +234,7 @@ execute if score #pmag_count {ns}.data matches 1.. run function {fn}/append_mag_
 	write_versioned_function("multiplayer/editor/set_name", f"""$data modify storage {ns}:temp _new_loadout.name set value "$(primary_name) + $(secondary_name)"\n""")
 	write_versioned_function("multiplayer/editor/set_main_gun_display", f"""$data modify storage {ns}:temp _new_loadout.main_gun_display set value "$(primary_name) ($(primary_scope_name), $(primary_camo_name))"\n""")
 	write_versioned_function("multiplayer/editor/set_sec_gun_display", f"""$data modify storage {ns}:temp _new_loadout.secondary_gun_display set value "$(secondary_name) ($(secondary_scope_name), $(secondary_camo_name))"\n""")
-	write_versioned_function("multiplayer/editor/notify_saved", '$tellraw @s ["",' + MGS_TAG + ',[{"text":"","color":"white"},{"text":"Loadout saved"},": "],{"text":"$(primary_name) + $(secondary_name)","color":"green","bold":true}]')
+	write_versioned_function("multiplayer/editor/notify_saved", '$tellraw @s ["",' + MGS_TAG + ',[{"text":"","color":"white"},{"text":"Loadout saved"},": "],{"text":"$(name)","color":"green","bold":true}]')
 
 
 def slot_table_entry(ns: str, weapon: Weapon | SecondaryWeapon, hotbar: str) -> str:

@@ -25,6 +25,7 @@ execute if data storage mgs:temp _pap_extract.stats.pap_stats.switch run functio
 execute if data storage mgs:temp _pap_extract.stats.pap_stats.kick run function mgs:v5.4.5/zombies/pap/apply_field {field:"kick"}
 execute if data storage mgs:temp _pap_extract.stats.pap_stats.weight run function mgs:v5.4.5/zombies/pap/apply_field {field:"weight"}
 execute if data storage mgs:temp _pap_extract.stats.pap_stats.speed_multiply_base run function mgs:v5.4.5/zombies/pap/apply_field {field:"speed_multiply_base"}
+execute if data storage mgs:temp _pap_extract.stats.pap_stats.dual_wield run function mgs:v5.4.5/zombies/pap/apply_field {field:"dual_wield"}
 execute if data storage mgs:temp _pap_extract.stats.pap_stats.proj_speed run function mgs:v5.4.5/zombies/pap/apply_field {field:"proj_speed"}
 execute if data storage mgs:temp _pap_extract.stats.pap_stats.proj_gravity run function mgs:v5.4.5/zombies/pap/apply_field {field:"proj_gravity"}
 execute if data storage mgs:temp _pap_extract.stats.pap_stats.proj_lifetime run function mgs:v5.4.5/zombies/pap/apply_field {field:"proj_lifetime"}

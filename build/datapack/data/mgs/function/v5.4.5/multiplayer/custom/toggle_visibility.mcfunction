@@ -5,16 +5,9 @@
 #			mgs:v5.4.5/player/config/process
 #
 
-# The trigger value carries the loadout id.
-scoreboard players operation #loadout_id mgs.data = @s mgs.player.config
-scoreboard players remove #loadout_id mgs.data 50000
-
-# Rebuild the list, toggling the matching entry.
-data modify storage mgs:temp _del_src set from storage mgs:multiplayer custom_loadouts
-data modify storage mgs:multiplayer custom_loadouts set value []
-execute if data storage mgs:temp _del_src[0] run function mgs:v5.4.5/multiplayer/custom/toggle_vis_rebuild
-
-tellraw @s ["",[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.loadout_visibility_toggled","fallback":"Loadout visibility toggled","color":"green"}]
-
-function mgs:v5.4.5/multiplayer/my_loadouts/browse
+execute store result score #access mgs.data run function mgs:v5.4.5/multiplayer/custom/target {base:50000}
+execute unless score #access mgs.data matches 2 run return fail
+execute store success score #pub mgs.data unless data storage mgs:temp _loadout{public:1b}
+function mgs:v5.4.5/multiplayer/custom/set_public with storage mgs:temp _target
+function mgs:v5.4.5/multiplayer/custom/card
 

@@ -4,6 +4,7 @@ from ..helpers.content import SharedContent
 from .ammo.magazine import main as ammo_main
 from .ammo.switch import main as switch_main
 from .common import main as common_main
+from .dual_wield import main as dual_wield_main
 from .firing.casing import main as casing_main
 from .firing.kick import main as kick_main
 from .firing.left_click import main as left_click_main
@@ -27,7 +28,8 @@ def main() -> None:
 	grenade_main()
 	kick_main()
 	casing_main()
+	sound_main()
+	dual_wield_main()                    # Second gun in the off hand; its shot ends before the ammo leaves the magazine
 	ammo_main()
 	actionbar_main()                     # Fire mode + ammo display
-	sound_main()
 

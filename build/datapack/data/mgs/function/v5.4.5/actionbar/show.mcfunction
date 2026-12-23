@@ -28,9 +28,18 @@ execute store result score #remaining mgs.data run scoreboard players get @s mgs
 
 data modify storage mgs:temp actionbar.list append value " "
 
-# Above 15 bullets, numbers; otherwise icons.
-execute if score #capacity mgs.data matches 16.. run function mgs:v5.4.5/actionbar/add_numeric_ammo
-execute if score #capacity mgs.data matches ..15 run function mgs:v5.4.5/actionbar/add_icon_ammo
+# Above 15 bullets, numbers; otherwise icons. Shells loaded one by one already show how far their reload is.
+scoreboard players set #ab_reload mgs.data 0
+execute if entity @s[tag=mgs.reloading] unless data storage mgs:gun all.stats.single_reload run scoreboard players set #ab_reload mgs.data 1
+execute if score #ab_reload mgs.data matches 1 run function mgs:v5.4.5/actionbar/add_reload
+execute if score #ab_reload mgs.data matches 0 if score #capacity mgs.data matches 16.. run function mgs:v5.4.5/actionbar/add_numeric_ammo
+execute if score #ab_reload mgs.data matches 0 if score #capacity mgs.data matches ..15 run function mgs:v5.4.5/actionbar/add_icon_ammo
+
+data modify storage mgs:temp actionbar.list append value {"text":" | ","color":"#c77e36"}
+execute store result score #reserve mgs.data run scoreboard players get @s mgs.reserve_ammo
+data modify storage mgs:temp actionbar.list append value {"score":{"name":"#reserve","objective":"mgs.data"}}
+data modify storage mgs:temp actionbar.list append value {"text":"x "}
+data modify storage mgs:temp actionbar.list append value {"text":"A","font":"mgs:icons","shadow_color":[0,0,0,0],"color":"gray"}
 
 function mgs:v5.4.5/actionbar/add_dps
 

@@ -176,11 +176,12 @@
 										{"text": " ","color": "#c77e36"},
 										"0.4 ",
 										{"text": "s","color": "#c77e36","italic": false},
-										{"text": "/","color": "#c67832"},
-										{"text": "s","color": "#c5722f"},
-										{"text": "h","color": "#c56c2b"},
-										{"text": "o","color": "#c46628"},
-										{"text": "t","color": "#c46124"}
+										{"text": "h","color": "#c67832"},
+										{"text": "o","color": "#c5722f"},
+										{"text": "t","color": "#c56c2b"},
+										{"text": "s","color": "#c46628"},
+										{"text": "/","color": "#c46124"},
+										{"text": "s","color": "#c35b21"}
 									],
 									[
 										{"text": "D","color": "#c24a17","italic": false},

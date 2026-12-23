@@ -14,6 +14,7 @@ kill @e[tag=mgs.snd_bomb_vis]
 kill @e[tag=mgs.snd_bomb_hud]
 kill @e[tag=mgs.snd_loose]
 kill @e[tag=mgs.snd_carrier_label]
+execute as @e[tag=mgs.snd_obj] at @s run function mgs:v5.4.5/multiplayer/gamemodes/zones/paint {color:"FFAA00"}
 tag @a remove mgs.snd_carrier
 tag @a remove mgs.snd_alive
 

@@ -49,6 +49,7 @@ scoreboard players set @s {ns}.pap_anim -1
 
 # The item was already given back.
 kill @e[tag={ns}.pap_weapon_display,distance=..2]
+kill @e[type=minecraft:item_display,tag={ns}.pap_twin,distance=..2]
 
 execute store result score #pap_mid {ns}.data run scoreboard players get @s {ns}.zb.pap.id
 execute as @a[scores={{{ns}.zb.pap_s=1..}}] if score @s {ns}.zb.pap_mid = #pap_mid {ns}.data run scoreboard players set @s {ns}.zb.pap_s 0

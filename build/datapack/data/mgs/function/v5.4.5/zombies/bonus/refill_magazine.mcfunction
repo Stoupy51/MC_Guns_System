@@ -44,7 +44,7 @@
 #			mgs:zombies/bonus/max_ammo {slot:"player.crafting.1"}
 #			mgs:zombies/bonus/max_ammo {slot:"player.crafting.2"}
 #			mgs:zombies/bonus/max_ammo {slot:"player.crafting.3"}
-#			mgs:v5.4.5/zombies/wallbuys/reload_pair {slot:"inventory.$(inventory)"}
+#			mgs:v5.4.5/zombies/wallbuys/refill_owned {slot:"inventory.$(slot)"}
 #			mgs:v5.4.5/multiplayer/perks/scavenger_refill {slot:"hotbar.0"}
 #			mgs:v5.4.5/multiplayer/perks/scavenger_refill {slot:"hotbar.1"}
 #			mgs:v5.4.5/multiplayer/perks/scavenger_refill {slot:"hotbar.2"}
@@ -99,7 +99,6 @@ tag @s remove mgs.refilling_mag
 # Consumable magazines hold their ammo as the stack count.
 execute if score #stack_size mgs.data matches 2.. run scoreboard players operation #bullets mgs.data = #stack_size mgs.data
 $execute if score #stack_size mgs.data matches 2.. run return run item modify entity @s $(slot) mgs:v5.4.5/set_consumable_count
-execute if score #stack_size mgs.data matches 2.. run scoreboard players set #bullets mgs.data 1
 
 $item modify entity @s $(slot) mgs:v5.4.5/update_ammo
 execute if score #stack_size mgs.data matches 1 run function mgs:v5.4.5/zombies/bonus/set_full_mag_model with storage mgs:temp refill

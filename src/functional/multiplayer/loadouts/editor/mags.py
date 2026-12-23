@@ -8,7 +8,8 @@ from .....config.catalogs import (
 	TRIG_PRIMARY_MAGS_BASE,
 	TRIG_SECONDARY_MAGS_BASE,
 )
-from .shared import editor_fn, write_static_dialog
+from ....helpers.dialogs import Dialogs
+from .shared import editor_fn, write_submenu
 
 
 # Functions
@@ -18,49 +19,32 @@ def write_editor_mags() -> None:
 
 	fn: str = editor_fn(ns, version)
 
-	## Magazine submenus, only once their gun is picked.
-	mag_actions_primary: list[str] = []
-	for count in range(1, 6):
-		trig = TRIG_PRIMARY_MAGS_BASE + count
-		mag_actions_primary.append(
-			f'{{label:{{text:"{count}x Magazine",color:"yellow"}},'
-			f'tooltip:["",{{"text":"-{count * COST_PRIMARY_MAG}","color":"gold"}}," ",{{"text":"pt","color":"gold"}},{{"text":"\\n{count} magazine(s) in inventory","color":"gray"}}],'
-			f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {trig}"}}}}'
-		)
-	guard_primary = f'execute if data storage {ns}:temp editor{{primary:""}} run return run function {fn}/hub\n'
-	write_static_dialog(ns, version, "primary_mags_dialog", "Primary Magazines", f"Select the number of magazines ({COST_PRIMARY_MAG} pt each)", ",".join(mag_actions_primary), columns=1, guard=guard_primary)
-
-	mag_actions_secondary: list[str] = []
-	for count in range(6):
-		trig = TRIG_SECONDARY_MAGS_BASE + count
-		label = f"{count}x Magazine" if count > 0 else "No Mags (0)"
-		label_color = "yellow" if count > 0 else "green"
-		tooltip: str = '{text:"Free","color":"gold"}' if count == 0 else f'[{{text:"-{count * COST_SECONDARY_MAG}","color":"gold"}}, " pt"]'
-		mag_actions_secondary.append(
-			f'{{label:{{text:"{label}",color:"{label_color}"}},'
-			f'tooltip:["",{tooltip},{{"text":"\\n{count} magazine(s) in inventory","color":"gray"}}],'
-			f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {trig}"}}}}'
-		)
-	guard_secondary = f'execute if data storage {ns}:temp editor{{secondary:""}} run return run function {fn}/hub\n'
-	write_static_dialog(ns, version, "secondary_mags_dialog", "Secondary Magazines", f"Select the number of magazines ({COST_SECONDARY_MAG} pt each)", ",".join(mag_actions_secondary), columns=1, guard=guard_secondary)
-
-	def gen_pick_mags(prefix: str, trig_base: int, counts: range, guard: str) -> str:
-		lines = ""
-		for count in counts:
-			lines += (
-				f'execute if score @s {ns}.player.config matches {trig_base + count} run '
-				f'data modify storage {ns}:temp editor.{prefix}_mag_count set value {count}\n'
+	for prefix, title, trig_base, counts, cost in (
+		("primary", "Primary Magazines", TRIG_PRIMARY_MAGS_BASE, range(1, 6), COST_PRIMARY_MAG),
+		("secondary", "Secondary Magazines", TRIG_SECONDARY_MAGS_BASE, range(6), COST_SECONDARY_MAG),
+	):
+		# The hub grays them out without their gun, but triggers can be sent by hand.
+		guard: str = f'execute if data storage {ns}:temp editor{{{prefix}:""}} run return run function {fn}/hub'
+		write_submenu(f"{prefix}_mags_dialog", title, f"{cost} point per magazine", [
+			Dialogs.trigger_btn(
+				f'["",{{"text":"{"A" * count}","font":"{ns}:icons","shadow_color":[0,0,0,0]}},{{"text":" x{count}"}}]' if count else '{"text":"No magazine"}',
+				f'{{"text":"{count * cost} points","color":"gold"}}' if count else '{"text":"Free"}',
+				trig_base + count,
 			)
-		return f"""
-# The hub grays this out, but triggers can be sent by hand.
+			for count in counts
+		], columns=1, guard=guard)
+
+		picks: str = "\n".join(
+			f"execute if score @s {ns}.player.config matches {trig_base + count} run data modify storage {ns}:temp editor.{prefix}_mag_count set value {count}"
+			for count in counts
+		)
+		write_versioned_function(f"multiplayer/editor/pick_{prefix}_mags", f"""
 {guard}
+
 # Snapshot, apply, commit (reverts on overflow), back to the hub.
 data modify storage {ns}:temp _ed_bak set from storage {ns}:temp editor
-{lines}
+{picks}
 execute store success score #ed_ok {ns}.data run function {fn}/commit_check
 function {fn}/hub
-"""
-
-	write_versioned_function("multiplayer/editor/pick_primary_mags", gen_pick_mags("primary", TRIG_PRIMARY_MAGS_BASE, range(1, 6), guard_primary.strip()))
-	write_versioned_function("multiplayer/editor/pick_secondary_mags", gen_pick_mags("secondary", TRIG_SECONDARY_MAGS_BASE, range(6), guard_secondary.strip()))
+""")
 

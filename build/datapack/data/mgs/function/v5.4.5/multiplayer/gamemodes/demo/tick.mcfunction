@@ -8,7 +8,7 @@
 # Rebuilt once a second: the attacking side and each site's state are text. Above the round gate, so the gap shows the new round.
 execute store result score #demo_sb_tick mgs.data run scoreboard players get #total_tick mgs.data
 scoreboard players operation #demo_sb_tick mgs.data %= #20 mgs.data
-execute if score #demo_sb_tick mgs.data matches 0 run function mgs:v5.4.5/multiplayer/refresh_sidebar_demo
+execute if score #demo_sb_tick mgs.data matches 0 run function mgs:v5.4.5/multiplayer/gamemodes/demo/sidebar
 
 execute unless score #demo_round_active mgs.data matches 1 run return 0
 
@@ -25,9 +25,6 @@ execute as @e[tag=mgs.demo_obj,scores={mgs.demo_state=1}] at @s run function mgs
 execute store result score #demo_sec_tick mgs.data run scoreboard players get #total_tick mgs.data
 scoreboard players operation #demo_sec_tick mgs.data %= #20 mgs.data
 execute if score #demo_sec_tick mgs.data matches 0 as @e[tag=mgs.demo_obj,scores={mgs.demo_state=1}] at @s run function mgs:v5.4.5/multiplayer/gamemodes/demo/site_hud
-
-# Ambient marker on the sites still standing.
-execute at @e[tag=mgs.demo_obj,scores={mgs.demo_state=0}] run particle dust{color:[1.0,0.6,0.0],scale:1.0} ~ ~1 ~ 1.0 0.5 1.0 0 5
 
 # The clock stops while a site is planted: the attackers get room to defend their plant, and expiry never fires on a bomb already down.
 execute unless entity @e[tag=mgs.demo_obj,scores={mgs.demo_state=1}] run scoreboard players operation #demo_timer mgs.data -= #tick_delta mgs.data

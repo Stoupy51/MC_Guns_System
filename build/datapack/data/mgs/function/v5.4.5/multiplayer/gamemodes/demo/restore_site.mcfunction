@@ -7,4 +7,5 @@
 
 setblock ~ ~ ~ chest
 setblock ~ ~1 ~ barrier
+function mgs:v5.4.5/multiplayer/gamemodes/zones/paint {color:"FFAA00"}
 

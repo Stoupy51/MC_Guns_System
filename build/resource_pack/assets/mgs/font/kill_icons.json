@@ -1,0 +1,377 @@
+{
+  "providers": [
+    {
+      "type": "reference",
+      "id": "mgs:blanks"
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/ak47.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/m16a4.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue019"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/famas.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue032"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/aug.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue04b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/m4a1.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue064"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/fnfal.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue07d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/g3a3.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue096"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/scar17.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue0af"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/mp5.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue0c8"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/mp7.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue0e1"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/mac10.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue0fa"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/ppsh41.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue0ff"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/sten.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue104"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/m249.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue109"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/rpk.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue11d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/svd.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue136"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/m82.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue14f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/mosin.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue168"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/m24.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue172"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/spas12.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue18b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/m500.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue19f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/m590.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1b3"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/rpg7.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1c7"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/m1911.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1cc"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/m9.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1d1"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/deagle.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1d6"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/makarov.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1e0"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/glock17.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1e5"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/glock18.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1ea"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/vz61.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1ef"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/ray_gun.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1f4"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/combat_knife.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1f9"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/bowie_knife.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue1fe"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/galvaknuckles.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue203"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/sickle.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue208"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/frag_grenade.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue20d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/semtex.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue212"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/flash_grenade.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue217"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/smoke_grenade.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue21c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/web_grenade.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue221"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/kill_icons/monkey_bomb.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "\ue226"
+      ]
+    }
+  ]
+}

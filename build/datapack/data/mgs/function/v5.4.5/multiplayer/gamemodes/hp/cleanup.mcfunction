@@ -7,6 +7,5 @@
 
 kill @e[tag=mgs.hp_marker]
 kill @e[tag=mgs.hp_label]
-kill @e[tag=mgs.hp_waypoint]
 tag @a remove mgs.in_hp_zone
 

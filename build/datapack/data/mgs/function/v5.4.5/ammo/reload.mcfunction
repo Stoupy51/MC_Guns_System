@@ -26,6 +26,8 @@ execute store result score @s mgs.cooldown run data get storage mgs:gun all.stat
 # quick_reload is a percentage (20 = 20% faster).
 execute if score @s mgs.special.quick_reload matches 1.. run function mgs:v5.4.5/ammo/apply_quick_reload
 
+scoreboard players operation @s mgs.reload_ticks = @s mgs.cooldown
+
 # As an expiry tick.
 scoreboard players operation @s mgs.cooldown += #total_tick mgs.data
 

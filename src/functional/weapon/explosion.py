@@ -1,6 +1,12 @@
 """ The command blocks the projectile blast and the grenade blast both run around their damage. """
 # Imports
-from ...config.stats.keys import EXPLOSION_DAMAGE, EXPLOSION_DECAY, EXPLOSION_RADIUS
+from ...config.stats.keys import (
+	BASE_WEAPON,
+	EXPLOSION_DAMAGE,
+	EXPLOSION_DECAY,
+	EXPLOSION_RADIUS,
+	PROJECTILE_MODEL,
+)
 
 
 # Classes
@@ -29,6 +35,10 @@ execute store result score #ctr_z {ns}.data run data get entity @s Pos[2] 1000
 data modify storage {ns}:temp expl.{EXPLOSION_DAMAGE} set from entity @s data.config.{EXPLOSION_DAMAGE}
 data modify storage {ns}:temp expl.{EXPLOSION_DECAY} set from entity @s data.config.{EXPLOSION_DECAY}
 data modify storage {ns}:temp expl.{EXPLOSION_RADIUS} set from entity @s data.config.{EXPLOSION_RADIUS}
+
+# The model of a grenade is its item, which has no base weapon.
+data modify storage {ns}:temp expl.{BASE_WEAPON} set from entity @s data.config.{PROJECTILE_MODEL}
+data modify storage {ns}:temp expl.{BASE_WEAPON} set from entity @s data.config.{BASE_WEAPON}
 
 data modify storage {ns}:temp expl.shooter_uuid set from entity @s data.shooter
 

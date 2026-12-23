@@ -46,6 +46,9 @@ scoreboard players operation #lc_cost mgs.data += #lc_t mgs.data
 scoreboard players set @s mgs.mp.edit_points 10
 scoreboard players operation @s mgs.mp.edit_points -= #lc_cost mgs.data
 
-# Every submenu passes it to show_static_dialog.
+# Every menu of the editor draws the budget from it (see points_component).
 execute store result storage mgs:temp _dlg.pts int 1 run scoreboard players get @s mgs.mp.edit_points
+execute store result storage mgs:temp _dlg.used int 1 run scoreboard players get #lc_cost mgs.data
+execute store result storage mgs:temp _dlg.end int 1 run scoreboard players add #lc_cost mgs.data 10
+function mgs:v5.4.5/multiplayer/editor/points_pips with storage mgs:temp _dlg
 

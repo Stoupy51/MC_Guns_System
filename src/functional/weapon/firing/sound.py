@@ -180,12 +180,13 @@ execute if score #remaining {ns}.data = #half {ns}.data run function {ns}:v{vers
 """)
 
 	write_versioned_function("sound/check/reload_mid", f"""
-scoreboard players set #divisor {ns}.data 2
+# Half the reload, shortened like it by quick_reload (see ammo/apply_quick_reload).
+scoreboard players operation #reduction {ns}.data = #100 {ns}.data
+scoreboard players operation #reduction {ns}.data -= @s {ns}.special.quick_reload
 execute store result score #half {ns}.data run data get storage {ns}:gun all.stats.{RELOAD_TIME}
-scoreboard players operation #half {ns}.data /= #divisor {ns}.data
+scoreboard players operation #half {ns}.data *= #reduction {ns}.data
+scoreboard players operation #half {ns}.data /= #200 {ns}.data
 {remaining}
-
-# Half the cooldown: the mid sound plays.
 execute if score #remaining {ns}.data = #half {ns}.data run function {ns}:v{version}/sound/player_mid with storage {ns}:gun all.sounds
 """)
 

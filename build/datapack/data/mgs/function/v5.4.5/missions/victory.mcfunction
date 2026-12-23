@@ -18,26 +18,30 @@ execute as @a[scores={mgs.mi.in_game=1}] run scoreboard players operation @s mgs
 execute as @a[scores={mgs.mi.in_game=1}] run function mgs:v5.4.5/progression/adv/mi/kills/check
 execute as @a[scores={mgs.mi.in_game=1,mgs.mi.deaths=0}] run advancement grant @s only mgs:challenges/mi/flawless
 
+# Paid before the ranking, which shows it.
+execute as @a[scores={mgs.mi.in_game=1}] run function mgs:v5.4.5/progression/mp/award_mission_complete
+
 scoreboard players operation #mi_seconds mgs.data = #mi_timer mgs.data
 scoreboard players operation #mi_seconds mgs.data /= #20 mgs.data
 
 scoreboard players operation #mi_minutes mgs.data = #mi_seconds mgs.data
 scoreboard players operation #mi_minutes mgs.data /= #60 mgs.data
-scoreboard players operation #mi_rem_sec mgs.data = #mi_seconds mgs.data
-scoreboard players operation #mi_rem_sec mgs.data %= #60 mgs.data
+scoreboard players operation #mi_tens mgs.data = #mi_seconds mgs.data
+scoreboard players operation #mi_tens mgs.data %= #60 mgs.data
+scoreboard players operation #mi_ones mgs.data = #mi_tens mgs.data
+scoreboard players operation #mi_tens mgs.data /= #10 mgs.data
+scoreboard players operation #mi_ones mgs.data %= #10 mgs.data
 
 title @a[scores={mgs.mi.in_game=1}] times 10 80 20
 title @a[scores={mgs.mi.in_game=1}] title {"translate":"mgs.mission_complete","fallback":"MISSION COMPLETE","color":"gold","bold":true}
 title @a[scores={mgs.mi.in_game=1}] subtitle {"translate":"mgs.all_enemies_eliminated","fallback":"All enemies eliminated!","color":"green"}
 
-tellraw @a[scores={mgs.mi.in_game=1}] ["","\n",{"translate":"mgs.mission_complete","fallback":"MISSION COMPLETE","color":"gold","bold":true}]
-tellraw @a[scores={mgs.mi.in_game=1}] ["","  ","⏱ ",{"translate":"mgs.time","fallback":"Time: ","color":"gray"},{"score":{"name":"#mi_minutes","objective":"mgs.data"},"color":"yellow"},"m ",{"score":{"name":"#mi_rem_sec","objective":"mgs.data"},"color":"yellow"},"s"]
-tellraw @a[scores={mgs.mi.in_game=1}] ["","  ","💀 ",{"translate":"mgs.enemies_killed","fallback":"Enemies killed: ","color":"gray"},{"score":{"name":"#mi_total_enemies","objective":"mgs.data"},"color":"red"}]
-
-# Each line carries the completion XP.
-execute as @a[scores={mgs.mi.in_game=1}] run tellraw @a[scores={mgs.mi.in_game=1}] ["","  ","🎖 ",["",{"text":"[","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.mp.xp_level"},"color":"gold"},{"text":"] ","color":"dark_gray"},{"selector":"@s","color":"yellow"}]," | Kills: ",{"score":{"name":"@s","objective":"mgs.mi.kills"},"color":"green"}," | Deaths: ",{"score":{"name":"@s","objective":"mgs.mi.deaths"},"color":"red"},[" ",{"text":"+50 XP","color":"gold"}]]
-execute as @a[scores={mgs.mi.in_game=1}] run function mgs:v5.4.5/progression/mp/award_mission_complete
-
+tellraw @a[scores={mgs.mi.in_game=1}] ["","\n  🎯  ",{"translate":"mgs.mission_complete","fallback":"MISSION COMPLETE","color":"gold","bold":true},"     ⏱ ",[{"score":{"name":"#mi_minutes","objective":"mgs.data"},"color":"yellow"},":",{"score":{"name":"#mi_tens","objective":"mgs.data"}},{"score":{"name":"#mi_ones","objective":"mgs.data"}}],"     💀 ",{"score":{"name":"#mi_total_enemies","objective":"mgs.data"},"color":"red"}]
+tellraw @a[scores={mgs.mi.in_game=1}] ["",{text:"#*+",font:"mgs:blanks"},{text:"#&*-",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{translate:"mgs.kills",fallback:"Kills",color:"gray"}]},{translate:"mgs.kills",fallback:"Kills",color:"gray"},{text:"#&*-",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{translate:"mgs.deaths",fallback:"Deaths",color:"gray"}]},{translate:"mgs.deaths",fallback:"Deaths",color:"gray"},{text:"#&*-",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{text:"XP",color:"gray"}]},{text:"XP",color:"gray"}]
+scoreboard players set #stat_rank mgs.data 0
+tag @a[scores={mgs.mi.in_game=1}] add mgs.stat_cand
+function mgs:v5.4.5/missions/announce_stats_iter
+tag @a remove mgs.stat_cand
 tellraw @a[scores={mgs.mi.in_game=1}] ""
 
 # 15 s on the stats; only an "active" state ticks the game, so nothing runs meanwhile.

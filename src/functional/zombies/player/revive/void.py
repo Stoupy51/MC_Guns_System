@@ -6,7 +6,7 @@ from ....helpers import MGS_TAG
 from ....helpers.probes import Probe
 from ....helpers.text import Text
 from ....helpers.titles import TitleTimes
-from .shared import SOLO_QR_MAX
+from .shared import SOLO_QR_MAX, watch_teammate
 
 
 # Functions
@@ -37,8 +37,7 @@ tag @s remove {ns}.downed_spectator
 
 # Respawned at round end.
 gamemode spectator @s
-execute as @r[scores={{{ns}.zb.in_game=1,{ns}.zb.downed=0}},gamemode=!spectator,limit=1] run spectate @s
-execute unless entity @a[scores={{{ns}.zb.in_game=1,{ns}.zb.downed=0}},gamemode=!spectator] run tp @s ~ ~ ~
+{watch_teammate()}
 
 {TitleTimes.BAD_NEWS.cmd()}
 title @s title ["☠"]
@@ -58,12 +57,7 @@ function {ns}:v{version}/zombies/whos_who/on_down
 
 	## Run as the falling player, solo with uses left. Perks are still stripped, as on any down.
 	write_versioned_function("zombies/revive/void_revive_solo_qr", f"""
-# Same bookkeeping as solo_qr_complete.
-scoreboard players add @s {ns}.zb.qr_uses 1
-tag @s remove {ns}.perk.quick_revive
-scoreboard players set @s {ns}.zb.perk.quick_revive 0
-execute if score @s {ns}.zb.qr_uses matches {SOLO_QR_MAX}.. run tellraw @s [{MGS_TAG},{{"text":"Quick Revive exhausted! ({SOLO_QR_MAX}/{SOLO_QR_MAX}) No more self-revives this game.","color":"dark_red"}}]
-execute unless score @s {ns}.zb.qr_uses matches {SOLO_QR_MAX}.. run tellraw @s [{MGS_TAG},{{"text":"Quick Revive used! ({SOLO_QR_MAX - 1 if SOLO_QR_MAX > 1 else 0}/{SOLO_QR_MAX}) Rebuy for another self-revive.","color":"gray"}}]
+function {ns}:v{version}/zombies/revive/spend_solo_qr
 
 scoreboard players add @s {ns}.zb.downs 1
 scoreboard players add @s {ns}.st.zb.downs 1

@@ -7,15 +7,12 @@
 
 execute unless score #in_multiplayer_map mgs.data matches 1 run return run function mgs:v5.4.5/shared/enter_map {mode:"multiplayer",fn:"mgs:v5.4.5/multiplayer/actual_respawn"}
 
-spectate @s
-
 function mgs:v5.4.5/multiplayer/respawn_tp
 
 # The stamina system owns the hunger bar.
 scoreboard players set @s mgs.stam_seen 0
 
-# Positive: standard class, negative: custom loadout.
-execute unless score @s mgs.mp.class matches 0 run function mgs:v5.4.5/multiplayer/apply_class
+function mgs:v5.4.5/multiplayer/apply_class
 
 gamemode adventure @s
 

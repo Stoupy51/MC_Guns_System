@@ -2,8 +2,9 @@
 # Imports
 from ...helpers import MGS_TAG
 from ...helpers.text import Text
+from ...helpers.titles import TitleTimes
 from ..xp import WINNER_TAG
-from .base import GameModeVariant
+from .base import DEFEAT, VICTORY, GameModeVariant
 
 
 # Classes
@@ -25,17 +26,17 @@ scoreboard players set @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.team 0
 tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"Free-For-All! Everyone for themselves!","color":"yellow"}}]
 """)
 
-		self.sub("tick", f"""
-execute store result score #score_limit {ns}.data run data get storage {ns}:multiplayer game.score_limit
-execute as @a if score @s {ns}.mp.kills >= #score_limit {ns}.data run function {ns}:v{version}/multiplayer/gamemodes/ffa/player_wins
-""")
+		self.sub("tick", "# FFA scoring handled by kill signal")
 
 		self.sub("player_wins", f"""
 # FFA has no team score for multiplayer/xp/on_game_end, so the winner is marked here.
 tag @s add {ns}.{WINNER_TAG}
 
 tellraw @a[scores={{{ns}.mp.in_game=1}}] ["","🏆 ",{Text.player(ns, "@s", color="gold", bold="true")}," ",{{"text":"wins!","color":"gold","bold":true}}]
-tellraw @a[scores={{{ns}.mp.in_game=1}}] ["","  ",{{"text":"Score: ","color":"gray"}},{{"score":{{"name":"@s","objective":"{ns}.mp.kills"}},"color":"yellow"}}," ",{{"text":"kills","color":"gray"}}]
+{TitleTimes.BANNER.cmd(f"@a[scores={{{ns}.mp.in_game=1}}]")}
+title @a[scores={{{ns}.mp.in_game=1}}] subtitle ["",{Text.player(ns, "@s", color="gold")},"   ",{{"score":{{"name":"@s","objective":"{ns}.mp.kills"}},"color":"green"}},{{"text":" kills","color":"gray"}}]
+title @a[scores={{{ns}.mp.in_game=1}},tag=!{ns}.{WINNER_TAG}] title {DEFEAT}
+title @s title {VICTORY}
 
 function {ns}:v{version}/multiplayer/request_end
 """)
@@ -44,7 +45,7 @@ function {ns}:v{version}/multiplayer/request_end
 		self.sub("on_kill", f"""
 scoreboard players add @s {ns}.mp.kills 1
 
-function {ns}:v{version}/multiplayer/refresh_sidebar_ffa
+function {ns}:v{version}/multiplayer/gamemodes/ffa/sidebar
 
 execute store result score #score_limit {ns}.data run data get storage {ns}:multiplayer game.score_limit
 execute if score @s {ns}.mp.kills >= #score_limit {ns}.data run function {ns}:v{version}/multiplayer/gamemodes/ffa/player_wins

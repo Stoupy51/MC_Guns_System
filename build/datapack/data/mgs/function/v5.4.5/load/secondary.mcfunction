@@ -20,6 +20,7 @@ scoreboard players set #14 mgs.data 14
 scoreboard players set #15 mgs.data 15
 scoreboard players set #20 mgs.data 20
 scoreboard players set #25 mgs.data 25
+scoreboard players set #30 mgs.data 30
 scoreboard players set #40 mgs.data 40
 scoreboard players set #44 mgs.data 44
 scoreboard players set #45 mgs.data 45
@@ -27,6 +28,7 @@ scoreboard players set #50 mgs.data 50
 scoreboard players set #60 mgs.data 60
 scoreboard players set #90 mgs.data 90
 scoreboard players set #100 mgs.data 100
+scoreboard players set #150 mgs.data 150
 scoreboard players set #200 mgs.data 200
 scoreboard players set #300 mgs.data 300
 scoreboard players set #360 mgs.data 360

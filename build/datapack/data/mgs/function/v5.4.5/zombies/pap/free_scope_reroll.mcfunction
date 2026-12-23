@@ -5,6 +5,7 @@
 #			mgs:v5.4.5/zombies/pap/upgrade_core with storage mgs:temp _pap
 #
 
+data modify storage mgs:temp _pap_old_weapon set from storage mgs:temp _pap_extract.weapon
 function mgs:v5.4.5/zombies/pap/randomize_scope_different with storage mgs:temp _pap_extract.stats
 
 function mgs:v5.4.5/zombies/pap/randomize_camo with storage mgs:temp _pap_extract.stats

@@ -7,11 +7,8 @@
 
 execute unless data storage mgs:zombies game{state:"active"} run return fail
 
-# Quick Revive needs no power while solo (Black Ops rule).
-execute store result score #pk_power mgs.data run scoreboard players get @n[tag=bs.interaction.target] mgs.zb.perk.power
-execute store result score #qr_solo mgs.data if entity @a[scores={mgs.zb.in_game=1},gamemode=!spectator]
-execute if score #pk_power mgs.data matches 1 unless score #zb_power mgs.data matches 1 unless entity @n[tag=bs.interaction.target,tag=mgs.pk_quick_revive] run return run function mgs:v5.4.5/zombies/deny/message {msg:'{"translate":"mgs.this_perk_machine_requires_power","fallback":"This perk machine requires power.","color":"red"}'}
-execute if score #pk_power mgs.data matches 1 unless score #zb_power mgs.data matches 1 if entity @n[tag=bs.interaction.target,tag=mgs.pk_quick_revive] if score #qr_solo mgs.data matches 2.. run return run function mgs:v5.4.5/zombies/deny/message {msg:'{"translate":"mgs.this_perk_machine_requires_power","fallback":"This perk machine requires power.","color":"red"}'}
+function mgs:v5.4.5/zombies/perks/check_power
+execute if score #pk_off mgs.data matches 1 run return run function mgs:v5.4.5/zombies/deny/message {msg:'{"translate":"mgs.this_perk_machine_requires_power","fallback":"This perk machine requires power.","color":"red"}'}
 
 execute store result storage mgs:temp _pk_buy.id int 1 run scoreboard players get @n[tag=bs.interaction.target] mgs.zb.perk.id
 function mgs:v5.4.5/zombies/perks/lookup_perk with storage mgs:temp _pk_buy
@@ -34,8 +31,5 @@ execute if score #pk_partial mgs.data matches 1.. run function mgs:v5.4.5/zombie
 execute if score #pk_partial mgs.data matches 1.. if score #pk_paid mgs.data < #pk_total mgs.data run return run function mgs:v5.4.5/zombies/perks/announce_progress
 
 function mgs:v5.4.5/zombies/perks/apply with storage mgs:temp _pk_data
-
-function #mgs:zombies/on_new_perk
-
 playsound minecraft:entity.experience_orb.pickup ambient @s ~ ~ ~ 0.8 1.25
 

@@ -8,7 +8,7 @@
 		"bold": true
 	},
 	"body": [
-		{"type": "minecraft:plain_message","contents": {"translate": "mgs.how_the_max_ammo_powerup_refills_weapons","fallback": "How the Max Ammo powerup refills weapons","color": "gray"}}
+		{"type": "minecraft:plain_message","width": 300,"contents": {"translate": "mgs.how_the_max_ammo_powerup_refills_weapons","fallback": "How the Max Ammo powerup refills weapons","color": "gray"}}
 	],
 	"actions": [
 		{"label": {"text": "OG","color": "yellow"},"tooltip": {"translate": "mgs.only_refill_magazines_in_inventory_og_zombies","fallback": "Only refill magazines in inventory (OG zombies)"},"action": {"type": "run_command","command": "/scoreboard players set #max_ammo_reload_weapons mgs.config 0"}},

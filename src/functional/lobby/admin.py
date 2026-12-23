@@ -44,7 +44,7 @@ tellraw @s [{MGS_TAG},{{"text":"Public lobby on: players join a mode from the me
 
 	write_versioned_function("lobby/public/disable", "\n".join((
 		f"scoreboard players set #public_lobby {ns}.config 0",
-		*(f"scoreboard players set #lv_{queue.prefix}_round {ns}.data 0" for queue in queues()),
+		*(f"scoreboard players set #lv_{queue.prefix}_round {ns}.data 0\nteam empty {ns}.queue_{queue.prefix}" for queue in queues()),
 		f"scoreboard players reset * {ns}.lobby.queue",
 		f"scoreboard players reset * {ns}.lobby.choice",
 		f'tellraw @s [{MGS_TAG},{{"text":"Public lobby off: games running go on, queues and votes are cleared.","color":"yellow"}}]',

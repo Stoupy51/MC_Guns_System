@@ -19,5 +19,5 @@ scoreboard players operation #timer_ones mgs.data = #timer_mod mgs.data
 scoreboard players operation #timer_ones mgs.data %= #10 mgs.data
 
 execute unless data storage mgs:multiplayer game{gamemode:"ffa"} run function #bs.sidebar:refresh {objective:"mgs.sidebar"}
-execute if data storage mgs:multiplayer game{gamemode:"ffa"} run function mgs:v5.4.5/multiplayer/refresh_sidebar_ffa
+execute if data storage mgs:multiplayer game{gamemode:"ffa"} run function mgs:v5.4.5/multiplayer/gamemodes/ffa/sidebar
 

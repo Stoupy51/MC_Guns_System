@@ -6,6 +6,7 @@ from .....config.stats.keys import PAP_STATS, REMAINING_BULLETS
 from ....core.feedback import ZombiesFeedback
 from ....helpers import MGS_TAG
 from ...common import ZombiesCommon
+from .shared import mark_maxed
 
 
 # Functions
@@ -61,6 +62,7 @@ function {ns}:v{version}/zombies/pap/randomize_scope with storage {ns}:temp _pap
 function {ns}:v{version}/zombies/pap/randomize_camo with storage {ns}:temp _pap_extract.stats
 
 execute store result storage {ns}:temp _pap_extract.stats.pap_level int 1 run scoreboard players get #pap_next {ns}.data
+{mark_maxed(ns)}
 
 # PAP name when there is one, else the current one.
 execute if data storage {ns}:temp _pap_extract.stats.{PAP_STATS}.pap_name run function {ns}:v{version}/zombies/pap/resolve_runtime_name
@@ -79,7 +81,8 @@ tellraw @s [{MGS_TAG},"✦ ",{{"text":"Pack-a-Punch!","color":"aqua","bold":true
 
 execute if data storage {ns}:temp _pap_lore1_original run data modify storage {ns}:temp _pap_extract.lore[1] set from storage {ns}:temp _pap_lore1_original
 
-data modify storage {ns}:temp _pap_extract.stats.{REMAINING_BULLETS} set from storage {ns}:temp _pap_extract.stats.capacity
+# In hand, a weapon keeps its ammo in the score: apply_to_slot fills it.
+data modify storage {ns}:temp _pap_extract.stats.{REMAINING_BULLETS} set value -1
 
 function {ns}:v{version}/zombies/pap/apply_to_slot with storage {ns}:temp _pap
 
@@ -97,6 +100,7 @@ function {ns}:v{version}/zombies/pap/upgrade_core
 
 	# At max level: free scope and camo re-roll, no animation.
 	write_versioned_function("zombies/pap/free_scope_reroll", f"""
+data modify storage {ns}:temp _pap_old_weapon set from storage {ns}:temp _pap_extract.weapon
 function {ns}:v{version}/zombies/pap/randomize_scope_different with storage {ns}:temp _pap_extract.stats
 
 function {ns}:v{version}/zombies/pap/randomize_camo with storage {ns}:temp _pap_extract.stats

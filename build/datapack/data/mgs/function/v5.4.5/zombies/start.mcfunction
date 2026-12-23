@@ -11,6 +11,7 @@ execute unless score #in_zombies_map mgs.data matches 1 run return run function 
 
 execute if data storage mgs:zombies game{state:"active"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.zombies_game_already_in_progress","fallback":"Zombies game already in progress!","color":"red"}]
 execute if data storage mgs:zombies game{state:"preparing"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.zombies_game_already_preparing","fallback":"Zombies game already preparing!","color":"red"}]
+execute if data storage mgs:zombies game{state:"ended"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.zombies_game_still_on_its_end_screen_press_stop_to_skip_it","fallback":"Zombies game still on its end screen, press STOP to skip it!","color":"red"}]
 
 # Players join through Manage Players or + Join.
 execute unless entity @a[scores={mgs.zb.in_game=1}] run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.no_players_have_joined_the_zombies_game_use_manage_players_first","fallback":"No players have joined the zombies game. Use Manage Players first.","color":"red"}]
@@ -185,8 +186,6 @@ scoreboard players set @a[scores={mgs.zb.in_game=1}] mgs.zb.dw_uses 0
 scoreboard players set @a[scores={mgs.zb.in_game=1}] mgs.zb.dw_cd 0
 scoreboard players set @a[scores={mgs.zb.in_game=1}] mgs.zb.dw_timer 0
 scoreboard players set @a[scores={mgs.zb.in_game=1}] mgs.stam_bonus 0
-tag @a[scores={mgs.zb.in_game=1}] remove mgs.perk.speed_cola
-tag @a[scores={mgs.zb.in_game=1}] remove mgs.perk.double_tap
 tag @a[scores={mgs.zb.in_game=1}] remove mgs.perk.quick_revive
 scoreboard players set @a[scores={mgs.zb.in_game=1}] mgs.special.instant_kill 0
 scoreboard players set @a[scores={mgs.zb.in_game=1}] mgs.special.infinite_ammo 0

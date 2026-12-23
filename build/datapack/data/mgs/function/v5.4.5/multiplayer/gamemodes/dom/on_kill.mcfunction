@@ -9,5 +9,7 @@ scoreboard players add @s mgs.mp.kills 1
 execute if score @s mgs.mp.team matches 1 run scoreboard players add #red mgs.mp.team 1
 execute if score @s mgs.mp.team matches 2 run scoreboard players add #blue mgs.mp.team 1
 
-function mgs:v5.4.5/multiplayer/refresh_sidebar_dom
+function #bs.sidebar:refresh {objective:"mgs.sidebar"}
+
+function mgs:v5.4.5/multiplayer/check_team_win
 

@@ -24,32 +24,9 @@ def generate_doors() -> None:
 	interaction_offset: float = 0.75  # Distance in front of door block to place interaction entities
 	front_door_tags: str = f'["{ns}.door","{ns}.door_front","{ns}.zombies_entity","{ns}.door_new"]'
 	back_door_tags: str = f'["{ns}.door","{ns}.door_back","{ns}.zombies_entity","{ns}.door_new"]'
-	door_hover_message: str = (
-		f'[{{"text":"🛠 "}},'
-		f'{{"storage":"{ns}:temp","nbt":"_door_hover_name","color":"yellow","interpret":true}},'
-		f'{{"text":" - Cost: ","color":"gray"}},'
-		f'{{"score":{{"name":"#door_price","objective":"{ns}.data"}},"color":"yellow"}},'
-		f'{{"text":" points","color":"gray"}}]'
-	)
+	door_name: str = f'"🛠 ",{{"storage":"{ns}:temp","nbt":"_door_hover_name","color":"yellow","interpret":true}}'
 	locked_until: str = f'{{"text":"Locked until round ","color":"red"}},{{"score":{{"name":"#door_min_round","objective":"{ns}.data"}},"color":"gold"}}'
-	door_hover_locked_message: str = (
-		f'[{{"text":"🛠 "}},'
-		f'{{"storage":"{ns}:temp","nbt":"_door_hover_name","color":"yellow","interpret":true}},'
-		f'{{"text":" - ","color":"gray"}},{locked_until}]'
-	)
 	deny_locked: str = ZombiesCommon.deny_cmd(ns, version, f"[{locked_until}]")
-	# Chip-in doors show the next chunk plus the group's progress instead of the full price
-	door_hover_partial_message: str = (
-		f'[{{"text":"🛠 "}},'
-		f'{{"storage":"{ns}:temp","nbt":"_door_hover_name","color":"yellow","interpret":true}},'
-		f'{{"text":" - Chip in: ","color":"gray"}},'
-		f'{{"score":{{"name":"#door_price","objective":"{ns}.data"}},"color":"yellow"}},'
-		f'{{"text":" points (","color":"gray"}},'
-		f'{{"score":{{"name":"#door_paid","objective":"{ns}.data"}},"color":"green"}},'
-		f'{{"text":"/","color":"gray"}},'
-		f'{{"score":{{"name":"#door_total","objective":"{ns}.data"}},"color":"yellow"}},'
-		f'{{"text":")","color":"gray"}}]'
-	)
 
 	write_load_file(f"""
 scoreboard objectives add {ns}.zb.door.link dummy
@@ -240,12 +217,15 @@ execute store result score #door_link {ns}.data run scoreboard players get @n[ta
 execute store result storage {ns}:temp _door_hover.id int 1 run scoreboard players get #door_link {ns}.data
 execute if entity @e[tag=bs.interaction.target,tag={ns}.door_back] run function {ns}:v{version}/zombies/doors/get_hover_name_back with storage {ns}:temp _door_hover
 execute unless entity @e[tag=bs.interaction.target,tag={ns}.door_back] run function {ns}:v{version}/zombies/doors/get_hover_name with storage {ns}:temp _door_hover
-execute unless score #door_partial {ns}.data matches 1.. run data modify storage smithed.actionbar:input message set value {{json:{door_hover_message},priority:"conditional",freeze:5}}
-execute if score #door_partial {ns}.data matches 1.. run data modify storage smithed.actionbar:input message set value {{json:{door_hover_partial_message},priority:"conditional",freeze:5}}
 execute store result score #door_min_round {ns}.data run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.door.minr
-execute if score #door_min_round {ns}.data > #zb_round {ns}.data run data modify storage smithed.actionbar:input message set value {{json:{door_hover_locked_message},priority:"conditional",freeze:5}}
-function #smithed.actionbar:message
+execute if score #door_min_round {ns}.data > #zb_round {ns}.data run return run function {ns}:v{version}/zombies/doors/show_locked
+execute if score #door_partial {ns}.data matches 1.. run return run function {ns}:v{version}/zombies/doors/show_chip_in
+function {ns}:v{version}/zombies/doors/show_price
 """)
+	write_versioned_function("zombies/doors/show_price", ZombiesCommon.price_prompt(door_name, "#door_price"))
+	# Chip-in doors show the next chunk plus the group's progress.
+	write_versioned_function("zombies/doors/show_chip_in", ZombiesCommon.price_prompt(door_name, "#door_price", *ZombiesCommon.chip_in_notes("#door_paid", "#door_total")))
+	write_versioned_function("zombies/doors/show_locked", ZombiesCommon.closed_prompt(door_name, locked_until))
 
 	write_versioned_function("zombies/start", f"""
 # Group 0 is the starting area; compound keys for quick lookup.

@@ -5,8 +5,7 @@ from stewbeet import Mem, write_versioned_function
 from ....helpers import MGS_TAG
 from ....helpers.dialogs import Dialogs
 from ....helpers.lifecycle import GameLifecycle
-from ....helpers.ranked import RankedStats
-from ....helpers.text import Text
+from ....helpers.ranked import RankedStat, ranking_lines
 from ....helpers.titles import TitleTimes
 from ....progression import Xp
 
@@ -16,15 +15,11 @@ def write_zombies_over() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	zb_stat_line: str = (
-		f'tellraw @a[scores={{{ns}.zb.in_game=1}}] ["","  ","🎖 ",{Text.player(ns, "@s", side="zb")}," | Kills: ",'
-		f'{{"score":{{"name":"@s","objective":"{ns}.zb.kills"}},"color":"green"}}," | Downs: ",'
-		f'{{"score":{{"name":"@s","objective":"{ns}.zb.downs"}},"color":"red"}}," | Points: ",'
-		f'{{"score":{{"name":"@s","objective":"{ns}.zb.points"}},"color":"gold"}}]'
-	)
-	zb_ranked_stats: str = RankedStats.write_ranked_stats_functions(
-		ns, version, "zombies/announce_stats", "zb.in_game", "zb.kills", zb_stat_line
-	)
+	ranking: str = ranking_lines("zombies/announce_stats", "zb", (
+		RankedStat(objective="zb.kills", title="Kills", color="green"),
+		RankedStat(objective="zb.downs", title="Downs", color="red"),
+		RankedStat(objective="zb.points", title="Points", color="gold"),
+	), side="zb")
 
 	write_versioned_function("zombies/game_over", f"""
 data modify storage {ns}:zombies game.state set value "ended"
@@ -34,25 +29,18 @@ tag @a remove {ns}.zb_last_roster
 tag @a[scores={{{ns}.zb.in_game=1}}] add {ns}.zb_last_roster
 
 {TitleTimes.BANNER.cmd(f'@a[scores={{{ns}.zb.in_game=1}}]')}
-title @a[scores={{{ns}.zb.in_game=1}}] title {{"text":"GAME OVER","color":"dark_red","bold":true}}
-
 execute store result score #final_round {ns}.data run data get storage {ns}:zombies game.round
+title @a[scores={{{ns}.zb.in_game=1}}] subtitle [{{"text":"Round ","color":"gray"}},{{"score":{{"name":"#final_round","objective":"{ns}.data"}},"color":"white","bold":true}}]
+title @a[scores={{{ns}.zb.in_game=1}}] title {{"text":"GAME OVER","color":"red","bold":true}}
 
-# Paid here so the Final Round line can show the amount.
+# Paid here so the line below can show the amount.
 function {ns}:v{version}/zombies/xp/on_game_over
-
-# The Final Round line is split because only the roster earned the bonus.
-tellraw @a[scores={{{ns}.zb.in_game=1}}] ["","\\n",{{"text":"GAME OVER","color":"dark_red","bold":true}}]
-tellraw @a[scores={{{ns}.zb.in_game=1}}] ["","  ","🧟 ",{{"text":"Final Round: ","color":"gray"}},{{"score":{{"name":"#final_round","objective":"{ns}.data"}},"color":"red","bold":true}},{Xp.suffix("zb", "game_over")}]
-
-# Best first; the bare selector component renders the team colour.
-{zb_ranked_stats}
-
-tellraw @a[scores={{{ns}.zb.in_game=1}}] ""
+tellraw @a[scores={{{ns}.zb.in_game=1}}] ["","\\n  🧟  ",{{"text":"GAME OVER","color":"red","bold":true}},"     ",{{"text":"Round ","color":"gray"}},{{"score":{{"name":"#final_round","objective":"{ns}.data"}},"color":"white","bold":true}},"   ",{Xp.suffix("zb", "game_over")}]
+{ranking}
 
 function #{ns}:zombies/on_game_end
 
-stopsound @a
+stopsound @a[scores={{{ns}.zb.in_game=1}}]
 execute as @a[scores={{{ns}.zb.in_game=1}}] at @s run playsound {ns}:zombies/game_over ambient @s ~ ~ ~ 0.3 1.0
 
 # suggest_command only runs at permission level 2, so the restart is operator-only.
@@ -62,9 +50,13 @@ schedule function {ns}:v{version}/zombies/stop 300t
 """)
 
 	write_versioned_function("zombies/stop", f"""
+{GameLifecycle.game_stop_guard(ns, "zombies")}
+execute unless data storage {ns}:zombies game{{state:"ended"}} run tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Zombies game ended.","color":"red"}}]
 data modify storage {ns}:zombies game.state set value "lobby"
 schedule clear {ns}:v{version}/zombies/end_prep
+schedule clear {ns}:v{version}/zombies/stop
 scoreboard players set #zb_next_round {ns}.data 0
+scoreboard players set #zb_to_spawn {ns}.data 0
 
 # The attribute and NoAI restore of reset_player is part of the normal cleanup.
 scoreboard players set #zb_freeze {ns}.data 0
@@ -81,7 +73,6 @@ time resume
 
 {GameLifecycle.regen_disable_lines(ns, f"@a[scores={{{ns}.zb.in_game=1}}]")}
 
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Zombies game ended.","color":"red"}}]
 execute as @a[scores={{{ns}.zb.in_game=1}}] run function {ns}:v{version}/zombies/reset_player
 """)
 
@@ -94,6 +85,7 @@ attribute @s minecraft:entity_interaction_range base reset
 effect clear @s
 gamemode adventure @s[gamemode=spectator]
 function {ns}:v{version}/shared/maps/call_script_at_base {{mode:"zombies",script:"leave"}}
+team leave @s
 function {ns}:v{version}/lobby/return
 
 scoreboard players set @s {ns}.zb.in_game 0
@@ -138,11 +130,8 @@ execute unless entity @a[tag={ns}.zb_restart] run return run tellraw @s [{MGS_TA
 # Before tearing anything down.
 execute if data storage {ns}:zombies game{{map_id:""}} run return run function {ns}:v{version}/zombies/restart_no_map
 
-# Cancels the auto-stop scheduled by game_over.
-schedule clear {ns}:v{version}/zombies/stop
-function {ns}:v{version}/zombies/stop
-
-# stop kept game.map_id and the variant.
+# Already stopped once the end screen is over. stop keeps game.map_id and the variant.
+execute unless data storage {ns}:zombies game{{state:"lobby"}} run function {ns}:v{version}/zombies/stop
 scoreboard players set @a[tag={ns}.zb_restart] {ns}.zb.in_game 1
 tag @a[tag={ns}.zb_restart] remove {ns}.zb_restart
 tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"An operator restarted the game.","color":"yellow"}}]

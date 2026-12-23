@@ -16,19 +16,16 @@ class TeamDef:
 	color: str
 	friendly_fire: bool
 	nametag_visibility: str
-	prefix: str = ""
+	prefix: str = '""'
 
 
 # Constants
-MULTIPLAYER_PREFIX: str = '{"text":"[MP] ","color":"gray"}'
-MISSIONS_PREFIX: str = '{"text":"[Mission] ","color":"gray"}'
-
 TEAMS: list[TeamDef] = [
-	TeamDef(suffix="red",     color="red",      friendly_fire=False, nametag_visibility="hideForOtherTeams", prefix=MULTIPLAYER_PREFIX),
-	TeamDef(suffix="blue",    color="blue",     friendly_fire=False, nametag_visibility="hideForOtherTeams", prefix=MULTIPLAYER_PREFIX),
-	TeamDef(suffix="ffa",     color="gold",   friendly_fire=True,  nametag_visibility="never", prefix=MULTIPLAYER_PREFIX),
+	TeamDef(suffix="red",     color="red",      friendly_fire=False, nametag_visibility="hideForOtherTeams"),
+	TeamDef(suffix="blue",    color="blue",     friendly_fire=False, nametag_visibility="hideForOtherTeams"),
+	TeamDef(suffix="ffa",     color="gold",     friendly_fire=True,  nametag_visibility="never"),
 	TeamDef(suffix="zombies", color="yellow",   friendly_fire=False, nametag_visibility="hideForOtherTeams"),
-	TeamDef(suffix="missions", color="aqua",    friendly_fire=False, nametag_visibility="hideForOtherTeams", prefix=MISSIONS_PREFIX),
+	TeamDef(suffix="missions", color="aqua",    friendly_fire=False, nametag_visibility="hideForOtherTeams", prefix='{"text":"[Mission] ","color":"gray"}'),
 	TeamDef(suffix="mi_mobs", color="dark_red", friendly_fire=True,  nametag_visibility="always"),
 	TeamDef(suffix="downed",  color="gold",     friendly_fire=False, nametag_visibility="never"),
 ]
@@ -40,7 +37,7 @@ def write_teams() -> None:
 	ns: str = Mem.ctx.project_id
 
 	shared_teams: McFunction = """
-# Shared vanilla teams
+# Shared vanilla teams. The world saves them, so every rule is written, the empty prefix included.
 """
 	for team in TEAMS:
 		shared_teams += f"""
@@ -49,8 +46,7 @@ team modify {ns}.{team.suffix} color {team.color}
 team modify {ns}.{team.suffix} friendlyFire {str(team.friendly_fire).lower()}
 team modify {ns}.{team.suffix} nametagVisibility {team.nametag_visibility}
 team modify {ns}.{team.suffix} deathMessageVisibility never
+team modify {ns}.{team.suffix} prefix {team.prefix}
 """
-		if team.prefix:
-			shared_teams += f"team modify {ns}.{team.suffix} prefix {team.prefix}\n"
 	write_load_file(shared_teams)
 

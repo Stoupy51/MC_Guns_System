@@ -7,8 +7,6 @@
 
 execute unless score #in_missions_map mgs.data matches 1 run return run function mgs:v5.4.5/shared/enter_map {mode:"missions",fn:"mgs:v5.4.5/missions/actual_respawn"}
 
-spectate @s
-
 gamemode adventure @s
 
 function mgs:v5.4.5/missions/respawn_tp
@@ -18,7 +16,7 @@ scoreboard players set @s mgs.mi.died_here 0
 scoreboard players set @s mgs.stam_seen 0
 
 # Lost on death.
-execute unless score @s mgs.mp.class matches 0 run function mgs:v5.4.5/multiplayer/apply_class
+function mgs:v5.4.5/multiplayer/apply_class
 
 item replace entity @s hotbar.3 with compass[custom_data={mgs:{compass:true}}]
 

@@ -1,58 +1,31 @@
-""" The perk tooltip line and the two row builders both browsers share. """
+""" What the loadout lists and a loadout's own page both read from a saved loadout. """
 # Imports
-
-from .....config.catalogs import PERKS
+from stewbeet import Mem
 
 # Constants
-PERK_CONCAT: str = "".join(f"$(perk{i})" for i in range(len(PERKS)))
-""" Concatenation of every perk slot, so a tooltip shows all chosen perks and nothing for the rest. """
+DISPLAY_DEFAULTS: str = (
+	'{name:"",owner_name:"?",public:0b,likes:0,favorites_count:0,points_used:0,main_gun:"",main_gun_display:"",primary_mag_count:1,'
+	'secondary_gun:"",secondary_gun_display:"None",secondary_mag_count:0,equip_slot1:"",equip_slot1_name:"None",equip_slot2:"",equip_slot2_name:"None",perks:[]}'
+)
+""" Merged under a loadout before it is shown: one saved before a field existed lacks it, and a missing macro argument fails the whole line. """
+
 
 # Functions
-def normalize_btn_fields(ns: str) -> str:
-	""" Return the lines filling in every optional _btn_data field a row tooltip reads.
+def loadout_trigger(base: int) -> str:
+	""" Macro of the trigger value acting on a loadout, whose four-digit id is in `$(id4)`.
 
-	A loadout saved before a field existed simply has no value for it, and a macro substituting a
-	missing key fails the whole command, so each one is defaulted before the row is built.
-
-	Returns:
-		str: One command per line, ready to embed in a function body.
+	>>> loadout_trigger(80000)
+	'8$(id4)'
 	"""
-	# \\n in SNBT is stored as backslash + n, which macro substitution turns back into a newline.
-	perk_disp: str = (
-		"\n".join(f"data modify storage {ns}:temp _btn_data.perk{i} set value \"\"" for i in range(len(PERKS)))
-		+ "\n"
-		+ "\n".join(
-			f'execute if data storage {ns}:temp _btn_data{{perks:["{p.perk_id}"]}} run data modify storage {ns}:temp _btn_data.perk{i} set value "\\\\n- {p.display_name}"'
-			for i, p in enumerate(PERKS)
-		)
-	)
+	return f"{base // 10000}$(id4)"
+
+
+def id4_lines(entry: str) -> str:
+	""" Lines giving an entry of `<ns>:temp` its `id4`, its id over four digits. """
+	ns: str = Mem.ctx.project_id
 	return f"""
-execute unless data storage {ns}:temp _btn_data.perks run data modify storage {ns}:temp _btn_data.perks set value []
-execute store result storage {ns}:temp _btn_data.perks_count int 1 run data get storage {ns}:temp _btn_data.perks
-{perk_disp}
-execute unless data storage {ns}:temp _btn_data.points_used run data modify storage {ns}:temp _btn_data.points_used set value 0
-execute unless data storage {ns}:temp _btn_data.favorites_count run data modify storage {ns}:temp _btn_data.favorites_count set value 0
-execute unless data storage {ns}:temp _btn_data.likes run data modify storage {ns}:temp _btn_data.likes set value 0
-execute unless data storage {ns}:temp _btn_data.primary_mag_count run data modify storage {ns}:temp _btn_data.primary_mag_count set value 1
-execute unless data storage {ns}:temp _btn_data.secondary_mag_count run data modify storage {ns}:temp _btn_data.secondary_mag_count set value 0
-execute unless data storage {ns}:temp _btn_data.equip_slot1_name run data modify storage {ns}:temp _btn_data.equip_slot1_name set value "?"
-execute unless data storage {ns}:temp _btn_data.equip_slot2_name run data modify storage {ns}:temp _btn_data.equip_slot2_name set value "?"
-execute unless data storage {ns}:temp _btn_data.main_gun_display run data modify storage {ns}:temp _btn_data.main_gun_display set from storage {ns}:temp _btn_data.main_gun
-execute unless data storage {ns}:temp _btn_data.secondary_gun_display run data modify storage {ns}:temp _btn_data.secondary_gun_display set value "None"
-"""
-
-def compute_trig(ns: str, field: str, base: int) -> str:
-	""" Return the lines storing `base + the current row's loadout id` into a _btn_data field.
-
-	Args:
-		field: The _btn_data key the trigger value lands in.
-		base: The first trigger value of the block reserved for this action.
-	Returns:
-		str: Three commands, one per line.
-	"""
-	return (
-		f"execute store result score #trig {ns}.data run data get storage {ns}:temp _iter[0].id\n"
-		f"scoreboard players add #trig {ns}.data {base}\n"
-		f"execute store result storage {ns}:temp _btn_data.{field} int 1 run scoreboard players get #trig {ns}.data"
-	)
+execute store result score #id4 {ns}.data run data get storage {ns}:temp {entry}.id
+execute store result storage {ns}:temp _id4 int 1 run scoreboard players add #id4 {ns}.data 10000
+data modify storage {ns}:temp {entry}.id4 set string storage {ns}:temp _id4 1
+""".strip()
 

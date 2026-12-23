@@ -5,8 +5,10 @@ Demolition has one bomb per site and keeps that state on each site marker instea
 """
 # Imports
 from .....helpers import MGS_TAG
+from .....helpers.gauges import Gauge
 from .....progression import EARNER_TAG, Xp
 from ...base import GameModeVariant
+from ...zones import RED, paint_zone
 from ..visuals import BombVisuals
 
 # Constants
@@ -18,8 +20,6 @@ PLANT_TICKS: int = 100
 DEFUSE_TICKS: int = 150
 """ 7.5s to defuse, the Black Ops 2 competitive value: deliberately longer than the plant, so a defuse
 has to be covered rather than stolen. """
-SITE_RANGE: float = 3.0
-""" Blocks from a site marker where the carrier can plant, and from the planted bomb where it can be defused. """
 
 
 # Classes
@@ -35,7 +35,8 @@ class SndBomb:
 		## Run as the carrier, sneaking at a site: raises the channel flag; the tick advances and completes it.
 		variant.sub("try_plant", f"""
 scoreboard players set #snd_channeling {ns}.data 1
-title @s actionbar [{{"text":"Planting... ","color":"gold"}},{{"score":{{"name":"#snd_plant_progress","objective":"{ns}.data"}},"color":"yellow"}},{{"text":"/{PLANT_TICKS}"}}]
+{Gauge.fill("#snd_plant_progress", f"#{PLANT_TICKS}")}
+function {ns}:v{version}/multiplayer/gamemodes/bomb/show_plant
 """)
 
 		## Run as the carrier, at them.
@@ -65,9 +66,10 @@ playsound minecraft:block.note_block.pling player @a[scores={{{ns}.mp.in_game=1}
 		## Run as the site, at it: spawns the planted bomb and names the site.
 		variant.sub("place_planted_bomb", f"""
 {BombVisuals.planted_entities(ns, "snd_bomb", "snd_bomb_vis", "snd_bomb_hud", "PLANTED")}
+{paint_zone(RED)}
 
 # The site name tells defenders where to rotate; the same line pays the planter.
-{BombVisuals.announce_site_lines(variant, "BOMB PLANTED AT {letter}!", xp_key="bomb_plant")}
+{BombVisuals.announce_site(ns, "BOMB PLANTED AT", "!", xp_key="bomb_plant")}
 """)
 
 		## Only when the displayed second changes.
@@ -89,7 +91,8 @@ execute if score #snd_attackers {ns}.data matches 2 unless score @s {ns}.mp.team
 # The tick owns the increment, so extra defenders give cover, not a faster defuse; the fuse keeps running.
 scoreboard players set #snd_channeling {ns}.data 1
 tag @s add {ns}.{EARNER_TAG}
-title @s actionbar [{{"text":"Defusing... ","color":"aqua"}},{{"score":{{"name":"#snd_defuse_progress","objective":"{ns}.data"}},"color":"yellow"}},{{"text":"/{DEFUSE_TICKS}"}}]
+{Gauge.fill("#snd_defuse_progress", f"#{DEFUSE_TICKS}")}
+function {ns}:v{version}/multiplayer/gamemodes/bomb/show_defuse
 """)
 
 		## Defenders win. try_defuse tagged the channelers this tick, so the existing announce line pays them.

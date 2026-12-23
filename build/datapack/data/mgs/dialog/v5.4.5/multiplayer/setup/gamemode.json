@@ -8,20 +8,20 @@
 		"bold": true
 	},
 	"body": [
-		{"type": "minecraft:plain_message","contents": {"translate": "mgs.choose_the_multiplayer_gamemode","fallback": "Choose the multiplayer gamemode","color": "gray"}}
+		{"type": "minecraft:plain_message","width": 300,"contents": {"translate": "mgs.choose_the_multiplayer_gamemode","fallback": "Choose the multiplayer gamemode","color": "gray"}}
 	],
 	"actions": [
-		{"label": {"translate": "mgs.ffa","fallback": "FFA","color": "green"},"tooltip": {"translate": "mgs.set_gamemode_to_ffa","fallback": "Set gamemode to FFA"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"ffa\""}},
-		{"label": {"translate": "mgs.tdm","fallback": "TDM","color": "yellow"},"tooltip": {"translate": "mgs.set_gamemode_to_tdm","fallback": "Set gamemode to TDM"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"tdm\""}},
-		{"label": {"translate": "mgs.dom","fallback": "DOM","color": "aqua"},"tooltip": {"translate": "mgs.set_gamemode_to_dom","fallback": "Set gamemode to DOM"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"dom\""}},
-		{"label": {"text": "HP","color": "dark_purple"},"tooltip": {"translate": "mgs.set_gamemode_to_hp","fallback": "Set gamemode to HP"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"hp\""}},
-		{"label": {"text": "S&D","color": "gold"},"tooltip": {"translate": "mgs.set_gamemode_to_sd","fallback": "Set gamemode to S&D"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"snd\""}},
-		{"label": {"translate": "mgs.demo","fallback": "DEMO","color": "red"},"tooltip": {"translate": "mgs.set_gamemode_to_demo","fallback": "Set gamemode to DEMO"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"demo\""}}
+		{"label": {"translate": "mgs.free_for_all","fallback": "Free For All","color": "green"},"tooltip": {"translate": "mgs.set_gamemode_to_free_for_all","fallback": "Set gamemode to Free For All"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"ffa\""}},
+		{"label": {"translate": "mgs.team_deathmatch","fallback": "Team Deathmatch","color": "yellow"},"tooltip": {"translate": "mgs.set_gamemode_to_team_deathmatch","fallback": "Set gamemode to Team Deathmatch"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"tdm\""}},
+		{"label": {"translate": "mgs.domination","fallback": "Domination","color": "aqua"},"tooltip": {"translate": "mgs.set_gamemode_to_domination","fallback": "Set gamemode to Domination"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"dom\""}},
+		{"label": {"translate": "mgs.hardpoint","fallback": "Hardpoint","color": "light_purple"},"tooltip": {"translate": "mgs.set_gamemode_to_hardpoint","fallback": "Set gamemode to Hardpoint"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"hp\""}},
+		{"label": {"translate": "mgs.search_and_destroy","fallback": "Search and Destroy","color": "gold"},"tooltip": {"translate": "mgs.set_gamemode_to_search_and_destroy","fallback": "Set gamemode to Search and Destroy"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"snd\""}},
+		{"label": {"translate": "mgs.demolition","fallback": "Demolition","color": "red"},"tooltip": {"translate": "mgs.set_gamemode_to_demolition","fallback": "Set gamemode to Demolition"},"action": {"type": "run_command","command": "/data modify storage mgs:multiplayer game.gamemode set value \"demo\""}}
 	],
 	"columns": 1,
 	"exit_action": {
 		"label": ["","◀ ",{"translate": "mgs.back","fallback": "Back","color": "gray"}],
 		"tooltip": {"translate": "mgs.return_to_the_previous_menu","fallback": "Return to the previous menu"},
-		"action": {"type": "minecraft:show_dialog","dialog": "mgs:v5.4.5/multiplayer/setup"}
+		"action": {"type": "run_command","command": "/trigger mgs.player.config set 1700"}
 	}
 }

@@ -9,7 +9,6 @@
 # Still downed: tear that state down, or the mannequin, HUD and camera would be orphaned.
 execute if entity @s[tag=mgs.downed_spectator] run function mgs:v5.4.5/zombies/revive/clear_downed_state
 
-spectate @s
 gamemode adventure @s
 
 function mgs:v5.4.5/zombies/revive/respawn_near_player

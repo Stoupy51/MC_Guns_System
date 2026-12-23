@@ -64,7 +64,7 @@ function mgs:v5.4.5/zombies/perks/pool/mark with storage mgs:temp _pk_store
 execute as @n[tag=mgs.pk_new] run function #bs.interaction:on_right_click {run:"function mgs:v5.4.5/zombies/perks/on_right_click",executor:"source"}
 execute as @n[tag=mgs.pk_new] run function #bs.interaction:on_hover {run:"function mgs:v5.4.5/zombies/perks/on_hover",executor:"source"}
 
-# Potion by default; maps can override display_item and item_model.
+# The perk's own machine by default; maps can override display_item and item_model.
 data modify storage mgs:temp _pk_disp.tag set value "mgs.pk_display"
 data modify storage mgs:temp _pk_disp.item_id set value ""
 data modify storage mgs:temp _pk_disp.item_model set value ""
@@ -72,12 +72,8 @@ data modify storage mgs:temp _pk_disp.yaw set value 0.0
 execute if data storage mgs:temp _pk_iter[0].display_item run data modify storage mgs:temp _pk_disp.item_id set from storage mgs:temp _pk_iter[0].display_item
 execute if data storage mgs:temp _pk_iter[0].item_model run data modify storage mgs:temp _pk_disp.item_model set from storage mgs:temp _pk_iter[0].item_model
 execute if data storage mgs:temp _pk_disp{item_id:""} run data modify storage mgs:temp _pk_disp.item_id set value "minecraft:potion"
-execute if data storage mgs:temp _pk_disp{item_model:""} run data modify storage mgs:temp _pk_disp.item_model set value "minecraft:potion"
-
-# Per-perk default machine models when the map set none. Other perks need a child model overriding accent and accent2
-# (see perk_machine_juggernog.json) and a line here.
 data modify storage mgs:temp _pk_disp.perk_id set from storage mgs:temp _pk_iter[0].perk_id
-execute if data storage mgs:temp _pk_disp{item_model:"minecraft:potion"} run function mgs:v5.4.5/zombies/perks/override_perk_model with storage mgs:temp _pk_disp
+execute if data storage mgs:temp _pk_disp{item_model:""} run function mgs:v5.4.5/zombies/perks/default_model with storage mgs:temp _pk_disp
 execute if data storage mgs:temp _pk_iter[0].rotation[0] run data modify storage mgs:temp _pk_disp.yaw set from storage mgs:temp _pk_iter[0].rotation[0]
 execute as @n[tag=mgs.pk_new] at @s align xyz positioned ~.5 ~-.37 ~.5 positioned ^ ^ ^-0.49 run function mgs:v5.4.5/zombies/display/summon_machine_display with storage mgs:temp _pk_disp
 execute as @n[tag=mgs.pk_new] at @s run tp @s ~ ~2 ~

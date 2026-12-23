@@ -39,6 +39,8 @@ execute store result score @s {ns}.cooldown run data get storage {ns}:gun all.st
 # quick_reload is a percentage (20 = 20% faster).
 execute if score @s {ns}.special.quick_reload matches 1.. run function {ns}:v{version}/ammo/apply_quick_reload
 
+scoreboard players operation @s {ns}.reload_ticks = @s {ns}.cooldown
+
 # As an expiry tick.
 scoreboard players operation @s {ns}.cooldown += #total_tick {ns}.data
 

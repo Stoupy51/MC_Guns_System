@@ -1,0 +1,23 @@
+{
+	"criteria": {
+		"requirement": {
+			"trigger": "minecraft:player_killed_entity",
+			"conditions": {
+				"entity": {
+					"type": "minecraft:entity_properties",
+					"entity": "this",
+					"predicate": {
+						"entity_tags": {
+							"all_of": [
+								"mgs.mission_enemy"
+							]
+						}
+					}
+				}
+			}
+		}
+	},
+	"rewards": {
+		"function": "mgs:v5.4.5/missions/xp/on_enemy_killed"
+	}
+}

@@ -1,8 +1,11 @@
 """ The dialogs of the save slots: Save & Quit from the admin menu, Load Save from the setup menu. """
 # Imports
+import json
+
 from stewbeet import Mem, write_versioned_function
 
 from ...helpers import MGS_TAG
+from ...helpers.dialogs import Dialogs
 
 
 # Functions
@@ -59,9 +62,9 @@ execute unless data {slots}[{slot}].format run data modify storage {ns}:temp dia
 
 	## A dialog needs one button, so a link back to setup stands in when every slot is empty.
 	write_versioned_function("zombies/save/load_menu", f"""
-data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","📂 ",{{text:"Load Save",color:"gold",bold:true}}],body:[],actions:[],columns:2,pause:false,after_action:"none",exit_action:{{label:["","◀ ",{{text:"Back",color:"gray"}}],tooltip:{{text:"Return to setup"}},action:{{type:"show_dialog",dialog:"{ns}:v{version}/zombies/setup"}}}}}}
+data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","📂 ",{{text:"Load Save",color:"gold",bold:true}}],body:[],actions:[],columns:2,pause:false,after_action:"none",exit_action:{json.dumps(Dialogs.dialog_back_action("zombies/setup", tooltip="Return to setup"), ensure_ascii=False)}}}
 {slot_rows}
-execute unless data storage {ns}:temp dialog.actions[0] run data modify storage {ns}:temp dialog.actions append value {{label:{{text:"No saves yet",color:"red"}},tooltip:{{text:"Save a running game between two rounds from the admin menu"}},action:{{type:"show_dialog",dialog:"{ns}:v{version}/zombies/setup"}}}}
+execute unless data storage {ns}:temp dialog.actions[0] run data modify storage {ns}:temp dialog.actions append value {{label:{{text:"No saves yet",color:"red"}},tooltip:{{text:"Save a running game between two rounds from the admin menu"}},action:{json.dumps(Dialogs.open_action("zombies/setup"))}}}
 
 {show}
 """)

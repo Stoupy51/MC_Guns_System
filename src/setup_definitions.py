@@ -206,9 +206,7 @@ def gun_lore(gun_stats: JsonDict) -> list[TextComponent]:
 	""" Stat lines of a firearm, with fire rate and pellet count only when the gun has them. """
 	fire_rate_component: list[TextComponent] = []
 	if COOLDOWN in gun_stats:
-		fire_rate: float = 20 / gun_stats[COOLDOWN]
-		fire_rate_unit: str = "shots/s" if fire_rate > 1.0 else "s/shot"
-		fire_rate_component.append([*new_hex("Fire Rate             ➤ ", START_HEX, END_HEX), f"{fire_rate:.1f} ", *new_hex(fire_rate_unit, END_HEX, START_HEX, text_length=10)])
+		fire_rate_component.append([*new_hex("Fire Rate             ➤ ", START_HEX, END_HEX), f"{20 / gun_stats[COOLDOWN]:.1f} ", *new_hex("shots/s", END_HEX, START_HEX, text_length=10)])
 
 	pellet_component: list[TextComponent] = []
 	if PELLET_COUNT in gun_stats:

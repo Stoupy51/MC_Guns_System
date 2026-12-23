@@ -5,10 +5,9 @@ from stewbeet import Mem, write_tick_file, write_versioned_function
 from ...core.respawn_countdown import respawn_countdown_tick_lines
 from ...core.weapon_drop import WeaponDrop
 from ...helpers.probes import Probe
-from ...helpers.text import Text
+from ...helpers.ranked import RankedStat, ranking_lines
 from ...helpers.titles import TitleTimes
-from ...progression import Advancements
-from ..xp import MissionsXp
+from ...progression import Advancements, Xp
 
 
 # Functions
@@ -78,6 +77,12 @@ function {ns}:v{version}/missions/set_compass_target with storage {ns}:temp _com
 $item replace entity @s hotbar.3 with compass[lodestone_tracker={{target:{{pos:[I;$(x),$(y),$(z)],dimension:"$(dimension)"}},tracked:false}},custom_data={{{ns}:{{compass:true}}}}]
 """)
 
+	ranking: str = ranking_lines("missions/announce_stats", "mi", (
+		RankedStat(objective="mi.kills", title="Kills", color="green"),
+		RankedStat(objective="mi.deaths", title="Deaths", color="red"),
+		RankedStat(objective="mp.xp_session", title="XP", color="gold", sign="+"),
+	))
+	time: str = ",".join(f'{{"score":{{"name":"#mi_{part}","objective":"{ns}.data"}}}}' for part in ("tens", "ones"))
 	write_versioned_function("missions/victory", f"""
 # Mission kills from the totalKillCount delta.
 execute as @a[scores={{{ns}.mi.in_game=1}}] run scoreboard players operation @s {ns}.mi.kills = @s {ns}.mi.kill_total
@@ -86,27 +91,26 @@ execute as @a[scores={{{ns}.mi.in_game=1}}] run scoreboard players operation @s 
 # Missions have no XP award to ride, so the challenge counters are fed here, where mi.kills is final.
 {Advancements.mission_victory_lines()}
 
+# Paid before the ranking, which shows it.
+{Xp.give("mp", "mission_complete", f"@a[scores={{{ns}.mi.in_game=1}}]")}
+
 scoreboard players operation #mi_seconds {ns}.data = #mi_timer {ns}.data
 scoreboard players operation #mi_seconds {ns}.data /= #20 {ns}.data
 
 scoreboard players operation #mi_minutes {ns}.data = #mi_seconds {ns}.data
 scoreboard players operation #mi_minutes {ns}.data /= #60 {ns}.data
-scoreboard players operation #mi_rem_sec {ns}.data = #mi_seconds {ns}.data
-scoreboard players operation #mi_rem_sec {ns}.data %= #60 {ns}.data
+scoreboard players operation #mi_tens {ns}.data = #mi_seconds {ns}.data
+scoreboard players operation #mi_tens {ns}.data %= #60 {ns}.data
+scoreboard players operation #mi_ones {ns}.data = #mi_tens {ns}.data
+scoreboard players operation #mi_tens {ns}.data /= #10 {ns}.data
+scoreboard players operation #mi_ones {ns}.data %= #10 {ns}.data
 
 {TitleTimes.BANNER.cmd(f'@a[scores={{{ns}.mi.in_game=1}}]')}
 title @a[scores={{{ns}.mi.in_game=1}}] title {{"text":"MISSION COMPLETE","color":"gold","bold":true}}
 title @a[scores={{{ns}.mi.in_game=1}}] subtitle {{"text":"All enemies eliminated!","color":"green"}}
 
-tellraw @a[scores={{{ns}.mi.in_game=1}}] ["","\\n",{{"text":"MISSION COMPLETE","color":"gold","bold":true}}]
-tellraw @a[scores={{{ns}.mi.in_game=1}}] ["","  ","⏱ ",{{"text":"Time: ","color":"gray"}},{{"score":{{"name":"#mi_minutes","objective":"{ns}.data"}},"color":"yellow"}},"m ",{{"score":{{"name":"#mi_rem_sec","objective":"{ns}.data"}},"color":"yellow"}},"s"]
-tellraw @a[scores={{{ns}.mi.in_game=1}}] ["","  ","💀 ",{{"text":"Enemies killed: ","color":"gray"}},{{"score":{{"name":"#mi_total_enemies","objective":"{ns}.data"}},"color":"red"}}]
-
-# Each line carries the completion XP.
-execute as @a[scores={{{ns}.mi.in_game=1}}] run tellraw @a[scores={{{ns}.mi.in_game=1}}] ["","  ","🎖 ",{Text.player(ns, "@s", color="yellow")}," | Kills: ",{{"score":{{"name":"@s","objective":"{ns}.mi.kills"}},"color":"green"}}," | Deaths: ",{{"score":{{"name":"@s","objective":"{ns}.mi.deaths"}},"color":"red"}},{MissionsXp.victory_suffix()}]
-{MissionsXp.victory_lines()}
-
-tellraw @a[scores={{{ns}.mi.in_game=1}}] ""
+tellraw @a[scores={{{ns}.mi.in_game=1}}] ["","\\n  🎯  ",{{"text":"MISSION COMPLETE","color":"gold","bold":true}},"     ⏱ ",[{{"score":{{"name":"#mi_minutes","objective":"{ns}.data"}},"color":"yellow"}},":",{time}],"     💀 ",{{"score":{{"name":"#mi_total_enemies","objective":"{ns}.data"}},"color":"red"}}]
+{ranking}
 
 # 15 s on the stats; only an "active" state ticks the game, so nothing runs meanwhile.
 data modify storage {ns}:missions game.state set value "ended"

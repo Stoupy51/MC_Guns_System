@@ -25,15 +25,7 @@ tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"Team Deathmatch! F
 		## Scoring is done by the kill signal.
 		self.sub("tick", "# TDM scoring handled by kill signal")
 
-		self.sub("on_kill", f"""
-scoreboard players add @s {ns}.mp.kills 1
-execute if score @s {ns}.mp.team matches 1 run scoreboard players add #red {ns}.mp.team 1
-execute if score @s {ns}.mp.team matches 2 run scoreboard players add #blue {ns}.mp.team 1
-
-function #bs.sidebar:refresh {{objective:"{ns}.sidebar"}}
-
-function {ns}:v{version}/multiplayer/check_team_win
-""")
+		self.write_team_kill()
 
 		self.sub("cleanup", "# Nothing to clean up for TDM")
 

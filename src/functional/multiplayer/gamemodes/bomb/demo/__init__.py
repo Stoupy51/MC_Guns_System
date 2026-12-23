@@ -66,7 +66,7 @@ function {ns}:v{version}/multiplayer/gamemodes/demo/start_round
 # Rebuilt once a second: the attacking side and each site's state are text. Above the round gate, so the gap shows the new round.
 execute store result score #demo_sb_tick {ns}.data run scoreboard players get #total_tick {ns}.data
 scoreboard players operation #demo_sb_tick {ns}.data %= #20 {ns}.data
-execute if score #demo_sb_tick {ns}.data matches 0 run function {ns}:v{version}/multiplayer/refresh_sidebar_demo
+execute if score #demo_sb_tick {ns}.data matches 0 run function {ns}:v{version}/multiplayer/gamemodes/demo/sidebar
 
 execute unless score #demo_round_active {ns}.data matches 1 run return 0
 

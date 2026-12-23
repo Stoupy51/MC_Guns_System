@@ -1,14 +1,14 @@
 """ Left-click detection.
 
 Minecraft has no "player swung" event, but a zero-reach `piercing_weapon` plus a `post_piercing_attack` enchantment turns any left click (even at air) into a function call.
-Left click is the reload key here; fire mode is on the drop key (switch).
+Left click is the reload key here, or fires the second gun of a dual wield; fire mode is on the drop key (switch).
 The enchantment and its function live here; the item components that arm it are added to every gun in config/stats/items (add_item).
 """
 # Imports
 from beet import Enchantment
 from stewbeet import Mem, write_versioned_function
 
-from ....config.stats.keys import RELOAD_TIME
+from ....config.stats.keys import DUAL_WIELD, RELOAD_TIME
 
 # Constants
 ENCHANTMENT_ID: str = "left_click"
@@ -44,6 +44,7 @@ def main() -> None:
 execute unless items entity @s weapon.mainhand *[custom_data~{{{ns}:{{gun:true}}}}] run return 0
 
 function {ns}:v{version}/utils/copy_gun_data
+execute if data storage {ns}:gun all.stats.{DUAL_WIELD} run return run scoreboard players set @s {ns}.left_click 1
 
 # Throwables and knives have no {RELOAD_TIME}: ammo/reload would set a garbage cooldown and lock the item.
 execute unless data storage {ns}:gun all.stats.{RELOAD_TIME} run return 0

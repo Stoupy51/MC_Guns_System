@@ -12,6 +12,8 @@ from stewbeet import (
 
 from .....config.catalogs import SCOPE_VARIANTS
 from .....database.camo import MATERIALS
+from ...common import NEEDS_POWER, ZombiesCommon
+from .shared import PAP_MAXED, REPAP_SCOPE_PRICE
 
 
 # Functions
@@ -136,12 +138,20 @@ $data modify storage {ns}:zombies pap_data."$(id)" set value {{name:"$(name)",di
 $data modify storage {ns}:temp _pap_machine set from storage {ns}:zombies pap_data."$(id)"
 """)
 
+	name: str = f'"⚙ ",{{"storage":"{ns}:temp","nbt":"_pap_machine.name","color":"gold","interpret":true}}'
 	write_versioned_function("zombies/pap/on_hover", f"""
-execute store result score #pap_price {ns}.data run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.pap.price
-execute if score #zb_bonfire_sale_timer {ns}.data matches 1.. run scoreboard players set #pap_price {ns}.data 1000
 execute store result storage {ns}:temp _pap_hover.id int 1 run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.pap.id
 function {ns}:v{version}/zombies/pap/lookup_machine with storage {ns}:temp _pap_hover
-data modify storage smithed.actionbar:input message set value {{json:[{{"text":"⚙ ","color":"white"}},{{"storage":"{ns}:temp","nbt":"_pap_machine.name","color":"gold","interpret":true}},{{"text":" - Cost: ","color":"gray"}},{{"score":{{"name":"#pap_price","objective":"{ns}.data"}},"color":"yellow"}},{{"text":" points","color":"gray"}}],priority:"conditional",freeze:5}}
-function #smithed.actionbar:message
+execute if score @n[tag=bs.interaction.target] {ns}.zb.pap.power matches 1 unless score #zb_power {ns}.data matches 1 run return run function {ns}:v{version}/zombies/pap/show_no_power
+execute if items entity @s weapon.mainhand *[custom_data~{{{ns}:{{stats:{{{PAP_MAXED}:true}}}}}}] run return run function {ns}:v{version}/zombies/pap/show_reroll
+
+execute store result score #pap_price {ns}.data run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.pap.price
+execute if score #zb_bonfire_sale_timer {ns}.data matches 1.. run scoreboard players set #pap_price {ns}.data 1000
+{ZombiesCommon.price_prompt(name, "#pap_price")}
+""")
+	write_versioned_function("zombies/pap/show_no_power", ZombiesCommon.closed_prompt(name, NEEDS_POWER))
+	write_versioned_function("zombies/pap/show_reroll", f"""
+scoreboard players set #pap_price {ns}.data {REPAP_SCOPE_PRICE}
+{ZombiesCommon.price_prompt(name, "#pap_price", '{"text":"   New scope and camo","color":"gray"}')}
 """)
 

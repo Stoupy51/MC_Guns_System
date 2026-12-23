@@ -16,11 +16,11 @@ execute store result storage mgs:temp _snd_pos.x double 1 run scoreboard players
 execute store result storage mgs:temp _snd_pos.y double 1 run scoreboard players get #ry mgs.data
 execute store result storage mgs:temp _snd_pos.z double 1 run scoreboard players get #rz mgs.data
 
-# Lettered like domination zones.
-execute if score #snd_site_idx mgs.data matches 0 run data modify storage mgs:temp _snd_pos.label set value "A"
-execute if score #snd_site_idx mgs.data matches 1 run data modify storage mgs:temp _snd_pos.label set value "B"
-execute if score #snd_site_idx mgs.data matches 2 run data modify storage mgs:temp _snd_pos.label set value "C"
-execute if score #snd_site_idx mgs.data matches 3 run data modify storage mgs:temp _snd_pos.label set value "D"
+execute if score #snd_site_idx mgs.data matches 0 run data modify storage mgs:temp _snd_pos merge value {label:"A",dot:"mgs:zone_a"}
+execute if score #snd_site_idx mgs.data matches 1 run data modify storage mgs:temp _snd_pos merge value {label:"B",dot:"mgs:zone_b"}
+execute if score #snd_site_idx mgs.data matches 2 run data modify storage mgs:temp _snd_pos merge value {label:"C",dot:"mgs:zone_c"}
+execute if score #snd_site_idx mgs.data matches 3 run data modify storage mgs:temp _snd_pos merge value {label:"D",dot:"mgs:zone_d"}
+execute if score #snd_site_idx mgs.data matches 4 run data modify storage mgs:temp _snd_pos merge value {label:"E",dot:"mgs:zone_e"}
 scoreboard players add #snd_site_idx mgs.data 1
 
 function mgs:v5.4.5/multiplayer/gamemodes/snd/summon_obj_at with storage mgs:temp _snd_pos

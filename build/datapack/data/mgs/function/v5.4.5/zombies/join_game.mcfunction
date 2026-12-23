@@ -9,7 +9,7 @@
 execute unless score #in_zombies_map mgs.data matches 1 run return run function mgs:v5.4.5/shared/enter_map {mode:"zombies",fn:"mgs:v5.4.5/zombies/join_game"}
 
 # Require an active game
-execute unless data storage mgs:zombies game{state:"active"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.no_active_zombies_game_to_join","fallback":"No active zombies game to join!","color":"red"}]
+execute unless data storage mgs:zombies game{state:"active"} unless data storage mgs:zombies game{state:"preparing"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.no_active_zombies_game_to_join","fallback":"No active zombies game to join!","color":"red"}]
 
 # Prevent double-joining
 execute if score @s mgs.zb.in_game matches 1 run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.you_are_already_in_the_zombies_game","fallback":"You are already in the zombies game!","color":"red"}]
@@ -44,6 +44,7 @@ scoreboard players set @s mgs.stam_seen 0
 
 # Zombies has no class selection: give the fixed starting loadout (knife + pistol), matching the start function
 function mgs:v5.4.5/zombies/inventory/give_starting_loadout
+function mgs:v5.4.5/zombies/passive_ability_menu
 
 scoreboard players operation @s mgs.zb.prev_kills = @s mgs.total_kills
 

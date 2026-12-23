@@ -18,6 +18,7 @@ scoreboard players operation #temp mgs.mp.killed_by = @s mgs.mp.killed_by
 tag @e[predicate=mgs:v5.4.5/multiplayer/is_noted_killer] add mgs.temp_killer
 scoreboard players reset @s mgs.mp.killed_by
 scoreboard players set #mp_kill_headshot mgs.data 0
+data modify storage mgs:temp kill_icon set value ""
 
 scoreboard players add @s mgs.mi.deaths 1
 scoreboard players add @s mgs.st.mi.deaths 1

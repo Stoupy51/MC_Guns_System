@@ -11,8 +11,12 @@ from stewbeet import (
 )
 from stouputils.typing import JsonDict
 
-from ...config.catalogs import TRIG_CLOSE
+from ...config.catalogs import TRIG_CLOSE, TRIG_SETUP_BASE
 from .text import Text
+
+# Constants
+SETUP_MODES: tuple[str, ...] = ("multiplayer", "zombies", "missions")
+""" The modes with a setup menu, in the order of its triggers. """
 
 
 # Classes
@@ -49,13 +53,34 @@ class Dialogs:
 		return json.dumps(obj)
 
 	@staticmethod
+	def trigger_btn(label: str, tooltip: str, trigger: int | str) -> str:
+		""" SNBT of a button sending a trigger of the player menu, for the dialogs built in functions.
+
+		Args:
+			label:   SNBT text component, like `tooltip`.
+			trigger: One of the `TRIG_` values, or a macro variable holding it.
+		"""
+		return f'{{label:{label},tooltip:{tooltip},action:{{type:"run_command",command:"/trigger {Mem.ctx.project_id}.player.config set {trigger}"}}}}'
+
+	@staticmethod
 	def dialog_ref(dialog_id: str) -> str:
 		""" Return the resource id of a registered dialog, e.g. "mgs:v5.1.0/config".
 
 		This is what `minecraft:show_dialog` actions point at.
-		Navigating between menus through show_dialog rather than a run_command matters for more than tidiness: a run_command button makes the client ask the player to confirm running the command every single time.
 		"""
 		return f"{Mem.ctx.project_id}:v{Mem.ctx.project_version}/{dialog_id}"
+
+	@staticmethod
+	def open_action(dialog_id: str) -> JsonDict:
+		""" The action opening a menu, one that a player is never asked to confirm: a button running an operator command is.
+
+		Args:
+			dialog_id: A registered dialog, or `<mode>/setup`, whose menu is built when it opens.
+		"""
+		mode: str = dialog_id.removesuffix("/setup")
+		if mode in SETUP_MODES:
+			return {"type": "run_command", "command": f"/trigger {Mem.ctx.project_id}.player.config set {TRIG_SETUP_BASE + SETUP_MODES.index(mode)}"}
+		return {"type": "minecraft:show_dialog", "dialog": Dialogs.dialog_ref(dialog_id)}
 
 	@staticmethod
 	def register_dialog(dialog_id: str, data: JsonDict) -> None:
@@ -91,19 +116,15 @@ class Dialogs:
 
 	@staticmethod
 	def dialog_back_action(dialog_id: str, label: str = "◀ Back", tooltip: str = "Return to the previous menu") -> JsonDict:
-		""" The `exit_action` entry that returns to another registered dialog without a confirm prompt. """
-		return {
-			"label": Text.split_emoji(label, color="gray"),
-			"tooltip": {"text": tooltip},
-			"action": {"type": "minecraft:show_dialog", "dialog": Dialogs.dialog_ref(dialog_id)},
-		}
+		""" The `exit_action` entry that returns to another menu. """
+		return {"label": Text.split_emoji(label, color="gray"), "tooltip": {"text": tooltip}, "action": Dialogs.open_action(dialog_id)}
 
 	@staticmethod
 	def dialog_show_btn(dialog_reference: str, label: str, hover: str, color: str | None = None) -> JsonDict:
-		""" A dialog action button that opens another registered dialog directly via show_dialog. """
+		""" A dialog action button that opens another menu. """
 		label_component: JsonDict | list[str | JsonDict] = Text.split_emoji(label, color=color) if color else Text.split_emoji(label)
 		dialog_id: str = dialog_reference.split(":", 1)[-1]
-		return {"label": label_component, "tooltip": {"text": hover}, "action": {"type": "minecraft:show_dialog", "dialog": Dialogs.dialog_ref(dialog_id)}}
+		return {"label": label_component, "tooltip": {"text": hover}, "action": Dialogs.open_action(dialog_id)}
 
 	@staticmethod
 	def dialog_run_btn(label: str, command: str, hover: str, color: str = "green") -> JsonDict:
@@ -128,7 +149,7 @@ class Dialogs:
 		Dialogs.register_dialog(dialog_id, {
 			"type": "minecraft:multi_action",
 			"title": {"text": title, "color": "gold", "bold": True},
-			"body": [{"type": "minecraft:plain_message", "contents": {"text": desc, "color": "gray"}}],
+			"body": [{"type": "minecraft:plain_message", "width": 300, "contents": {"text": desc, "color": "gray"}}],
 			"actions": actions,
 			# One setting per picker, so one column.
 			"columns": 1,

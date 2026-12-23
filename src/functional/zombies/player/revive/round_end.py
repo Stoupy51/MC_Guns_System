@@ -29,7 +29,6 @@ execute as @a[scores={{{ns}.zb.in_game=1}},gamemode=spectator] run function {ns}
 # Still downed: tear that state down, or the mannequin, HUD and camera would be orphaned.
 execute if entity @s[tag={ns}.downed_spectator] run function {ns}:v{version}/zombies/revive/clear_downed_state
 
-spectate @s
 gamemode adventure @s
 
 function {ns}:v{version}/zombies/revive/respawn_near_player

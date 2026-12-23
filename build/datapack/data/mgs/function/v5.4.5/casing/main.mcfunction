@@ -18,6 +18,11 @@ execute store result score #casing_binormal mgs.data run data get storage mgs:gu
 
 execute unless data storage mgs:gun all.stats.casing_model run return fail
 
+# The left gun of a dual wield mirrors the right one.
+scoreboard players set #casing_side mgs.data 1
+execute if score #shot_hand mgs.data matches 2 run scoreboard players set #casing_side mgs.data -1
+scoreboard players operation #casing_binormal mgs.data *= #casing_side mgs.data
+
 # Random variation of the tangent.
 scoreboard players set #random_variation mgs.data 40
 execute store result score #random_variation mgs.data run random value 0..39

@@ -24,6 +24,12 @@ HUD_OFFSET_Y_THOUSANDTHS: int = 2000
 
 
 # Functions
+def watch_teammate() -> str:
+	""" The line attaching a player out of the round to the view of a living teammate; without one, they stay where they are. """
+	ns: str = Mem.ctx.project_id
+	return f"spectate @r[scores={{{ns}.zb.in_game=1,{ns}.zb.downed=0}},gamemode=!spectator] @s"
+
+
 def revive_body_detect() -> str:
 	""" Per-tick upkeep of one revivable body, for a normal down and Who's Who.
 

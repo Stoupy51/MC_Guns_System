@@ -2,9 +2,11 @@
 # Imports
 from .bounds import write_shared_bounds_functions
 from .commands import write_shared_command_functions
+from .death_messages import write_kill_icon
 from .map_loading import write_shared_map_loading
 from .map_menus import write_shared_map_menus
 from .player_menus import write_player_menus
+from .setup_menus import write_setup_map
 from .spawning import CoreSpawning
 from .teams import write_teams
 from .teleport import write_shared_teleport_functions
@@ -19,8 +21,10 @@ def main() -> None:
 	write_shared_map_loading()
 	write_shared_map_menus()
 	write_player_menus()
+	write_setup_map()
 	write_shared_command_functions()
 	CoreSpawning.write_shared_spawning_functions()
 	CoreSpawning.write_spawn_teleport()
 	WeaponDrop.write_shared_weapon_drop_functions()
+	write_kill_icon()
 

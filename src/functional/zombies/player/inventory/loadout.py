@@ -59,18 +59,10 @@ data remove storage {ns}:temp _restore
 	## One entry per pass, then recurse.
 	write_versioned_function("zombies/inventory/restore_loop", f"""
 data modify storage {ns}:temp _restore.item set from storage {ns}:temp _restore.items[0]
-execute store result score #inv_slot {ns}.data run data get storage {ns}:temp _restore.item.Slot
+data modify storage {ns}:temp _restore.slot set from storage {ns}:temp _restore.item.Slot
 data remove storage {ns}:temp _restore.item.Slot
 data modify entity @n[type=minecraft:item_display,tag={ns}.inv_restore] item set from storage {ns}:temp _restore.item
-
-# 0..35 container.N (hotbar and main), 100..103 armor, -106 offhand.
-execute if score #inv_slot {ns}.data matches 0..35 store result storage {ns}:temp _restore.slot int 1 run scoreboard players get #inv_slot {ns}.data
-execute if score #inv_slot {ns}.data matches 0..35 run function {ns}:v{version}/zombies/inventory/restore_slot with storage {ns}:temp _restore
-execute if score #inv_slot {ns}.data matches 100 run item replace entity @s armor.feet from entity @n[type=minecraft:item_display,tag={ns}.inv_restore] contents
-execute if score #inv_slot {ns}.data matches 101 run item replace entity @s armor.legs from entity @n[type=minecraft:item_display,tag={ns}.inv_restore] contents
-execute if score #inv_slot {ns}.data matches 102 run item replace entity @s armor.chest from entity @n[type=minecraft:item_display,tag={ns}.inv_restore] contents
-execute if score #inv_slot {ns}.data matches 103 run item replace entity @s armor.head from entity @n[type=minecraft:item_display,tag={ns}.inv_restore] contents
-execute if score #inv_slot {ns}.data matches -106 run item replace entity @s weapon.offhand from entity @n[type=minecraft:item_display,tag={ns}.inv_restore] contents
+function {ns}:v{version}/zombies/inventory/restore_slot with storage {ns}:temp _restore
 
 data remove storage {ns}:temp _restore.items[0]
 execute if data storage {ns}:temp _restore.items[0] run function {ns}:v{version}/zombies/inventory/restore_loop

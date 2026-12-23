@@ -135,6 +135,8 @@ $data modify storage {ns}:temp dialog.no.action.command set value "/function {ed
 """)
 
 	write_versioned_function("maps/editor/delete", f"""
+# The maps after it move up one place, and an open session saves to the place its map had.
+$execute if entity @a[tag={ns}.map_editor] if data storage {ns}:temp map_edit{{mode:"$(mode)"}} run return run tellraw @s [{MGS_TAG},{{"text":"Not deleted: close the map editor first, a map of this mode is being edited.","color":"red"}}]
 $data remove storage {ns}:maps $(mode)[$(idx)]
 tellraw @s [{MGS_TAG},{{"text":"Map deleted.","color":"red"}}]
 

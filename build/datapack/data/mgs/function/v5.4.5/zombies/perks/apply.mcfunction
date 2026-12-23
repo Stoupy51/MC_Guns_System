@@ -16,3 +16,5 @@ $scoreboard players set @s mgs.zb.perkpaid.$(perk_id) 0
 
 $function mgs:v5.4.5/zombies/perks/apply/$(perk_id)
 
+function #mgs:zombies/on_new_perk
+

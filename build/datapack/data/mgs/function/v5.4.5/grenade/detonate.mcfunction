@@ -2,10 +2,10 @@
 #> mgs:v5.4.5/grenade/detonate
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/grenade/tick
-#			mgs:v5.4.5/grenade/move_semtex
-#			mgs:v5.4.5/grenade/on_stick
-#			mgs:v5.4.5/grenade/tick_stuck
+#			mgs:v5.4.5/grenade/tick [ at @s ]
+#			mgs:v5.4.5/grenade/move_semtex [ at @s ]
+#			mgs:v5.4.5/grenade/on_stick [ at @s ]
+#			mgs:v5.4.5/grenade/tick_stuck [ at @s ]
 #
 
 execute if data entity @s data.config{grenade_type:"frag"} run return run function mgs:v5.4.5/grenade/detonate_frag

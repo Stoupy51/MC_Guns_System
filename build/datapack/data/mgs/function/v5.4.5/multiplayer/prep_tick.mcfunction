@@ -7,6 +7,6 @@
 
 execute unless score #in_multiplayer_map mgs.data matches 1 run return run function mgs:v5.4.5/shared/enter_map {mode:"multiplayer",fn:"mgs:v5.4.5/multiplayer/prep_tick"}
 
-execute as @a[scores={mgs.mp.in_game=1}] unless score @s mgs.mp.class = @s mgs.mp.prev_class unless score @s mgs.mp.class matches 0 at @s run function mgs:v5.4.5/multiplayer/apply_class
+execute as @a[scores={mgs.mp.in_game=1}] unless score @s mgs.mp.class = @s mgs.mp.prev_class at @s run function mgs:v5.4.5/multiplayer/apply_class
 execute as @a[scores={mgs.mp.in_game=1}] run scoreboard players operation @s mgs.mp.prev_class = @s mgs.mp.class
 

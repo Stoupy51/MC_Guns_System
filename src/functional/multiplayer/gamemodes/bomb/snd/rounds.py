@@ -2,6 +2,7 @@
 # Imports
 from .....helpers import MGS_TAG
 from ...base import GameModeVariant
+from ...zones import BOMB_SITE, paint_zone
 from ..round_xp import RoundXp
 
 # Constants
@@ -50,7 +51,7 @@ scoreboard players set #mp_timer {ns}.data {ROUND_TICKS}
 
 # S&D deaths skip the respawn countdown: the dead stay spectators until here.
 scoreboard players set @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.spectate_timer 0
-execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=spectator] run spectate @s
+title @a[scores={{{ns}.mp.in_game=1}},gamemode=spectator] clear
 execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=spectator] run gamemode adventure @s
 
 tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=!spectator] add {ns}.snd_alive
@@ -116,6 +117,7 @@ kill @e[tag={ns}.snd_bomb_vis]
 kill @e[tag={ns}.snd_bomb_hud]
 kill @e[tag={ns}.snd_loose]
 kill @e[tag={ns}.snd_carrier_label]
+execute as @e[tag={ns}.snd_obj] at @s run {paint_zone(BOMB_SITE)}
 tag @a remove {ns}.snd_carrier
 tag @a remove {ns}.snd_alive
 

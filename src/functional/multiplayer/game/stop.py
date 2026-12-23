@@ -2,9 +2,10 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+from ...helpers import MGS_TAG
 from ...helpers.lifecycle import GameLifecycle
-from ...helpers.ranked import RankedStats
-from ...helpers.text import Text
+from ...helpers.ranked import RankedStat, ranking_lines
+from ..gamemodes.base import team_score_text
 from ..gamemodes.dispatch import gm_dispatch
 from ..kill_cam.shared import END_WAIT
 
@@ -14,19 +15,13 @@ def write_multiplayer_stop() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	## The line ends with the match XP, including the win or loss bonus that multiplayer/xp/on_game_end (in the on_game_end tag) adds first.
-	mp_stat_line: str = (
-		f'tellraw @a[scores={{{ns}.mp.in_game=1}}] ["","  ",{Text.player(ns, "@s")},{{"text":" ➤ ","color":"dark_gray"}},'
-		f'{{"score":{{"name":"@s","objective":"{ns}.mp.kills"}},"color":"green"}},'
-		'{"text":" kills","color":"gray"},{"text":" · ","color":"dark_gray"},'
-		f'{{"score":{{"name":"@s","objective":"{ns}.mp.deaths"}},"color":"red"}},'
-		'{"text":" deaths","color":"gray"},{"text":" · ","color":"dark_gray"},'
-		f'{{"text":"+","color":"gold"}},{{"score":{{"name":"@s","objective":"{ns}.mp.xp_session"}},"color":"gold"}},'
-		'{"text":" XP","color":"gold"}]'
-	)
-	mp_ranked_stats: str = RankedStats.write_ranked_stats_functions(
-		ns, version, "multiplayer/announce_stats", "mp.in_game", "mp.kills", mp_stat_line
-	)
+	## A line ends with the match XP, including the win or loss bonus that multiplayer/xp/on_game_end (in the on_game_end tag) adds first.
+	ranking: str = ranking_lines("multiplayer/announce_stats", "mp", (
+		RankedStat(objective="mp.kills", title="Kills", color="green"),
+		RankedStat(objective="mp.deaths", title="Deaths", color="red"),
+		RankedStat(objective="mp.xp_session", title="XP", color="gold", sign="+"),
+	))
+	game_over: str = '"\\n  ⚔  ",{"text":"GAME OVER","color":"gold","bold":true}'
 
 	## Run by every win path once it has announced. A win path can run inside the kill signal, halfway through the victim's simulate_death,
 	## so multiplayer/end waits for the next game_tick: the deciding kill pays its XP and its victim is reset with everyone else.
@@ -49,7 +44,15 @@ execute unless function {ns}:v{version}/multiplayer/kill_cam/start run function 
 """)
 
 	write_versioned_function("multiplayer/stop", f"""
+{GameLifecycle.game_stop_guard(ns, "multiplayer")}
+
+# A match already paid and on its end screen: STOP skips the rest of the hold.
+execute if data storage {ns}:multiplayer game{{state:"ended"}} if score #mp_end_tick {ns}.data matches 0 run return run function {ns}:v{version}/multiplayer/release
+
 function {ns}:v{version}/multiplayer/kill_cam/cleanup
+
+# Stopped while it prepares, a match pays and shows nothing.
+execute store success score #mp_played {ns}.data unless data storage {ns}:multiplayer game{{state:"preparing"}}
 
 # Map scripts only run during a match, so the leave script comes before the lobby state.
 execute as @a[scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/shared/maps/call_script_at_base {{mode:"multiplayer",script:"leave"}}
@@ -68,12 +71,9 @@ function #{ns}:multiplayer/on_game_end
 
 {GameLifecycle.regen_disable_lines(ns, f"@a[scores={{{ns}.mp.in_game=1}}]")}
 
-# Team scores mean nothing in FFA; player_wins announces the winner.
-tellraw @a[scores={{{ns}.mp.in_game=1}}] ["","⚔ ",[{{"text":"","color":"gold","bold":true}},{{"text":"Game Over"}},"! "]]
-execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} run tellraw @a[scores={{{ns}.mp.in_game=1}}] ["",{{"text":"Red","color":"red"}},{{"text":": "}},{{"score":{{"name":"#red","objective":"{ns}.mp.team"}}}}," | ",{{"text":"Blue","color":"blue"}},{{"text":": "}},{{"score":{{"name":"#blue","objective":"{ns}.mp.team"}}}}]
-
-# Best first; the bare selector shows the team colour, which still applies until reset_player below.
-{mp_ranked_stats}
+# The names keep their team's color until reset_player below.
+execute if score #mp_played {ns}.data matches 1 run function {ns}:v{version}/multiplayer/announce_stats
+execute if score #mp_played {ns}.data matches 0 run tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"Match cancelled.","color":"red"}}]
 
 scoreboard objectives setdisplay sidebar.team.red
 scoreboard objectives setdisplay sidebar.team.blue
@@ -85,13 +85,21 @@ execute if score #mp_hold {ns}.data matches 1 run return run schedule function {
 function {ns}:v{version}/multiplayer/release
 """)
 
+	# Team scores mean nothing in FFA.
+	write_versioned_function("multiplayer/announce_stats", f"""
+execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} run tellraw @a[scores={{{ns}.mp.in_game=1}}] ["",{game_over}]
+execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} run tellraw @a[scores={{{ns}.mp.in_game=1}}] ["",{game_over},"     ",{team_score_text()}]
+{ranking}
+""")
+
 	write_versioned_function("multiplayer/release", f"""
+schedule clear {ns}:v{version}/multiplayer/release
 data modify storage {ns}:multiplayer game.state set value "lobby"
 execute as @a[scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/multiplayer/reset_player
 scoreboard players set #mp_has_boundary {ns}.data 0
 """)
 
-	## Run as each match player by stop, and at login for one who left as a spectator (dead, or watching the kill cam) and missed it.
+	## Run as each match player by release, at login for one who was away then, and when one leaves a match under way.
 	write_versioned_function("multiplayer/reset_player", f"""
 attribute @s minecraft:movement_speed base reset
 attribute @s minecraft:jump_strength base reset
@@ -112,8 +120,11 @@ scoreboard players set @s {ns}.mp.spectate_timer 0
 scoreboard players set @s {ns}.mp.in_game 0
 tag @s remove {ns}.give_class_menu
 tag @s remove {ns}.kc_viewer
+
+# Search & Destroy and Demolition: whoever leaves with the bomb drops it (see snd/recover_bomb).
+tag @s remove {ns}.snd_carrier
+tag @s remove {ns}.snd_alive
+tag @s remove {ns}.demo_atk
 """)
-	write_versioned_function("stats/login", f"""
-execute if entity @s[gamemode=spectator,scores={{{ns}.mp.in_game=1}}] if data storage {ns}:multiplayer game{{state:"lobby"}} run function {ns}:v{version}/multiplayer/reset_player
-""")
+	write_versioned_function("stats/login", GameLifecycle.login_lines(ns, "multiplayer", "mp"))
 

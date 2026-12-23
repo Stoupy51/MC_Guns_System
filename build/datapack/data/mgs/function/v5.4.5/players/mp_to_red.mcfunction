@@ -3,12 +3,15 @@
 #
 # @within	mgs:v5.4.5/dialog/close_then
 #			string in mgs:v5.4.5/players/row_multiplayer
+#			string in mgs:v5.4.5/multiplayer/show_setup
 #
 
 execute if score @s mgs.mi.in_game matches 1 run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.leave_your_current_game_first","fallback":"Leave your current game first!","color":"red"}]
 execute if score @s mgs.zb.in_game matches 1 run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.leave_your_current_game_first","fallback":"Leave your current game first!","color":"red"}]
-execute if score @s mgs.mp.in_game matches 0 if data storage mgs:multiplayer game{state:"active"} run function mgs:v5.4.5/multiplayer/join_game
-execute if score @s mgs.mp.in_game matches 0 if data storage mgs:multiplayer game{state:"preparing"} run function mgs:v5.4.5/multiplayer/join_game
+execute unless score @s mgs.mp.in_game matches 1 unless data storage mgs:multiplayer game{state:"lobby"} unless data storage mgs:multiplayer game{state:"ended"} run function mgs:v5.4.5/multiplayer/join_game
+
+# Free For All has no sides.
+execute if data storage mgs:multiplayer game{gamemode:"ffa"} unless data storage mgs:multiplayer game{state:"lobby"} run return 1
 scoreboard players set @s mgs.mp.in_game 1
 scoreboard players set @s mgs.mp.team 1
 team join mgs.red @s

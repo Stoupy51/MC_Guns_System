@@ -26,6 +26,7 @@ from ..keys import (
 	COOLDOWN,
 	DAMAGE,
 	DECAY,
+	DUAL_WIELD,
 	EXPLOSION_DAMAGE,
 	EXPLOSION_DECAY,
 	EXPLOSION_RADIUS,
@@ -54,7 +55,8 @@ M1911: JsonDict = {
 		SWITCH: 10, KICK: 4, CASING_MODEL: CASING_45ACP, CASING_NORMAL: 250, CASING_TANGENT: 0, CASING_BINORMAL: -150,
 		CASING_OFFSET: {"normal": (-0.33, -0.25, 0.5), "zoom": (-0.05, -0.05, 0.4)},
 		PAP_STATS: {
-			PAP_NAME: "Mustang and Sally",
+			PAP_NAME: "Mustang & Sally",
+			DUAL_WIELD: {"name": {"text": "Sally", "color": "gold"}},
 			CAPACITY: 12,
 			REMAINING_BULLETS: 12,
 			RELOAD_TIME: 32,

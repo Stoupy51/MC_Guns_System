@@ -22,5 +22,29 @@ scoreboard players operation #st_n mgs.data /= #st_d mgs.data
 scoreboard players operation #st_d mgs.data = #st_n mgs.data
 execute store result storage mgs:temp _sv.d.accuracy_i int 1 run scoreboard players operation #st_n mgs.data /= #10 mgs.data
 execute store result storage mgs:temp _sv.d.accuracy_d int 1 run scoreboard players operation #st_d mgs.data %= #10 mgs.data
+function mgs:v5.4.5/stats/menu/zb_texts with storage mgs:temp _sv.d
+function mgs:v5.4.5/stats/menu/dots {key:"best_round"}
+function mgs:v5.4.5/stats/menu/dots {key:"rounds"}
+function mgs:v5.4.5/stats/menu/dots {key:"games"}
+function mgs:v5.4.5/stats/menu/dots {key:"time"}
+function mgs:v5.4.5/stats/menu/dots {key:"points_earned"}
+function mgs:v5.4.5/stats/menu/dots {key:"points_spent"}
+function mgs:v5.4.5/stats/menu/dots {key:"doors"}
+function mgs:v5.4.5/stats/menu/dots {key:"wallbuys"}
+function mgs:v5.4.5/stats/menu/dots {key:"boxes"}
+function mgs:v5.4.5/stats/menu/dots {key:"barricades"}
+function mgs:v5.4.5/stats/menu/dots {key:"power"}
+function mgs:v5.4.5/stats/menu/dots {key:"kills"}
+function mgs:v5.4.5/stats/menu/dots {key:"headshots"}
+function mgs:v5.4.5/stats/menu/dots {key:"accuracy"}
+function mgs:v5.4.5/stats/menu/dots {key:"shots"}
+function mgs:v5.4.5/stats/menu/dots {key:"hits"}
+function mgs:v5.4.5/stats/menu/dots {key:"downs"}
+function mgs:v5.4.5/stats/menu/dots {key:"deaths"}
+function mgs:v5.4.5/stats/menu/dots {key:"revives"}
+function mgs:v5.4.5/stats/menu/dots {key:"perks"}
+function mgs:v5.4.5/stats/menu/dots {key:"pap"}
+function mgs:v5.4.5/stats/menu/dots {key:"powerups"}
+function mgs:v5.4.5/stats/menu/dots {key:"traps"}
 function mgs:v5.4.5/stats/menu/zb_dialog with storage mgs:temp _sv.d
 

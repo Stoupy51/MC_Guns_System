@@ -1,10 +1,14 @@
 """ Shared command builders for zombies modules. """
 # Imports
-from stewbeet import write_versioned_function
+from stewbeet import Mem, write_versioned_function
 
 from ..core.feedback import ZombiesFeedback
 from ..helpers import MGS_TAG
 from ..helpers.lifecycle import GameLifecycle
+
+# Constants
+NEEDS_POWER: str = '{"text":"Needs power","color":"red"}'
+""" Why a machine waiting for the power switch is closed. """
 
 
 # Classes
@@ -43,6 +47,48 @@ $tellraw @s [{MGS_TAG},{{"text":"You don't have enough points (","color":"red"}}
 		""" One command for the shared not-enough-points message, naming the score that holds the price. """
 		obj: str = objective or f"{ns}.data"
 		return f'function {ns}:v{version}/zombies/deny/not_enough_points {{score:"{price_score}",obj:"{obj}"}}'
+
+	@staticmethod
+	def price_prompt(name: str, price: str, *notes: str, objective: str = "data") -> str:
+		""" Commands showing what the player looks at on their action bar, with its price in green when they can pay it, else in red.
+
+		Args:
+			name:      Components of its icon and name.
+			price:     Fake player holding the price.
+			notes:     Components after the price.
+			objective: Suffix of the objective of `price`.
+		"""
+		ns: str = Mem.ctx.project_id
+		parts: str = ",".join((
+			f'["",{name}]', '"   "', f'{{"score":{{"name":"{price}","objective":"{ns}.{objective}"}},"color":"green","bold":true}}', '{"text":" points","color":"gray"}', *notes,
+		))
+		return f"""
+data modify storage smithed.actionbar:input message set value {{json:[{parts}],priority:"conditional",freeze:5}}
+execute if score @s {ns}.zb.points < {price} {ns}.{objective} run data modify storage smithed.actionbar:input message.json[2].color set value "red"
+function #smithed.actionbar:message
+""".strip()
+
+	@staticmethod
+	def closed_prompt(name: str, *reason: str) -> str:
+		""" Commands showing on their action bar why what the player looks at cannot be bought now, in place of its price.
+
+		Args:
+			name:   Components of its icon and name.
+			reason: Components saying why.
+		"""
+		return f"""
+data modify storage smithed.actionbar:input message set value {{json:["",{name},"   ",{",".join(reason)}],priority:"conditional",freeze:5}}
+function #smithed.actionbar:message
+""".strip()
+
+	@staticmethod
+	def chip_in_notes(paid: str, total: str) -> tuple[str, ...]:
+		""" Components telling how much of something paid in several times is already paid, from two fake players of `<ns>.data`. """
+		ns: str = Mem.ctx.project_id
+		return (
+			'{"text":"   Paid ","color":"gray"}', f'{{"score":{{"name":"{paid}","objective":"{ns}.data"}},"color":"yellow"}}',
+			'{"text":" / ","color":"gray"}', f'{{"score":{{"name":"{total}","objective":"{ns}.data"}},"color":"yellow"}}',
+		)
 
 	@staticmethod
 	def gun_cd(ns: str) -> str:

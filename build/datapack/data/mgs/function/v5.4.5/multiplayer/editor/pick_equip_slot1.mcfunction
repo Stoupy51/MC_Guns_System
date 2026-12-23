@@ -12,7 +12,6 @@ execute if score @s mgs.player.config matches 461 run data modify storage mgs:te
 execute if score @s mgs.player.config matches 462 run data modify storage mgs:temp editor merge value {equip_slot1:"semtex",equip_slot1_name:"Semtex",equip_slot1_camo:""}
 execute if score @s mgs.player.config matches 463 run data modify storage mgs:temp editor merge value {equip_slot1:"flash_grenade",equip_slot1_name:"Flash",equip_slot1_camo:""}
 execute if score @s mgs.player.config matches 464 run data modify storage mgs:temp editor merge value {equip_slot1:"smoke_grenade",equip_slot1_name:"Smoke",equip_slot1_camo:""}
-
 execute store success score #ed_ok mgs.data run function mgs:v5.4.5/multiplayer/editor/commit_check
 execute if score #ed_ok mgs.data matches 0 run return run function mgs:v5.4.5/multiplayer/editor/hub
 

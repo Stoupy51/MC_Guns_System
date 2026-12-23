@@ -84,7 +84,7 @@ scoreboard players add #zb_sidebar_timer {ns}.data 1
 execute if score #zb_sidebar_timer {ns}.data matches 5.. run scoreboard players set #zb_sidebar_timer {ns}.data 0
 execute if score #zb_sidebar_timer {ns}.data matches 0 run function {ns}:v{version}/zombies/refresh_sidebar
 
-kill @e[type=experience_orb]
+execute at @a[scores={{{ns}.zb.in_game=1}}] run kill @e[type=experience_orb,distance=..200]
 """)
 
 	# Admin pause: mobs get NoAI and players lose movement and jump.
@@ -163,6 +163,9 @@ tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"The game resumes!"
 
 	## Run as a roster player back in the run they left, which kept the rest of their state.
 	write_versioned_function("zombies/rejoin", f"""
+# The preparation or the freeze they left in may be over.
+attribute @s minecraft:movement_speed base reset
+attribute @s minecraft:jump_strength base reset
 execute if score #zb_freeze {ns}.data matches 1.. run function {ns}:v{version}/zombies/freeze_player
 tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"selector":"@s"}},{{"text":" is back in the game.","color":"green"}}]
 

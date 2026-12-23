@@ -14,3 +14,5 @@ data modify storage mgs:temp _pap_scope_model.slot set value "contents"
 data modify storage mgs:temp _pap_scope_model.model set from storage mgs:temp _pap_pending_cosmetics.models.normal
 function mgs:v5.4.5/zombies/pap/set_item_model_from_scope with storage mgs:temp _pap_scope_model
 
+execute if data entity @s item.components."minecraft:custom_data".mgs.stats.dual_wield at @s run function mgs:v5.4.5/zombies/pap/anim/add_twin
+

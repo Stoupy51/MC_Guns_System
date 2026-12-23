@@ -3,6 +3,7 @@
 from stewbeet import McFunction, Mem, write_versioned_function
 
 from ....helpers import MGS_TAG
+from ...common import NEEDS_POWER, ZombiesCommon
 from .definitions import PERK_DEFINITIONS, perk_effects_teardown
 
 
@@ -40,33 +41,21 @@ function {ns}:v{version}/zombies/inventory/refresh_perk_items
 """)
 
 	## Run as the player.
-	perk_hover_message: str = (
-		f'[{{"text":"🥤 "}},'
-		f'{{"storage":"{ns}:temp","nbt":"_pk_hover_name","color":"light_purple","interpret":true}},'
-		f'{{"text":" - Cost: ","color":"gray"}},'
-		f'{{"score":{{"name":"#pk_price","objective":"{ns}.data"}},"color":"yellow"}},'
-		f'{{"text":" points","color":"gray"}}]'
-	)
+	name: str = f'"🥤 ",{{"storage":"{ns}:temp","nbt":"_pk_hover_name","color":"light_purple","interpret":true}}'
+	write_versioned_function("zombies/perks/show_price", ZombiesCommon.price_prompt(name, "#pk_price"))
+	write_versioned_function("zombies/perks/show_no_power", ZombiesCommon.closed_prompt(name, NEEDS_POWER))
 	# Chip-in machines show the next chunk and the hovering player's progress.
-	perk_hover_partial_message: str = (
-		f'[{{"text":"🥤 "}},'
-		f'{{"storage":"{ns}:temp","nbt":"_pk_hover_name","color":"light_purple","interpret":true}},'
-		f'{{"text":" - Chip in: ","color":"gray"}},'
-		f'{{"score":{{"name":"#pk_price","objective":"{ns}.data"}},"color":"yellow"}},'
-		f'{{"text":" points (","color":"gray"}},'
-		f'{{"score":{{"name":"#pk_paid","objective":"{ns}.data"}},"color":"green"}},'
-		f'{{"text":"/","color":"gray"}},'
-		f'{{"score":{{"name":"#pk_total","objective":"{ns}.data"}},"color":"yellow"}},'
-		f'{{"text":")","color":"gray"}}]'
-	)
+	write_versioned_function("zombies/perks/show_chip_in", ZombiesCommon.price_prompt(name, "#pk_price", *ZombiesCommon.chip_in_notes("#pk_paid", "#pk_total")))
 	write_versioned_function("zombies/perks/on_hover", f"""
 execute store result storage {ns}:temp _pk_hover.id int 1 run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.perk.id
 function {ns}:v{version}/zombies/perks/lookup_perk with storage {ns}:temp _pk_hover
 function {ns}:v{version}/zombies/perks/get_hover_name
+function {ns}:v{version}/zombies/perks/check_power
+execute if score #pk_off {ns}.data matches 1 run return run function {ns}:v{version}/zombies/perks/show_no_power
+
 function {ns}:v{version}/zombies/perks/read_price with storage {ns}:temp _pk_data
-execute unless score #pk_partial {ns}.data matches 1.. run data modify storage smithed.actionbar:input message set value {{json:{perk_hover_message},priority:"conditional",freeze:5}}
-execute if score #pk_partial {ns}.data matches 1.. run data modify storage smithed.actionbar:input message set value {{json:{perk_hover_partial_message},priority:"conditional",freeze:5}}
-function #smithed.actionbar:message
+execute if score #pk_partial {ns}.data matches 1.. run return run function {ns}:v{version}/zombies/perks/show_chip_in
+function {ns}:v{version}/zombies/perks/show_price
 """)
 
 	map_pool_reset: str = "\n".join(
@@ -89,7 +78,7 @@ function #smithed.actionbar:message
 
 	## 500 when alone, the map price otherwise.
 	write_versioned_function("zombies/perks/update_quick_revive_price", f"""
-execute store result score #qr_players {ns}.data if entity @a[scores={{{ns}.zb.in_game=1}},gamemode=!spectator]
+execute store result score #qr_players {ns}.data if entity @a[scores={{{ns}.zb.in_game=1}}]
 
 execute if score #qr_players {ns}.data matches ..1 run scoreboard players set @e[tag={ns}.pk_quick_revive] {ns}.zb.perk.price 500
 

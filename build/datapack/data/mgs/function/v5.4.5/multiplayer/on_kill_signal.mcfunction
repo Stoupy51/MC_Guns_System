@@ -8,6 +8,9 @@
 execute unless data storage mgs:multiplayer game{state:"active"} run return fail
 execute unless score @s mgs.mp.in_game matches 1 run return fail
 
+# Only a player is worth a point: the signal also fires for a mob.
+execute unless entity @a[tag=mgs.temp_victim] run return fail
+
 # The match is decided: a later kill of the same tick scores nothing and reaches no win path.
 execute if score #mp_end_tick mgs.data matches 1.. run return fail
 

@@ -67,6 +67,12 @@ class TitleTimes:
 	KILL_CAM: TitleTiming = TitleTiming(fade_in=5, stay=30, fade_out=10, note=(
 		"KILLCAM and the killer's name over the replay's opening hold, fading out once the scene starts to move."
 	))
+	COUNTDOWN: TitleTiming = TitleTiming(fade_in=0, stay=25, fade_out=10, note=(
+		"The seconds before a game starts, sent once a second: the stay outlasts that second, so the text never blinks."
+	))
+	ROUND: TitleTiming = TitleTiming(fade_in=15, stay=40, fade_out=25, note=(
+		"A zombies round starting. The first enemies take seconds to reach anyone, so a slow fade hides nothing."
+	))
 	BANNER: TitleTiming = TitleTiming(fade_in=10, stay=80, fade_out=20, note=(
 		"End of a game. The only place a long stay is right: there is nothing left to look at behind it."
 	))

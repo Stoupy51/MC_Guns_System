@@ -47,14 +47,12 @@ execute if entity @s[tag={ns}.monkey_bomb] at @s run function {ns}:v{version}/zo
 
 scoreboard players operation @s {ns}.data -= #tick_delta {ns}.data
 
-execute if score @s {ns}.data matches ..0 run function {ns}:v{version}/grenade/detonate
+# Where the move above left it.
+execute if score @s {ns}.data matches ..0 at @s run function {ns}:v{version}/grenade/detonate
 """)
 
 	## Semtex sticks instead of bouncing.
 	write_versioned_function("grenade/move_semtex", f"""
-execute store result score #proj_gravity {ns}.data run data get entity @s data.config.{PROJECTILE_GRAVITY}
-scoreboard players operation @s bs.vel.y -= #proj_gravity {ns}.data
-
 # Sticks to the first surface or entity; during the launch grace period entities are skipped, so it never sticks to the thrower.
 scoreboard players remove @s {ns}.grenade_launch 1
 execute if score @s {ns}.grenade_launch matches 0.. run function #bs.move:apply_vel {{scale:0.001,with:{{blocks:true,entities:false,ignored_blocks:"#{ns}:v{version}/projectile_pass_through",on_collision:"function {ns}:v{version}/grenade/on_stick"}}}}
@@ -65,7 +63,7 @@ particle white_smoke ~ ~ ~ 0.05 0.05 0.05 0.01 1 force @a[distance=..64]
 
 scoreboard players operation @s {ns}.data -= #tick_delta {ns}.data
 
-execute if score @s {ns}.data matches ..0 run function {ns}:v{version}/grenade/detonate
+execute if score @s {ns}.data matches ..0 at @s run function {ns}:v{version}/grenade/detonate
 """)
 
 	## Frag, smoke and flash.
@@ -87,7 +85,7 @@ tag @s add {ns}.grenade_stuck
 execute if score $move.hit_flag bs.lambda matches -1 run function {ns}:v{version}/grenade/stick_to_entity
 
 # A web grenade bursts at once on a mob hit, but waits its fuse on a surface.
-execute if score $move.hit_flag bs.lambda matches -1 if data entity @s data.config{{{GRENADE_TYPE}:"web"}} run return run function {ns}:v{version}/grenade/detonate
+execute if score $move.hit_flag bs.lambda matches -1 if data entity @s data.config{{{GRENADE_TYPE}:"web"}} at @s run return run function {ns}:v{version}/grenade/detonate
 
 playsound minecraft:block.honey_block.place player @a[distance=..32] ~ ~ ~ 1 1.2
 """)
@@ -110,7 +108,7 @@ scoreboard players operation @s {ns}.data -= #tick_delta {ns}.data
 # Blinking before the blast.
 particle small_flame ~ ~0.3 ~ 0 0 0 0 1 force @a[distance=..32]
 
-execute if score @s {ns}.data matches ..0 run function {ns}:v{version}/grenade/detonate
+execute if score @s {ns}.data matches ..0 at @s run function {ns}:v{version}/grenade/detonate
 """)
 
 	write_versioned_function("grenade/follow_entity", f"""

@@ -41,14 +41,8 @@ execute as @e[type=minecraft:mannequin,tag=mgs.downed_mannequin,predicate=mgs:v5
 # Solo Quick Revive: gated on the zb_qr_armed snapshot, since lose_all already removed the perk (see on_down).
 execute if score #zb_reviving mgs.data matches 0 if entity @s[tag=mgs.zb_qr_armed] run function mgs:v5.4.5/zombies/revive/check_solo_qr
 
-# Bleed timer, except during the solo Quick Revive (which has its own actionbar): seconds = bleed / 20, tenths = (bleed % 20) / 2.
-execute if score #zb_reviving mgs.data matches ..1 run scoreboard players operation #rv_disp_sec mgs.data = @s mgs.zb.bleed
-execute if score #zb_reviving mgs.data matches ..1 run scoreboard players operation #rv_disp_sec mgs.data /= #20 mgs.data
-execute if score #zb_reviving mgs.data matches ..1 run scoreboard players operation #rv_disp_tenth mgs.data = @s mgs.zb.bleed
-execute if score #zb_reviving mgs.data matches ..1 run scoreboard players operation #rv_disp_tenth mgs.data %= #20 mgs.data
-execute if score #zb_reviving mgs.data matches ..1 run scoreboard players operation #rv_disp_tenth mgs.data /= #2 mgs.data
-execute if score #zb_reviving mgs.data matches ..1 run data modify storage smithed.actionbar:input message set value {json:[{"text":"☠ ","color":"white"},{"translate":"mgs.bleeding_out","fallback":"Bleeding out: ","color":"red"},{"score":{"name":"#rv_disp_sec","objective":"mgs.data"},"color":"gray"},{"text":".","color":"gray"},{"score":{"name":"#rv_disp_tenth","objective":"mgs.data"},"color":"gray"},{"text":"s","color":"dark_gray"}],priority:"override",freeze:2}
-execute if score #zb_reviving mgs.data matches ..1 run function #smithed.actionbar:message
+# The solo Quick Revive has its own action bar.
+execute if score #zb_reviving mgs.data matches ..1 run function mgs:v5.4.5/zombies/revive/show_bleeding
 
 # Progress (revive_body_progress): +delta while someone revives (1), nothing during a solo revive (2), 2x decay otherwise (0).
 execute if score #zb_reviving mgs.data matches 1 run scoreboard players operation @s mgs.zb.revive_p += #tick_delta mgs.data
@@ -73,7 +67,7 @@ execute if score #zb_reviving mgs.data matches 1 as @e[type=minecraft:mannequin,
 execute if score #zb_reviving mgs.data matches 1 if score #rv_qr_near mgs.data matches 1 if score @s mgs.zb.revive_p matches 30.. run return run function mgs:v5.4.5/zombies/revive/revive_complete
 execute if score #zb_reviving mgs.data matches 1 if score #rv_qr_near mgs.data matches 0 if score @s mgs.zb.revive_p matches 60.. run return run function mgs:v5.4.5/zombies/revive/revive_complete
 
-execute if score @s mgs.zb.bleed matches ..0 run function mgs:v5.4.5/zombies/revive/bleed_out
+execute if score @s mgs.zb.bleed matches ..0 run return run function mgs:v5.4.5/zombies/revive/bleed_out
 
 # No healthy player left and no solo revive running: bleed out now.
 execute if score #zb_reviving mgs.data matches 0 unless entity @a[scores={mgs.zb.in_game=1,mgs.zb.downed=0},gamemode=!spectator] run function mgs:v5.4.5/zombies/revive/bleed_out

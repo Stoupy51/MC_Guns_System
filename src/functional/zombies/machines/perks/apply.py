@@ -19,6 +19,8 @@ $scoreboard players set @s {ns}.zb.perk.$(perk_id) 1
 $scoreboard players set @s {ns}.zb.perkpaid.$(perk_id) 0
 
 $function {ns}:v{version}/zombies/perks/apply/$(perk_id)
+
+function #{ns}:zombies/on_new_perk
 """)
 
 	## Generated from PERK_DEFINITIONS.

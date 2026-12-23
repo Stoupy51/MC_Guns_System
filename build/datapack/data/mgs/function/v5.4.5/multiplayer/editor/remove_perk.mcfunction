@@ -8,4 +8,5 @@
 data modify storage mgs:temp _remove_iter set from storage mgs:temp editor.perks
 data modify storage mgs:temp editor.perks set value []
 function mgs:v5.4.5/multiplayer/editor/rebuild_perks with storage mgs:temp
+return 1
 

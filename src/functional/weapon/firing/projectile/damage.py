@@ -2,7 +2,7 @@
 # Imports
 from stewbeet import Conventions, Mem, write_tick_file, write_versioned_function
 
-from .....config.stats.keys import EXPLOSION_DAMAGE, EXPLOSION_DECAY
+from .....config.stats.keys import BASE_WEAPON, EXPLOSION_DAMAGE, EXPLOSION_DECAY
 
 
 # Functions
@@ -88,11 +88,11 @@ tag @n[tag={ns}.temp_shooter] add {ns}.ticking
 execute if entity @s[tag=!{ns}.no_instant_kill,type=!player] as @n[tag={ns}.temp_shooter] if score @s {ns}.special.instant_kill matches 1.. run scoreboard players set #expl_dmg {ns}.data 99999
 execute unless data storage {ns}:zombies game{{state:"active"}} if entity @s[tag=!{ns}.no_instant_kill,type=player] as @n[tag={ns}.temp_shooter] if score @s {ns}.special.instant_kill matches 1.. run scoreboard players set #expl_dmg {ns}.data 99999
 
-# With the damage signal, weapon info included.
+# With the damage signal. The gun in storage is of whoever ticked last, so the weapon comes from the blast.
 data modify storage {ns}:input with set value {{target:"@s", amount:0.0f, attacker:"@n[tag={ns}.temp_shooter]"}}
 execute if entity @n[tag={ns}.temp_shooter,type=player] run data modify storage {ns}:input with.attacker set value "@p[tag={ns}.temp_shooter]"
 execute store result storage {ns}:input with.amount float 0.1 run scoreboard players get #expl_dmg {ns}.data
-data modify storage {ns}:input with.weapon set from storage {ns}:gun all
+data modify storage {ns}:input with.weapon.stats.{BASE_WEAPON} set from storage {ns}:temp expl.{BASE_WEAPON}
 
 # A self-attributed hit is cancelled by friendlyFire=false, so the shooter takes plain, unattributed damage from their own blast.
 execute if entity @s[tag={ns}.temp_shooter] run function {ns}:v{version}/utils/signal_and_damage_plain

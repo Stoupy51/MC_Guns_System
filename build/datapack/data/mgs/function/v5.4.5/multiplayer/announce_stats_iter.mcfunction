@@ -2,8 +2,8 @@
 #> mgs:v5.4.5/multiplayer/announce_stats_iter
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/multiplayer/stop
 #			mgs:v5.4.5/multiplayer/announce_stats_iter
+#			mgs:v5.4.5/multiplayer/announce_stats
 #
 
 execute unless entity @a[tag=mgs.stat_cand] run return 0

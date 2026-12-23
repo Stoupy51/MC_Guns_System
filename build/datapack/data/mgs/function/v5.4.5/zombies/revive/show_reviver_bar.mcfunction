@@ -6,14 +6,6 @@
 #			mgs:v5.4.5/zombies/revive/downed_tick [ at @s ]
 #
 
-# #rv_reviver_disp is the progress snapshotted in downed_tick: the reviver cannot select the downed player,
-# who spectates a camera outside the revive range. Seconds = p / 20, tenths = (p % 20) / 2.
-scoreboard players operation #rv_rev_sec mgs.data = #rv_reviver_disp mgs.data
-scoreboard players operation #rv_rev_sec mgs.data /= #20 mgs.data
-scoreboard players operation #rv_rev_tenth mgs.data = #rv_reviver_disp mgs.data
-scoreboard players operation #rv_rev_tenth mgs.data %= #20 mgs.data
-scoreboard players operation #rv_rev_tenth mgs.data /= #2 mgs.data
-
 # revive_complete runs as the downed player and cannot select the revivers.
 tag @s add mgs.zb_reviver
 

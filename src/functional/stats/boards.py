@@ -10,6 +10,7 @@ from stewbeet import Mem, write_function, write_versioned_function
 from ...config.catalogs import TRIG_LB_MI_MAP_BASE, TRIG_LB_ZB_MAP_BASE, TRIG_LEADERBOARDS
 from ..helpers import MGS_TAG
 from ..helpers.dialogs import Dialogs
+from ..helpers.table import at_right, backwards, blank
 
 # Constants
 TOP: int = 10
@@ -154,7 +155,7 @@ function {base}/insert with storage {ns}:temp _lb
 """)
 
 	## Macro {value, players, rank}: to the players of the game.
-	write_versioned_function("stats/board/zb_game_announce", f'$tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"New record! ","color":"gold","bold":true}},{{"text":"Round $(value) with $(players) players on this map, rank #$(rank)","color":"yellow"}}]')
+	write_versioned_function("stats/board/zb_game_announce", f'$tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"New record! ","color":"gold","bold":true}},{{"text":"Round $(value), rank #$(rank) of the $(players)P games on this map","color":"yellow"}}]')
 
 
 def write_render(ns: str, version: str) -> None:
@@ -193,17 +194,19 @@ $data modify storage {ns}:temp _lb_row.level set from storage {ns}:stats players
 data modify storage {ns}:temp _lb_row.lmp set from storage {ns}:temp _lb_row.level.mp
 data modify storage {ns}:temp _lb_row.lzb set from storage {ns}:temp _lb_row.level.zb
 """)
-	rank: str = '{text:"#$(rank) ",color:"gold"}'
-	head: str = rank + ',{text:"$(name)",color:"yellow"}'
-	rows: dict[str, str] = {
-		"level_mp": '{text:" - Level $(lmp)",color:"aqua"}',
-		"level_zb": '{text:" - Level $(lzb)",color:"aqua"}',
-		"zb_map": '{text:"Round $(value)",color:"red"},{text:" ($(players)P) ",color:"gray"},$(members)',
-		"mi_map": '{text:" - $(min):$(pad)$(sec)",color:"aqua"},{text:" ($(players)P)",color:"gray"}',
+	## The record, then who holds it. A row ends on what gives it the same width as the others, which a menu needs to line them up.
+	name: str = '{text:"$(name)",color:"yellow"}'
+	players: str = at_right('{text:"$(players)P",color:"gray"}', 24)
+	rows: dict[str, tuple[str, str]] = {
+		"level_mp": (f'{{text:"Level",color:"gray"}},{at_right('{text:"$(lmp)",color:"aqua"}', 24)}', name),
+		"level_zb": (f'{{text:"Level",color:"gray"}},{at_right('{text:"$(lzb)",color:"aqua"}', 24)}', name),
+		"zb_map": (f'{{text:"Round",color:"gray"}},{at_right('{text:"$(value)",color:"red"}', 24)},{players}', "$(members)"),
+		"mi_map": (f'{at_right('{text:"$(min):$(pad)$(sec)",color:"aqua"}', 32)},{players}', name),
 	}
-	for kind, tail in rows.items():
-		start: str = rank if kind == "zb_map" else head
-		write_versioned_function(f"stats/board/row_{kind}", f'$data modify storage {ns}:temp _lb_lines append value ["",{start},{tail},"\\n"]')
+	for kind, (record, holders) in rows.items():
+		write_versioned_function(f"stats/board/row_{kind}", f"""
+$data modify storage {ns}:temp _lb_lines append value ["",{at_right('{text:"#$(rank)",color:"gold"}', 24)},"   ",{record},"   ",{holders},[{backwards(holders)},{blank(80)},"\\n"]]
+""")
 
 
 def write_board_dialogs(ns: str, version: str) -> None:
@@ -305,7 +308,7 @@ function {base}/show with storage {ns}:temp _lb_view
 	back: str = Dialogs.btn("Back", f"{trigger} {TRIG_LEADERBOARDS}", "gray", action="run_command")
 	write_versioned_function("stats/board/show", f"""
 $function {base}/render {{path:'$(path)',kind:"$(kind)"}}
-$data modify storage {ns}:temp dialog set value {{type:"minecraft:notice",title:["","🏆 ",{{text:"$(title)",color:"gold",bold:true}}],body:[{{type:"minecraft:plain_message",width:300,contents:[""]}},{{type:"minecraft:plain_message",width:300,contents:[""]}}],pause:false,after_action:"none",action:{Dialogs.close_done_snbt()}}}
+$data modify storage {ns}:temp dialog set value {{type:"minecraft:notice",title:["","🏆 ",{{text:"$(title)",color:"gold",bold:true}}],body:[{{type:"minecraft:plain_message",width:400,contents:[""]}},{{type:"minecraft:plain_message",width:600,contents:[""]}}],pause:false,after_action:"none",action:{Dialogs.close_done_snbt()}}}
 data modify storage {ns}:temp dialog.body[1].contents append from storage {ns}:temp _lb_lines[]
 execute unless data storage {ns}:temp _lb_lines[0] run data modify storage {ns}:temp dialog.body[1].contents append value {{text:"No entries yet",color:"gray"}}
 
@@ -378,9 +381,10 @@ execute if entity @e[type=minecraft:text_display,tag={ns}.lb_text,distance=..0.1
 function {base}/render with storage {ns}:temp _lb_cb
 data modify storage {ns}:temp _lb_text set value ["",{{text:"",color:"gold",bold:true}},"\\n"]
 data modify storage {ns}:temp _lb_text[1].text set from storage {ns}:temp _lb_cb.title
+data modify storage {ns}:temp _lb_lines[][-1] set value "\\n"
 data modify storage {ns}:temp _lb_text append from storage {ns}:temp _lb_lines[]
 execute unless data storage {ns}:temp _lb_lines[0] run data modify storage {ns}:temp _lb_text append value {{text:"No entries yet",color:"gray"}}
-summon minecraft:text_display ~ ~ ~ {{Tags:["{ns}.lb_text","{ns}.lb_new"],billboard:"vertical",alignment:"center",default_background:true}}
+summon minecraft:text_display ~ ~ ~ {{Tags:["{ns}.lb_text","{ns}.lb_new"],billboard:"vertical",alignment:"left",line_width:400,default_background:true}}
 data modify entity @n[type=minecraft:text_display,tag={ns}.lb_new] text set from storage {ns}:temp _lb_text
 tag @e[type=minecraft:text_display,tag={ns}.lb_new] remove {ns}.lb_new
 """)
@@ -428,13 +432,13 @@ data modify storage {ns}:temp _fg.maps set from storage {ns}:maps missions
 function {base}/forget_mi_next
 function {base}/refresh_holograms
 """)
-	## Zombies boards are bucketed by player count, from 1 to 4.
-	for kind, buckets in (("zb", range(1, 5)), ("mi", [None])):
-		path: str = 'zb_map."$(id)"."{n}"' if kind == "zb" else 'mi_map."$(id)"'
-		removes: str = "\n".join(
-			f"$data remove storage {ns}:stats leaderboards.{path.format(n=n)}[{{uuid:$(uuid)}}]" for n in buckets
-		)
-		write_versioned_function(f"stats/board/forget_{kind}_one", removes)
+	## A zombies record belongs to everyone who was in that game: only the solo ones go.
+	entries: dict[str, tuple[str, ...]] = {
+		"zb": tuple(f'zb_map."$(id)".{bucket}[{{players:1,uuids:[{{u:$(uuid)}}]}}]' for bucket in ("all", '"1"')),
+		"mi": ('mi_map."$(id)"[{uuid:$(uuid)}]',),
+	}
+	for kind, paths in entries.items():
+		write_versioned_function(f"stats/board/forget_{kind}_one", "\n".join(f"$data remove storage {ns}:stats leaderboards.{path}" for path in paths))
 		write_versioned_function(f"stats/board/forget_{kind}_next", f"""
 execute unless data storage {ns}:temp _fg.maps[0] run return 0
 data modify storage {ns}:temp _fg.id set from storage {ns}:temp _fg.maps[0].id

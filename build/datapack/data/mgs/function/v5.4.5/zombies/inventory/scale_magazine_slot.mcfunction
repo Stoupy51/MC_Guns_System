@@ -3,9 +3,8 @@
 #
 # @within	mgs:v5.4.5/dialog/close_then
 #			mgs:v5.4.5/zombies/inventory/give_starting_loadout {slot:"inventory.1",index:1,remaining_multiplier:0.5}
-#			mgs:v5.4.5/zombies/wallbuys/give_to_slot {slot:"inventory.$(inventory)",index:$(inventory),remaining_multiplier:1}
-#			mgs:v5.4.5/zombies/wallbuys/reload_pair {slot:"inventory.$(inventory)",index:$(inventory),remaining_multiplier:1}
-#			mgs:v5.4.5/zombies/wallbuys/replace_pair {slot:"inventory.$(inventory)",index:$(inventory),remaining_multiplier:1}
+#			mgs:v5.4.5/zombies/wallbuys/give_to_slot {slot:"inventory.$(slot)",index:$(slot),remaining_multiplier:1}
+#			mgs:v5.4.5/zombies/wallbuys/give_missing_mag {slot:"inventory.$(slot)",index:$(slot),remaining_multiplier:1}
 #
 # @args		index (int)
 #			remaining_multiplier (double)

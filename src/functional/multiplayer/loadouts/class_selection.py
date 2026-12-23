@@ -16,8 +16,11 @@ from stewbeet import (
 
 from ....config.catalogs import TRIG_EDITOR_START, TRIG_MARKETPLACE, TRIG_MY_LOADOUTS
 from ....config.stats.items import ItemBuilder
+from ....config.stats.keys import BASE_WEAPON
 from ...helpers import MGS_TAG
 from ...helpers.dialogs import Dialogs
+from ...helpers.pictures import PICTURES, picture_cell
+from ...helpers.table import at_left, blank, text_width
 from ..classes import MultiplayerClasses
 
 
@@ -48,29 +51,51 @@ scoreboard players set #dialog_shown {ns}.data 1
 $dialog show @s $(dialog)
 """)
 
-	## Appends one action per class, then recurses.
-	write_versioned_function("multiplayer/build_class_btn", f"""
-$data modify storage {ns}:temp _btn set value {{label:{{text:"$(name)",color:"green"}},tooltip:["",{{text:"$(lore)","color":"gray"}},{{"text":"\\n"}},{{"text":"Primary"}},": ",{{"text":"$(main_gun)","color":"green"}},{{"text":" x$(main_mag_count) mags","color":"dark_green"}},{{"text":"\\n"}},["",{{"text":"Secondary"}},": "],{{"text":"$(secondary_gun)","color":"yellow"}},{{"text":" x$(secondary_mag_count) mags","color":"gold"}},{{"text":"\\n"}},["",{{"text":"Grenades"}},": "],{{"text":"$(equip_display)","color":"aqua"}},{{"text":"\\n"}},["",{{"text":"Perks"}},": "],{{"text":"$(perks_display)","color":"light_purple"}},"\\n\\n",{{"text":"\u25b6 Click to select","color":"dark_gray","italic":true}}],action:{{type:"run_command",command:"/trigger {ns}.player.config set $(trigger_value)"}}}}
+	## Built per player, so it is a dynamic dialog. #class_trigger is the trigger of their class, matching no button for a loadout.
+	## Whoever plays without having picked one has the first class (see apply_class).
+	write_versioned_function("multiplayer/select_class", f"""
+data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:{{text:"Select Your Class",color:"gold",bold:true}},body:{{type:"minecraft:plain_message",width:300,contents:{{text:"Pick a class, or build your own",color:"gray"}}}},actions:[],columns:2,pause:false,after_action:"none",exit_action:{json.dumps(Dialogs.close_action({"text": "Cancel"}))}}}
 
-data modify storage {ns}:temp dialog.actions append from storage {ns}:temp _btn
+scoreboard players operation #class_trigger {ns}.data = @s {ns}.mp.class
+execute if score #class_trigger {ns}.data matches 0 if entity @s[tag={ns}.give_class_menu] run scoreboard players set #class_trigger {ns}.data 1
+execute if score #class_trigger {ns}.data matches ..-1 run function {ns}:v{version}/multiplayer/find_current_loadout
+execute if score #class_trigger {ns}.data matches 1.. run scoreboard players add #class_trigger {ns}.data {MultiplayerClasses.TRIGGER_OFFSET}
+data modify storage {ns}:temp class_iter set from storage {ns}:multiplayer classes_list
+function {ns}:v{version}/multiplayer/build_class_btn with storage {ns}:temp class_iter[0]
+
+data modify storage {ns}:temp dialog.actions append value {Dialogs.trigger_btn('["","📦 ",{text:"My Loadouts",color:"yellow",bold:true}]', '{text:"The classes you built"}', TRIG_MY_LOADOUTS)}
+data modify storage {ns}:temp dialog.actions append value {Dialogs.trigger_btn('["","🌍 ",{text:"Marketplace",color:"light_purple",bold:true}]', '{text:"Public classes of every player"}', TRIG_MARKETPLACE)}
+data modify storage {ns}:temp dialog.actions append value {Dialogs.trigger_btn('{text:"+ Create a loadout",color:"green",bold:true}', '{text:"Build a class from scratch"}', TRIG_EDITOR_START)}
+function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
+""")
+
+	## Appends one button per class, marking the player's own in the blank its label ends on, then recurses.
+	mark: str = "  ✅"
+	name_width: int = max(text_width(f" {preset['name']}") for preset in MultiplayerClasses.CLASSES.values())
+	tooltip: str = (
+		'["",{text:"$(name)",color:"gold",bold:true},"\\n",{text:"$(lore)",color:"gray"},"\\n\\n",'
+		f'{picture_cell("$(main_gun)")},{{text:"  $(main_name)"}},{{text:"  x$(main_mag_count)",color:"gray"}},"\\n\\n",'
+		f'{picture_cell("$(secondary_gun)")},{{text:"  $(secondary_name)"}},{{text:"  x$(secondary_mag_count)",color:"gray"}},"\\n\\n",'
+		'"💣 ",{text:"$(equip_display)",color:"aqua"}$(perks_display)]'
+	)
+	label: str = f'["",{picture_cell("$(main_gun)")},{at_left('" $(name)"', name_width)},{blank(text_width(mark))}]'
+	write_versioned_function("multiplayer/build_class_btn", f"""
+$data modify storage {ns}:temp dialog.actions append value {Dialogs.trigger_btn(label, tooltip, "$(trigger_value)")}
+$execute if score #class_trigger {ns}.data matches $(trigger_value) run data modify storage {ns}:temp dialog.actions[-1].label[-1] set value "{mark}"
+$execute if score #class_trigger {ns}.data matches $(trigger_value) run data modify storage {ns}:temp dialog.body.contents set value {current_class_text("$(main_gun)", "$(name)")}
 
 data remove storage {ns}:temp class_iter[0]
 execute if data storage {ns}:temp class_iter[0] run function {ns}:v{version}/multiplayer/build_class_btn with storage {ns}:temp class_iter[0]
 """)
 
-	## Built per player, so it is a dynamic dialog.
-	write_versioned_function("multiplayer/select_class", f"""
-data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:{{text:"Select Your Class",color:"gold",bold:true}},body:{{type:"minecraft:item",item:{{id:"minecraft:crossbow"}},description:{{contents:{{text:"Choose a class for multiplayer",color:"gray"}}}},show_decoration:false,show_tooltip:true}},actions:[],columns:2,pause:false,after_action:"none",exit_action:{json.dumps(Dialogs.close_action("Cancel"))}}}
-
-data modify storage {ns}:temp class_iter set from storage {ns}:multiplayer classes_list
-
-execute if data storage {ns}:temp class_iter[0] run function {ns}:v{version}/multiplayer/build_class_btn with storage {ns}:temp class_iter[0]
-
-data modify storage {ns}:temp dialog.actions append value {{label:[{{text:"✚ ",color:"aqua",bold:true}},{{text:"Create Loadout"}}],tooltip:{{text:"Build a custom loadout from scratch"}},action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_EDITOR_START}"}}}}
-data modify storage {ns}:temp dialog.actions append value {{label:["","📦 ",{{text:"My Loadouts",color:"yellow",bold:true}}],tooltip:{{text:"Manage your custom loadouts"}},action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_MY_LOADOUTS}"}}}}
-data modify storage {ns}:temp dialog.actions append value {{label:["","🌍 ",{{text:"Marketplace",color:"light_purple",bold:true}}],tooltip:{{text:"Browse public loadouts from other players"}},action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_MARKETPLACE}"}}}}
-
-function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
+	write_versioned_function("multiplayer/find_current_loadout", f"""
+execute store result storage {ns}:temp _target.id int 1 run scoreboard players operation #class_trigger {ns}.data *= #minus_one {ns}.data
+scoreboard players set #class_trigger {ns}.data 0
+function {ns}:v{version}/multiplayer/custom/find with storage {ns}:temp _target
+execute if data storage {ns}:temp _loadout run function {ns}:v{version}/multiplayer/show_current_loadout with storage {ns}:temp _loadout
+""")
+	write_versioned_function("multiplayer/show_current_loadout", f"""
+$data modify storage {ns}:temp dialog.body.contents set value {current_class_text("$(main_gun)", "$(name)")}
 """)
 
 	## Quick Action launcher (#minecraft:quick_actions), opened from the pause screen: the only dialog kept as a file, since dialog tags only reference registered dialogs.
@@ -108,59 +133,64 @@ function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
 		DialogTag({"replace": False, "values": qa_values})
 	)
 
-	## Run from the trigger dispatch (values 11-20 are classes 1-10).
+	## Run as the player picking a class: 1 to 10 for a standard one, minus its id for a loadout.
+	chosen: str = f'"",{MGS_TAG},["",{{"text":"Class set to"}}," "],{{"text":"$(name)","color":"green","bold":true}}'
+	on_respawn: str = '{"text":" - will apply on respawn","color":"yellow"}'
 	apply_now: str = f"""{{"text":" [✔]","color":"gold","hover_event":{{"action":"show_text","value":{{"text":"Click here to apply immediately (OP only)","color":"yellow"}}}},"click_event":{{"action":"run_command","command":"/function {ns}:v{version}/multiplayer/apply_class"}}}}"""
-	write_versioned_function("multiplayer/set_class", f"""
-$scoreboard players set @s {ns}.mp.class $(class_num)
+	write_versioned_function("multiplayer/choose_class", f"""
+scoreboard players set #class_live {ns}.data 0
+execute if score @s {ns}.mp.in_game matches 1 if data storage {ns}:multiplayer game{{state:"active"}} run scoreboard players set #class_live {ns}.data 1
+execute if score @s {ns}.mi.in_game matches 1 if data storage {ns}:missions game{{state:"active"}} run scoreboard players set #class_live {ns}.data 1
 
-# Applied at the next respawn.
-$execute if data storage {ns}:multiplayer game{{state:"active"}} run tellraw @s ["",{MGS_TAG},["",{{"text":"Class set to"}}," "],{{"text":"$(class_name)","color":"green","bold":true}},{{"text":" - will apply on respawn","color":"yellow"}},{apply_now}]
+# The first pick of someone who had none does not wait for a respawn (see apply_class).
+execute if score #class_live {ns}.data matches 1 unless score @s {ns}.mp.class matches ..-1 unless score @s {ns}.mp.class matches 1.. run scoreboard players set #class_live {ns}.data 2
+$scoreboard players set @s {ns}.mp.class $(class)
+execute if score #class_live {ns}.data matches 2 run function {ns}:v{version}/multiplayer/apply_class
 
-# Outside a game the choice is only saved.
-$execute unless data storage {ns}:multiplayer game{{state:"active"}} run tellraw @s ["",{MGS_TAG},["",{{"text":"Class set to"}}," "],{{"text":"$(class_name)","color":"green","bold":true}},{apply_now}]
+$execute unless score #class_live {ns}.data matches 1 unless entity @s[tag={ns}.config_access] run tellraw @s [{chosen}]
+$execute unless score #class_live {ns}.data matches 1 if entity @s[tag={ns}.config_access] run tellraw @s [{chosen},{apply_now}]
+$execute if score #class_live {ns}.data matches 1 unless entity @s[tag={ns}.config_access] run tellraw @s [{chosen},{on_respawn}]
+$execute if score #class_live {ns}.data matches 1 if entity @s[tag={ns}.config_access] run tellraw @s [{chosen},{on_respawn},{apply_now}]
 """)
 
-	## classes_list is ordered, so the class at index class_num - 1 is copied to temp and applied.
-	apply_commands: str = f"""
+	## Run as a player entering or coming back into a game. classes_list is ordered, so class N is at index N - 1.
+	class_copies: str = "\n".join(
+		f"execute if score @s {ns}.mp.class matches {class_num} run data modify storage {ns}:temp current_class set from storage {ns}:multiplayer classes_list[{class_num - 1}]"
+		for class_num in MultiplayerClasses.CLASS_IDS.values()
+	)
+	write_versioned_function("multiplayer/apply_class", f"""
+# No class picked: the default loadout, else the first class. The score stays at 0 then, so the first pick replaces it at once.
+scoreboard players add @s {ns}.mp.class 0
+execute if score @s {ns}.mp.class matches 0 if score @s {ns}.mp.default matches 1.. run scoreboard players operation @s {ns}.mp.class -= @s {ns}.mp.default
+execute if score @s {ns}.mp.class matches 0 run data modify storage {ns}:temp current_class set from storage {ns}:multiplayer classes_list[0]
+
 execute if score @s {ns}.mp.class matches ..-1 run return run function {ns}:v{version}/multiplayer/apply_custom_class
-
-"""
-	for class_num in MultiplayerClasses.CLASS_IDS.values():
-		apply_commands += f"execute if score @s {ns}.mp.class matches {class_num} run data modify storage {ns}:temp current_class set from storage {ns}:multiplayer classes_list[{class_num - 1}]\n"
-
-	apply_commands += f"""
+{class_copies}
 function {ns}:v{version}/multiplayer/apply_class_dynamic
-"""
-
-	write_versioned_function("multiplayer/apply_class", apply_commands)
+""")
 
 	write_versioned_function("multiplayer/apply_custom_class", f"""
-# mp.class is minus the loadout id.
 scoreboard players operation #loadout_id {ns}.data = @s {ns}.mp.class
 scoreboard players operation #loadout_id {ns}.data *= #minus_one {ns}.data
+execute store result storage {ns}:temp _target.id int 1 run scoreboard players get #loadout_id {ns}.data
+function {ns}:v{version}/multiplayer/custom/find with storage {ns}:temp _target
+execute unless data storage {ns}:temp _loadout run return run function {ns}:v{version}/multiplayer/replace_lost_class
 
-data modify storage {ns}:temp _find_iter set from storage {ns}:multiplayer custom_loadouts
-
-execute if data storage {ns}:temp _find_iter[0] run function {ns}:v{version}/multiplayer/apply_custom_found
-""")
-
-	write_versioned_function("multiplayer/apply_custom_found", f"""
-execute store result score #entry_id {ns}.data run data get storage {ns}:temp _find_iter[0].id
-execute if score #entry_id {ns}.data = #loadout_id {ns}.data run return run function {ns}:v{version}/multiplayer/apply_custom_match
-
-data remove storage {ns}:temp _find_iter[0]
-execute if data storage {ns}:temp _find_iter[0] run function {ns}:v{version}/multiplayer/apply_custom_found
-""")
-
-	write_versioned_function("multiplayer/apply_custom_match", f"""
-# Same layout as a standard class, so both go through apply_class_dynamic, which then applies current_class.perks.
+# Same layout as a standard class. A loadout saved before knife camos has none, and apply_class_dynamic defaults it.
 data modify storage {ns}:temp current_class set value {{slots:[],perks:[]}}
-data modify storage {ns}:temp current_class.slots set from storage {ns}:temp _find_iter[0].slots
-data modify storage {ns}:temp current_class.perks set from storage {ns}:temp _find_iter[0].perks
-# The knife camo lives outside slots[] (hotbar.0 is always given); loadouts saved before knife camos have none, and apply_class_dynamic defaults it.
-execute if data storage {ns}:temp _find_iter[0].knife_camo run data modify storage {ns}:temp current_class.knife_camo set from storage {ns}:temp _find_iter[0].knife_camo
-
+data modify storage {ns}:temp current_class.slots set from storage {ns}:temp _loadout.slots
+data modify storage {ns}:temp current_class.perks set from storage {ns}:temp _loadout.perks
+data modify storage {ns}:temp current_class.knife_camo set from storage {ns}:temp _loadout.knife_camo
 function {ns}:v{version}/multiplayer/apply_class_dynamic
+""")
+
+	## Run as a player whose loadout was deleted by its author.
+	first_class: str = next(iter(MultiplayerClasses.CLASSES.values()))["name"]
+	write_versioned_function("multiplayer/replace_lost_class", f"""
+execute if score @s {ns}.mp.default = #loadout_id {ns}.data run scoreboard players set @s {ns}.mp.default 0
+scoreboard players set @s {ns}.mp.class 1
+tellraw @s [{MGS_TAG},{{"text":"Your loadout no longer exists. Class set to {first_class}.","color":"yellow"}}]
+function {ns}:v{version}/multiplayer/apply_class
 """)
 
 	## Scavenger and Quick Fix, run as the killer (signal listener).
@@ -247,27 +277,24 @@ execute if data storage {ns}:temp _death.dimension run function {ns}:v{version}/
 
 	## Run as the victim, with {ns}.temp_killer on the attacker. Same credit as simulate_death_fire_kill: the gamemode's on_kill and the on-kill perks.
 	write_versioned_function("multiplayer/vanilla_kill_credit", f"""
-execute as @a[tag={ns}.temp_killer] run function #{ns}:signals/on_kill
-
 # Melee, fall and fire never go through the raycast, so no headshot; cleared so a previous bullet kill cannot leak into it.
 scoreboard players set #mp_kill_headshot {ns}.data 0
+data modify storage {ns}:temp kill_icon set value ""
+execute if items entity @a[tag={ns}.temp_killer] weapon.mainhand *[custom_data~{{{ns}:{{knife:true}}}}] run function {ns}:v{version}/shared/set_kill_icon {{{BASE_WEAPON}:"combat_knife"}}
+execute as @a[tag={ns}.temp_killer] run function #{ns}:signals/on_kill
+
 function {ns}:v{version}/multiplayer/random_kill_message
 """)
 
-	write_versioned_function("multiplayer/spectate_random_player", f"""
-execute as @r[scores={{{ns}.mp.in_game=1}},gamemode=!spectator] run spectate @s @p[scores={{{ns}.mp.spectate_timer=1..}},sort=nearest]
-""")
+	write_versioned_function("multiplayer/spectate_random_player", f"spectate @r[scores={{{ns}.mp.in_game=1}},gamemode=!spectator] @s")
 
 	write_versioned_function("multiplayer/actual_respawn", f"""
-spectate @s
-
 function {ns}:v{version}/multiplayer/respawn_tp
 
 # The stamina system owns the hunger bar.
 scoreboard players set @s {ns}.stam_seen 0
 
-# Positive: standard class, negative: custom loadout.
-execute unless score @s {ns}.mp.class matches 0 run function {ns}:v{version}/multiplayer/apply_class
+function {ns}:v{version}/multiplayer/apply_class
 
 gamemode adventure @s
 
@@ -277,18 +304,15 @@ execute if data storage {ns}:multiplayer game.map.respawn_commands[0] at @s run 
 function {ns}:v{version}/shared/maps/call_script_at_base {{mode:"multiplayer",script:"respawn"}}
 """)
 
-	## Sets mp.class to minus mp.default, then applies it.
-	write_versioned_function("multiplayer/auto_apply_default", f"""
-scoreboard players operation @s {ns}.mp.class = @s {ns}.mp.default
-scoreboard players operation @s {ns}.mp.class *= #minus_one {ns}.data
-
-function {ns}:v{version}/multiplayer/apply_class
-""")
-
 	write_versioned_function("player/tick", f"""
 # death_count comes from the deathCount criterion.
-execute if data storage {ns}:multiplayer game{{state:"active"}} if score @s {ns}.mp.death_count matches 1.. run function {ns}:v{version}/multiplayer/on_respawn
+execute if data storage {ns}:multiplayer game{{state:"active"}} if score @s {ns}.mp.in_game matches 1.. if score @s {ns}.mp.death_count matches 1.. run function {ns}:v{version}/multiplayer/on_respawn
 
 execute if data storage {ns}:missions game{{state:"active"}} if score @s {ns}.mi.in_game matches 1.. if score @s {ns}.mp.death_count matches 1.. run function {ns}:v{version}/missions/on_respawn
 """)
+
+
+def current_class_text(gun: str, name: str) -> str:
+	""" SNBT of the line above the classes naming the player's own. """
+	return f'[{{text:"Your class:  ",color:"gray"}},["",{PICTURES.component(gun)},{{text:"  {name}",color:"gold"}}]]'
 

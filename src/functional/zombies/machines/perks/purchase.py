@@ -23,11 +23,8 @@ def write_perk_purchase() -> None:
 	write_versioned_function("zombies/perks/on_right_click", f"""
 {ZombiesCommon.game_active_guard_cmd(ns)}
 
-# Quick Revive needs no power while solo (Black Ops rule).
-execute store result score #pk_power {ns}.data run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.perk.power
-execute store result score #qr_solo {ns}.data if entity @a[scores={{{ns}.zb.in_game=1}},gamemode=!spectator]
-execute if score #pk_power {ns}.data matches 1 unless score #zb_power {ns}.data matches 1 unless entity @n[tag=bs.interaction.target,tag={ns}.pk_quick_revive] run return run {deny_requires_power}
-execute if score #pk_power {ns}.data matches 1 unless score #zb_power {ns}.data matches 1 if entity @n[tag=bs.interaction.target,tag={ns}.pk_quick_revive] if score #qr_solo {ns}.data matches 2.. run return run {deny_requires_power}
+function {ns}:v{version}/zombies/perks/check_power
+execute if score #pk_off {ns}.data matches 1 run return run {deny_requires_power}
 
 execute store result storage {ns}:temp _pk_buy.id int 1 run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.perk.id
 function {ns}:v{version}/zombies/perks/lookup_perk with storage {ns}:temp _pk_buy
@@ -50,10 +47,14 @@ execute if score #pk_partial {ns}.data matches 1.. run function {ns}:v{version}/
 execute if score #pk_partial {ns}.data matches 1.. if score #pk_paid {ns}.data < #pk_total {ns}.data run return run function {ns}:v{version}/zombies/perks/announce_progress
 
 function {ns}:v{version}/zombies/perks/apply with storage {ns}:temp _pk_data
-
-function #{ns}:zombies/on_new_perk
-
 {ZombiesFeedback.zb_sound('success')}
+""")
+
+	## #pk_off is 1 while the machine clicked or looked at waits for the power. Quick Revive needs none while solo (Black Ops rule).
+	write_versioned_function("zombies/perks/check_power", f"""
+scoreboard players set #pk_off {ns}.data 0
+execute if score @n[tag=bs.interaction.target] {ns}.zb.perk.power matches 1 unless score #zb_power {ns}.data matches 1 run scoreboard players set #pk_off {ns}.data 1
+execute if score #qr_players {ns}.data matches ..1 if entity @n[tag=bs.interaction.target,tag={ns}.pk_quick_revive] run scoreboard players set #pk_off {ns}.data 0
 """)
 
 	write_versioned_function("zombies/perks/lookup_perk", f"""

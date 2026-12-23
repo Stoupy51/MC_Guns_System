@@ -8,7 +8,6 @@
 # Deferred reload: no ammo was consumed yet.
 execute if entity @s[tag=mgs.reloading] run tag @s remove mgs.reloading
 execute if entity @s[tag=mgs.pump_sound] run tag @s remove mgs.pump_sound
-execute if entity @s[tag=mgs.reload_mid_sound] run tag @s remove mgs.reload_mid_sound
 
 # Zoomed on the previous weapon: clear the zoom score and slowness, or it stays stuck.
 execute if score @s mgs.zoom matches 1 run function mgs:v5.4.5/zoom/clear_state
@@ -29,10 +28,15 @@ function mgs:v5.4.5/switch/force_switch_animation
 
 function mgs:v5.4.5/ammo/compute_reserve
 
+# The last gun would stay on the action bar for 3 s.
+execute unless data storage mgs:gun all.gun run title @s actionbar ""
+
 # Run as the player; weapon data in mgs:signals.
 data modify storage mgs:signals on_switch set value {}
 data modify storage mgs:signals on_switch.weapon set from storage mgs:gun all
 function #mgs:signals/on_switch
+
+scoreboard players operation @s mgs.left_cooldown = @s mgs.cooldown
 
 # Unequipping: the previous weapon (remaining bullets -1) gets the player's ammo count back into its stats.
 execute if score @s mgs.last_selected matches 1.. run function mgs:v5.4.5/ammo/update_old_weapon

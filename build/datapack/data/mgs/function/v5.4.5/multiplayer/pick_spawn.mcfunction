@@ -18,11 +18,11 @@
 
 tag @s add mgs.spawn_pending
 
-# FFA or team 0: every other in-game player is an enemy.
-execute if score @s mgs.mp.team matches 0 run tag @a[scores={mgs.mp.in_game=1}] add mgs.spawn_enemy
+# FFA or team 0: every other living player is an enemy.
+execute if score @s mgs.mp.team matches 0 run tag @a[gamemode=!spectator,scores={mgs.mp.in_game=1}] add mgs.spawn_enemy
 # Team modes: only the other team.
-execute if score @s mgs.mp.team matches 1 run tag @a[scores={mgs.mp.in_game=1,mgs.mp.team=2..}] add mgs.spawn_enemy
-execute if score @s mgs.mp.team matches 2 run tag @a[scores={mgs.mp.in_game=1,mgs.mp.team=..1}] add mgs.spawn_enemy
+execute if score @s mgs.mp.team matches 1 run tag @a[gamemode=!spectator,scores={mgs.mp.in_game=1,mgs.mp.team=2..}] add mgs.spawn_enemy
+execute if score @s mgs.mp.team matches 2 run tag @a[gamemode=!spectator,scores={mgs.mp.in_game=1,mgs.mp.team=..1}] add mgs.spawn_enemy
 tag @s remove mgs.spawn_enemy
 
 # #mp_cand_count follows the tagged candidates, so the "all contested" fallback tests a score instead of scanning @e.

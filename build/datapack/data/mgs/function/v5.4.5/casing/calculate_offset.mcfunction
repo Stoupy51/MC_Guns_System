@@ -14,6 +14,7 @@ execute if score #is_zoom mgs.data matches 0 store result score #offset_z mgs.da
 execute if score #is_zoom mgs.data matches 1 store result score #offset_x mgs.data run data get storage mgs:gun all.stats.casing_offset.zoom[0] 1000
 execute if score #is_zoom mgs.data matches 1 store result score #offset_y mgs.data run data get storage mgs:gun all.stats.casing_offset.zoom[1] 1000
 execute if score #is_zoom mgs.data matches 1 store result score #offset_z mgs.data run data get storage mgs:gun all.stats.casing_offset.zoom[2] 1000
+scoreboard players operation #offset_x mgs.data *= #casing_side mgs.data
 
 # Each axis is the sum of the offsets projected on binormal, normal and tangent, plus the start position.
 scoreboard players operation #off_bx mgs.data = #binormal_x mgs.data

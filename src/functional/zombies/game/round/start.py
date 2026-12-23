@@ -2,6 +2,7 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+from ....helpers.titles import TitleTimes
 from ...enemies.types.jockey import JOCKEY_EVERY, JOCKEY_FIRST_ROUND
 
 # Constants
@@ -52,8 +53,9 @@ execute if score #zb_round {ns}.data matches ..15 run scoreboard players set #zb
 execute if score #zb_round {ns}.data matches ..10 run scoreboard players set #zb_level {ns}.data 2
 execute if score #zb_round {ns}.data matches ..5 run scoreboard players set #zb_level {ns}.data 1
 
-# Clamped at 4, used by both round-size formulas.
+# From 1 (everyone offline when the round starts) to 4, used by both round-size formulas.
 execute store result score #zb_player_count {ns}.data if entity @a[scores={{{ns}.zb.in_game=1}},gamemode=!spectator]
+execute if score #zb_player_count {ns}.data matches 0 run scoreboard players set #zb_player_count {ns}.data 1
 execute if score #zb_player_count {ns}.data matches 5.. run scoreboard players set #zb_player_count {ns}.data 4
 
 execute if score #zb_special_round {ns}.data matches 0 run function {ns}:v{version}/zombies/calc_round_count_zombies
@@ -78,11 +80,13 @@ function #{ns}:zombies/on_round_start
 
 function {ns}:v{version}/zombies/refresh_sidebar
 
-execute if score #zb_special_round {ns}.data matches 0 run tellraw @a[scores={{{ns}.zb.in_game=1}}] ["",{{"text":"","color":"dark_green","bold":true}},"🧟 ",{{"text":"Round ","color":"red"}},{{"score":{{"name":"#zb_round","objective":"{ns}.data"}},"color":"gold","bold":true}},{{"text":" has begun!","color":"red"}}]
+{TitleTimes.ROUND.cmd(f"@a[scores={{{ns}.zb.in_game=1}}]")}
+title @a[scores={{{ns}.zb.in_game=1}}] subtitle ""
+execute if score #zb_special_round {ns}.data matches 1 run title @a[scores={{{ns}.zb.in_game=1}}] subtitle {{"text":"Special round","color":"gold"}}
+title @a[scores={{{ns}.zb.in_game=1}}] title ["",{{"text":"Round ","color":"red"}},{{"score":{{"name":"#zb_round","objective":"{ns}.data"}},"color":"red","bold":true}}]
 execute if score #zb_special_round {ns}.data matches 0 as @a[scores={{{ns}.zb.in_game=1}}] at @s run playsound {ns}:zombies/round_start_generic ambient @s ~ ~ ~ 0.3 1.0
 
-# Special rounds have their own announcement and howl instead of the round jingle; what comes depends on the map's special spawns.
-execute if score #zb_special_round {ns}.data matches 1 run tellraw @a[scores={{{ns}.zb.in_game=1}}] ["",{{"text":"","color":"dark_red","bold":true}},"⚠ ",{{"text":"Round ","color":"dark_red"}},{{"score":{{"name":"#zb_round","objective":"{ns}.data"}},"color":"gold","bold":true}},{{"text":" is a special round!","color":"dark_red"}}]
+# Special rounds have their own howl instead of the round jingle; what comes depends on the map's special spawns.
 execute if score #zb_special_round {ns}.data matches 1 as @a[scores={{{ns}.zb.in_game=1}}] at @s run playsound minecraft:entity.wolf.howl ambient @s ~ ~ ~ 1.0 0.6
 """)
 

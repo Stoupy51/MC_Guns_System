@@ -9,12 +9,14 @@ Pickup by proximity (1.5 blocks). 26.5s lifetime. """
 from .bossbars import write_powerup_bossbars
 from .drops import write_powerup_drops
 from .effects import write_powerup_effects
+from .icons import write_powerup_icons
 from .pickup import write_powerup_pickup
 from .spawn import write_powerup_spawn
 
 
 # Functions
 def generate_powerups() -> None:
+	write_powerup_icons()
 	write_powerup_drops()
 	write_powerup_spawn()
 	write_powerup_pickup()

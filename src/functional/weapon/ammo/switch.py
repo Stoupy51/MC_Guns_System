@@ -52,7 +52,6 @@ item modify entity @s weapon.mainhand {ns}:v{version}/update_stats
 # Deferred reload: no ammo was consumed yet.
 execute if entity @s[tag={ns}.reloading] run tag @s remove {ns}.reloading
 execute if entity @s[tag={ns}.pump_sound] run tag @s remove {ns}.pump_sound
-execute if entity @s[tag={ns}.reload_mid_sound] run tag @s remove {ns}.reload_mid_sound
 
 # Zoomed on the previous weapon: clear the zoom score and slowness, or it stays stuck.
 execute if score @s {ns}.zoom matches 1 run function {ns}:v{version}/zoom/clear_state
@@ -72,6 +71,9 @@ scoreboard players operation @s {ns}.zoom_ready = #cooldown {ns}.data
 function {ns}:v{version}/switch/force_switch_animation
 
 function {ns}:v{version}/ammo/compute_reserve
+
+# The last gun would stay on the action bar for 3 s.
+execute unless data storage {ns}:gun all.gun run title @s actionbar ""
 
 # Run as the player; weapon data in mgs:signals.
 data modify storage {ns}:signals on_switch set value {{}}
@@ -138,12 +140,13 @@ scoreboard players reset @s {ns}.dropped
 """)
 
 	write_versioned_function("switch/fire_mode_on_dropped_weapon", f"""
-# The nearest dropped gun, only if the main hand is empty.
-tag @s add {ns}.to_pickup
-execute unless items entity @s weapon.mainhand * as @n[type=item,distance=..3,nbt={{Item:{{components:{{"minecraft:custom_data":{{{ns}:{{gun:true}}}}}}}}}}] run function {ns}:v{version}/switch/weapon_back_to_mainhand
-tag @s remove {ns}.to_pickup
+# Something else was dropped, from the inventory screen: the hand still holds its gun.
+execute if items entity @s weapon.mainhand * run return 0
 
-# The weapon is back in the main hand; a single-mode weapon has nothing to cycle.
+# The nearest dropped gun. A single-mode weapon has nothing to cycle.
+tag @s add {ns}.to_pickup
+execute as @n[type=item,distance=..3,nbt={{Item:{{components:{{"minecraft:custom_data":{{{ns}:{{gun:true}}}}}}}}}}] run function {ns}:v{version}/switch/weapon_back_to_mainhand
+tag @s remove {ns}.to_pickup
 function {ns}:v{version}/utils/copy_gun_data
 execute unless data storage {ns}:gun all.stats.{FIRE_MODES}[1] run return 0
 function {ns}:v{version}/switch/do_toggle_fire_mode

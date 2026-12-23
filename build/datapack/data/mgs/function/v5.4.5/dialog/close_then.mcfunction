@@ -2,11 +2,18 @@
 #> mgs:v5.4.5/dialog/close_then
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			string in mgs:v5.4.5/zombies/show_setup {run:\"zombies/start\"}
+#			string in mgs:v5.4.5/zombies/show_setup {run:\"zombies/stop\"}
+#			string in mgs:v5.4.5/zombies/show_setup {run:\"zombies/restart\"}
+#			string in mgs:v5.4.5/zombies/show_setup {run:\"zombies/join_game\"}
 #			string in mgs:v5.4.5/zombies/save/load_row_add {run:\"zombies/save/load {slot:$(slot)}\"}
+#			string in mgs:v5.4.5/multiplayer/show_setup {run:\"multiplayer/join_game\"}
+#			string in mgs:v5.4.5/multiplayer/show_setup {run:\"multiplayer/start\"}
+#			string in mgs:v5.4.5/multiplayer/show_setup {run:\"multiplayer/stop\"}
+#			string in mgs:v5.4.5/missions/show_setup {run:\"missions/start\"}
+#			string in mgs:v5.4.5/missions/show_setup {run:\"missions/stop\"}
+#			string in mgs:v5.4.5/missions/show_setup {run:\"missions/join_game\"}
 #			dialog mgs:v5.4.5/config
-#			dialog mgs:v5.4.5/zombies/setup
-#			dialog mgs:v5.4.5/multiplayer/setup
-#			dialog mgs:v5.4.5/missions/setup
 #
 # @args		run (string)
 #

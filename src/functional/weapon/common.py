@@ -11,7 +11,7 @@ from stewbeet import (
 	write_versioned_function,
 )
 
-from ...config.stats.keys import FIRE_MODES, RELOAD_TIME, REMAINING_BULLETS
+from ...config.stats.keys import DUAL_WIELD, FIRE_MODES, RELOAD_TIME, REMAINING_BULLETS
 from ..helpers.probes import Probe
 
 
@@ -140,12 +140,11 @@ function {ns}:v{version}/zoom/main
 execute if score @s {ns}.cooldown > #total_tick {ns}.data if entity @s[tag={ns}.pump_sound] if data storage {ns}:gun all.sounds.pump run function {ns}:v{version}/sound/check/pump
 execute unless score @s {ns}.cooldown > #total_tick {ns}.data if entity @s[tag={ns}.pump_sound] run tag @s remove {ns}.pump_sound
 
-execute if score @s {ns}.cooldown > #total_tick {ns}.data if entity @s[tag={ns}.reload_mid_sound] if data storage {ns}:gun all.sounds.playermid run function {ns}:v{version}/sound/check/reload_mid
-execute unless score @s {ns}.cooldown > #total_tick {ns}.data if entity @s[tag={ns}.reload_mid_sound] run tag @s remove {ns}.reload_mid_sound
-
-execute if score @s {ns}.cooldown > #total_tick {ns}.data if data storage {ns}:gun all.sounds.playerend run function {ns}:v{version}/sound/check/reload_end
+execute if score @s {ns}.cooldown > #total_tick {ns}.data if entity @s[tag={ns}.reloading] if data storage {ns}:gun all.sounds.playermid run function {ns}:v{version}/sound/check/reload_mid
+execute if score @s {ns}.cooldown > #total_tick {ns}.data if entity @s[tag={ns}.reloading] if data storage {ns}:gun all.sounds.playerend run function {ns}:v{version}/sound/check/reload_end
 execute unless score @s {ns}.cooldown > #total_tick {ns}.data if entity @s[tag={ns}.reloading] run function {ns}:v{version}/ammo/end_reload
 
+execute if score @s {ns}.class_menu matches 1.. if data storage {ns}:gun all.stats.{DUAL_WIELD} run function {ns}:v{version}/dual_wield/right_click
 execute if score @s {ns}.pending_clicks matches -100.. run function {ns}:v{version}/player/right_click
 
 # pending_clicks goes negative once the button is released.
@@ -154,7 +153,7 @@ execute if score @s {ns}.pending_clicks matches ..-1 run scoreboard players set 
 # Only once a burst is complete or the player switched weapons.
 execute if score @s {ns}.pending_clicks matches ..-1 if score @s {ns}.burst_count matches 1.. run function {ns}:v{version}/player/reset_burst_if_complete
 
-execute if data storage {ns}:gun all.gun run function {ns}:v{version}/actionbar/show
+execute if data storage {ns}:gun all.gun unless entity @s[gamemode=spectator] run function {ns}:v{version}/actionbar/show
 
 # Every 20 ticks mgs.dps is snapshotted into mgs.previous_dps and reset.
 scoreboard players add @s {ns}.dps_timer 1
@@ -201,8 +200,8 @@ $item modify entity @s weapon.mainhand {"type": "minecraft:set_components","comp
 	# Hand swap (F) is a reload key (left click is the other, see weapon/left_click); the gun goes straight back, so the swap never shows.
 	# Fire mode is on the drop key (switch).
 	write_versioned_function("player/offhand_swap_check", f"""
-# Main hand empty and a gun in the offhand.
-execute unless items entity @s weapon.mainhand * if items entity @s weapon.offhand *[custom_data~{{{ns}:{{gun:true}}}}] run function {ns}:v{version}/player/swap_and_reload
+# A gun in the offhand, its place empty or taken by its twin (see dual_wield).
+execute unless items entity @s weapon.mainhand *[!custom_data~{{{ns}:{{twin:true}}}}] if items entity @s weapon.offhand *[custom_data~{{{ns}:{{gun:true}}}}] run function {ns}:v{version}/player/swap_and_reload
 """)
 
 	write_versioned_function("player/swap_and_reload", f"""

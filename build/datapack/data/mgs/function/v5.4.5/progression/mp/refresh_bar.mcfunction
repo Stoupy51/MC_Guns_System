@@ -2,12 +2,12 @@
 #> mgs:v5.4.5/progression/mp/refresh_bar
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/progression/mp/init
 #			mgs:v5.4.5/progression/mp/settle
 #			mgs:v5.4.5/progression/mp/recompute
 #			mgs:v5.4.5/progression/tick_player
 #
 
+execute unless score @s mgs.mp.in_game matches 1 unless score @s mgs.mi.in_game matches 1 run return 0
 execute unless score @s mgs.mp.xp_level matches 1.. run return 0
 
 scoreboard players operation #xp_req mgs.data = @s mgs.mp.xp_level

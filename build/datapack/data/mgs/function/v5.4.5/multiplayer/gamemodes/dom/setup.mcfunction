@@ -11,20 +11,9 @@ function mgs:v5.4.5/shared/load_base_coordinates {mode:"multiplayer"}
 
 # Labels A, B, C, ...
 scoreboard players set #dom_zone_idx mgs.data 0
-
-# Owner: 0 neutral, 1 red, 2 blue.
-scoreboard players set #dom_owner_a mgs.data 0
-scoreboard players set #dom_owner_b mgs.data 0
-scoreboard players set #dom_owner_c mgs.data 0
-scoreboard players set #dom_owner_d mgs.data 0
-scoreboard players set #dom_owner_e mgs.data 0
-
-scoreboard players set #dom_point_count mgs.data 0
-
 data modify storage mgs:temp _dom_iter set from storage mgs:multiplayer game.map.domination
 execute if data storage mgs:temp _dom_iter[0] run function mgs:v5.4.5/multiplayer/gamemodes/dom/summon_point
-
-execute store result score #dom_point_count mgs.data if entity @e[tag=mgs.dom_point]
+scoreboard players set @e[type=minecraft:marker,tag=mgs.dom_point] mgs.mp.zone_holder 0
 
 # Score every 5 s.
 scoreboard players set #dom_score_timer mgs.data 100

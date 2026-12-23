@@ -2,7 +2,6 @@
 #> mgs:v5.4.5/zombies/revive/tp_revive_pos
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/zombies/perks/dying_wish_trigger with storage mgs:temp
 #			mgs:v5.4.5/zombies/revive/revive_complete with storage mgs:temp
 #
 # @args		rv_x (unknown)

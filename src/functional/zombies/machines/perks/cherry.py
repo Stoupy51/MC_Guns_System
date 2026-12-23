@@ -70,7 +70,7 @@ $execute as @e[tag={ns}.zombie_round,distance=..$(radius)] run function {ns}:v{v
 $execute store result storage {ns}:temp _ec_dmg.amount int $(scale) run scoreboard players get @s {ns}.zb.max_hp
 data modify storage {ns}:temp _ec_dmg.type set value "minecraft:lightning_bolt"
 particle minecraft:electric_spark ~ ~1 ~ 0.3 0.5 0.3 0.1 12
-effect give @s minecraft:slowness 60 3 true
+effect give @s minecraft:slowness 3 3 true
 function {ns}:v{version}/zombies/traps/apply_trap_damage with storage {ns}:temp _ec_dmg
 """)
 

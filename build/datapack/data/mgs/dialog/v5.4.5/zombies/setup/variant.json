@@ -8,7 +8,7 @@
 		"bold": true
 	},
 	"body": [
-		{"type": "minecraft:plain_message","contents": {"translate": "mgs.choose_the_zombies_experience","fallback": "Choose the zombies experience","color": "gray"}}
+		{"type": "minecraft:plain_message","width": 300,"contents": {"translate": "mgs.choose_the_zombies_experience","fallback": "Choose the zombies experience","color": "gray"}}
 	],
 	"actions": [
 		{"label": {"translate": "mgs.vanilla","fallback": "Vanilla","color": "yellow"},"tooltip": {"translate": "mgs.classic_cod_zombies_no_passives_abilities_or_special_zombies","fallback": "Classic CoD zombies: no passives, abilities, or special zombies"},"action": {"type": "run_command","command": "/data modify storage mgs:zombies game.variant set value \"vanilla\""}},
@@ -18,6 +18,6 @@
 	"exit_action": {
 		"label": ["","◀ ",{"translate": "mgs.back","fallback": "Back","color": "gray"}],
 		"tooltip": {"translate": "mgs.return_to_the_previous_menu","fallback": "Return to the previous menu"},
-		"action": {"type": "minecraft:show_dialog","dialog": "mgs:v5.4.5/zombies/setup"}
+		"action": {"type": "run_command","command": "/trigger mgs.player.config set 1701"}
 	}
 }

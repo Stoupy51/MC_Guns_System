@@ -5,7 +5,7 @@ from stewbeet import McFunction, Mem, write_versioned_function
 from ..helpers import MGS_TAG
 from ..helpers.dialogs import Dialogs
 from ..map_editor_defs import ALL_ELEMENTS
-from .shared import GROUP_ID_ELEMENTS, ZB_ELEMENTS
+from .shared import GROUP_ID_ELEMENTS, ZB_ELEMENTS, placer
 
 
 # Functions
@@ -56,7 +56,7 @@ execute store result storage {ns}:temp _pos.z double 1 run data get entity @s Po
 function {ns}:v{version}/maps/editor/summon_spawn_marker with storage {ns}:temp _pos
 
 # Player yaw, snapped to 45°.
-execute store result score #yaw {ns}.data run data get entity @p[tag={ns}.map_editor,distance=..6,sort=nearest] Rotation[0]
+execute store result score #yaw {ns}.data run data get entity {placer(ns)} Rotation[0]
 scoreboard players add #yaw {ns}.data 742
 scoreboard players operation #yaw {ns}.data /= #45 {ns}.data
 scoreboard players operation #yaw {ns}.data *= #45 {ns}.data
@@ -176,7 +176,7 @@ execute as @n[tag={ns}.new_zb_marker] run function {ns}:v{version}/maps/editor/n
 
 {group_id_lines}
 
-execute store result score #yaw {ns}.data run data get entity @p[tag={ns}.map_editor,distance=..6,sort=nearest] Rotation[0]
+execute store result score #yaw {ns}.data run data get entity {placer(ns)} Rotation[0]
 
 # The power switch sits on a block face, so it snaps to 90°; other objects to 45°.
 # 742 = 720 + 45/2 and 765 = 720 + 90/2 make the value positive for rounding; the 720 is removed after.
@@ -196,7 +196,7 @@ execute as @n[tag={ns}.new_zb_marker] store result entity @s data.yaw float 1 ru
 execute as @n[tag={ns}.new_zb_marker] run data modify entity @s Rotation[0] set from entity @s data.yaw
 
 # Doors take their block from the player's offhand (required).
-execute if entity @s[tag={ns}.element.door] as @p[tag={ns}.map_editor,distance=..6,sort=nearest] run data modify storage {ns}:temp _zb_offhand_block set from entity @s equipment.offhand.id
+execute if entity @s[tag={ns}.element.door] as {placer(ns)} run data modify storage {ns}:temp _zb_offhand_block set from entity @s equipment.offhand.id
 execute if entity @s[tag={ns}.element.door] unless data storage {ns}:temp _zb_offhand_block run tellraw @a[tag={ns}.map_editor] [{MGS_TAG},{{"text":"⚠ ","color":"white"}},{{"text":"Door cancelled! Hold a block in offhand.","color":"red"}}]
 execute if entity @s[tag={ns}.element.door] unless data storage {ns}:temp _zb_offhand_block run kill @e[tag={ns}.new_zb_marker]
 execute if entity @s[tag={ns}.element.door] unless data storage {ns}:temp _zb_offhand_block run return fail

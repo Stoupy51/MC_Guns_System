@@ -18,8 +18,12 @@ import zipfile
 from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 
+from beet import Function
+from mecha import Mecha
+from mecha.diagnostic import DiagnosticError, DiagnosticErrorSummary
 from stouputils.typing import JsonDict
 
 # Constants
@@ -29,7 +33,9 @@ BUILD: Path = ROOT / "build"
 WORK: Path = ROOT / ".refactor"
 BASELINE: Path = WORK / "baseline"
 TREES: tuple[str, ...] = ("datapack", "resource_pack")
-MINECRAFT: str = "26.3"
+MINECRAFT: str = "26.4"
+COMMAND_TREE: str = "26.3"
+""" The newest version whose commands mecha knows. """
 ID_TOKEN: re.Pattern[str] = re.compile(r"(?<![\w.\-/:$])(#?)([a-z0-9_.\-]+):([a-z0-9_./\-]*(?:\$\([a-z_0-9]+\)[a-z0-9_./\-]*)*)")
 """ A resource id as it appears in commands and JSON, macro placeholders included. """
 CALL: re.Pattern[str] = re.compile(r"(?<![\w/])function\s+(#?)([a-z0-9_.\-]+:[a-z0-9_./\-]+)(?![a-z0-9_./\-$(])")
@@ -41,6 +47,8 @@ type Key = tuple[str, str]
 
 
 # Classes
+
+# link() fills refs.
 @dataclass
 class Resource:
 	""" A datapack file and the resources it references. """
@@ -116,8 +124,10 @@ def validate() -> int:
 
 
 def parse_errors() -> list[str]:
+	# Largest first: _give_all alone takes half a minute, whatever the others do meanwhile.
+	functions = sorted((BUILD / "datapack").rglob("*.mcfunction"), key=lambda path: path.stat().st_size, reverse=True)
 	with ProcessPoolExecutor() as pool:
-		errors = [e for e in pool.map(parse_function, sorted((BUILD / "datapack").rglob("*.mcfunction")), chunksize=32) if e]
+		errors = [e for e in pool.map(parse_function, functions, chunksize=8) if e]
 	for path in BUILD.glob("*pack/**/*.json"):
 		try:
 			json.loads(path.read_text(encoding="utf-8"))
@@ -126,13 +136,16 @@ def parse_errors() -> list[str]:
 	return errors
 
 
+@cache
+def parser() -> Mecha:
+	""" One per process: making it reads the whole command tree. """
+	return Mecha(version=COMMAND_TREE)
+
+
 def parse_function(path: Path) -> str:
-	""" Empty when mecha parses the function with the target version's command tree, else the error. """
-	from beet import Function
-	from mecha import Mecha
-	from mecha.diagnostic import DiagnosticError, DiagnosticErrorSummary
+	""" Empty when mecha parses the function, else the error. """
 	try:
-		Mecha(version=MINECRAFT).parse(Function(path.read_text(encoding="utf-8")))
+		parser().parse(Function(path.read_text(encoding="utf-8")))
 	except (DiagnosticError, DiagnosticErrorSummary) as exc:
 		return f"{path.relative_to(BUILD)}: {str(exc).splitlines()[0]}"
 	return ""
@@ -276,20 +289,23 @@ def lint() -> int:
 
 
 def main() -> int:
-	parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-	parser.add_argument("command", choices=("baseline", "check", "validate", "server", "lint"))
-	parser.add_argument("--diff", action="store_true", help="check: print the commands each changed function lost and gained")
-	parser.add_argument("--no-build", action="store_true", help="use build/ as it is")
-	parser.add_argument("--java", default="java", help="server: Java 25 or newer for 26.3, as an absolute path")
-	args = parser.parse_args()
+	arguments = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+	arguments.add_argument("command", choices=("baseline", "check", "validate", "server", "lint"))
+	arguments.add_argument("--diff", action="store_true", help="check: print the commands each changed function lost and gained")
+	arguments.add_argument("--no-build", action="store_true", help="use build/ as it is")
+	arguments.add_argument("--java", default="java", help=f"server: Java 25 or newer for {MINECRAFT}, as an absolute path")
+	args = arguments.parse_args()
 	command: str = args.command
+
 	if command != "lint" and not args.no_build:
 		build()
+
 	if command == "baseline":
 		shutil.rmtree(BASELINE, ignore_errors=True)
 		for tree in TREES:
 			shutil.copytree(BUILD / tree, BASELINE / tree)
 		return 0
+
 	if command == "check":
 		return check(show=args.diff)
 	if command == "validate":

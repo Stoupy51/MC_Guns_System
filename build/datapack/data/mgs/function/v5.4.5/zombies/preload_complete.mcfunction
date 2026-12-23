@@ -38,12 +38,14 @@ execute if data storage mgs:zombies game{variant:"zonweeb"} as @a[scores={mgs.zb
 
 # Prep lasts 10 s.
 schedule function mgs:v5.4.5/zombies/end_prep 200t
+scoreboard players set #zb_prep mgs.data 10
+function mgs:v5.4.5/zombies/countdown
 
 function mgs:v5.4.5/zombies/create_sidebar
 
-# Perk wording only for Zonweeb. A loaded save announces its own round.
-execute unless data storage mgs:zombies_saves loading if data storage mgs:zombies game{variant:"zonweeb"} run tellraw @a[scores={mgs.zb.in_game=1}] ["",{"text":"","color":"dark_green","bold":true},"🧟 ",{"translate":"mgs.preparing_choose_your_perk_round_1_starts_in_10_seconds","fallback":"Preparing! Choose your perk! Round 1 starts in 10 seconds!","color":"yellow"}]
-execute unless data storage mgs:zombies_saves loading unless data storage mgs:zombies game{variant:"zonweeb"} run tellraw @a[scores={mgs.zb.in_game=1}] ["",{"text":"","color":"dark_green","bold":true},"🧟 ",{"translate":"mgs.preparing_round_1_starts_in_10_seconds","fallback":"Preparing! Round 1 starts in 10 seconds!","color":"yellow"}]
+# A loaded save announces its own round, and holds the picks of its players.
+execute unless data storage mgs:zombies_saves loading run tellraw @a[scores={mgs.zb.in_game=1}] ["","🧟 ",{"translate":"mgs.preparing_round_1_starts_in_10_seconds","fallback":"Preparing! Round 1 starts in 10 seconds!","color":"yellow"}]
+execute unless data storage mgs:zombies_saves loading if data storage mgs:zombies game{variant:"zonweeb"} run tellraw @a[scores={mgs.zb.in_game=1}] [{"text":"","hover_event":{"action":"show_text","value":"Open the menu"},"click_event":{"action":"run_command","command":"/trigger mgs.player.config set 5"}},"🧬 ",{"translate":"mgs.pick_your_passive_and_your_ability","fallback":"Pick your passive and your ability","color":"green","underlined":true}]
 
 function mgs:v5.4.5/zombies/escort/setup_lure_center
 

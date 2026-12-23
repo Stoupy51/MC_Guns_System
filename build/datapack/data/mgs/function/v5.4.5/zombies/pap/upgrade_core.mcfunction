@@ -45,6 +45,7 @@ function mgs:v5.4.5/zombies/pap/randomize_scope with storage mgs:temp _pap_extra
 function mgs:v5.4.5/zombies/pap/randomize_camo with storage mgs:temp _pap_extract.stats
 
 execute store result storage mgs:temp _pap_extract.stats.pap_level int 1 run scoreboard players get #pap_next mgs.data
+execute if score #pap_next mgs.data = #pap_max mgs.data run data modify storage mgs:temp _pap_extract.stats.pap_maxed set value true
 
 # PAP name when there is one, else the current one.
 execute if data storage mgs:temp _pap_extract.stats.pap_stats.pap_name run function mgs:v5.4.5/zombies/pap/resolve_runtime_name
@@ -58,12 +59,13 @@ execute if data storage mgs:temp _pap_extract.lore[1] run data modify storage mg
 
 execute if data storage mgs:temp _pap_extract.lore[0] run function mgs:v5.4.5/zombies/pap/annotate_lore
 
-tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],"✦ ",{"translate":"mgs.pack_a_punch_3","fallback":"Pack-a-Punch!","color":"aqua","bold":true},[{"text":"  ","color":"gray"}, {"translate":"mgs.level_3","fallback":"Level "}],{"score":{"name":"#pap_next","objective":"mgs.data"},"color":"aqua"},{"text":"/","color":"dark_gray"},{"score":{"name":"#pap_max","objective":"mgs.data"},"color":"aqua"}]
+tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],"✦ ",{"translate":"mgs.pack_a_punch_3","fallback":"Pack-a-Punch!","color":"aqua","bold":true},[{"text":"  ","color":"gray"}, {"translate":"mgs.level_4","fallback":"Level "}],{"score":{"name":"#pap_next","objective":"mgs.data"},"color":"aqua"},{"text":"/","color":"dark_gray"},{"score":{"name":"#pap_max","objective":"mgs.data"},"color":"aqua"}]
 playsound minecraft:entity.experience_orb.pickup ambient @s ~ ~ ~ 0.8 1.25
 
 execute if data storage mgs:temp _pap_lore1_original run data modify storage mgs:temp _pap_extract.lore[1] set from storage mgs:temp _pap_lore1_original
 
-data modify storage mgs:temp _pap_extract.stats.remaining_bullets set from storage mgs:temp _pap_extract.stats.capacity
+# In hand, a weapon keeps its ammo in the score: apply_to_slot fills it.
+data modify storage mgs:temp _pap_extract.stats.remaining_bullets set value -1
 
 function mgs:v5.4.5/zombies/pap/apply_to_slot with storage mgs:temp _pap
 

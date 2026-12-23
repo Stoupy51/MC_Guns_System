@@ -2,8 +2,9 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
-from ....config.stats.keys import REMAINING_BULLETS
+from ....config.stats.keys import DUAL_WIELD, REMAINING_BULLETS
 from ...helpers import MGS_TAG
+from ..machines.pap.shared import PAP_MAXED
 from ..machines.perks.definitions import PERK_DEFINITIONS
 from .schema import FORMAT, MAP_SCORES, PLAYER_SCORES
 
@@ -202,7 +203,7 @@ data remove storage {ns}:temp _sv_player
 	fresh: str = f'storage {ns}:temp _sv_fresh.components."minecraft:custom_data".{ns}'
 	carried_stats: str = "\n".join(
 		f"execute if data {gun}.stats.{field} run data modify {fresh}.stats.{field} set from {gun}.stats.{field}"
-		for field in (REMAINING_BULLETS, "fire_mode", "models", "scope_level")
+		for field in (REMAINING_BULLETS, "fire_mode", "models", "scope_level", PAP_MAXED, DUAL_WIELD)
 	)
 	pap_look: str = "\n".join(
 		f'data modify storage {ns}:temp _sv_fresh.components."minecraft:{component}" set from storage {ns}:temp _sv_item.components."minecraft:{component}"'
@@ -228,7 +229,7 @@ data remove storage {ns}:temp _sv_source[0]
 execute if data storage {ns}:temp _sv_source[0] run function {ns}:v{version}/zombies/save/rebuild_next
 """)
 
-	## A gun whose weapon no longer exists stays as it was saved.
+	## A gun missing from this version of the pack stays as it was saved.
 	write_versioned_function("zombies/save/rebuild_gun", f"""
 item replace entity @n[type=minecraft:item_display,tag={ns}.sv_rebuild] contents with minecraft:air
 $loot replace entity @n[type=minecraft:item_display,tag={ns}.sv_rebuild] contents loot {ns}:i/$(base_weapon)

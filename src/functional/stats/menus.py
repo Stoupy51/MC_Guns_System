@@ -1,13 +1,16 @@
 """ The stats dialogs: one player's page per mode, and the known players, 10 per page. Built per viewer from `mgs:stats`. """
 # Imports
+import re
 from dataclasses import dataclass
+from itertools import zip_longest
 
 from stewbeet import Mem, write_versioned_function
 
 from ...config.catalogs import TRIG_PLAYER_STATS_BASE, TRIG_PLAYERS_PAGE_BASE
 from ..helpers.dialogs import Dialogs
-from ..multiplayer.gamemodes.dispatch import GAMEMODES
-from .catalog import GAMEMODE_NAMES, MODES, MULTIPLAYER, StatMode
+from ..helpers.table import DIGIT, blank, text_width
+from ..multiplayer.gamemodes.dispatch import GAMEMODE_NAMES, GAMEMODES
+from .catalog import MODES, MULTIPLAYER, StatMode
 
 
 # Classes
@@ -40,6 +43,27 @@ RATIOS: dict[str, tuple[Ratio, ...]] = {
 	"mi": (Ratio(field="kd", label="K/D", numerator="kills", denominator="deaths", scale=10), ACCURACY),
 }
 """ Per mode, the ratios computed at display. A zero denominator counts as 1. """
+COLUMNS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+	"zb": (
+		("🧟 Games", "best_round", "rounds", "games", "time", "", "💰 Points", "points_earned", "points_spent", "",
+			"🛠 On the map", "doors", "wallbuys", "boxes", "barricades", "power"),
+		("⚔ Combat", "kills", "headshots", "accuracy", "shots", "hits", "downs", "deaths", "revives", "", "", "perks", "pap", "powerups", "traps"),
+	),
+	"mp": (
+		("🏆 Matches", "games", "wins", "losses", "win_rate", "time", "", "🎮 Wins", *GAMEMODES),
+		("⚔ Combat", "kills", "deaths", "kd", "headshots", "accuracy", "shots", "hits", "", "🎯 Objectives", "objectives", "captures", "plants", "defuses"),
+	),
+	"mi": (
+		("🎯 Missions", "games", "completed", "time"),
+		("⚔ Combat", "kills", "deaths", "kd", "headshots", "accuracy", "shots", "hits"),
+	),
+}
+""" Per mode, the two columns of its page from top to bottom: the key of a stat or a ratio, a title, or an empty line. """
+COLUMN_WIDTH: int = 168
+""" In pixels, for the longest label and value. """
+GUTTER: int = 24
+VALUE_DIGITS: int = 8
+""" Room for a value, in digits. """
 
 
 # Functions
@@ -85,14 +109,23 @@ data modify storage {ns}:temp _st_one.uuid set from entity @s UUID
 function {ns}:v{version}/stats/snapshot/by_uuid with storage {ns}:temp _st_one
 """)
 
+	## Macro {{key}}: puts in `<key>_pad` the dots in front of a value, three per digit it lacks. A value too long keeps none.
+	write_versioned_function("stats/menu/dots", f"""
+$data modify storage {ns}:temp _dots set value {{key:"$(key)",full:"{"..." * VALUE_DIGITS}"}}
+$data modify storage {ns}:temp _dots.text set string storage {ns}:temp _sv.d.$(key)
+execute store result storage {ns}:temp _dots.start int 3 run data get storage {ns}:temp _dots.text
+$data modify storage {ns}:temp _sv.d.$(key)_pad set value ""
+function {base}/dots_cut with storage {ns}:temp _dots
+""")
+	write_versioned_function("stats/menu/dots_cut", f"$data modify storage {ns}:temp _sv.d.$(key)_pad set string storage {ns}:temp _dots.full $(start)")
+
 	for index, mode in enumerate(MODES):
 		write_mode_page(ns, version, index, mode)
-
 	write_players_page(ns, version)
 
 
 def write_mode_page(ns: str, version: str, index: int, mode: StatMode) -> None:
-	""" Write one mode's page: flatten the entry into `_sv.d`, add the computed fields, then show the dialog. """
+	""" Write one mode's page: flatten the entry into `_sv.d`, turn each value into the text of its cell, then show the dialog. """
 	base: str = f"{ns}:v{version}/stats/menu"
 	flat: str = f"{ns}:temp _sv.d"
 
@@ -116,7 +149,7 @@ def write_mode_page(ns: str, version: str, index: int, mode: StatMode) -> None:
 		f"execute store result storage {flat}.time_h int 1 run scoreboard players operation #st_n {ns}.data /= #60 {ns}.data",
 		f"execute store result storage {flat}.time_m int 1 run scoreboard players operation #st_t {ns}.data %= #60 {ns}.data",
 	]
-	for ratio in RATIOS.get(mode.key, ()):
+	for ratio in RATIOS[mode.key]:
 		prepare += [
 			f"execute store result score #st_n {ns}.data run data get storage {flat}.{ratio.numerator} {ratio.scale}",
 			f"execute store result score #st_d {ns}.data run data get storage {flat}.{ratio.denominator}",
@@ -132,23 +165,28 @@ def write_mode_page(ns: str, version: str, index: int, mode: StatMode) -> None:
 			for gamemode in GAMEMODES for key in ("games", "wins")
 		]
 
-	write_versioned_function(f"stats/menu/{mode.key}", "\n".join(prepare) + f"\nfunction {base}/{mode.key}_dialog with storage {flat}\n")
-
-	lines: list[str] = [
-		f'{{text:"{stat.label}",color:"gray"}},": ",{{text:"$({stat.key})",color:"white"}}'
-		for stat in mode.stats if stat.key != "time"
-	]
-	lines.append('{text:"Time played",color:"gray"},": ",{text:"$(time_h)h $(time_m)m",color:"white"}')
-	lines += [
-		f'{{text:"{ratio.label}",color:"gray"}},": ",{{text:"$({ratio.field}_i).$({ratio.field}_d){ratio.suffix}",color:"white"}}'
-		for ratio in RATIOS.get(mode.key, ())
-	]
+	## The values made of several numbers.
+	texts: dict[str, str] = {"time": "$(time_h)h $(time_m)m"}
+	texts |= {ratio.field: f"$({ratio.field}_i).$({ratio.field}_d){ratio.suffix}" for ratio in RATIOS[mode.key]}
+	labels: dict[str, str] = {stat.key: stat.label for stat in mode.stats} | {ratio.field: ratio.label for ratio in RATIOS[mode.key]}
 	if mode is MULTIPLAYER:
-		lines += [
-			f'{{text:"{GAMEMODE_NAMES[gamemode]}",color:"gray"}},": ",{{text:"$({gamemode}_wins) / $({gamemode}_games)",color:"white"}},{{text:" wins",color:"gray"}}'
-			for gamemode in GAMEMODES
-		]
-	body: str = ',"\\n",'.join(lines)
+		texts |= {gamemode: f"$({gamemode}_wins) / $({gamemode}_games)" for gamemode in GAMEMODES}
+		labels |= GAMEMODE_NAMES
+
+	def cell(entry: str) -> str:
+		if entry in labels:
+			return stat_cell(labels[entry], entry, texts.get(entry, ""))
+		return title_cell(entry) if entry else blank(COLUMN_WIDTH)
+
+	write_versioned_function(f"stats/menu/{mode.key}_texts", "\n".join(f'$data modify storage {flat}.{key} set value "{text}"' for key, text in texts.items()))
+	write_versioned_function(f"stats/menu/{mode.key}", "\n".join((
+		*prepare,
+		f"function {base}/{mode.key}_texts with storage {flat}",
+		*(f'function {base}/dots {{key:"{key}"}}' for column in COLUMNS[mode.key] for key in column if key in labels),
+		f"function {base}/{mode.key}_dialog with storage {flat}",
+	)))
+	rows: list[str] = [f"{cell(left)},{blank(GUTTER)},{cell(right)}" for left, right in zip_longest(*COLUMNS[mode.key], fillvalue="")]
+	body: str = ',"\\n",'.join(rows)
 
 	# The tabs sit in the body, above the stats: a dialog draws its buttons below its body, where they would move with each tab's length.
 	trigger: str = f"/trigger {ns}.player.config set"
@@ -162,13 +200,29 @@ $scoreboard players set #st_t {ns}.data $(i)
 scoreboard players operation #st_t {ns}.data *= #{STAT_PAGES} {ns}.data
 scoreboard players add #st_t {ns}.data {TRIG_PLAYER_STATS_BASE - 1}
 {chr(10).join(f"execute store result storage {ns}:temp _sv.t.trigger_{other.key} int 1 run scoreboard players add #st_t {ns}.data 1" for other in MODES)}
-$data modify storage {ns}:temp dialog set value {{type:"minecraft:notice",title:["",{{text:"$(name)",color:"gold",bold:true}},{{text:" - {mode.label}",color:"yellow"}}],body:[{{type:"minecraft:plain_message",width:300,contents:["",{body}]}}],pause:false,after_action:"none",action:{Dialogs.close_done_snbt()}}}
+$data modify storage {ns}:temp dialog set value {{type:"minecraft:notice",title:["",{{text:"$(name)",color:"gold",bold:true}},{{text:" - {mode.label}",color:"yellow"}}],body:[{{type:"minecraft:plain_message",width:400,contents:["",{body}]}}],pause:false,after_action:"none",action:{Dialogs.close_done_snbt()}}}
 function {base}/{mode.key}_tabs with storage {ns}:temp _sv.t
 function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
 """)
 	write_versioned_function(f"stats/menu/{mode.key}_tabs", f"""
 $data modify storage {ns}:temp dialog.body prepend value {{type:"minecraft:plain_message",width:300,contents:["",{tabs}]}}
 """)
+
+
+def stat_cell(label: str, key: str, text: str) -> str:
+	""" SNBT of a stat as wide as its column: its label, dots, and its value against the right side.
+
+	Args:
+		text: What the macro makes the value of, empty for a plain number: a space or a dot takes less room than a digit.
+	"""
+	saved: int = sum(DIGIT - text_width(char) for char in re.sub(r"\$\(\w+\)", "", text))
+	gap: int = COLUMN_WIDTH - text_width(f"{label}  ") - DIGIT * VALUE_DIGITS + saved
+	return f'{{text:"{label}",color:"gray"}},{blank(text_width(" ") + gap % 2)},{{text:"{"." * (gap // 2)}$({key}_pad) ",color:"dark_gray"}},"$({key})"'
+
+
+def title_cell(title: str) -> str:
+	icon, name = title.split(" ", 1)
+	return f'"{icon} ",{{text:"{name}",color:"gold",bold:true}},{blank(COLUMN_WIDTH - text_width(f"{icon} ") - text_width(name, bold=True))}'
 
 
 def write_players_page(ns: str, version: str) -> None:

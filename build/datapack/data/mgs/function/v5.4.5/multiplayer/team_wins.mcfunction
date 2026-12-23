@@ -15,7 +15,12 @@
 #
 
 $tellraw @a[scores={mgs.mp.in_game=1}] ["","🏆 ",{"text":"$(team) Team Wins!","color":"gold","bold":true}]
-tellraw @a[scores={mgs.mp.in_game=1}] ["",[{"text":"","color":"gray"},"  ",{"translate":"mgs.final_score_red","fallback":"Final Score - Red"},": "],{"score":{"name":"#red","objective":"mgs.mp.team"},"color":"red"},[{"text":"","color":"gray"}," ",{"translate":"mgs.vs_blue","fallback":"vs Blue"},": "],{"score":{"name":"#blue","objective":"mgs.mp.team"},"color":"blue"}]
+title @a[scores={mgs.mp.in_game=1}] times 10 80 20
+title @a[scores={mgs.mp.in_game=1}] subtitle ["",{"score":{"name":"#red","objective":"mgs.mp.team"},"color":"red","bold":true},{"text":"  -  ","color":"gray"},{"score":{"name":"#blue","objective":"mgs.mp.team"},"color":"blue","bold":true}]
+execute if score #red mgs.mp.team > #blue mgs.mp.team run title @a[scores={mgs.mp.in_game=1,mgs.mp.team=1}] title {"translate":"mgs.victory","fallback":"VICTORY","color":"gold","bold":true}
+execute if score #red mgs.mp.team > #blue mgs.mp.team run title @a[scores={mgs.mp.in_game=1,mgs.mp.team=2}] title {"translate":"mgs.defeat","fallback":"DEFEAT","color":"red","bold":true}
+execute if score #blue mgs.mp.team > #red mgs.mp.team run title @a[scores={mgs.mp.in_game=1,mgs.mp.team=2}] title {"translate":"mgs.victory","fallback":"VICTORY","color":"gold","bold":true}
+execute if score #blue mgs.mp.team > #red mgs.mp.team run title @a[scores={mgs.mp.in_game=1,mgs.mp.team=1}] title {"translate":"mgs.defeat","fallback":"DEFEAT","color":"red","bold":true}
 
 function mgs:v5.4.5/multiplayer/request_end
 

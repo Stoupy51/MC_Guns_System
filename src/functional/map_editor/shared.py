@@ -21,6 +21,11 @@ An element's own `name` field is kept under `title` while it is a marker. """
 
 
 # Functions
+def placer(ns: str) -> str:
+	""" Selector of the player whose egg is being handled: of several editors, the nearest one can be another. """
+	return f"@p[tag={ns}.ed_placer]"
+
+
 def help_legend(fields: Sequence[tuple[str, tuple[str, str] | str]]) -> JsonDict:
 	""" A dialog body of "ⓘ" chips, one per field label, five a line, each showing its FIELD_DOCS entry on hover.
 

@@ -1,6 +1,9 @@
 """ The primary, secondary and Overkill gun submenus, and removing a picked gun. """
 # Imports
-from stewbeet import Mem, write_versioned_function
+from collections.abc import Sequence
+from math import log
+
+from stewbeet import Item, JsonDict, Mem, write_versioned_function
 
 from .....config.catalogs import (
 	COST_PRIMARY_MAG,
@@ -18,7 +21,14 @@ from .....config.catalogs import (
 	SecondaryWeapon,
 	Weapon,
 )
-from .shared import editor_fn, write_static_dialog
+from .....config.stats.keys import CAPACITY, COOLDOWN, DAMAGE, DECAY, PELLET_COUNT, RELOAD_TIME, SINGLE_RELOAD
+from ....helpers.dialogs import Dialogs
+from ....helpers.pictures import picture_labels
+from .shared import editor_fn, write_submenu
+
+# Constants
+BAR_LENGTH: int = 30
+""" Strokes of a full stat bar. """
 
 
 # Functions
@@ -32,35 +42,23 @@ def write_editor_weapons() -> None:
 
 	primaries: list[Weapon] = [w for w in PRIMARY_WEAPONS if w.in_loadout]
 	secondaries: list[SecondaryWeapon] = [w for w in SECONDARY_WEAPONS if w.in_loadout]
-	primary_actions: list[str] = [
-		gun_button(ns, wp.display_name, wp.category, COST_PRIMARY_WEAPON, TRIG_PRIMARY_BASE + idx) for idx, wp in enumerate(primaries)
-	]
-	primary_actions.append(
-		f'{{label:["","\\ud83d\\uddd1 ",{{text:"Remove Primary",color:"red"}}],'
-		f'tooltip:{{text:"Clear the primary weapon (refunds its points)"}},'
-		f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_REMOVE_PRIMARY}"}}}}'
-	)
-	write_static_dialog(ns, version, "primary_dialog", "Primary Weapon", f"Choose your primary weapon ({COST_PRIMARY_WEAPON} pt + {COST_PRIMARY_MAG} pt per magazine)", ",".join(primary_actions))
+	primary_hint: str = f"{COST_PRIMARY_WEAPON} point, plus {COST_PRIMARY_MAG} per magazine"
+	secondary_hint: str = f"{COST_SECONDARY_WEAPON} point, plus {COST_SECONDARY_MAG} per magazine"
+	remove_secondary: str = remove_button("Remove Secondary", TRIG_REMOVE_SECONDARY)
 
-	remove_secondary_btn = (
-		f'{{label:["","\\ud83d\\uddd1 ",{{text:"Remove Secondary",color:"red"}}],'
-		f'tooltip:{{text:"Clear the secondary weapon (refunds its points)"}},'
-		f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_REMOVE_SECONDARY}"}}}}'
-	)
-
-	# Pistols, the default secondary list.
-	secondary_actions: list[str] = [
-		*(gun_button(ns, wp.display_name, "Pistol", COST_SECONDARY_WEAPON, TRIG_SECONDARY_BASE + idx) for idx, wp in enumerate(secondaries)),
-		remove_secondary_btn,
-	]
-	write_static_dialog(ns, version, "secondary_pistol_dialog", "Secondary Weapon", f"Choose your secondary weapon ({COST_SECONDARY_WEAPON} pt + {COST_SECONDARY_MAG} pt per magazine)", ",".join(secondary_actions))
-
+	write_submenu("primary_dialog", "Primary Weapon", primary_hint, [
+		*gun_buttons(ns, primaries, TRIG_PRIMARY_BASE),
+		remove_button("Remove Primary", TRIG_REMOVE_PRIMARY),
+	], columns=3)
+	write_submenu("secondary_pistol_dialog", "Secondary Weapon", secondary_hint, [
+		*gun_buttons(ns, secondaries, TRIG_SECONDARY_BASE),
+		remove_secondary,
+	])
 	# Overkill: primaries as secondary (iron sights, camo selectable).
-	overkill_actions: list[str] = [
-		*(gun_button(ns, wp.display_name, wp.category, COST_SECONDARY_WEAPON, TRIG_OVERKILL_SEC_BASE + idx) for idx, wp in enumerate(primaries)),
-		remove_secondary_btn,
-	]
-	write_static_dialog(ns, version, "secondary_overkill_dialog", "Overkill Secondary", f"Choose a second primary ({COST_SECONDARY_WEAPON} pt + {COST_SECONDARY_MAG} pt per magazine)", ",".join(overkill_actions))
+	write_submenu("secondary_overkill_dialog", "Overkill Secondary", secondary_hint, [
+		*gun_buttons(ns, primaries, TRIG_OVERKILL_SEC_BASE),
+		remove_secondary,
+	], columns=3)
 
 	# Overkill holders pick a primary, everyone else a pistol.
 	write_versioned_function("multiplayer/editor/show_secondary_dialog", f"""
@@ -145,13 +143,42 @@ function {fn}/hub
 """)
 
 
-def gun_button(ns: str, label: str, subtitle: str, cost: int, trigger: int) -> str:
-	""" Dialog action picking one gun, with its subtitle and point cost in the tooltip. """
+def gun_buttons(ns: str, weapons: Sequence[Weapon | SecondaryWeapon], first_trigger: int) -> list[str]:
+	labels: dict[str, str] = picture_labels({weapon.item_id: weapon.display_name for weapon in weapons})
+	return [Dialogs.trigger_btn(labels[weapon.item_id], gun_tooltip(ns, weapon), first_trigger + index) for index, weapon in enumerate(weapons)]
+
+
+def gun_tooltip(ns: str, weapon: Weapon | SecondaryWeapon) -> str:
+	""" SNBT comparing a gun to the others with a bar per stat. Its range is where half the damage is left. """
+	stats: JsonDict = Item.from_id(weapon.item_id).components["custom_data"][ns]["stats"]
+	pellets: int = stats.get(PELLET_COUNT, 1)
+	damage: str = f"{stats[DAMAGE]} x {pellets}" if pellets > 1 else str(stats[DAMAGE])
+	shots_per_second: float = 20 / stats.get(COOLDOWN, 1)
+	fire_rate: str = f"{shots_per_second:.1f}/s" if COOLDOWN in stats else "as fast as you click"
+	reload_seconds: float = stats[RELOAD_TIME] / 20
+	half_damage_blocks: float = 0 if stats[DECAY] == 1 else 10 * log(0.5) / log(stats[DECAY])
+	return ",".join((
+		f'["",{{"text":"{weapon.display_name}","color":"gold","bold":true}}',
+		f'"\\n",{{"text":"{weapon.category if isinstance(weapon, Weapon) else "Pistol"}","color":"gray"}},"\\n"',
+		stat_bar("Damage", damage, (stats[DAMAGE] * pellets / 100) ** 0.5),
+		stat_bar("Fire rate", fire_rate, (shots_per_second / 20) ** 0.5),
+		stat_bar("Magazine", str(stats[CAPACITY]), (stats[CAPACITY] / 100) ** 0.5),
+		stat_bar("Reload", f"{reload_seconds:.1f} s" + (" per shell" if SINGLE_RELOAD in stats else ""), 1 - reload_seconds / 8),
+		stat_bar("Range", f"{half_damage_blocks:.0f} blocks", (half_damage_blocks / 140) ** 0.5) if half_damage_blocks else stat_bar("Range", "unlimited", 1),
+	)) + "]"
+
+
+def stat_bar(name: str, value: str, share: float) -> str:
+	""" Components of one tooltip line: a bar filled to `share`, from 0 to 1, then the stat. """
+	filled: int = max(1, min(BAR_LENGTH, round(share * BAR_LENGTH)))
 	return (
-		f'{{label:{{text:"{label}",color:"yellow"}},'
-		f'tooltip:["",{{"text":"{subtitle}","color":"gray"}},["","\\n",{{"text":"Cost"}},": "],[{{"text":"{cost}","color":"gold"}}]," pt"],'
-		f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {trigger}"}}}}'
+		f'"\\n",{{"text":"{"|" * filled}","color":"green"}},{{"text":"{"|" * (BAR_LENGTH - filled)}","color":"dark_gray"}},'
+		f'"  ",{{"text":"{name}","color":"gray"}},{{"text":"  {value}"}}'
 	)
+
+
+def remove_button(label: str, trigger: int) -> str:
+	return Dialogs.trigger_btn(f'["","🗑 ",{{"text":"{label}","color":"red"}}]', '{"text":"Gives its points back"}', trigger)
 
 
 def pick_gun_line(ns: str, field: str, trigger: int, weapon: Weapon | SecondaryWeapon, mag_count: int) -> str:

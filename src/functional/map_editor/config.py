@@ -3,7 +3,7 @@
 from stewbeet import McFunction, Mem, write_versioned_function
 
 from ..map_editor_defs import ALL_ELEMENTS
-from .shared import SEP
+from .shared import SEP, placer
 
 
 # Functions
@@ -11,7 +11,7 @@ def write_editor_config() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	config_target = f"@p[tag={ns}.map_editor,distance=..6,sort=nearest]"
+	config_target = placer(ns)
 	handle_config: McFunction = f"""
 # Initialize default enemy function if missing
 execute unless data storage {ns}:temp map_edit.map.default_enemy_function run data modify storage {ns}:temp map_edit.map.default_enemy_function set value "{ns}:mob/default/level_1 {{\\"entity\\":\\"pillager\\"}}"

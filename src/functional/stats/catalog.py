@@ -103,12 +103,6 @@ MISSIONS: StatMode = StatMode(key="mi", label="Missions", award_side="mp", stora
 MODES: tuple[StatMode, ...] = (ZOMBIES, MULTIPLAYER, MISSIONS)
 """ In dialog order; a mode's index is its offset in `TRIG_PLAYER_STATS_BASE` values. """
 
-GAMEMODE_NAMES: dict[str, str] = {
-	"ffa": "Free For All", "tdm": "Team Deathmatch", "dom": "Domination",
-	"hp": "Hardpoint", "snd": "Search and Destroy", "demo": "Demolition",
-}
-""" Display name of every id of `GAMEMODES`, for the per-gamemode games and wins. """
-
 PERSISTENT_OBJECTIVES: tuple[str, ...] = (
 	"bs.id",
 	"mgs.st.index",

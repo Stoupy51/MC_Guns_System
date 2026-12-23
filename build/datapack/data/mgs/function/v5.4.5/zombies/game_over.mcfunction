@@ -12,27 +12,23 @@ tag @a remove mgs.zb_last_roster
 tag @a[scores={mgs.zb.in_game=1}] add mgs.zb_last_roster
 
 title @a[scores={mgs.zb.in_game=1}] times 10 80 20
-title @a[scores={mgs.zb.in_game=1}] title {"translate":"mgs.game_over_2","fallback":"GAME OVER","color":"dark_red","bold":true}
-
 execute store result score #final_round mgs.data run data get storage mgs:zombies game.round
+title @a[scores={mgs.zb.in_game=1}] subtitle [{"translate":"mgs.round_2","fallback":"Round ","color":"gray"},{"score":{"name":"#final_round","objective":"mgs.data"},"color":"white","bold":true}]
+title @a[scores={mgs.zb.in_game=1}] title {"translate":"mgs.game_over","fallback":"GAME OVER","color":"red","bold":true}
 
-# Paid here so the Final Round line can show the amount.
+# Paid here so the line below can show the amount.
 function mgs:v5.4.5/zombies/xp/on_game_over
-
-# The Final Round line is split because only the roster earned the bonus.
-tellraw @a[scores={mgs.zb.in_game=1}] ["","\n",{"translate":"mgs.game_over_2","fallback":"GAME OVER","color":"dark_red","bold":true}]
-tellraw @a[scores={mgs.zb.in_game=1}] ["","  ","🧟 ",{"translate":"mgs.final_round","fallback":"Final Round: ","color":"gray"},{"score":{"name":"#final_round","objective":"mgs.data"},"color":"red","bold":true},[" ",{"text":"+","color":"gold"},{"score":{"name":"#xp_gain","objective":"mgs.data"},"color":"gold"},{"text":" XP","color":"gold"}]]
-
-# Best first; the bare selector component renders the team colour.
+tellraw @a[scores={mgs.zb.in_game=1}] ["","\n  🧟  ",{"translate":"mgs.game_over","fallback":"GAME OVER","color":"red","bold":true},"     ",{"translate":"mgs.round_2","fallback":"Round ","color":"gray"},{"score":{"name":"#final_round","objective":"mgs.data"},"color":"white","bold":true},"   ",[" ",{"text":"+","color":"gold"},{"score":{"name":"#xp_gain","objective":"mgs.data"},"color":"gold"},{"text":" XP","color":"gold"}]]
+tellraw @a[scores={mgs.zb.in_game=1}] ["",{text:"#*+",font:"mgs:blanks"},{text:"#&*-",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{translate:"mgs.kills",fallback:"Kills",color:"gray"}]},{translate:"mgs.kills",fallback:"Kills",color:"gray"},{text:"#&*-",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{translate:"mgs.downs",fallback:"Downs",color:"gray"}]},{translate:"mgs.downs",fallback:"Downs",color:"gray"},{text:"#&*-",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{translate:"mgs.points_2",fallback:"Points",color:"gray"}]},{translate:"mgs.points_2",fallback:"Points",color:"gray"}]
+scoreboard players set #stat_rank mgs.data 0
 tag @a[scores={mgs.zb.in_game=1}] add mgs.stat_cand
 function mgs:v5.4.5/zombies/announce_stats_iter
 tag @a remove mgs.stat_cand
-
 tellraw @a[scores={mgs.zb.in_game=1}] ""
 
 function #mgs:zombies/on_game_end
 
-stopsound @a
+stopsound @a[scores={mgs.zb.in_game=1}]
 execute as @a[scores={mgs.zb.in_game=1}] at @s run playsound mgs:zombies/game_over ambient @s ~ ~ ~ 0.3 1.0
 
 # suggest_command only runs at permission level 2, so the restart is operator-only.

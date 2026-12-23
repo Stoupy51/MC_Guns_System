@@ -5,6 +5,13 @@
 #			mgs:v5.4.5/zombies/revive/show_reviver_bar
 #
 
-data modify storage smithed.actionbar:input message set value {json:[{"text":"⚡ ","color":"white"},{"translate":"mgs.reviving","fallback":"Reviving... ","color":"aqua"},{"score":{"name":"#rv_rev_sec","objective":"mgs.data"},"color":"green"},{"text":".","color":"green"},{"score":{"name":"#rv_rev_tenth","objective":"mgs.data"},"color":"green"},{"translate":"mgs.s_1_5s","fallback":"s / 1.5s","color":"gray"}],priority:"override",freeze:2}
+scoreboard players operation #gauge mgs.data = #rv_reviver_disp mgs.data
+scoreboard players operation #gauge mgs.data *= #30 mgs.data
+scoreboard players operation #gauge mgs.data /= #30 mgs.data
+execute unless score #gauge mgs.data matches 0.. run scoreboard players set #gauge mgs.data 0
+execute if score #gauge mgs.data matches 30.. run scoreboard players set #gauge mgs.data 30
+execute store result storage mgs:temp gauge.steps int 1 run scoreboard players get #gauge mgs.data
+function mgs:v5.4.5/shared/set_gauge with storage mgs:temp gauge
+data modify storage smithed.actionbar:input message set value {json:["⚡  ",{"translate":"mgs.reviving","fallback":"Reviving  ","color":"aqua"},{"storage":"mgs:temp","nbt":"gauge.text","interpret":true,"color":"aqua"}],priority:"override",freeze:2}
 function #smithed.actionbar:message
 

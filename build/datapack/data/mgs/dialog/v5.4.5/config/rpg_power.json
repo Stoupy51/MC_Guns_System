@@ -8,7 +8,7 @@
 		"bold": true
 	},
 	"body": [
-		{"type": "minecraft:plain_message","contents": {"translate": "mgs.server_wide_projectile_explosion_power","fallback": "Server-wide projectile explosion power","color": "gray"}}
+		{"type": "minecraft:plain_message","width": 300,"contents": {"translate": "mgs.server_wide_projectile_explosion_power","fallback": "Server-wide projectile explosion power","color": "gray"}}
 	],
 	"actions": [
 		{"label": {"text": "0","color": "green"},"tooltip": {"translate": "mgs.set_projectile_explosion_power_to_0_disabled","fallback": "Set Projectile Explosion Power to 0 (disabled)"},"action": {"type": "run_command","command": "/scoreboard players set #projectile_explosion_power mgs.config 0"}},

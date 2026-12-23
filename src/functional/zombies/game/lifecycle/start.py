@@ -122,13 +122,17 @@ execute if data storage {ns}:zombies game{{variant:"zonweeb"}} as @a[scores={{{n
 
 # Prep lasts 10 s.
 schedule function {ns}:v{version}/zombies/end_prep 200t
+scoreboard players set #zb_prep {ns}.data 10
+function {ns}:v{version}/zombies/countdown
 
 function {ns}:v{version}/zombies/create_sidebar
 
-# Perk wording only for Zonweeb. A loaded save announces its own round.
-execute unless data storage {ns}:zombies_saves loading if data storage {ns}:zombies game{{variant:"zonweeb"}} run tellraw @a[scores={{{ns}.zb.in_game=1}}] ["",{{"text":"","color":"dark_green","bold":true}},"🧟 ",{{"text":"Preparing! Choose your perk! Round 1 starts in 10 seconds!","color":"yellow"}}]
-execute unless data storage {ns}:zombies_saves loading unless data storage {ns}:zombies game{{variant:"zonweeb"}} run tellraw @a[scores={{{ns}.zb.in_game=1}}] ["",{{"text":"","color":"dark_green","bold":true}},"🧟 ",{{"text":"Preparing! Round 1 starts in 10 seconds!","color":"yellow"}}]
+# A loaded save announces its own round, and holds the picks of its players.
+execute unless data storage {ns}:zombies_saves loading run tellraw @a[scores={{{ns}.zb.in_game=1}}] ["","🧟 ",{{"text":"Preparing! Round 1 starts in 10 seconds!","color":"yellow"}}]
+execute unless data storage {ns}:zombies_saves loading if data storage {ns}:zombies game{{variant:"zonweeb"}} run tellraw @a[scores={{{ns}.zb.in_game=1}}] [{{"text":"","hover_event":{{"action":"show_text","value":"Open the menu"}},"click_event":{{"action":"run_command","command":"/trigger {ns}.player.config set 5"}}}},"🧬 ",{{"text":"Pick your passive and your ability","color":"green","underlined":true}}]
 """)
+
+	GameLifecycle.write_countdown("zombies", "zb", goal='{"text":"Get ready"}')
 
 	write_versioned_function("zombies/end_prep", f"""
 {GameLifecycle.end_prep_transition_lines(ns, "zombies", "zb")}

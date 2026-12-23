@@ -14,7 +14,7 @@
 #
 
 $function mgs:v5.4.5/stats/board/render {path:'$(path)',kind:"$(kind)"}
-$data modify storage mgs:temp dialog set value {type:"minecraft:notice",title:["","🏆 ",{text:"$(title)",color:"gold",bold:true}],body:[{type:"minecraft:plain_message",width:300,contents:[""]},{type:"minecraft:plain_message",width:300,contents:[""]}],pause:false,after_action:"none",action:{"label": {"translate": "gui.done"}, "action": {"type": "run_command", "command": "/trigger mgs.player.config set 1640"}}}
+$data modify storage mgs:temp dialog set value {type:"minecraft:notice",title:["","🏆 ",{text:"$(title)",color:"gold",bold:true}],body:[{type:"minecraft:plain_message",width:400,contents:[""]},{type:"minecraft:plain_message",width:600,contents:[""]}],pause:false,after_action:"none",action:{"label": {"translate": "gui.done"}, "action": {"type": "run_command", "command": "/trigger mgs.player.config set 1640"}}}
 data modify storage mgs:temp dialog.body[1].contents append from storage mgs:temp _lb_lines[]
 execute unless data storage mgs:temp _lb_lines[0] run data modify storage mgs:temp dialog.body[1].contents append value {translate:"mgs.no_entries_yet",fallback:"No entries yet",color:"gray"}
 

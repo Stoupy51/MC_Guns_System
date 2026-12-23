@@ -11,9 +11,8 @@ execute store result score #demo_ch mgs.data if entity @a[tag=mgs.demo_atk,predi
 execute if score #demo_ch mgs.data matches 0 run scoreboard players set @s mgs.demo_prog 0
 execute if score #demo_ch mgs.data matches 1.. run scoreboard players operation @s mgs.demo_prog += #tick_delta mgs.data
 
-# Mirrored into a fake player: a score component naming @s would resolve for the reader, not the site.
 scoreboard players operation #demo_prog_shown mgs.data = @s mgs.demo_prog
-execute if score #demo_ch mgs.data matches 1.. run title @a[tag=mgs.demo_atk,predicate=mgs:v5.4.5/is_sneaking,gamemode=!spectator,distance=..3.0] actionbar [{"translate":"mgs.planting","fallback":"Planting... ","color":"gold"},{"score":{"name":"#demo_prog_shown","objective":"mgs.data"},"color":"yellow"},{"text":"/50"}]
+execute if score #demo_ch mgs.data matches 1.. run function mgs:v5.4.5/multiplayer/gamemodes/demo/show_plant
 
 execute if score @s mgs.demo_prog matches 50.. run function mgs:v5.4.5/multiplayer/gamemodes/demo/site_planted
 

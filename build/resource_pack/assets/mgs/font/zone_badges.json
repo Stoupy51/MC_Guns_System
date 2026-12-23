@@ -1,0 +1,49 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "mgs:font/zone_a.png",
+      "height": 14,
+      "ascent": 11,
+      "chars": [
+        "A"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/zone_b.png",
+      "height": 14,
+      "ascent": 11,
+      "chars": [
+        "B"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/zone_c.png",
+      "height": 14,
+      "ascent": 11,
+      "chars": [
+        "C"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/zone_d.png",
+      "height": 14,
+      "ascent": 11,
+      "chars": [
+        "D"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mgs:font/zone_e.png",
+      "height": 14,
+      "ascent": 11,
+      "chars": [
+        "E"
+      ]
+    }
+  ]
+}

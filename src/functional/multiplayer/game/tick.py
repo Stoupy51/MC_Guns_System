@@ -6,6 +6,8 @@ from ...core.respawn_countdown import respawn_countdown_tick_lines
 from ...core.weapon_drop import WeaponDrop
 from ...helpers import MGS_TAG
 from ...helpers.probes import Probe
+from ...helpers.titles import TitleTimes
+from ..gamemodes.base import team_score_text
 from ..gamemodes.dispatch import gm_dispatch
 from ..kill_cam.shared import RECORD_TICKS
 
@@ -32,7 +34,7 @@ execute if score #kc_window {ns}.data matches 1 unless score #kc_wait {ns}.data 
 execute if score #mp_end_tick {ns}.data matches 1.. run return run function {ns}:v{version}/multiplayer/end
 
 # The XP bar is the progression HUD, so a stray orb would show a level nobody earned; tick_player re-asserts the bar every second.
-kill @e[type=experience_orb]
+execute at @a[scores={{{ns}.mp.in_game=1}},limit=1] run kill @e[type=experience_orb,distance=..200]
 
 {respawn_countdown_tick_lines(ns, "mp", f"{ns}:v{version}/multiplayer/actual_respawn")}
 
@@ -97,7 +99,7 @@ scoreboard players operation #timer_ones {ns}.data = #timer_mod {ns}.data
 scoreboard players operation #timer_ones {ns}.data %= #10 {ns}.data
 
 execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} run function #bs.sidebar:refresh {{objective:"{ns}.sidebar"}}
-execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} run function {ns}:v{version}/multiplayer/refresh_sidebar_ffa
+execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} run function {ns}:v{version}/multiplayer/gamemodes/ffa/sidebar
 """)
 
 	write_versioned_function("multiplayer/time_up", f"""
@@ -117,11 +119,19 @@ tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"Time's up!","color
 scoreboard players set #max_kills {ns}.data 0
 scoreboard players operation #max_kills {ns}.data > @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.kills
 
+# A lead shared by several players is a draw, and so is a match without a kill.
+scoreboard players set #ffa_leaders {ns}.data 0
+execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.kills=1..}}] if score @s {ns}.mp.kills = #max_kills {ns}.data run scoreboard players add #ffa_leaders {ns}.data 1
+execute unless score #ffa_leaders {ns}.data matches 1 run return run function {ns}:v{version}/multiplayer/game_draw
 execute as @a[scores={{{ns}.mp.in_game=1}}] if score @s {ns}.mp.kills = #max_kills {ns}.data run function {ns}:v{version}/multiplayer/gamemodes/ffa/player_wins
 """)
 
 	write_versioned_function("multiplayer/game_draw", f"""
 tellraw @a[scores={{{ns}.mp.in_game=1}}] ["","🤝 ",{{"text":"Draw!","color":"gold","bold":true}}]
+{TitleTimes.BANNER.cmd(f"@a[scores={{{ns}.mp.in_game=1}}]")}
+execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} run title @a[scores={{{ns}.mp.in_game=1}}] subtitle {{"text":"Nobody leads","color":"gray"}}
+execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} run title @a[scores={{{ns}.mp.in_game=1}}] subtitle {team_score_text()}
+title @a[scores={{{ns}.mp.in_game=1}}] title {{"text":"DRAW","color":"yellow","bold":true}}
 function {ns}:v{version}/multiplayer/request_end
 """)
 

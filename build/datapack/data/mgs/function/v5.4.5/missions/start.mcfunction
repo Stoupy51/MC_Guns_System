@@ -9,6 +9,7 @@ execute unless score #in_missions_map mgs.data matches 1 run return run function
 
 execute if data storage mgs:missions game{state:"active"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.mission_already_in_progress","fallback":"Mission already in progress!","color":"red"}]
 execute if data storage mgs:missions game{state:"preparing"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.mission_already_preparing","fallback":"Mission already preparing!","color":"red"}]
+execute if data storage mgs:missions game{state:"ended"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.mission_still_on_its_end_screen_press_stop_to_skip_it","fallback":"Mission still on its end screen, press STOP to skip it!","color":"red"}]
 
 # Players join through Manage Players or + Join.
 execute unless entity @a[scores={mgs.mi.in_game=1}] run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.no_players_have_joined_the_mission_use_manage_players_first","fallback":"No players have joined the mission. Use Manage Players first.","color":"red"}]
@@ -36,6 +37,7 @@ scoreboard players set #mi_total_enemies mgs.data 0
 scoreboard players set #mi_has_boundary mgs.data 0
 scoreboard players set @a mgs.mi.kills 0
 scoreboard players set @a mgs.mi.deaths 0
+scoreboard players set @a[scores={mgs.mi.in_game=1}] mgs.mp.xp_session 0
 scoreboard players set @a[scores={mgs.mi.in_game=1}] mgs.mp.spectate_timer 0
 
 # deathCount keeps counting outside games: a lobby death would fire missions/on_respawn the moment the state turns active.
@@ -75,6 +77,11 @@ execute if data storage mgs:missions game.map.boundaries[0] if data storage mgs:
 execute if score #mi_has_boundary mgs.data matches 1 run function mgs:v5.4.5/shared/load_bounds {mode:"missions"}
 
 execute if score #mi_has_boundary mgs.data matches 1 run function mgs:v5.4.5/shared/forceload_area
+
+# An enemy left in an unloaded chunk would be missing from the count, and stay there after the mission.
+data modify storage mgs:missions game.kept_chunks set value []
+data modify storage mgs:temp _enemy_iter set from storage mgs:missions game.map.enemies
+execute if data storage mgs:temp _enemy_iter[0] run function mgs:v5.4.5/missions/load_enemy_iter
 
 # Spectators at the base coordinates while chunks preload.
 execute store result storage mgs:temp _tp.x int 1 run scoreboard players get #gm_base_x mgs.data

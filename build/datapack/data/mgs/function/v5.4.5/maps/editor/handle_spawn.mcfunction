@@ -17,7 +17,7 @@ execute if entity @s[tag=mgs.element.mission_spawn] run data modify storage mgs:
 function mgs:v5.4.5/maps/editor/summon_spawn_marker with storage mgs:temp _pos
 
 # Player yaw, snapped to 45°.
-execute store result score #yaw mgs.data run data get entity @p[tag=mgs.map_editor,distance=..6,sort=nearest] Rotation[0]
+execute store result score #yaw mgs.data run data get entity @p[tag=mgs.ed_placer] Rotation[0]
 scoreboard players add #yaw mgs.data 742
 scoreboard players operation #yaw mgs.data /= #45 mgs.data
 scoreboard players operation #yaw mgs.data *= #45 mgs.data

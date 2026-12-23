@@ -61,7 +61,7 @@ execute unless data storage {ns}:zombies game{{state:"active"}} if entity @n[tag
 
 data modify storage {ns}:input with set value {{target:"@s", amount:0.0f, attacker:"@n[tag={ns}.temp_shooter]"}}
 execute store result storage {ns}:input with.amount float 0.1 run scoreboard players get #direct_dmg {ns}.data
-data modify storage {ns}:input with.weapon set from storage {ns}:gun all
+data modify storage {ns}:input with.weapon.stats set from entity @s data.config
 execute as @n[tag={ns}.direct_hit,tag=!{ns}.temp_shooter] run function {ns}:v{version}/utils/signal_and_damage
 tag @e[tag={ns}.direct_hit] remove {ns}.direct_hit
 tag @n[tag={ns}.temp_shooter] remove {ns}.ticking

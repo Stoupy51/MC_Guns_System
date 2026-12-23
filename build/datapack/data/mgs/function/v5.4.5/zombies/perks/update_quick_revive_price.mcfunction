@@ -6,7 +6,7 @@
 #			mgs:v5.4.5/zombies/game_tick
 #
 
-execute store result score #qr_players mgs.data if entity @a[scores={mgs.zb.in_game=1},gamemode=!spectator]
+execute store result score #qr_players mgs.data if entity @a[scores={mgs.zb.in_game=1}]
 
 execute if score #qr_players mgs.data matches ..1 run scoreboard players set @e[tag=mgs.pk_quick_revive] mgs.zb.perk.price 500
 

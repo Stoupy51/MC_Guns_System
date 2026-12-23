@@ -4,6 +4,7 @@
 # @within	mgs:v5.4.5/dialog/close_then
 #			mgs:v5.4.5/players/mp_to_red
 #			mgs:v5.4.5/players/mp_to_blue
+#			mgs:v5.4.5/players/mp_auto_one
 #			mgs:v5.4.5/lobby/multiplayer/second [ as @a[scores={mgs.lobby.queue=1}] ]
 #
 
@@ -22,6 +23,7 @@ execute if score @s mgs.zb.in_game matches 1 run return run tellraw @s [[{"text"
 scoreboard players set @s mgs.mp.in_game 1
 scoreboard players set @s mgs.mp.kills 0
 scoreboard players set @s mgs.mp.deaths 0
+scoreboard players set @s mgs.mp.xp_session 0
 scoreboard players set @s mgs.mp.death_count 0
 scoreboard players set @s mgs.mp.spectate_timer 0
 scoreboard players set @s mgs.last_hit 0
@@ -33,18 +35,16 @@ execute unless data storage mgs:multiplayer game{gamemode:"ffa"} unless score @s
 # Setup player
 gamemode adventure @s
 
-attribute @s minecraft:waypoint_receive_range base set 0.0
-execute if data storage mgs:multiplayer game{gamemode:"hp"} run function mgs:v5.4.5/multiplayer/gamemodes/hp/receive_waypoints
+function mgs:v5.4.5/multiplayer/gamemodes/zones/receive_waypoints
+execute if data storage mgs:multiplayer game{gamemode:"snd"} run function mgs:v5.4.5/multiplayer/gamemodes/snd/late_join
+execute if data storage mgs:multiplayer game{gamemode:"demo"} if score @s mgs.mp.team = #demo_attackers mgs.data run tag @s add mgs.demo_atk
 
 # Reset stamina so the stamina system re-inits this player at full (it owns the hunger bar)
 scoreboard players set @s mgs.stam_seen 0
 
-# Enable class menu and show class selection
 tag @s add mgs.give_class_menu
+function mgs:v5.4.5/multiplayer/apply_class
 function mgs:v5.4.5/multiplayer/select_class
-
-# Apply class if already chosen
-execute unless score @s mgs.mp.class matches 0 run function mgs:v5.4.5/multiplayer/apply_class
 
 # Teleport to spawn
 function mgs:v5.4.5/multiplayer/respawn_tp

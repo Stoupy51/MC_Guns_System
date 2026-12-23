@@ -29,7 +29,7 @@ scoreboard players set #mp_timer mgs.data 3000
 
 # S&D deaths skip the respawn countdown: the dead stay spectators until here.
 scoreboard players set @a[scores={mgs.mp.in_game=1}] mgs.mp.spectate_timer 0
-execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2},gamemode=spectator] run spectate @s
+title @a[scores={mgs.mp.in_game=1},gamemode=spectator] clear
 execute as @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2},gamemode=spectator] run gamemode adventure @s
 
 tag @a[scores={mgs.mp.in_game=1,mgs.mp.team=1..2},gamemode=!spectator] add mgs.snd_alive

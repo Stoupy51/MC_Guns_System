@@ -25,6 +25,7 @@ scoreboard players set #mi_total_enemies {ns}.data 0
 scoreboard players set #mi_has_boundary {ns}.data 0
 scoreboard players set @a {ns}.mi.kills 0
 scoreboard players set @a {ns}.mi.deaths 0
+scoreboard players set @a[scores={{{ns}.mi.in_game=1}}] {ns}.mp.xp_session 0
 scoreboard players set @a[scores={{{ns}.mi.in_game=1}}] {ns}.mp.spectate_timer 0
 
 # deathCount keeps counting outside games: a lobby death would fire missions/on_respawn the moment the state turns active.
@@ -53,6 +54,11 @@ execute if score #mi_has_boundary {ns}.data matches 1 run function {ns}:v{versio
 
 execute if score #mi_has_boundary {ns}.data matches 1 run function {ns}:v{version}/shared/forceload_area
 
+# An enemy left in an unloaded chunk would be missing from the count, and stay there after the mission.
+data modify storage {ns}:missions game.kept_chunks set value []
+data modify storage {ns}:temp _enemy_iter set from storage {ns}:missions game.map.enemies
+execute if data storage {ns}:temp _enemy_iter[0] run function {ns}:v{version}/missions/load_enemy_iter
+
 # Spectators at the base coordinates while chunks preload.
 execute store result storage {ns}:temp _tp.x int 1 run scoreboard players get #gm_base_x {ns}.data
 execute store result storage {ns}:temp _tp.y int 1 run scoreboard players get #gm_base_y {ns}.data
@@ -63,6 +69,28 @@ execute as @a[scores={{{ns}.mi.in_game=1}}] run function {ns}:v{version}/shared/
 
 tellraw @a[scores={{{ns}.mi.in_game=1}}] ["",{{"text":"","color":"aqua","bold":true}},"🎯 ",{{"text":"Loading mission area...","color":"yellow"}}]
 """)
+
+	## Only the chunks this mission loads are released at its end: the server may keep others of its own.
+	write_versioned_function("missions/load_enemy_iter", f"""
+execute store result score #ex {ns}.data run data get storage {ns}:temp _enemy_iter[0].pos[0]
+execute store result score #ez {ns}.data run data get storage {ns}:temp _enemy_iter[0].pos[2]
+execute store result storage {ns}:temp _chunk.x int 1 run scoreboard players operation #ex {ns}.data += #gm_base_x {ns}.data
+execute store result storage {ns}:temp _chunk.z int 1 run scoreboard players operation #ez {ns}.data += #gm_base_z {ns}.data
+function {ns}:v{version}/missions/keep_chunk with storage {ns}:temp _chunk
+
+data remove storage {ns}:temp _enemy_iter[0]
+execute if data storage {ns}:temp _enemy_iter[0] run function {ns}:v{version}/missions/load_enemy_iter
+""")
+	write_versioned_function("missions/keep_chunk", f"""
+$execute store success score #chunk_added {ns}.data run forceload add $(x) $(z)
+execute if score #chunk_added {ns}.data matches 1 run data modify storage {ns}:missions game.kept_chunks append from storage {ns}:temp _chunk
+""")
+	write_versioned_function("missions/release_chunks", f"""
+function {ns}:v{version}/missions/release_chunk with storage {ns}:missions game.kept_chunks[0]
+data remove storage {ns}:missions game.kept_chunks[0]
+execute if data storage {ns}:missions game.kept_chunks[0] run function {ns}:v{version}/missions/release_chunks
+""")
+	write_versioned_function("missions/release_chunk", "$forceload remove $(x) $(z)")
 
 	write_versioned_function("missions/preload_complete", f"""
 execute unless data storage {ns}:missions game{{state:"preparing"}} run return fail
@@ -80,11 +108,7 @@ function {ns}:v{version}/missions/tp_all_to_spawns
 {GameLifecycle.prep_freeze_lines(ns, "mi")}
 execute as @a[scores={{{ns}.mi.in_game=1}}] run attribute @s minecraft:waypoint_receive_range base reset
 
-execute as @a[scores={{{ns}.mi.in_game=1}}] at @s unless score @s {ns}.mp.class matches 0 run function {ns}:v{version}/multiplayer/apply_class
-
-# `add 0` initializes unset scores, so the `matches 0` test below can succeed.
-scoreboard players add @a {ns}.mp.class 0
-execute as @a[scores={{{ns}.mi.in_game=1}}] at @s if score @s {ns}.mp.class matches 0 if score @s {ns}.mp.default matches 1.. run function {ns}:v{version}/multiplayer/auto_apply_default
+execute as @a[scores={{{ns}.mi.in_game=1}}] at @s run function {ns}:v{version}/multiplayer/apply_class
 
 execute as @a[scores={{{ns}.mi.in_game=1}}] run function {ns}:v{version}/multiplayer/select_class
 
@@ -93,9 +117,13 @@ execute as @a[scores={{{ns}.mi.in_game=1}}] run scoreboard players operation @s 
 
 # Prep lasts 9 s.
 schedule function {ns}:v{version}/missions/end_prep 180t
+scoreboard players set #mi_prep {ns}.data 9
+function {ns}:v{version}/missions/countdown
 
 tellraw @a[scores={{{ns}.mi.in_game=1}}] ["",{{"text":"","color":"aqua","bold":true}},"🎯 ",{{"text":"Preparing! Choose your class! Mission starts in 9 seconds!","color":"yellow"}}]
 """)
+
+	GameLifecycle.write_countdown("missions", "mi", goal='{"text":"Kill all enemies"}')
 
 	## Re-applies a class changed during prep.
 	write_versioned_function("missions/prep_tick", f"""
@@ -128,12 +156,15 @@ tellraw @a[scores={{{ns}.mi.in_game=1}}] ["",{{"text":"","color":"aqua","bold":t
 """)
 
 	write_versioned_function("missions/spawn_all_enemies", f"""
-data modify storage {ns}:temp _enemy_iter set from storage {ns}:missions game.map.enemies
+# The armed mobs already there belong to another mode. The map's own functions summon the enemies, so only the new ones can be told apart.
+tag @e[tag={ns}.armed] add {ns}.other_armed
 
+data modify storage {ns}:temp _enemy_iter set from storage {ns}:missions game.map.enemies
 execute if data storage {ns}:temp _enemy_iter[0] run function {ns}:v{version}/missions/spawn_enemy_iter
 
-execute as @e[tag={ns}.armed,tag=!{ns}.mission_enemy] run tag @s add {ns}.mission_enemy
-execute as @e[tag={ns}.mission_enemy] run tag @s add {ns}.missions_entity
+tag @e[tag={ns}.armed,tag=!{ns}.other_armed] add {ns}.mission_enemy
+tag @e[tag={ns}.other_armed] remove {ns}.other_armed
+tag @e[tag={ns}.mission_enemy] add {ns}.missions_entity
 team join {ns}.mi_mobs @e[tag={ns}.mission_enemy]
 
 execute store result score #mi_total_enemies {ns}.data if entity @e[tag={ns}.mission_enemy]

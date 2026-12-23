@@ -37,6 +37,11 @@ execute store result score #casing_binormal {ns}.data run data get storage {ns}:
 
 execute unless data storage {ns}:gun all.stats.{CASING_MODEL} run return fail
 
+# The left gun of a dual wield mirrors the right one.
+scoreboard players set #casing_side {ns}.data 1
+execute if score #shot_hand {ns}.data matches 2 run scoreboard players set #casing_side {ns}.data -1
+scoreboard players operation #casing_binormal {ns}.data *= #casing_side {ns}.data
+
 # Random variation of the tangent.
 scoreboard players set #random_variation {ns}.data 40
 execute store result score #random_variation {ns}.data run random value 0..39
@@ -166,6 +171,7 @@ execute if score #is_zoom {ns}.data matches 0 store result score #offset_z {ns}.
 execute if score #is_zoom {ns}.data matches 1 store result score #offset_x {ns}.data run data get storage {ns}:gun all.stats.{CASING_OFFSET}.zoom[0] 1000
 execute if score #is_zoom {ns}.data matches 1 store result score #offset_y {ns}.data run data get storage {ns}:gun all.stats.{CASING_OFFSET}.zoom[1] 1000
 execute if score #is_zoom {ns}.data matches 1 store result score #offset_z {ns}.data run data get storage {ns}:gun all.stats.{CASING_OFFSET}.zoom[2] 1000
+scoreboard players operation #offset_x {ns}.data *= #casing_side {ns}.data
 
 # Each axis is the sum of the offsets projected on binormal, normal and tangent, plus the start position.
 scoreboard players operation #off_bx {ns}.data = #binormal_x {ns}.data

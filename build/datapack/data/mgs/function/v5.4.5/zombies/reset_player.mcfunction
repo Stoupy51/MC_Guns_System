@@ -2,6 +2,7 @@
 #> mgs:v5.4.5/zombies/reset_player
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/players/zb_remove
 #			mgs:v5.4.5/zombies/stop [ as @a[scores={mgs.zb.in_game=1}] ]
 #			mgs:v5.4.5/zombies/clear_stale_player
 #			mgs:v5.4.5/lobby/zombies/leave
@@ -14,6 +15,7 @@ attribute @s minecraft:entity_interaction_range base reset
 effect clear @s
 gamemode adventure @s[gamemode=spectator]
 function mgs:v5.4.5/shared/maps/call_script_at_base {mode:"zombies",script:"leave"}
+team leave @s
 function mgs:v5.4.5/lobby/return
 
 scoreboard players set @s mgs.zb.in_game 0
@@ -36,6 +38,9 @@ tag @s remove mgs.zb_in_pap_room
 
 scoreboard players reset @s mgs.mb.pid
 
+scoreboard players set @s mgs.zb.pap_s 0
+scoreboard players set @s mgs.zb.pap_mid 0
+
 tag @s remove mgs.barricade_repairing
 scoreboard players reset @s mgs.zb.barricade_repairs
 
@@ -49,8 +54,6 @@ scoreboard players set @s mgs.zb.dw_uses 0
 scoreboard players set @s mgs.zb.dw_cd 0
 scoreboard players set @s mgs.zb.dw_timer 0
 scoreboard players set @s mgs.stam_bonus 0
-tag @s remove mgs.perk.speed_cola
-tag @s remove mgs.perk.double_tap
 tag @s remove mgs.perk.quick_revive
 scoreboard players set @s mgs.special.instant_kill 0
 scoreboard players set @s mgs.special.infinite_ammo 0

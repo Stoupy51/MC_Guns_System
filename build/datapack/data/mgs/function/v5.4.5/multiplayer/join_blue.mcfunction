@@ -3,7 +3,6 @@
 #
 # @within	mgs:v5.4.5/dialog/close_then
 #			mgs:v5.4.5/multiplayer/auto_assign_team
-#			dialog mgs:v5.4.5/multiplayer/setup
 #
 
 scoreboard players set @s mgs.mp.team 2

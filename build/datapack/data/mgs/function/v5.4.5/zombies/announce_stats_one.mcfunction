@@ -7,6 +7,12 @@
 
 # Run as the highest-scoring player not yet announced.
 scoreboard players set #stat_found mgs.data 1
+scoreboard players add #stat_rank mgs.data 1
 tag @s remove mgs.stat_cand
-tellraw @a[scores={mgs.zb.in_game=1}] ["","  ","🎖 ",["",{"text":"[","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.zb.xp_level"},"color":"gold"},{"text":"] ","color":"dark_gray"},{"selector":"@s"}]," | Kills: ",{"score":{"name":"@s","objective":"mgs.zb.kills"},"color":"green"}," | Downs: ",{"score":{"name":"@s","objective":"mgs.zb.downs"},"color":"red"}," | Points: ",{"score":{"name":"@s","objective":"mgs.zb.points"},"color":"gold"}]
+
+execute store result storage mgs:temp _rank.place int 1 run scoreboard players get #stat_rank mgs.data
+execute store result storage mgs:temp _rank.n0 int 1 run scoreboard players get @s mgs.zb.kills
+execute store result storage mgs:temp _rank.n1 int 1 run scoreboard players get @s mgs.zb.downs
+execute store result storage mgs:temp _rank.n2 int 1 run scoreboard players get @s mgs.zb.points
+function mgs:v5.4.5/zombies/announce_stats_say with storage mgs:temp _rank
 

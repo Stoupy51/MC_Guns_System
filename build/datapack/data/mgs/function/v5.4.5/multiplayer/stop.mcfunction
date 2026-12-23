@@ -10,7 +10,15 @@
 
 execute unless score #in_multiplayer_map mgs.data matches 1 run return run function mgs:v5.4.5/shared/enter_map {mode:"multiplayer",fn:"mgs:v5.4.5/multiplayer/stop"}
 
+execute if data storage mgs:multiplayer game{state:"lobby"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.no_game_to_stop","fallback":"No game to stop!","color":"red"}]
+
+# A match already paid and on its end screen: STOP skips the rest of the hold.
+execute if data storage mgs:multiplayer game{state:"ended"} if score #mp_end_tick mgs.data matches 0 run return run function mgs:v5.4.5/multiplayer/release
+
 function mgs:v5.4.5/multiplayer/kill_cam/cleanup
+
+# Stopped while it prepares, a match pays and shows nothing.
+execute store success score #mp_played mgs.data unless data storage mgs:multiplayer game{state:"preparing"}
 
 # Map scripts only run during a match, so the leave script comes before the lobby state.
 execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.4.5/shared/maps/call_script_at_base {mode:"multiplayer",script:"leave"}
@@ -47,14 +55,9 @@ scoreboard players set @a[scores={mgs.mp.in_game=1}] mgs.stam_seen 0
 # Every shader id off, so nothing survives into the lobby.
 execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.4.5/player/fx_reset
 
-# Team scores mean nothing in FFA; player_wins announces the winner.
-tellraw @a[scores={mgs.mp.in_game=1}] ["","⚔ ",[{"text":"","color":"gold","bold":true},{"translate":"mgs.game_over","fallback":"Game Over"},"! "]]
-execute unless data storage mgs:multiplayer game{gamemode:"ffa"} run tellraw @a[scores={mgs.mp.in_game=1}] ["",{"translate":"mgs.red","fallback":"Red","color":"red"},{"text":": "},{"score":{"name":"#red","objective":"mgs.mp.team"}}," | ",{"translate":"mgs.blue","fallback":"Blue","color":"blue"},{"text":": "},{"score":{"name":"#blue","objective":"mgs.mp.team"}}]
-
-# Best first; the bare selector shows the team colour, which still applies until reset_player below.
-tag @a[scores={mgs.mp.in_game=1}] add mgs.stat_cand
-function mgs:v5.4.5/multiplayer/announce_stats_iter
-tag @a remove mgs.stat_cand
+# The names keep their team's color until reset_player below.
+execute if score #mp_played mgs.data matches 1 run function mgs:v5.4.5/multiplayer/announce_stats
+execute if score #mp_played mgs.data matches 0 run tellraw @a[scores={mgs.mp.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.match_cancelled","fallback":"Match cancelled.","color":"red"}]
 
 scoreboard objectives setdisplay sidebar.team.red
 scoreboard objectives setdisplay sidebar.team.blue

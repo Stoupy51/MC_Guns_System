@@ -64,10 +64,19 @@ scoreboard players operation #lc_cost {ns}.data += #lc_t {ns}.data
 scoreboard players set @s {ns}.mp.edit_points {PICK10_TOTAL}
 scoreboard players operation @s {ns}.mp.edit_points -= #lc_cost {ns}.data
 
-# Every submenu passes it to show_static_dialog.
+# Every menu of the editor draws the budget from it (see points_component).
 execute store result storage {ns}:temp _dlg.pts int 1 run scoreboard players get @s {ns}.mp.edit_points
+execute store result storage {ns}:temp _dlg.used int 1 run scoreboard players get #lc_cost {ns}.data
+execute store result storage {ns}:temp _dlg.end int 1 run scoreboard players add #lc_cost {ns}.data {PICK10_TOTAL}
+function {fn}/points_pips with storage {ns}:temp _dlg
 """
 	write_versioned_function("multiplayer/editor/recompute_points", recompute_points)
+
+	## A window of PICK10_TOTAL characters over as many loaded bullets then as many empty ones, moved by one per point spent.
+	write_versioned_function("multiplayer/editor/points_pips", f"""
+data modify storage {ns}:temp _pips set value "{"A" * PICK10_TOTAL}{"B" * PICK10_TOTAL}"
+$data modify storage {ns}:temp _dlg.pips set string storage {ns}:temp _pips $(used) $(end)
+""")
 
 	## Callers snapshot {ns}:temp editor into {ns}:temp _ed_bak, mutate, then `execute store success score #ed_ok ... run function .../commit_check`.
 	## On overflow the change is reverted and the player told.

@@ -5,16 +5,11 @@
 #			mgs:v5.4.5/player/config/process
 #
 
-execute if score @s mgs.player.config matches 600 run data modify storage mgs:temp editor.knife_camo set value ""
-execute if score @s mgs.player.config matches 600 run data modify storage mgs:temp editor.knife_camo_name set value "Default"
-execute if score @s mgs.player.config matches 601 run data modify storage mgs:temp editor.knife_camo set value "_autumn"
-execute if score @s mgs.player.config matches 601 run data modify storage mgs:temp editor.knife_camo_name set value "Autumn"
-execute if score @s mgs.player.config matches 602 run data modify storage mgs:temp editor.knife_camo set value "_galaxy"
-execute if score @s mgs.player.config matches 602 run data modify storage mgs:temp editor.knife_camo_name set value "Galaxy"
-execute if score @s mgs.player.config matches 603 run data modify storage mgs:temp editor.knife_camo set value "_gold"
-execute if score @s mgs.player.config matches 603 run data modify storage mgs:temp editor.knife_camo_name set value "Gold"
-execute if score @s mgs.player.config matches 604 run data modify storage mgs:temp editor.knife_camo set value "_red_polymer_stripes"
-execute if score @s mgs.player.config matches 604 run data modify storage mgs:temp editor.knife_camo_name set value "Red Polymer"
+execute if score @s mgs.player.config matches 600 run data modify storage mgs:temp editor merge value {knife_camo:"",knife_camo_name:"Default"}
+execute if score @s mgs.player.config matches 601 run data modify storage mgs:temp editor merge value {knife_camo:"_autumn",knife_camo_name:"Autumn"}
+execute if score @s mgs.player.config matches 602 run data modify storage mgs:temp editor merge value {knife_camo:"_galaxy",knife_camo_name:"Galaxy"}
+execute if score @s mgs.player.config matches 603 run data modify storage mgs:temp editor merge value {knife_camo:"_gold",knife_camo_name:"Gold"}
+execute if score @s mgs.player.config matches 604 run data modify storage mgs:temp editor merge value {knife_camo:"_red_polymer_stripes",knife_camo_name:"Red Polymer"}
 
 function mgs:v5.4.5/multiplayer/editor/hub
 

@@ -3,6 +3,7 @@
 from stewbeet import Mem, write_versioned_function
 
 from ....core.feedback import ZombiesFeedback
+from ...common import NEEDS_POWER, ZombiesCommon
 from ..perks.definitions import PERK_DEFINITIONS
 from .shared import PERK_IDS
 
@@ -28,23 +29,24 @@ scoreboard players operation #wf_pick {ns}.data = @n[type=item_display,tag={ns}.
 data remove storage {ns}:temp _wf_grant.perk_id
 {collect_dispatch}
 execute if data storage {ns}:temp _wf_grant.perk_id run function {ns}:v{version}/zombies/perks/apply with storage {ns}:temp _wf_grant
-execute if data storage {ns}:temp _wf_grant.perk_id run function #{ns}:zombies/on_new_perk
 kill @n[type=item_display,tag={ns}.wunderfizz_orb,distance=..3]
 {ZombiesFeedback.zb_sound('success')}
 """)
 
+	name: str = '"🎰 ",{"text":"Der Wunderfizz","color":"gold"}'
 	write_versioned_function("zombies/wunderfizz/on_hover", f"""
 # The player's ready perk: prompt the pick-up instead of the cost.
 execute at @n[tag=bs.interaction.target] if entity @n[type=item_display,tag={ns}.wunderfizz_orb,distance=..3,scores={{{ns}.zb.wf.anim=..0}}] if score @s {ns}.zb.wf_pid = @n[type=item_display,tag={ns}.wunderfizz_orb,distance=..3] {ns}.zb.wf.buyer run return run function {ns}:v{version}/zombies/wunderfizz/hover_result
 
+execute if score @n[tag=bs.interaction.target] {ns}.zb.wf.power matches 1 unless score #zb_power {ns}.data matches 1 run return run function {ns}:v{version}/zombies/wunderfizz/show_no_power
 execute store result score #wf_price {ns}.data run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.wf.price
-data modify storage smithed.actionbar:input message set value {{json:[{{"text":"🎰 ","color":"white"}},{{"text":"Der Wunderfizz","color":"gold"}},{{"text":" - Cost: ","color":"gray"}},{{"score":{{"name":"#wf_price","objective":"{ns}.data"}},"color":"yellow"}},{{"text":" points  (random perk)","color":"gray"}}],priority:"conditional",freeze:5}}
-function #smithed.actionbar:message
+{ZombiesCommon.price_prompt(name, "#wf_price", '{"text":"   Random perk","color":"gray"}')}
 """)
+	write_versioned_function("zombies/wunderfizz/show_no_power", ZombiesCommon.closed_prompt(name, NEEDS_POWER))
 
-	## "✋ Pick-up Juggernog". Run as the player, at the machine.
+	## Run as the player, at the machine.
 	hover_result_dispatch: str = "\n".join(
-		f'execute if score #wf_pick {ns}.data matches {i} run data modify storage smithed.actionbar:input message set value {{json:[{{"text":"🎰 ","color":"white"}},{{"text":"Pick-up ","color":"green"}},{{"text":"{PERK_DEFINITIONS[pid].display_name}","color":"{PERK_DEFINITIONS[pid].text_color}","bold":true}}],priority:"conditional",freeze:5}}'
+		f'execute if score #wf_pick {ns}.data matches {i} run data modify storage smithed.actionbar:input message set value {{json:[{{"text":"🎰 ","color":"white"}},{{"text":"Pick up ","color":"green"}},{{"text":"{PERK_DEFINITIONS[pid].display_name}","color":"{PERK_DEFINITIONS[pid].text_color}","bold":true}}],priority:"conditional",freeze:5}}'
 		for i, pid in enumerate(PERK_IDS)
 	)
 	write_versioned_function("zombies/wunderfizz/hover_result", f"""

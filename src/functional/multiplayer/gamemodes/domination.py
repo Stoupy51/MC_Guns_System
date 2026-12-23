@@ -1,13 +1,41 @@
-""" Domination: capture and hold three points for score over time. """
+""" Domination: capture and hold lettered points (A to E) for score over time. """
 # Imports
+from dataclasses import dataclass
+
 from ...helpers import MGS_TAG
 from ...progression import Xp
 from .base import GameModeVariant
+from .zone_art import DASHES, DISC, RING
+from .zones import BLOCKS_AT_SCALE_1, BLUE, LABEL, RED, letter_lines, summon_shape, summon_waypoint, summon_zone
 
+# Constants
+CAPTURE_RADIUS: int = 5
+CAPTURE_STEP: int = 2
+""" Progress gained each tick, out of 100. """
 
 # Classes
+@dataclass(frozen=True)
+class Side:
+	""" One team's end of the capture progress, which goes from -100 to 100. """
+	team: int
+	name: str
+	color: str
+	step: str
+	end: int
+	past_end: str
+	past_zero: str
+	pitch: float
+	""" Of the bell heard when it takes a point. """
+
+
+SIDES: tuple[Side, ...] = (
+	Side(team=1, name="Red", color="red", step="add", end=100, past_end="101..", past_zero="0..", pitch=1.2),
+	Side(team=2, name="Blue", color="blue", step="remove", end=-100, past_end="..-101", past_zero="..0", pitch=0.8),
+)
+
+
 class Domination(GameModeVariant):
-	""" Domination: capture and hold lettered zones (A-E) to earn points over time. """
+	""" Domination: capture and hold lettered points to earn score over time. """
 
 	key = "dom"
 
@@ -22,20 +50,9 @@ function {ns}:v{version}/shared/load_base_coordinates {{mode:"multiplayer"}}
 
 # Labels A, B, C, ...
 scoreboard players set #dom_zone_idx {ns}.data 0
-
-# Owner: 0 neutral, 1 red, 2 blue.
-scoreboard players set #dom_owner_a {ns}.data 0
-scoreboard players set #dom_owner_b {ns}.data 0
-scoreboard players set #dom_owner_c {ns}.data 0
-scoreboard players set #dom_owner_d {ns}.data 0
-scoreboard players set #dom_owner_e {ns}.data 0
-
-scoreboard players set #dom_point_count {ns}.data 0
-
 data modify storage {ns}:temp _dom_iter set from storage {ns}:multiplayer game.map.domination
 execute if data storage {ns}:temp _dom_iter[0] run function {ns}:v{version}/multiplayer/gamemodes/dom/summon_point
-
-execute store result score #dom_point_count {ns}.data if entity @e[tag={ns}.dom_point]
+scoreboard players set @e[type=minecraft:marker,tag={ns}.dom_point] {ns}.mp.zone_holder 0
 
 # Score every 5 s.
 scoreboard players set #dom_score_timer {ns}.data 100
@@ -54,11 +71,7 @@ execute store result storage {ns}:temp _dom_pos.x double 1 run scoreboard player
 execute store result storage {ns}:temp _dom_pos.y double 1 run scoreboard players get #ry {ns}.data
 execute store result storage {ns}:temp _dom_pos.z double 1 run scoreboard players get #rz {ns}.data
 
-execute if score #dom_zone_idx {ns}.data matches 0 run data modify storage {ns}:temp _dom_pos.label set value "A"
-execute if score #dom_zone_idx {ns}.data matches 1 run data modify storage {ns}:temp _dom_pos.label set value "B"
-execute if score #dom_zone_idx {ns}.data matches 2 run data modify storage {ns}:temp _dom_pos.label set value "C"
-execute if score #dom_zone_idx {ns}.data matches 3 run data modify storage {ns}:temp _dom_pos.label set value "D"
-execute if score #dom_zone_idx {ns}.data matches 4 run data modify storage {ns}:temp _dom_pos.label set value "E"
+{letter_lines("#dom_zone_idx", "_dom_pos")}
 scoreboard players add #dom_zone_idx {ns}.data 1
 
 function {ns}:v{version}/multiplayer/gamemodes/dom/summon_point_at with storage {ns}:temp _dom_pos
@@ -68,155 +81,98 @@ execute if data storage {ns}:temp _dom_iter[0] run function {ns}:v{version}/mult
 """)
 
 		self.sub("summon_point_at", f"""
-$summon minecraft:marker $(x) $(y) $(z) {{Tags:["{ns}.dom_point","{ns}.multiplayer_entity","{ns}.dom_label_$(label)"]}}
-$summon minecraft:text_display $(x) $(y) $(z) {{Tags:["{ns}.dom_label","{ns}.multiplayer_entity","{ns}.dom_$(label)"],billboard:"vertical",text:{{"text":"$(label)","color":"yellow","bold":true}},transformation:{{translation:[0.0f,2.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[3.0f,3.0f,3.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}},shadow:true,see_through:true}}
+$summon minecraft:marker $(x) $(y) $(z) {{Tags:["{ns}.dom_point","{ns}.multiplayer_entity","{ns}.dom_label_$(label)"],data:{{label:"$(label)"}}}}
+{summon_waypoint("dom_label")}
+{summon_zone("dom_label", (RING, DASHES), 2 * CAPTURE_RADIUS)}
+{summon_shape(f'"{ns}.dom_label"', DISC, 0, RED, layer=2)}
 """)
 
 		self.sub("tick", f"""
-execute as @e[tag={ns}.dom_point] at @s run function {ns}:v{version}/multiplayer/gamemodes/dom/point_tick
-
-# Copied to global scores for the sidebar.
-execute as @e[tag={ns}.dom_point,tag={ns}.dom_label_A] store result score #dom_owner_a {ns}.data run scoreboard players get @s {ns}.mp.dom_owner
-execute as @e[tag={ns}.dom_point,tag={ns}.dom_label_B] store result score #dom_owner_b {ns}.data run scoreboard players get @s {ns}.mp.dom_owner
-execute as @e[tag={ns}.dom_point,tag={ns}.dom_label_C] store result score #dom_owner_c {ns}.data run scoreboard players get @s {ns}.mp.dom_owner
-execute as @e[tag={ns}.dom_point,tag={ns}.dom_label_D] store result score #dom_owner_d {ns}.data run scoreboard players get @s {ns}.mp.dom_owner
-execute as @e[tag={ns}.dom_point,tag={ns}.dom_label_E] store result score #dom_owner_e {ns}.data run scoreboard players get @s {ns}.mp.dom_owner
+execute as @e[type=minecraft:marker,tag={ns}.dom_point] at @s run function {ns}:v{version}/multiplayer/gamemodes/dom/point_tick
 
 scoreboard players operation #dom_score_timer {ns}.data -= #tick_delta {ns}.data
 execute if score #dom_score_timer {ns}.data matches ..0 run function {ns}:v{version}/multiplayer/gamemodes/dom/score_tick
 execute if score #dom_score_timer {ns}.data matches ..0 run scoreboard players set #dom_score_timer {ns}.data 100
-
-execute as @e[tag={ns}.dom_point] at @s run function {ns}:v{version}/multiplayer/gamemodes/dom/point_particles
 """)
 
+		## Run as each point, at it.
 		self.sub("point_tick", f"""
-# Blue, yellow and red gradient by progress.
-execute if score @s {ns}.mp.dom_progress matches -65..65 run particle dust{{color:[1.0,1.0,0.0],scale:1.0}} ~ ~1 ~ 1 1 1 0 5
-execute if score @s {ns}.mp.dom_progress matches 34..65 run particle dust{{color:[1.0,0.75,0.25],scale:1.0}} ~ ~1 ~ 1 1 1 0 5
-execute if score @s {ns}.mp.dom_progress matches 66..99 run particle dust{{color:[1.0,0.5,0.0],scale:1.0}} ~ ~1 ~ 1 1 1 0 5
-execute if score @s {ns}.mp.dom_progress matches 100 run particle dust{{color:[1.0,0.0,0.0],scale:1.0}} ~ ~1 ~ 1 1 1 0 5
-execute if score @s {ns}.mp.dom_progress matches -65..-34 run particle dust{{color:[0.25,0.75,1.0],scale:1.0}} ~ ~1 ~ 1 1 1 0 5
-execute if score @s {ns}.mp.dom_progress matches -99..-66 run particle dust{{color:[0.0,0.5,1.0],scale:1.0}} ~ ~1 ~ 1 1 1 0 5
-execute if score @s {ns}.mp.dom_progress matches -100 run particle dust{{color:[0.0,0.0,1.0],scale:1.0}} ~ ~1 ~ 1 1 1 0 5
+execute store result score #dom_red {ns}.data if entity {self.standing(1)}
+execute store result score #dom_blue {ns}.data if entity {self.standing(2)}
 
-execute store result score #dom_red {ns}.data if entity @a[distance=..5,gamemode=!spectator,scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}}]
-execute store result score #dom_blue {ns}.data if entity @a[distance=..5,gamemode=!spectator,scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}]
+# A team alone on the point pulls the progress to its end.
+execute if score #dom_red {ns}.data matches 1.. if score #dom_blue {ns}.data matches 0 unless score @s {ns}.mp.dom_progress matches 100 run function {ns}:v{version}/multiplayer/gamemodes/dom/capture_red
+execute if score #dom_blue {ns}.data matches 1.. if score #dom_red {ns}.data matches 0 unless score @s {ns}.mp.dom_progress matches -100 run function {ns}:v{version}/multiplayer/gamemodes/dom/capture_blue
 
-# Contested: no progress.
-execute if score #dom_red {ns}.data matches 1.. if score #dom_blue {ns}.data matches 1.. run return fail
-
-# Red alone: progress toward 100.
-execute if score #dom_red {ns}.data matches 1.. unless score #dom_blue {ns}.data matches 1.. run function {ns}:v{version}/multiplayer/gamemodes/dom/capture_red
-
-# Blue alone: progress toward -100.
-execute if score #dom_blue {ns}.data matches 1.. unless score #dom_red {ns}.data matches 1.. run function {ns}:v{version}/multiplayer/gamemodes/dom/capture_blue
+scoreboard players operation #zone_holder {ns}.data = @s {ns}.mp.dom_owner
+execute if score #dom_red {ns}.data matches 1.. if score #dom_blue {ns}.data matches 1.. run scoreboard players set #zone_holder {ns}.data 3
+function {ns}:v{version}/multiplayer/gamemodes/zones/show_holder
 """)
 
-		DOM_LABELS: list[str] = ["A", "B", "C", "D", "E"]
-		for color, team_name, owner_id, op, cap, cap_match, neut_old, neut_new, pitch in [
-			("red",  "Red",  1, "add",    100,  "101..",  "..-1", "0..",  "1.2"),
-			("blue", "Blue", 2, "remove", -100, "..-101", "1..",  "..0",  "0.8"),
-		]:
-			## Each announce is sent twice: the players on the point see the XP they earned, everyone else does not.
-			## A score component resolves for the executor, not per reader, so one line cannot show the amount to only some.
-			CAPTURER: str = f"{ns}.dom_capturer"
-			neut_guard: str = (
-				f'execute if score #dom_prog {ns}.data matches {neut_old} '
-				f'if score @s {ns}.mp.dom_progress matches {neut_new}'
-			)
-			cap_guard: str = (
-				f'execute if score @s {ns}.mp.dom_progress matches {cap} '
-				f'unless score @s {ns}.mp.dom_owner matches {owner_id}'
-			)
-			neutralize_labels: str = "\n".join(
-				f'{neut_guard} if entity @s[tag={ns}.dom_label_{lbl}] run tellraw {who} '
-				f'[{MGS_TAG},{{"text":"Point {lbl} neutralized!","color":"yellow"}}{suffix}]'
-				for lbl in DOM_LABELS
-				for who, suffix in (
-					(f"@a[tag=!{CAPTURER}]", ""),
-					(f"@a[tag={CAPTURER}]", "," + Xp.suffix("mp", "dom_neutralize")),
-				)
-			)
-			capture_labels: str = "\n".join(
-				f'{cap_guard} if entity @s[tag={ns}.dom_label_{lbl}] run tellraw {who} '
-				f'[{MGS_TAG},{{"text":"{team_name}","color":"{color}"}}," ",{{"text":"captured point {lbl}!","color":"yellow"}}{suffix}]'
-				for lbl in DOM_LABELS
-				for who, suffix in (
-					(f"@a[tag=!{CAPTURER}]", ""),
-					(f"@a[tag={CAPTURER}]", "," + Xp.suffix("mp", "dom_capture")),
-				)
-			)
-			## Run as the point marker, at it: the players inside the radius did the work.
-			## Awarded before dom_owner changes, since the guard above reads it.
-			nearby: str = f"@a[distance=..5,scores={{{ns}.mp.team={owner_id},{ns}.mp.in_game=1}}]"
-			self.sub(f"capture_{color}", f"""
-execute store result score #dom_prog {ns}.data run scoreboard players get @s {ns}.mp.dom_progress
-scoreboard players {op} @s {ns}.mp.dom_progress 2
+		for side in SIDES:
+			self.sub(f"capture_{side.color}", f"""
+scoreboard players {side.step} @s {ns}.mp.dom_progress {CAPTURE_STEP}
+execute if score @s {ns}.mp.dom_progress matches {side.past_end} run scoreboard players set @s {ns}.mp.dom_progress {side.end}
 
-execute if score @s {ns}.mp.dom_progress matches {cap_match} run scoreboard players set @s {ns}.mp.dom_progress {cap}
+# Halfway, the other team loses the point.
+execute if score @s {ns}.mp.dom_owner matches {3 - side.team} if score @s {ns}.mp.dom_progress matches {side.past_zero} run function {ns}:v{version}/multiplayer/gamemodes/dom/neutralize_{side.color}
+execute if score @s {ns}.mp.dom_progress matches {side.end} unless score @s {ns}.mp.dom_owner matches {side.team} run function {ns}:v{version}/multiplayer/gamemodes/dom/take_{side.color}
 
-# Crossing 0 neutralizes the point.
-tag @a remove {CAPTURER}
-{neut_guard} run tag {nearby} add {CAPTURER}
-{neutralize_labels}
-{Xp.give("mp", "dom_neutralize", f"@a[tag={CAPTURER}]")}
-{neut_guard} run playsound minecraft:block.note_block.bass player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 0.5
-{neut_guard} run scoreboard players set @s {ns}.mp.dom_owner 0
-{neut_guard} run data modify entity @n[tag={ns}.dom_label,distance=..1] text.color set value "yellow"
+function {ns}:v{version}/multiplayer/gamemodes/dom/show_progress
+""")
 
-tag @a remove {CAPTURER}
-{cap_guard} run tag {nearby} add {CAPTURER}
-{capture_labels}
-{Xp.give("mp", "dom_capture", f"@a[tag={CAPTURER}]")}
-{cap_guard} run playsound minecraft:block.note_block.bell player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 {pitch}
-{cap_guard} run data modify entity @n[tag={ns}.dom_label,distance=..1] text.color set value "{color}"
-{cap_guard} run scoreboard players set @s {ns}.mp.dom_owner {owner_id}
-tag @a remove {CAPTURER}
+			neutralized: str = f'{MGS_TAG},{{"text":"Point ","color":"yellow"}},{LABEL},{{"text":" neutralized!","color":"yellow"}}'
+			self.sub(f"neutralize_{side.color}", f"""
+scoreboard players set @s {ns}.mp.dom_owner 0
+{Xp.announce("mp", "dom_neutralize", neutralized, self.standing(side.team))}
+playsound minecraft:block.note_block.bass player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 0.5
+""")
+
+			taken: str = f'{MGS_TAG},{{"text":"{side.name}","color":"{side.color}"}},{{"text":" captured point ","color":"yellow"}},{LABEL},{{"text":"!","color":"yellow"}}'
+			self.sub(f"take_{side.color}", f"""
+scoreboard players set @s {ns}.mp.dom_owner {side.team}
+{Xp.announce("mp", "dom_capture", taken, self.standing(side.team))}
+playsound minecraft:block.note_block.bell player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 {side.pitch}
+""")
+
+		## The disc fills the ring with the progress, in the color of the team it leans to. A negative scale only turns it half a circle.
+		self.sub("show_progress", f"""
+data modify storage {ns}:temp _dom_disc.color set value "{RED}"
+execute if score @s {ns}.mp.dom_progress matches ..-1 run data modify storage {ns}:temp _dom_disc.color set value "{BLUE}"
+execute store result storage {ns}:temp _dom_disc.scale float {2 * CAPTURE_RADIUS / BLOCKS_AT_SCALE_1 / 100} run scoreboard players get @s {ns}.mp.dom_progress
+function {ns}:v{version}/multiplayer/gamemodes/dom/set_disc with storage {ns}:temp _dom_disc
+""")
+		self.sub("set_disc", f"""
+$data merge entity @n[type=minecraft:text_display,tag={ns}.zone_{DISC.name},distance=..1] {{start_interpolation:0,interpolation_duration:2,text:{{color:"#$(color)"}},transformation:{{scale:[$(scale)f,$(scale)f,1.0f]}}}}
 """)
 
 		## +1 per owned point.
 		self.sub("score_tick", f"""
-execute store result score #dom_r {ns}.data if entity @e[tag={ns}.dom_point,scores={{{ns}.mp.dom_owner=1}}]
-execute store result score #dom_b {ns}.data if entity @e[tag={ns}.dom_point,scores={{{ns}.mp.dom_owner=2}}]
+execute store result score #dom_r {ns}.data if entity @e[type=minecraft:marker,tag={ns}.dom_point,scores={{{ns}.mp.dom_owner=1}}]
+execute store result score #dom_b {ns}.data if entity @e[type=minecraft:marker,tag={ns}.dom_point,scores={{{ns}.mp.dom_owner=2}}]
 
 scoreboard players operation #red {ns}.mp.team += #dom_r {ns}.data
 scoreboard players operation #blue {ns}.mp.team += #dom_b {ns}.data
+function #bs.sidebar:refresh {{objective:"{ns}.sidebar"}}
 
 # XP for standing on a held point, once per point per 5 s.
-execute as @e[tag={ns}.dom_point,scores={{{ns}.mp.dom_owner=1}}] at @s run {Xp.give("mp", "dom_hold", f"@a[distance=..5,scores={{{ns}.mp.team=1,{ns}.mp.in_game=1}}]")}
-execute as @e[tag={ns}.dom_point,scores={{{ns}.mp.dom_owner=2}}] at @s run {Xp.give("mp", "dom_hold", f"@a[distance=..5,scores={{{ns}.mp.team=2,{ns}.mp.in_game=1}}]")}
-
-function {ns}:v{version}/multiplayer/refresh_sidebar_dom
+execute as @e[type=minecraft:marker,tag={ns}.dom_point,scores={{{ns}.mp.dom_owner=1}}] at @s run {Xp.give("mp", "dom_hold", self.standing(1))}
+execute as @e[type=minecraft:marker,tag={ns}.dom_point,scores={{{ns}.mp.dom_owner=2}}] at @s run {Xp.give("mp", "dom_hold", self.standing(2))}
 
 function {ns}:v{version}/multiplayer/check_team_win
 """)
 
-		## Base ring and a vertical beam, coloured by owner.
-		self.sub("point_particles", f"""
-scoreboard players add @s {ns}.mp.dom_owner 0
-execute if score @s {ns}.mp.dom_owner matches 0 run particle dust{{color:[1.0,1.0,1.0],scale:1.5}} ~ ~0.5 ~ 2.5 0.3 2.5 0 10
-execute if score @s {ns}.mp.dom_owner matches 1 run particle dust{{color:[1.0,0.2,0.2],scale:1.5}} ~ ~0.5 ~ 2.5 0.3 2.5 0 10
-execute if score @s {ns}.mp.dom_owner matches 2 run particle dust{{color:[0.2,0.2,1.0],scale:1.5}} ~ ~0.5 ~ 2.5 0.3 2.5 0 10
-
-# Visible from afar.
-execute if score @s {ns}.mp.dom_owner matches 0 run particle dust{{color:[1.0,1.0,1.0],scale:2.0}} ~ ~8 ~ 0.1 2.0 0.1 0 3
-execute if score @s {ns}.mp.dom_owner matches 1 run particle dust{{color:[1.0,0.2,0.2],scale:2.0}} ~ ~8 ~ 0.1 2.0 0.1 0 3
-execute if score @s {ns}.mp.dom_owner matches 2 run particle dust{{color:[0.2,0.2,1.0],scale:2.0}} ~ ~8 ~ 0.1 2.0 0.1 0 3
-""")
-
-		## Kills also give +1 to the team.
-		self.sub("on_kill", f"""
-scoreboard players add @s {ns}.mp.kills 1
-execute if score @s {ns}.mp.team matches 1 run scoreboard players add #red {ns}.mp.team 1
-execute if score @s {ns}.mp.team matches 2 run scoreboard players add #blue {ns}.mp.team 1
-
-function {ns}:v{version}/multiplayer/refresh_sidebar_dom
-""")
+		self.write_team_kill()
 
 		self.sub("cleanup", f"""
 kill @e[tag={ns}.dom_point]
 kill @e[tag={ns}.dom_label]
 """)
+
+	def standing(self, team: int) -> str:
+		""" Selector of a team's living players on the point at the current position. """
+		return f"@a[distance=..{CAPTURE_RADIUS},gamemode=!spectator,scores={{{self.ns}.mp.in_game=1,{self.ns}.mp.team={team}}}]"
+
 
 # Functions
 def generate_domination() -> None:

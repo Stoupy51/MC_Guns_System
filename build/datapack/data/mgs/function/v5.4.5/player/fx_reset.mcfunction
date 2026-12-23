@@ -24,10 +24,14 @@ posteffect remove @s mgs:flash_0
 posteffect remove @s mgs:flash_1
 posteffect remove @s mgs:flash_zoom_0
 posteffect remove @s mgs:flash_zoom_1
+posteffect remove @s mgs:flash_left_0
+posteffect remove @s mgs:flash_left_1
 posteffect remove @s mgs:flash_pap_0
 posteffect remove @s mgs:flash_pap_1
 posteffect remove @s mgs:flash_pap_zoom_0
 posteffect remove @s mgs:flash_pap_zoom_1
+posteffect remove @s mgs:flash_pap_left_0
+posteffect remove @s mgs:flash_pap_left_1
 posteffect remove @s mgs:zoom_iron
 posteffect remove @s mgs:zoom_acog
 posteffect remove @s mgs:zoom_mk4

@@ -16,6 +16,7 @@ scoreboard players set @s mgs.pap_anim -1
 
 # The item was already given back.
 kill @e[tag=mgs.pap_weapon_display,distance=..2]
+kill @e[type=minecraft:item_display,tag=mgs.pap_twin,distance=..2]
 
 execute store result score #pap_mid mgs.data run scoreboard players get @s mgs.zb.pap.id
 execute as @a[scores={mgs.zb.pap_s=1..}] if score @s mgs.zb.pap_mid = #pap_mid mgs.data run scoreboard players set @s mgs.zb.pap_s 0

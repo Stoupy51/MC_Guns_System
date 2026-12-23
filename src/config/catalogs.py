@@ -236,19 +236,17 @@ TRIG_SELECT_BASE          = 10000
 TRIG_FAVORITE_BASE        = 20000
 """ + loadout_id -> toggle favorite. """
 TRIG_LIKE_BASE            = 30000
-""" + loadout_id -> like loadout. """
+""" + loadout_id -> toggle like. """
 TRIG_DELETE_BASE          = 40000
 """ + loadout_id -> delete own loadout. """
 TRIG_TOGGLE_VIS_BASE      = 50000
 """ + loadout_id -> toggle public/private. """
 TRIG_SET_DEFAULT_BASE     = 60000
-""" + loadout_id -> set as default. """
-TRIG_UNSET_DEFAULT        = 69999
-""" Unset default loadout. """
+""" + loadout_id -> set as default, or clear it when it already is. """
 TRIG_EDIT_BASE            = 70000
 """ + loadout_id -> edit own loadout (re-opens the hub pre-filled). """
 TRIG_MANAGE_BASE          = 80000
-""" + loadout_id -> open the per-loadout manage submenu. """
+""" + loadout_id -> open the loadout's page. """
 """ Loadout action triggers: base + loadout_id. IDs auto-increment and are never reused, so each
 action gets a 10000-wide range. """
 
@@ -273,6 +271,8 @@ TRIG_CLOSE                    = 1640
 """ Runs nothing, so the dialog it was clicked from closes, as after any trigger that shows no dialog. """
 TRIG_LOBBY_LEAVE              = 1650
 """ Public lobby: leave the queue and any game, back to the lobby. + queue id (1 to 3) joins that mode's queue. """
+TRIG_SETUP_BASE               = 1700
+""" + 0 Multiplayer, + 1 Zombies, + 2 Missions: that mode's setup menu, for whoever ran the configuration command. """
 TRIG_LB_MI_MAP_BASE           = 2000
 """ + map index -> that Missions map's leaderboard. """
 TRIG_LB_ZB_MAP_BASE           = 3000

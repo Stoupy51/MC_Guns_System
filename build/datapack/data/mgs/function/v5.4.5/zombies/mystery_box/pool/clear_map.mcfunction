@@ -2,7 +2,7 @@
 #> mgs:v5.4.5/zombies/mystery_box/pool/clear_map
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			dialog mgs:v5.4.5/zombies/setup
+#			string in mgs:v5.4.5/zombies/show_setup
 #
 
 execute unless data storage mgs:zombies game.map_id run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.select_a_zombies_map_first","fallback":"Select a zombies map first.","color":"red"}]

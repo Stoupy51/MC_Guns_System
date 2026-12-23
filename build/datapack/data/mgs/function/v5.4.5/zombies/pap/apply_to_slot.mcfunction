@@ -20,5 +20,8 @@ $data modify storage mgs:temp _pap_scope_model.slot set value "$(slot)"
 data modify storage mgs:temp _pap_scope_model.model set from storage mgs:temp _pap_extract.stats.models.normal
 function mgs:v5.4.5/zombies/pap/set_item_model_from_scope with storage mgs:temp _pap_scope_model
 
+# The twin of a dual wield comes back with the new camo.
+item replace entity @s weapon.offhand with minecraft:air
+
 $function mgs:v5.4.5/zombies/bonus/reload_weapon_slot {slot:"$(slot)"}
 

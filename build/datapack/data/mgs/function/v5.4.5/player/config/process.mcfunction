@@ -12,26 +12,23 @@ execute store result storage mgs:temp _pid int 1 run scoreboard players get @s b
 function mgs:v5.4.5/multiplayer/editor/load_state with storage mgs:temp
 scoreboard players set #dialog_shown mgs.data 0
 
-# 1 config menu, 2 hitmarker sound, 3 damage debug in chat, 4 class menu, 6-9 zombies passive and ability, 11-20 class 1-10.
+# 1 config menu, 2 hitmarker sound, 3 damage debug in chat, 4 class menu, 5-9 zombies passive and ability, 11-20 class 1-10.
 execute if score @s mgs.player.config matches 1 run function mgs:v5.4.5/player/config/menu
 execute if score @s mgs.player.config matches 2 run function mgs:v5.4.5/player/config/toggle_hitmarker
 execute if score @s mgs.player.config matches 3 run function mgs:v5.4.5/player/config/toggle_damage_debug
 execute if score @s mgs.player.config matches 4 run function mgs:v5.4.5/multiplayer/select_class
 execute if score @s mgs.player.config matches 5 run function mgs:v5.4.5/zombies/passive_ability_menu
-execute if score @s mgs.player.config matches 6 run function mgs:v5.4.5/zombies/perks/set_passive_1
-execute if score @s mgs.player.config matches 7 run function mgs:v5.4.5/zombies/perks/set_passive_2
-execute if score @s mgs.player.config matches 8 run function mgs:v5.4.5/zombies/perks/set_ability_1
-execute if score @s mgs.player.config matches 9 run function mgs:v5.4.5/zombies/perks/set_ability_2
-execute if score @s mgs.player.config matches 11 run function mgs:v5.4.5/multiplayer/set_class {class_num:1,class_name:"Assault"}
-execute if score @s mgs.player.config matches 12 run function mgs:v5.4.5/multiplayer/set_class {class_num:2,class_name:"Rifleman"}
-execute if score @s mgs.player.config matches 13 run function mgs:v5.4.5/multiplayer/set_class {class_num:3,class_name:"Support"}
-execute if score @s mgs.player.config matches 14 run function mgs:v5.4.5/multiplayer/set_class {class_num:4,class_name:"Sniper"}
-execute if score @s mgs.player.config matches 15 run function mgs:v5.4.5/multiplayer/set_class {class_num:5,class_name:"SMG"}
-execute if score @s mgs.player.config matches 16 run function mgs:v5.4.5/multiplayer/set_class {class_num:6,class_name:"Shotgunner"}
-execute if score @s mgs.player.config matches 17 run function mgs:v5.4.5/multiplayer/set_class {class_num:7,class_name:"Engineer"}
-execute if score @s mgs.player.config matches 18 run function mgs:v5.4.5/multiplayer/set_class {class_num:8,class_name:"Medic"}
-execute if score @s mgs.player.config matches 19 run function mgs:v5.4.5/multiplayer/set_class {class_num:9,class_name:"Marksman"}
-execute if score @s mgs.player.config matches 20 run function mgs:v5.4.5/multiplayer/set_class {class_num:10,class_name:"Heavy"}
+execute if score @s mgs.player.config matches 6..9 run function mgs:v5.4.5/zombies/passive_ability_pick
+execute if score @s mgs.player.config matches 11 run function mgs:v5.4.5/multiplayer/choose_class {class:1,name:"Assault"}
+execute if score @s mgs.player.config matches 12 run function mgs:v5.4.5/multiplayer/choose_class {class:2,name:"Rifleman"}
+execute if score @s mgs.player.config matches 13 run function mgs:v5.4.5/multiplayer/choose_class {class:3,name:"Support"}
+execute if score @s mgs.player.config matches 14 run function mgs:v5.4.5/multiplayer/choose_class {class:4,name:"Sniper"}
+execute if score @s mgs.player.config matches 15 run function mgs:v5.4.5/multiplayer/choose_class {class:5,name:"SMG"}
+execute if score @s mgs.player.config matches 16 run function mgs:v5.4.5/multiplayer/choose_class {class:6,name:"Shotgunner"}
+execute if score @s mgs.player.config matches 17 run function mgs:v5.4.5/multiplayer/choose_class {class:7,name:"Engineer"}
+execute if score @s mgs.player.config matches 18 run function mgs:v5.4.5/multiplayer/choose_class {class:8,name:"Medic"}
+execute if score @s mgs.player.config matches 19 run function mgs:v5.4.5/multiplayer/choose_class {class:9,name:"Marksman"}
+execute if score @s mgs.player.config matches 20 run function mgs:v5.4.5/multiplayer/choose_class {class:10,name:"Heavy"}
 
 # Custom loadout editor.
 execute if score @s mgs.player.config matches 100 run function mgs:v5.4.5/multiplayer/editor/start
@@ -71,10 +68,9 @@ execute if score @s mgs.player.config matches 20000..29999 run function mgs:v5.4
 execute if score @s mgs.player.config matches 30000..39999 run function mgs:v5.4.5/multiplayer/custom/like
 execute if score @s mgs.player.config matches 40000..49999 run function mgs:v5.4.5/multiplayer/custom/delete
 execute if score @s mgs.player.config matches 50000..59999 run function mgs:v5.4.5/multiplayer/custom/toggle_visibility
-execute if score @s mgs.player.config matches 60000..69998 run function mgs:v5.4.5/multiplayer/custom/set_default
-execute if score @s mgs.player.config matches 69999 run function mgs:v5.4.5/multiplayer/custom/unset_default
+execute if score @s mgs.player.config matches 60000..69999 run function mgs:v5.4.5/multiplayer/custom/set_default
 execute if score @s mgs.player.config matches 70000..79999 run function mgs:v5.4.5/multiplayer/custom/edit
-execute if score @s mgs.player.config matches 80000..89999 run function mgs:v5.4.5/multiplayer/my_loadouts/manage
+execute if score @s mgs.player.config matches 80000..89999 run function mgs:v5.4.5/multiplayer/custom/open
 # Zombies knife camo.
 execute if score @s mgs.player.config matches 1620 run function mgs:v5.4.5/zombies/knife_camo/menu
 execute if score @s mgs.player.config matches 1621..1625 run function mgs:v5.4.5/zombies/knife_camo/pick
@@ -90,6 +86,11 @@ execute if score @s mgs.player.config matches 1601 run function mgs:v5.4.5/multi
 execute if score @s mgs.player.config matches 1602 run function mgs:v5.4.5/multiplayer/marketplace/browse_likes
 execute if score @s mgs.player.config matches 1603 run function mgs:v5.4.5/multiplayer/my_loadouts/browse_fav_only
 # Public lobby.
+# The setup menus only show things: their buttons run commands, which stay with the operators.
+execute if score @s mgs.player.config matches 1700 if entity @s[tag=mgs.config_access] run function mgs:v5.4.5/multiplayer/setup
+execute if score @s mgs.player.config matches 1701 if entity @s[tag=mgs.config_access] run function mgs:v5.4.5/zombies/setup
+execute if score @s mgs.player.config matches 1702 if entity @s[tag=mgs.config_access] run function mgs:v5.4.5/missions/setup
+
 execute if score @s mgs.player.config matches 1650 run function mgs:v5.4.5/lobby/send_home
 execute if score @s mgs.player.config matches 1651 run function mgs:v5.4.5/lobby/multiplayer/join
 execute if score @s mgs.player.config matches 1652 run function mgs:v5.4.5/lobby/zombies/join

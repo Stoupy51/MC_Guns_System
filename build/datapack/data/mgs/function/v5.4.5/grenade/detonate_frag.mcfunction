@@ -25,6 +25,10 @@ data modify storage mgs:temp expl.expl_damage set from entity @s data.config.exp
 data modify storage mgs:temp expl.expl_decay set from entity @s data.config.expl_decay
 data modify storage mgs:temp expl.expl_radius set from entity @s data.config.expl_radius
 
+# The model of a grenade is its item, which has no base weapon.
+data modify storage mgs:temp expl.base_weapon set from entity @s data.config.proj_model
+data modify storage mgs:temp expl.base_weapon set from entity @s data.config.base_weapon
+
 data modify storage mgs:temp expl.shooter_uuid set from entity @s data.shooter
 
 # Tagged for damage attribution.

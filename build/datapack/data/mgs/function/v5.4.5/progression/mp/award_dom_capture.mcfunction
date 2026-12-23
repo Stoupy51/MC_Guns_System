@@ -2,8 +2,8 @@
 #> mgs:v5.4.5/progression/mp/award_dom_capture
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/multiplayer/gamemodes/dom/capture_red [ as @a[tag=mgs.dom_capturer] ]
-#			mgs:v5.4.5/multiplayer/gamemodes/dom/capture_blue [ as @a[tag=mgs.dom_capturer] ]
+#			mgs:v5.4.5/multiplayer/gamemodes/dom/take_red [ as @a[tag=mgs.xp_earner] ]
+#			mgs:v5.4.5/multiplayer/gamemodes/dom/take_blue [ as @a[tag=mgs.xp_earner] ]
 #
 
 # Domination zone taken, to every contributor standing on it

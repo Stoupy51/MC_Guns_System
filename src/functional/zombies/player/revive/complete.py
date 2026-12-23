@@ -3,10 +3,11 @@
 from stewbeet import Mem, write_versioned_function
 
 from ....helpers import MGS_TAG
+from ....helpers.gauges import Gauge
 from ....helpers.text import Text
 from ....helpers.titles import TitleTimes
 from ....progression import Xp
-from .shared import QUICK_REVIVE_TICKS, REVIVE_TICKS
+from .shared import QUICK_REVIVE_TICKS, REVIVE_TICKS, watch_teammate
 
 
 # Functions
@@ -16,14 +17,6 @@ def write_revive_completion() -> None:
 
 	# Run as the reviving player.
 	write_versioned_function("zombies/revive/show_reviver_bar", f"""
-# #rv_reviver_disp is the progress snapshotted in downed_tick: the reviver cannot select the downed player,
-# who spectates a camera outside the revive range. Seconds = p / 20, tenths = (p % 20) / 2.
-scoreboard players operation #rv_rev_sec {ns}.data = #rv_reviver_disp {ns}.data
-scoreboard players operation #rv_rev_sec {ns}.data /= #20 {ns}.data
-scoreboard players operation #rv_rev_tenth {ns}.data = #rv_reviver_disp {ns}.data
-scoreboard players operation #rv_rev_tenth {ns}.data %= #20 {ns}.data
-scoreboard players operation #rv_rev_tenth {ns}.data /= #2 {ns}.data
-
 # revive_complete runs as the downed player and cannot select the revivers.
 tag @s add {ns}.zb_reviver
 
@@ -31,13 +24,11 @@ execute if entity @s[tag={ns}.perk.quick_revive] run function {ns}:v{version}/zo
 execute unless entity @s[tag={ns}.perk.quick_revive] run function {ns}:v{version}/zombies/revive/show_reviver_bar_normal
 """)
 
-	write_versioned_function("zombies/revive/show_reviver_bar_normal", f"""
-data modify storage smithed.actionbar:input message set value {{json:[{{"text":"Reviving... ","color":"yellow"}},{{"score":{{"name":"#rv_rev_sec","objective":"{ns}.data"}},"color":"green"}},{{"text":".","color":"green"}},{{"score":{{"name":"#rv_rev_tenth","objective":"{ns}.data"}},"color":"green"}},{{"text":"s / {REVIVE_TICKS // 20}.{(REVIVE_TICKS % 20) // 2}s","color":"gray"}}],priority:"override",freeze:2}}
-function #smithed.actionbar:message
-""")
-
-	write_versioned_function("zombies/revive/show_reviver_bar_quick", f"""
-data modify storage smithed.actionbar:input message set value {{json:[{{"text":"⚡ ","color":"white"}},{{"text":"Reviving... ","color":"aqua"}},{{"score":{{"name":"#rv_rev_sec","objective":"{ns}.data"}},"color":"green"}},{{"text":".","color":"green"}},{{"score":{{"name":"#rv_rev_tenth","objective":"{ns}.data"}},"color":"green"}},{{"text":"s / {QUICK_REVIVE_TICKS // 20}.{(QUICK_REVIVE_TICKS % 20) // 2}s","color":"gray"}}],priority:"override",freeze:2}}
+	## #rv_reviver_disp is the progress snapshotted in downed_tick: the reviver cannot select the downed player, who spectates a camera out of range.
+	for speed, ticks, icon, color in (("normal", REVIVE_TICKS, "💉", "yellow"), ("quick", QUICK_REVIVE_TICKS, "⚡", "aqua")):
+		write_versioned_function(f"zombies/revive/show_reviver_bar_{speed}", f"""
+{Gauge.fill("#rv_reviver_disp", f"#{ticks}")}
+data modify storage smithed.actionbar:input message set value {{json:["{icon}  ",{{"text":"Reviving  ","color":"{color}"}},{Gauge.component(color)}],priority:"override",freeze:2}}
 function #smithed.actionbar:message
 """)
 
@@ -128,9 +119,7 @@ function {ns}:v{version}/zombies/revive/hide_body
 ride @s dismount
 gamemode spectator @s
 
-execute as @r[scores={{{ns}.zb.in_game=1,{ns}.zb.downed=0}},gamemode=!spectator,limit=1] run spectate @s
-# No alive player: stay where the camera was.
-execute unless entity @a[scores={{{ns}.zb.in_game=1,{ns}.zb.downed=0}},gamemode=!spectator] run tp @s ~ ~ ~
+{watch_teammate()}
 """)
 
 	## Hide the body of @s (id-matched through #my_downed_id) far below the world, which avoids the death animation and drops.

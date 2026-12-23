@@ -5,6 +5,7 @@
 #			string in mgs:v5.4.5/players/row_zombies
 #
 
+execute unless data storage mgs:zombies game{state:"lobby"} if score @s mgs.zb.in_game matches 1 run function mgs:v5.4.5/zombies/reset_player
 scoreboard players set @s mgs.zb.in_game 0
 team leave @s
 execute if data storage mgs:zombies game{state:"active"} run gamemode spectator @s

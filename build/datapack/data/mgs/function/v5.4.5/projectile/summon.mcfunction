@@ -5,6 +5,8 @@
 #			mgs:v5.4.5/projectile/summon_loop
 #
 
+scoreboard players add #slow_bullet_count mgs.data 1
+
 # Spread from the accuracy value.
 function mgs:v5.4.5/raycast/accuracy/get_value
 
@@ -22,9 +24,9 @@ data modify storage mgs:temp proj.pap_level set from storage mgs:gun all.stats.p
 
 # At the muzzle, 0.69 ahead of the eyes, only when that spot is open, else at the eyes: flush against a wall the muzzle is inside it,
 # and a projectile starting inside a block never registers an entry collision (bs.move sees it leave), so it went through thick walls.
-execute anchored eyes positioned ^ ^ ^0.69 store success score #proj_muzzle_free mgs.data if block ~ ~ ~ #mgs:v5.4.5/projectile_pass_through
-execute if score #proj_muzzle_free mgs.data matches 1 anchored eyes positioned ^ ^ ^0.69 summon item_display run function mgs:v5.4.5/projectile/init
-execute if score #proj_muzzle_free mgs.data matches 0 anchored eyes positioned ^ ^ ^0 summon item_display run function mgs:v5.4.5/projectile/init
-
-scoreboard players add #slow_bullet_count mgs.data 1
+# Each gun of a dual wield has its own muzzle, and aims at the point ten blocks down the crosshair.
+execute if score #shot_hand mgs.data matches 1 anchored eyes positioned ^-0.3 ^-0.2 ^0.69 facing ^0.3 ^0.2 ^10 if block ~ ~ ~ #mgs:v5.4.5/projectile_pass_through summon item_display run return run function mgs:v5.4.5/projectile/init
+execute if score #shot_hand mgs.data matches 2 anchored eyes positioned ^0.3 ^-0.2 ^0.69 facing ^-0.3 ^0.2 ^10 if block ~ ~ ~ #mgs:v5.4.5/projectile_pass_through summon item_display run return run function mgs:v5.4.5/projectile/init
+execute anchored eyes positioned ^ ^ ^0.69 if block ~ ~ ~ #mgs:v5.4.5/projectile_pass_through summon item_display run return run function mgs:v5.4.5/projectile/init
+execute anchored eyes positioned ^ ^ ^ summon item_display run function mgs:v5.4.5/projectile/init
 

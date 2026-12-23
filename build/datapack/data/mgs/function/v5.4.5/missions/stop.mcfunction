@@ -10,6 +10,8 @@
 
 execute unless score #in_missions_map mgs.data matches 1 run return run function mgs:v5.4.5/shared/enter_map {mode:"missions",fn:"mgs:v5.4.5/missions/stop"}
 
+execute if data storage mgs:missions game{state:"lobby"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.no_game_to_stop","fallback":"No game to stop!","color":"red"}]
+execute unless data storage mgs:missions game{state:"ended"} run tellraw @a[scores={mgs.mi.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.mission_ended","fallback":"Mission ended.","color":"red"}]
 data modify storage mgs:missions game.state set value "lobby"
 schedule clear mgs:v5.4.5/missions/end_prep
 schedule clear mgs:v5.4.5/missions/stop
@@ -18,6 +20,7 @@ kill @e[tag=mgs.mission_enemy]
 kill @e[tag=mgs.missions_entity]
 
 execute if score #mi_has_boundary mgs.data matches 1 run function mgs:v5.4.5/shared/remove_forceload
+execute if data storage mgs:missions game.kept_chunks[0] run function mgs:v5.4.5/missions/release_chunks
 
 function #mgs:missions/on_mission_end
 
@@ -36,8 +39,6 @@ scoreboard players set @a[scores={mgs.mi.in_game=1}] mgs.stam_seen 0
 # Every shader id off, so nothing survives into the lobby.
 execute as @a[scores={mgs.mi.in_game=1}] run function mgs:v5.4.5/player/fx_reset
 
-tellraw @a[scores={mgs.mi.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.mission_ended","fallback":"Mission ended.","color":"red"}]
-
 execute as @a[scores={mgs.mi.in_game=1}] run function mgs:v5.4.5/missions/reset_player
 scoreboard players set @a mgs.mi.in_game 0
 scoreboard players set #mi_timer mgs.data 0
@@ -45,5 +46,4 @@ scoreboard players set #mi_total_enemies mgs.data 0
 scoreboard players set #mi_has_boundary mgs.data 0
 scoreboard players set @a mgs.mi.kills 0
 scoreboard players set @a mgs.mi.deaths 0
-tag @a[tag=mgs.give_class_menu] remove mgs.give_class_menu
 

@@ -70,7 +70,7 @@ scoreboard players add #zb_sidebar_timer mgs.data 1
 execute if score #zb_sidebar_timer mgs.data matches 5.. run scoreboard players set #zb_sidebar_timer mgs.data 0
 execute if score #zb_sidebar_timer mgs.data matches 0 run function mgs:v5.4.5/zombies/refresh_sidebar
 
-kill @e[type=experience_orb]
+execute at @a[scores={mgs.zb.in_game=1}] run kill @e[type=experience_orb,distance=..200]
 
 execute as @a[scores={mgs.zb.in_game=1},gamemode=!spectator] run function mgs:v5.4.5/zombies/check_kill_points
 
@@ -114,7 +114,6 @@ execute if score #zb_esc_sweep mgs.data matches 0 as @e[type=minecraft:wandering
 # Inert unless the map defined a lure centre.
 execute if score #zb_esc_sweep mgs.data matches 20 if score #zb_pap_has mgs.data matches 1 run function mgs:v5.4.5/zombies/escort/update_lure
 
-# Zonweeb only.
 execute if data storage mgs:zombies game{variant:"zonweeb"} run function mgs:v5.4.5/zombies/ability_tick
 
 # Every 5 s.

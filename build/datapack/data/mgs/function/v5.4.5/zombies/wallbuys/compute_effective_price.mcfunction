@@ -11,11 +11,11 @@
 scoreboard players set #wb_price_mode mgs.data 0
 
 $function mgs:v5.4.5/zombies/wallbuys/check_same_weapon_slot {slot:1,weapon_id:"$(weapon_id)"}
-execute if score #wb_same_weapon mgs.data matches 1 run return run function mgs:v5.4.5/zombies/wallbuys/select_refill_price {hotbar:1,inventory:1}
+execute if score #wb_same_weapon mgs.data matches 1 run return run function mgs:v5.4.5/zombies/wallbuys/select_refill_price {slot:1}
 
 $function mgs:v5.4.5/zombies/wallbuys/check_same_weapon_slot {slot:2,weapon_id:"$(weapon_id)"}
-execute if score #wb_same_weapon mgs.data matches 1 run return run function mgs:v5.4.5/zombies/wallbuys/select_refill_price {hotbar:2,inventory:2}
+execute if score #wb_same_weapon mgs.data matches 1 run return run function mgs:v5.4.5/zombies/wallbuys/select_refill_price {slot:2}
 
 $function mgs:v5.4.5/zombies/wallbuys/check_same_weapon_slot {slot:3,weapon_id:"$(weapon_id)"}
-execute if score #wb_same_weapon mgs.data matches 1 run return run function mgs:v5.4.5/zombies/wallbuys/select_refill_price {hotbar:3,inventory:3}
+execute if score #wb_same_weapon mgs.data matches 1 run return run function mgs:v5.4.5/zombies/wallbuys/select_refill_price {slot:3}
 

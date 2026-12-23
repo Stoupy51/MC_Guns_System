@@ -1,8 +1,11 @@
 """ Beet plugin entry point, run just before the build is finalized (zip, headers, lang, ...). """
 # Imports
+from pathlib import Path
+
 from stewbeet import Context, official_lib_used
 
 from .functional.core import main as main_core
+from .functional.helpers.pictures import write_pictures
 from .functional.lobby import main as main_lobby
 from .functional.main import main as main_datapack
 from .functional.map_editor import generate_map_editor
@@ -44,6 +47,7 @@ def beet_default(ctx: Context) -> None:
 	[Item.from_id(x).components.pop("item_model", None) for x in Mem.definitions if x.endswith("_zoom")]
 	iso_renders_cache: str = f"{Mem.ctx.directory}/iso_renders"
 	generate_all_iso_renders(ignore_vanilla=True, ignore_painting=True)
+	write_pictures(Path(iso_renders_cache) / ns)
 
 	# all_items.png showcase grid; _zoom/_empty have no iso render so they are excluded
 	from PIL import Image

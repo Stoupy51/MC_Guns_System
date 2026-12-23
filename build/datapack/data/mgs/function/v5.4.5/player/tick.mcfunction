@@ -56,12 +56,11 @@ function mgs:v5.4.5/zoom/main
 execute if score @s mgs.cooldown > #total_tick mgs.data if entity @s[tag=mgs.pump_sound] if data storage mgs:gun all.sounds.pump run function mgs:v5.4.5/sound/check/pump
 execute unless score @s mgs.cooldown > #total_tick mgs.data if entity @s[tag=mgs.pump_sound] run tag @s remove mgs.pump_sound
 
-execute if score @s mgs.cooldown > #total_tick mgs.data if entity @s[tag=mgs.reload_mid_sound] if data storage mgs:gun all.sounds.playermid run function mgs:v5.4.5/sound/check/reload_mid
-execute unless score @s mgs.cooldown > #total_tick mgs.data if entity @s[tag=mgs.reload_mid_sound] run tag @s remove mgs.reload_mid_sound
-
-execute if score @s mgs.cooldown > #total_tick mgs.data if data storage mgs:gun all.sounds.playerend run function mgs:v5.4.5/sound/check/reload_end
+execute if score @s mgs.cooldown > #total_tick mgs.data if entity @s[tag=mgs.reloading] if data storage mgs:gun all.sounds.playermid run function mgs:v5.4.5/sound/check/reload_mid
+execute if score @s mgs.cooldown > #total_tick mgs.data if entity @s[tag=mgs.reloading] if data storage mgs:gun all.sounds.playerend run function mgs:v5.4.5/sound/check/reload_end
 execute unless score @s mgs.cooldown > #total_tick mgs.data if entity @s[tag=mgs.reloading] run function mgs:v5.4.5/ammo/end_reload
 
+execute if score @s mgs.class_menu matches 1.. if data storage mgs:gun all.stats.dual_wield run function mgs:v5.4.5/dual_wield/right_click
 execute if score @s mgs.pending_clicks matches -100.. run function mgs:v5.4.5/player/right_click
 
 # pending_clicks goes negative once the button is released.
@@ -70,7 +69,7 @@ execute if score @s mgs.pending_clicks matches ..-1 run scoreboard players set @
 # Only once a burst is complete or the player switched weapons.
 execute if score @s mgs.pending_clicks matches ..-1 if score @s mgs.burst_count matches 1.. run function mgs:v5.4.5/player/reset_burst_if_complete
 
-execute if data storage mgs:gun all.gun run function mgs:v5.4.5/actionbar/show
+execute if data storage mgs:gun all.gun unless entity @s[gamemode=spectator] run function mgs:v5.4.5/actionbar/show
 
 # Every 20 ticks mgs.dps is snapshotted into mgs.previous_dps and reset.
 scoreboard players add @s mgs.dps_timer 1
@@ -86,6 +85,11 @@ tag @s remove mgs.ticking
 execute store result score @s mgs.previous_selected run data get storage mgs:gun SelectedItem.id
 
 execute if score @s mgs.kick matches 0.. run function mgs:v5.4.5/kicks/tick
+
+execute if score @s mgs.left_click matches 1.. run function mgs:v5.4.5/dual_wield/left_click
+
+execute if data storage mgs:gun all.stats.dual_wield unless entity @s[tag=mgs.reloading] unless items entity @s weapon.offhand * run function mgs:v5.4.5/dual_wield/draw
+execute if items entity @s weapon.offhand *[custom_data~{mgs:{twin:true}}] run function mgs:v5.4.5/dual_wield/check
 
 # Bookshelf SUID.
 execute unless score @s bs.id matches 0.. run function #bs.id:give_suid
@@ -113,7 +117,7 @@ execute if score @s mgs.class_menu matches 1.. if items entity @s weapon.mainhan
 scoreboard players set @s mgs.class_menu 0
 
 # death_count comes from the deathCount criterion.
-execute if data storage mgs:multiplayer game{state:"active"} if score @s mgs.mp.death_count matches 1.. run function mgs:v5.4.5/multiplayer/on_respawn
+execute if data storage mgs:multiplayer game{state:"active"} if score @s mgs.mp.in_game matches 1.. if score @s mgs.mp.death_count matches 1.. run function mgs:v5.4.5/multiplayer/on_respawn
 
 execute if data storage mgs:missions game{state:"active"} if score @s mgs.mi.in_game matches 1.. if score @s mgs.mp.death_count matches 1.. run function mgs:v5.4.5/missions/on_respawn
 

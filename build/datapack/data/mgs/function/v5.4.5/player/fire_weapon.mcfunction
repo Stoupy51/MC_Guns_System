@@ -5,6 +5,9 @@
 #			mgs:v5.4.5/player/right_click
 #
 
+execute if data storage mgs:gun all.stats.dual_wield run function mgs:v5.4.5/dual_wield/shoot
+
+
 # Shader: muzzle flash, skipped for grenades. The post effect lights the scene from its viewer's camera,
 # so only the shooter gets it; other players see a flash particle at the muzzle.
 execute store success score #has_pap_level mgs.data if data storage mgs:gun all.stats.pap_level

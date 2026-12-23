@@ -20,6 +20,7 @@
 #			mgs:v5.4.5/zombies/pap/apply_runtime_overrides {field:"kick"}
 #			mgs:v5.4.5/zombies/pap/apply_runtime_overrides {field:"weight"}
 #			mgs:v5.4.5/zombies/pap/apply_runtime_overrides {field:"speed_multiply_base"}
+#			mgs:v5.4.5/zombies/pap/apply_runtime_overrides {field:"dual_wield"}
 #			mgs:v5.4.5/zombies/pap/apply_runtime_overrides {field:"proj_speed"}
 #			mgs:v5.4.5/zombies/pap/apply_runtime_overrides {field:"proj_gravity"}
 #			mgs:v5.4.5/zombies/pap/apply_runtime_overrides {field:"proj_lifetime"}

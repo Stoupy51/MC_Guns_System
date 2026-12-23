@@ -95,18 +95,18 @@
 #			mgs:v5.4.5/progression/adv/zb/reward_solo_run {title:'{"translate":"mgs.alone_in_the_dark","fallback":"Alone In The Dark","color":"yellow"}',description:'{"translate":"mgs.reach_round_20_with_nobody_else_in_the_game","fallback":"Reach round 20 with nobody else in the game","color":"gray"}',xp:500,branch:"zb",chain:"solo_run",tier:0}
 #
 # @args		xp (int)
+#			branch (string)
 #			title (string)
 #			description (string)
-#			branch (string)
 #			chain (string)
 #			tier (int)
 #
 
 scoreboard players operation #adv_gain_prev mgs.data = #xp_gain mgs.data
 $scoreboard players set #xp_gain mgs.data $(xp)
-tag @s add mgs.xp_earner
-$tellraw @a[scores={mgs.zb.in_game=1},tag=!mgs.xp_earner] {"text":"","hover_event":{"action":"show_text","value":[$(title),"\n",$(description)]},"extra":[[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"🏆 ","color":"white"},["",{"text":"[","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.zb.xp_level"},"color":"gold"},{"text":"] ","color":"dark_gray"},{"selector":"@s","color":"yellow"}],[{"text":" ","color":"gray"}, {"translate":"mgs.unlocked_challenge","fallback":"unlocked challenge: "}],$(title)]}
-tag @s remove mgs.xp_earner
+tag @s add mgs.adv_unlocker
+$tellraw @a[scores={mgs.$(branch).in_game=1},tag=!mgs.adv_unlocker] {"text":"","hover_event":{"action":"show_text","value":[$(title),"\n",$(description)]},"extra":[[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"🏆 ","color":"white"},["",{"text":"[","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.zb.xp_level"},"color":"gold"},{"text":"] ","color":"dark_gray"},{"selector":"@s","color":"yellow"}],[{"text":" ","color":"gray"}, {"translate":"mgs.unlocked_challenge","fallback":"unlocked challenge: "}],$(title)]}
+tag @s remove mgs.adv_unlocker
 $tellraw @s {"text":"","hover_event":{"action":"show_text","value":[$(title),"\n",$(description)]},"extra":[[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"🏆 ","color":"white"},{"translate":"mgs.challenge_unlocked","fallback":"Challenge unlocked: ","color":"gray"},$(title),[" ",{"text":"+","color":"gold"},{"score":{"name":"#xp_gain","objective":"mgs.data"},"color":"gold"},{"text":" XP","color":"gold"}]]}
 function mgs:v5.4.5/progression/zb/award_challenge
 playsound minecraft:ui.toast.challenge_complete player @s ~ ~ ~ 1 1

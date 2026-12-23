@@ -8,8 +8,6 @@
 #			uuid (unknown)
 #
 
-$data remove storage mgs:stats leaderboards.zb_map."$(id)"."1"[{uuid:$(uuid)}]
-$data remove storage mgs:stats leaderboards.zb_map."$(id)"."2"[{uuid:$(uuid)}]
-$data remove storage mgs:stats leaderboards.zb_map."$(id)"."3"[{uuid:$(uuid)}]
-$data remove storage mgs:stats leaderboards.zb_map."$(id)"."4"[{uuid:$(uuid)}]
+$data remove storage mgs:stats leaderboards.zb_map."$(id)".all[{players:1,uuids:[{u:$(uuid)}]}]
+$data remove storage mgs:stats leaderboards.zb_map."$(id)"."1"[{players:1,uuids:[{u:$(uuid)}]}]
 

@@ -7,6 +7,12 @@ Every function is written into the calling variant's path (`multiplayer/gamemode
 """
 # Imports
 from ..base import GameModeVariant
+from ..zone_art import DASHES, RING
+from ..zones import BOMB_SITE, letter_lines, summon_waypoint, summon_zone
+
+# Constants
+SITE_RANGE: float = 3.0
+""" Blocks from a site where its bomb can be planted or defused. """
 
 
 # Classes
@@ -48,11 +54,7 @@ execute store result storage {ns}:temp _{key}_pos.x double 1 run scoreboard play
 execute store result storage {ns}:temp _{key}_pos.y double 1 run scoreboard players get #ry {ns}.data
 execute store result storage {ns}:temp _{key}_pos.z double 1 run scoreboard players get #rz {ns}.data
 
-# Lettered like domination zones.
-execute if score #{key}_site_idx {ns}.data matches 0 run data modify storage {ns}:temp _{key}_pos.label set value "A"
-execute if score #{key}_site_idx {ns}.data matches 1 run data modify storage {ns}:temp _{key}_pos.label set value "B"
-execute if score #{key}_site_idx {ns}.data matches 2 run data modify storage {ns}:temp _{key}_pos.label set value "C"
-execute if score #{key}_site_idx {ns}.data matches 3 run data modify storage {ns}:temp _{key}_pos.label set value "D"
+{letter_lines(f"#{key}_site_idx", f"_{key}_pos")}
 scoreboard players add #{key}_site_idx {ns}.data 1
 
 function {ns}:v{version}/multiplayer/gamemodes/{key}/summon_obj_at with storage {ns}:temp _{key}_pos
@@ -60,10 +62,11 @@ data remove storage {ns}:temp _{key}_iter[0]
 execute if data storage {ns}:temp _{key}_iter[0] run function {ns}:v{version}/multiplayer/gamemodes/{key}/summon_obj
 """)
 
-		## The floating letter marks the site for both sides, and names it in chat when the bomb goes down there.
+		## The badge marks the site for both sides, and its letter names it in chat when the bomb goes down there.
 		variant.sub("summon_obj_at", f"""
-$summon minecraft:marker $(x) $(y) $(z) {{Tags:["{ns}.{key}_obj","{ns}.multiplayer_entity","{ns}.{key}_site_$(label)"]}}
-$summon minecraft:text_display $(x) $(y) $(z) {{Tags:["{ns}.{key}_label","{ns}.multiplayer_entity"],billboard:"vertical",text:[{{"text":"💣 ","color":"white"}},{{"text":"$(label)","color":"yellow","bold":true}}],transformation:{{translation:[0.0f,2.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[3.0f,3.0f,3.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}},shadow:true,see_through:true}}
+$summon minecraft:marker $(x) $(y) $(z) {{Tags:["{ns}.{key}_obj","{ns}.multiplayer_entity","{ns}.{key}_site_$(label)"],data:{{label:"$(label)"}}}}
+{summon_waypoint(f"{key}_label", BOMB_SITE)}
+{summon_zone(f"{key}_label", (RING, DASHES), 2 * SITE_RANGE, BOMB_SITE)}
 $execute positioned $(x) $(y) $(z) run setblock ~ ~ ~ chest
 $execute positioned $(x) $(y) $(z) run setblock ~ ~1 ~ barrier
 """)

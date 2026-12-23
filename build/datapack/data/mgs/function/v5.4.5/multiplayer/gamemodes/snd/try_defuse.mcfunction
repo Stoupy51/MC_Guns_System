@@ -11,5 +11,12 @@ execute if score #snd_attackers mgs.data matches 2 unless score @s mgs.mp.team m
 # The tick owns the increment, so extra defenders give cover, not a faster defuse; the fuse keeps running.
 scoreboard players set #snd_channeling mgs.data 1
 tag @s add mgs.xp_earner
-title @s actionbar [{"translate":"mgs.defusing","fallback":"Defusing... ","color":"aqua"},{"score":{"name":"#snd_defuse_progress","objective":"mgs.data"},"color":"yellow"},{"translate":"mgs.150","fallback":"/150"}]
+scoreboard players operation #gauge mgs.data = #snd_defuse_progress mgs.data
+scoreboard players operation #gauge mgs.data *= #30 mgs.data
+scoreboard players operation #gauge mgs.data /= #150 mgs.data
+execute unless score #gauge mgs.data matches 0.. run scoreboard players set #gauge mgs.data 0
+execute if score #gauge mgs.data matches 30.. run scoreboard players set #gauge mgs.data 30
+execute store result storage mgs:temp gauge.steps int 1 run scoreboard players get #gauge mgs.data
+function mgs:v5.4.5/shared/set_gauge with storage mgs:temp gauge
+function mgs:v5.4.5/multiplayer/gamemodes/bomb/show_defuse
 

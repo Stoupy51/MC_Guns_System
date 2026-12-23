@@ -97,7 +97,6 @@ tag @s remove {ns}.refilling_mag
 # Consumable magazines hold their ammo as the stack count.
 execute if score #stack_size {ns}.data matches 2.. run scoreboard players operation #bullets {ns}.data = #stack_size {ns}.data
 $execute if score #stack_size {ns}.data matches 2.. run return run item modify entity @s $(slot) {ns}:v{version}/set_consumable_count
-execute if score #stack_size {ns}.data matches 2.. run scoreboard players set #bullets {ns}.data 1
 
 $item modify entity @s $(slot) {ns}:v{version}/update_ammo
 execute if score #stack_size {ns}.data matches 1 run function {ns}:v{version}/zombies/bonus/set_full_mag_model with storage {ns}:temp refill

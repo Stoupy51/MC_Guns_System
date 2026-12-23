@@ -9,6 +9,7 @@
 execute unless items entity @s weapon.mainhand *[custom_data~{mgs:{gun:true}}] run return 0
 
 function mgs:v5.4.5/utils/copy_gun_data
+execute if data storage mgs:gun all.stats.dual_wield run return run scoreboard players set @s mgs.left_click 1
 
 # Throwables and knives have no reload_time: ammo/reload would set a garbage cooldown and lock the item.
 execute unless data storage mgs:gun all.stats.reload_time run return 0

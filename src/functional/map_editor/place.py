@@ -4,6 +4,7 @@
 from stewbeet import McFunction, Mem, write_versioned_function
 
 from ..map_editor_defs import ALL_ELEMENTS
+from .shared import placer
 
 
 # Functions
@@ -17,7 +18,9 @@ advancement revoke @s only {ns}:v{version}/maps/editor/on_place
 execute unless score @s {ns}.mp.map_edit matches 1 run return fail
 
 # The bat the egg spawned (tagged through entity_data).
+tag @s add {ns}.ed_placer
 execute as @n[tag={ns}.new_element] at @s run function {ns}:v{version}/maps/editor/process_element
+tag @s remove {ns}.ed_placer
 """)
 
 	process_element: McFunction = f"""
@@ -58,11 +61,11 @@ execute if entity @s[tag={ns}.element.zb_configure] run function {ns}:v{version}
 execute if entity @s[tag={ns}.element.zb_configure] run return run kill @s
 
 # Editor utility handlers
-execute if entity @s[tag={ns}.element.editor_save_exit] as @p[tag={ns}.map_editor,distance=..6,sort=nearest] run function {ns}:v{version}/maps/editor/save_exit
+execute if entity @s[tag={ns}.element.editor_save_exit] as {placer(ns)} run function {ns}:v{version}/maps/editor/save_exit
 execute if entity @s[tag={ns}.element.editor_save_exit] run return run kill @s
-execute if entity @s[tag={ns}.element.editor_exit] as @p[tag={ns}.map_editor,distance=..6,sort=nearest] run function {ns}:v{version}/maps/editor/exit
+execute if entity @s[tag={ns}.element.editor_exit] as {placer(ns)} run function {ns}:v{version}/maps/editor/exit
 execute if entity @s[tag={ns}.element.editor_exit] run return run kill @s
-execute if entity @s[tag={ns}.element.editor_save] as @p[tag={ns}.map_editor,distance=..6,sort=nearest] run function {ns}:v{version}/maps/editor/save_only
+execute if entity @s[tag={ns}.element.editor_save] as {placer(ns)} run function {ns}:v{version}/maps/editor/save_only
 execute if entity @s[tag={ns}.element.editor_save] run return run kill @s
 
 # Fallback: unknown type

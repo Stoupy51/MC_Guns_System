@@ -9,6 +9,9 @@
 #			level (unknown)
 #
 
+execute unless score @s mgs.vanilla.level matches 0.. store result score @s mgs.vanilla.points run xp query @s points
+execute unless score @s mgs.vanilla.level matches 0.. store result score @s mgs.vanilla.level run xp query @s levels
+
 xp set @s 130 levels
 $xp set @s $(points) points
 $xp set @s $(level) levels

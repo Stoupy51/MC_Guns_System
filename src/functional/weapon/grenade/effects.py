@@ -13,11 +13,12 @@ def write_grenade_effects() -> None:
 	write_versioned_function("grenade/tick_effect", f"""
 scoreboard players operation @s {ns}.data -= #tick_delta {ns}.data
 
-execute store result score #effect_r {ns}.data run data get entity @s data.config.{GRENADE_EFFECT_RADIUS}
-function {ns}:v{version}/grenade/smoke_particles
+# Most of a cloud lies within 2.5 times its particles' spread.
+execute store result storage {ns}:temp _smoke.spread float 0.4 run data get entity @s data.config.{GRENADE_EFFECT_RADIUS}
+function {ns}:v{version}/grenade/smoke_particles with storage {ns}:temp _smoke
 
 # Every 20 ticks.
-execute store result score #smoke_tick {ns}.data run scoreboard players get @s {ns}.data
+scoreboard players operation #smoke_tick {ns}.data = #total_tick {ns}.data
 scoreboard players operation #smoke_tick {ns}.data %= #20 {ns}.data
 execute if score #smoke_tick {ns}.data matches 0 run playsound minecraft:block.fire.extinguish player @a[distance=..32] ~ ~ ~ 0.3 0.5
 
@@ -26,10 +27,9 @@ execute if score @s {ns}.data matches ..0 run function {ns}:v{version}/grenade/d
 
 	write_versioned_function("grenade/smoke_particles",
 """
-# Within the effect radius.
-particle campfire_signal_smoke ~ ~0.5 ~ 2 1.5 2 0.01 50 force @a[distance=..128]
-particle campfire_cosy_smoke ~ ~1 ~ 1.5 1 1.5 0.02 20 force @a[distance=..128]
-particle campfire_cosy_smoke ~ ~0.3 ~ 2 0.5 2 0.005 10 force @a[distance=..128]
+$particle campfire_signal_smoke ~ ~0.5 ~ $(spread) 1.5 $(spread) 0.01 50 force @a[distance=..128]
+$particle campfire_cosy_smoke ~ ~1 ~ $(spread) 1 $(spread) 0.02 20 force @a[distance=..128]
+$particle campfire_cosy_smoke ~ ~0.3 ~ $(spread) 0.5 $(spread) 0.005 10 force @a[distance=..128]
 """)
 
 	write_versioned_function("grenade/delete", f"""

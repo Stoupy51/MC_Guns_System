@@ -59,7 +59,6 @@ execute if score #demo_attackers {ns}.data matches 1 run tag @a[scores={{{ns}.mp
 execute if score #demo_attackers {ns}.data matches 2 run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}] add {ns}.demo_atk
 
 # Spectators are pulled out and their countdown cleared, so a death from the last round cannot respawn them mid-round.
-execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=spectator] run spectate @s
 execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=spectator] run gamemode adventure @s
 scoreboard players set @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}}] {ns}.mp.spectate_timer 0
 # Spawns follow the role: once the sides are swapped each team starts at the other colour's spawns.

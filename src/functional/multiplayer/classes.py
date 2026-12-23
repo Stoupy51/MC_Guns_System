@@ -4,7 +4,7 @@ from typing import ClassVar
 
 from stewbeet import JsonDict
 
-from ...config.catalogs import PERKS
+from ...config.catalogs import PERKS, PRIMARY_WEAPONS, SECONDARY_WEAPONS
 from ...database.items import CONSUMABLE_MAGAZINES
 
 
@@ -118,12 +118,13 @@ class MultiplayerClasses:
 	""" trigger_value = TRIGGER_OFFSET + class_num. Must match the dispatch formula in player_config.py (10 + class_num, so 11..20). """
 
 	@staticmethod
-	def get_class_description(class_id: str) -> str:
-		""" Get the hover/lore description text for a class. """
-		data = MultiplayerClasses.CLASSES[class_id]
-		main_gun: str = data["main"]["gun"].upper().replace("_", " ")
-		secondary_gun: str = data.get("secondary", {}).get("gun", "").upper().replace("_", " ")
-		return f"{data['lore']}\nMain: {main_gun}\nSecondary: {secondary_gun}"
+	def gun_name(item_id: str) -> str:
+		""" Name of a gun without its scope, which its picture shows.
+
+		>>> MultiplayerClasses.gun_name("m24_4")
+		'M24'
+		"""
+		return next(weapon.display_name for weapon in (*PRIMARY_WEAPONS, *SECONDARY_WEAPONS) if weapon.item_id == item_id.split("_")[0])
 
 	@staticmethod
 	def build_class_snbt(ns: str, class_id: str, class_data: JsonDict, class_num: int) -> str:
@@ -157,13 +158,15 @@ class MultiplayerClasses:
 		# A string list, like custom loadouts, plus a display string.
 		perks: list[str] = class_data.get("perks", [])
 		perks_snbt: str = ",".join(f'"{perk_id}"' for perk_id in perks)
-		perks_display: str = ", ".join(MultiplayerClasses.PERK_NAMES.get(perk_id, perk_id) for perk_id in perks) if perks else "None"
+		# One per line, as SNBT for the menu's macro: it turns the stored backslash and n into a line break.
+		perks_display: str = "".join(f',"\\\\n⭐ ",{{text:"{MultiplayerClasses.PERK_NAMES[perk_id]}",color:"light_purple"}}' for perk_id in perks)
 
 		return (
 			f'{{id:"{class_id}",name:"{class_data["name"]}",lore:"{class_data["lore"]}",'
 			f'trigger_value:{trigger_value},main_gun:"{main_gun}",secondary_gun:"{secondary_gun}",'
+			f'main_name:"{MultiplayerClasses.gun_name(main_gun)}",secondary_name:"{MultiplayerClasses.gun_name(secondary_gun)}",'
 			f'main_mag_count:{main_mag_count},secondary_mag_count:{secondary_mag_count},'
-			f'equip_display:"{equip_display}",perks_display:"{perks_display}",'
+			f"equip_display:\"{equip_display}\",perks_display:'{perks_display}',"
 			f'perks:[{perks_snbt}],'
 			f'slots:[{slots_snbt}]}}'
 		)

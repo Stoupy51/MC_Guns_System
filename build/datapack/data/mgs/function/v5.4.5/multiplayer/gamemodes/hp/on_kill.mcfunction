@@ -11,3 +11,5 @@ execute if score @s mgs.mp.team matches 2 run scoreboard players add #blue mgs.m
 
 function #bs.sidebar:refresh {objective:"mgs.sidebar"}
 
+function mgs:v5.4.5/multiplayer/check_team_win
+

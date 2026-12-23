@@ -10,5 +10,9 @@ tellraw @a[scores={mgs.mp.in_game=1}] [[{"text":"","color":"gold"},"[",{"transla
 scoreboard players set #max_kills mgs.data 0
 scoreboard players operation #max_kills mgs.data > @a[scores={mgs.mp.in_game=1}] mgs.mp.kills
 
+# A lead shared by several players is a draw, and so is a match without a kill.
+scoreboard players set #ffa_leaders mgs.data 0
+execute as @a[scores={mgs.mp.in_game=1,mgs.mp.kills=1..}] if score @s mgs.mp.kills = #max_kills mgs.data run scoreboard players add #ffa_leaders mgs.data 1
+execute unless score #ffa_leaders mgs.data matches 1 run return run function mgs:v5.4.5/multiplayer/game_draw
 execute as @a[scores={mgs.mp.in_game=1}] if score @s mgs.mp.kills = #max_kills mgs.data run function mgs:v5.4.5/multiplayer/gamemodes/ffa/player_wins
 

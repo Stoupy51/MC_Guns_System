@@ -8,8 +8,8 @@ Only the carrier can plant, and only at a marked site; Counter-Strike's economy,
 from .....helpers import MGS_TAG
 from .....progression import EARNER_TAG
 from ...base import GameModeVariant
-from ..sites import BombSites
-from .bomb import DEFUSE_TICKS, PLANT_TICKS, SITE_RANGE, SndBomb
+from ..sites import SITE_RANGE, BombSites
+from .bomb import DEFUSE_TICKS, PLANT_TICKS, SndBomb
 from .carry import PICKUP_RANGE, SndCarry
 from .rounds import ROUND_TICKS, WIN_ROUNDS, SndRounds
 
@@ -70,7 +70,12 @@ function {ns}:v{version}/multiplayer/gamemodes/snd/start_round
 # Above the round gate, so the new round and swapped sides show during the 3 s gap.
 execute store result score #snd_sb_tick {ns}.data run scoreboard players get #total_tick {ns}.data
 scoreboard players operation #snd_sb_tick {ns}.data %= #20 {ns}.data
-execute if score #snd_sb_tick {ns}.data matches 0 run function {ns}:v{version}/multiplayer/refresh_sidebar_snd
+execute if score #snd_sb_tick {ns}.data matches 0 run function {ns}:v{version}/multiplayer/gamemodes/snd/sidebar
+
+# The dead watch a living teammate, and fly free only once none is left to inform. Put back every tick, since sneaking leaves a camera:
+# they stand where the one they watch does, who is thus the nearest, and `spectate` ignores the camera a player already has.
+execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}},gamemode=spectator] at @s run spectate @p[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}},gamemode=!spectator] @s
+execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}},gamemode=spectator] at @s run spectate @p[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}},gamemode=!spectator] @s
 
 # Nothing to judge between rounds: next_round clears snd_alive, so every side would read as wiped.
 execute unless score #snd_round_active {ns}.data matches 1 run return 0
@@ -104,8 +109,6 @@ execute if score #snd_atk_alive {ns}.data matches 0 if score #snd_bomb_state {ns
 execute store result score #snd_def_alive {ns}.data if entity @a[tag={ns}.snd_alive,scores={{{ns}.mp.team=2}}]
 execute if score #snd_attackers {ns}.data matches 2 store result score #snd_def_alive {ns}.data if entity @a[tag={ns}.snd_alive,scores={{{ns}.mp.team=1}}]
 execute if score #snd_def_alive {ns}.data matches 0 run function {ns}:v{version}/multiplayer/gamemodes/snd/attackers_win
-
-execute at @e[tag={ns}.snd_obj] run particle dust{{color:[1.0,0.6,0.0],scale:1.0}} ~ ~1 ~ 1.0 0.5 1.0 0 5
 
 # The carrier's label follows them; see_through is off, so it does not reveal the carrier through walls (as in CoD).
 execute as @a[tag={ns}.snd_carrier] at @s run tp @e[tag={ns}.snd_carrier_label,limit=1] ~ ~2.2 ~
@@ -147,11 +150,16 @@ execute if entity @s[tag={ns}.snd_carrier] run function {ns}:v{version}/multipla
 
 # No respawn in S&D: a timer the match cannot run down keeps the respawn countdown from matching this spectator; start_round resets it.
 tag @s remove {ns}.snd_alive
+scoreboard players set @s {ns}.mp.spectate_timer 1000000
+""")
+
+		## Run as a player joining a match under way: no respawn in S&D, so whoever comes during a round watches the rest of it.
+		self.sub("late_join", f"""
+execute if data storage {ns}:multiplayer game{{state:"preparing"}} run return run tag @s add {ns}.snd_alive
+execute unless score #snd_round_active {ns}.data matches 1 run return 0
 gamemode spectator @s
 scoreboard players set @s {ns}.mp.spectate_timer 1000000
-
-# enter_death_spectate returns here, so the killer's tag is cleared now: two tagged players make every kill message fail (a score component needs one entity).
-tag @a[tag={ns}.temp_killer] remove {ns}.temp_killer
+tellraw @s [{MGS_TAG},{{"text":"You will play from the next round.","color":"yellow"}}]
 """)
 
 		## Runs before the multiplayer_entity sweep of multiplayer/stop: the world is restored from the marker positions, so the markers must still exist.

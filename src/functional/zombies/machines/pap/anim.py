@@ -2,6 +2,7 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+from .....config.stats.keys import DUAL_WIELD
 from ....core.feedback import ZombiesFeedback
 from ....helpers import MGS_TAG
 
@@ -71,6 +72,18 @@ execute if data storage {ns}:temp _pap_pending_cosmetics.scope_level run data mo
 data modify storage {ns}:temp _pap_scope_model.slot set value "contents"
 data modify storage {ns}:temp _pap_scope_model.model set from storage {ns}:temp _pap_pending_cosmetics.models.normal
 function {ns}:v{version}/zombies/pap/set_item_model_from_scope with storage {ns}:temp _pap_scope_model
+
+execute if data entity @s item.components."minecraft:custom_data".{ns}.stats.{DUAL_WIELD} at @s run function {ns}:v{version}/zombies/pap/anim/add_twin
+""")
+
+	## The second gun of a dual wield rides the first, so it follows every slide. They come out back to back.
+	write_versioned_function("zombies/pap/anim/add_twin", f"""
+data modify entity @s transformation.translation[0] set value 0.3f
+summon minecraft:item_display ~ ~ ~ {{Tags:["{ns}.pap_twin","{ns}.zombies_entity"],item_display:"fixed",transformation:{{left_rotation:[0f,1f,0f,0f],right_rotation:[0f,0f,0f,1f],translation:[-0.3f,0f,0f],scale:[0.4f,0.4f,0.4f]}}}}
+data modify entity @n[type=minecraft:item_display,tag={ns}.pap_twin] item set from entity @s item
+data modify entity @n[type=minecraft:item_display,tag={ns}.pap_twin] item.components."minecraft:item_model" set from entity @s item.components."minecraft:custom_data".{ns}.stats.{DUAL_WIELD}.model
+data modify entity @n[type=minecraft:item_display,tag={ns}.pap_twin] Rotation set from entity @s Rotation
+ride @n[type=minecraft:item_display,tag={ns}.pap_twin] mount @s
 """)
 
 	# Run as a machine with pap_anim >= 1.
@@ -92,25 +105,18 @@ execute if score @s {ns}.pap_anim matches 225 run function {ns}:v{version}/zombi
 execute if score @s {ns}.pap_anim matches 206..219 run function {ns}:v{version}/zombies/pap/anim/coming_out
 
 execute if score @s {ns}.pap_anim matches 205 run function {ns}:v{version}/zombies/pap/anim/trigger_retreat
-execute if score @s {ns}.pap_anim matches 205 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-execute if score @s {ns}.pap_anim matches 185 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-execute if score @s {ns}.pap_anim matches 165 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-execute if score @s {ns}.pap_anim matches 145 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-execute if score @s {ns}.pap_anim matches 125 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-execute if score @s {ns}.pap_anim matches 105 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-execute if score @s {ns}.pap_anim matches 85 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-execute if score @s {ns}.pap_anim matches 65 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-execute if score @s {ns}.pap_anim matches 45 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-execute if score @s {ns}.pap_anim matches 25 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-execute if score @s {ns}.pap_anim matches 5 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
-
-# Smoke and a looping sound every 20 ticks while retreating.
-execute if score @s {ns}.pap_anim matches 1..205 positioned ~ ~-2 ~ run particle smoke ~ ~0.5 ~ 0.2 0.2 0.2 0.05 2 force @a[distance=..48]
-execute store result score #pap_t {ns}.data run scoreboard players get @s {ns}.pap_anim
-scoreboard players operation #pap_t {ns}.data %= #20 {ns}.data
-execute if score @s {ns}.pap_anim matches 1..205 if score #pap_t {ns}.data matches 0 run {ZombiesFeedback.zb_sound('pap_retreat_loop')}
+execute if score @s {ns}.pap_anim matches 1..205 run function {ns}:v{version}/zombies/pap/anim/retreat
 
 execute if score @s {ns}.pap_anim matches 0 run function {ns}:v{version}/zombies/pap/anim/retreat_finish
+""")
+
+	## A slide back every second, with smoke and a looping sound.
+	write_versioned_function("zombies/pap/anim/retreat", f"""
+execute positioned ~ ~-2 ~ run particle smoke ~ ~0.5 ~ 0.2 0.2 0.2 0.05 2 force @a[distance=..48]
+scoreboard players operation #pap_t {ns}.data = @s {ns}.pap_anim
+scoreboard players operation #pap_t {ns}.data %= #20 {ns}.data
+execute if score #pap_t {ns}.data matches 5 as @n[tag={ns}.pap_weapon_display,distance=..2] at @s run tp @s ^ ^ ^-0.04
+execute if score #pap_t {ns}.data matches 0 run {ZombiesFeedback.zb_sound('pap_retreat_loop')}
 """)
 
 	write_versioned_function("zombies/pap/anim/trigger_going_in", f"""
@@ -149,6 +155,7 @@ execute positioned ~ ~-2 ~ run particle dust{color:[0.565,0.0,1.0],scale:1.5} ~ 
 
 	write_versioned_function("zombies/pap/anim/trigger_retreat", f"""
 data merge entity @n[tag={ns}.pap_weapon_display,distance=..2] {{Glowing:true}}
+data merge entity @n[type=minecraft:item_display,tag={ns}.pap_twin,distance=..2] {{Glowing:true}}
 
 # The retreat runs at 1x even on Timeslip machines and its slides are 20 ticks apart, so the
 # 20-tick interpolation that anim/start shortened comes back.
@@ -156,19 +163,18 @@ data modify entity @n[tag={ns}.pap_weapon_display,distance=..2] teleport_duratio
 
 execute positioned ~ ~-2 ~ run particle end_rod ~ ~1.0 ~ 0.5 0.3 0.5 0.1 20 force @a[distance=..48]
 {ZombiesFeedback.zb_sound('pap_ready')}
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Weapon upgraded! Collect it before it retreats!","color":"aqua"}}]
+{tell_owner('{"text":"Weapon upgraded! Collect it before it retreats!","color":"aqua"}')}
 """)
 
 	# The weapon is lost: remove its display and restore the static one.
 	write_versioned_function("zombies/pap/anim/retreat_finish", f"""
 kill @e[tag={ns}.pap_weapon_display,distance=..2]
+kill @e[type=minecraft:item_display,tag={ns}.pap_twin,distance=..2]
 
 scoreboard players set @s {ns}.pap_anim -1
 
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"The weapon was lost!","color":"red","bold":true}}]
+{tell_owner('{"text":"The weapon was lost!","color":"red","bold":true}')}
 {ZombiesFeedback.zb_sound('pap_deny')}
-
-execute store result score #pap_mid {ns}.data run scoreboard players get @s {ns}.zb.pap.id
 execute store result storage {ns}:temp _pap_retreat.id int 1 run scoreboard players get @s {ns}.zb.pap.id
 function {ns}:v{version}/zombies/pap/retreat_cleanup with storage {ns}:temp _pap_retreat
 """)
@@ -191,4 +197,13 @@ execute if data storage {ns}:temp _pap_retreat{{slot:"hotbar.3"}} run item repla
 scoreboard players set @s {ns}.zb.pap_s 0
 scoreboard players set @s {ns}.zb.pap_mid 0
 """)
+
+
+def tell_owner(message: str) -> str:
+	""" Commands telling something to the player whose weapon is in the machine, run as it. """
+	ns: str = Mem.ctx.project_id
+	return f"""
+scoreboard players operation #pap_mid {ns}.data = @s {ns}.zb.pap.id
+execute as @a[scores={{{ns}.zb.pap_s=1..}}] if score @s {ns}.zb.pap_mid = #pap_mid {ns}.data run tellraw @s [{MGS_TAG},{message}]
+""".strip()
 

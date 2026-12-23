@@ -148,7 +148,8 @@ execute if score #pmag_count mgs.data matches 1.. run function mgs:v5.4.5/multip
 # 5: secondary magazines (continuing from #inv_slot)
 execute if data storage mgs:temp _build.secondary_data run function mgs:v5.4.5/multiplayer/editor/start_secondary_mags
 
-function mgs:v5.4.5/multiplayer/editor/set_name with storage mgs:temp editor
+execute if data storage mgs:temp editor{secondary:""} run data modify storage mgs:temp _new_loadout.name set from storage mgs:temp editor.primary_name
+execute unless data storage mgs:temp editor{secondary:""} run function mgs:v5.4.5/multiplayer/editor/set_name with storage mgs:temp editor
 function mgs:v5.4.5/multiplayer/editor/set_main_gun_display with storage mgs:temp editor
 data modify storage mgs:temp _new_loadout.secondary_gun_display set value "None"
 execute unless data storage mgs:temp editor{secondary:""} run function mgs:v5.4.5/multiplayer/editor/set_sec_gun_display with storage mgs:temp editor
@@ -159,6 +160,6 @@ execute if score @s mgs.mp.edit_target matches 1.. run function mgs:v5.4.5/multi
 
 scoreboard players set @s mgs.mp.edit_target 0
 
-function mgs:v5.4.5/multiplayer/editor/notify_saved with storage mgs:temp editor
+function mgs:v5.4.5/multiplayer/editor/notify_saved with storage mgs:temp _new_loadout
 function mgs:v5.4.5/multiplayer/my_loadouts/browse
 

@@ -25,9 +25,10 @@ scoreboard objectives setdisplay sidebar.team.yellow {ns}.zb_sidebar
 """)
 
 	write_versioned_function("zombies/refresh_sidebar", f"""
-# game_tick recomputes #zb_alive every tick.
+# game_tick recomputes #zb_alive every tick; an enemy still in its portal is in neither of the other two.
 scoreboard players operation #zb_total {ns}.data = #zb_alive {ns}.data
 scoreboard players operation #zb_total {ns}.data += #zb_to_spawn {ns}.data
+scoreboard players operation #zb_total {ns}.data += #zb_portal_pending {ns}.data
 execute if score #zb_total {ns}.data matches ..-1 run scoreboard players set #zb_total {ns}.data 0
 
 data modify storage {ns}:temp zb_sb set value [[{{text:"Round",color:"red"}},{{score:{{name:"#zb_round",objective:"{ns}.data"}},color:"gold"}}],[{{text:"Zombies",color:"red"}},{{score:{{name:"#zb_total",objective:"{ns}.data"}},color:"gold"}}]," "]

@@ -62,7 +62,6 @@ class Queue:
 	min_players: int
 	map_field: str
 	""" Path of a list a map needs non-empty to be offered, empty for Multiplayer whose presets carry their own. """
-	joinable_states: tuple[str, ...]
 	leave_lines: str
 	""" Run as a player of the game who goes back to the lobby; ends with them out of the game and in the lobby. """
 
@@ -95,7 +94,6 @@ def queues() -> list[Queue]:
 		Queue(
 			mode="multiplayer", prefix="mp", queue_id=1, label="Multiplayer", emoji="⚔", tab_name="MP", color="red",
 			min_players=min(preset.min_players for preset in PRESETS), map_field="",
-			joinable_states=("active", "preparing"),
 			leave_lines=f"""
 function {ns}:v{version}/shared/maps/call_script_at_base {{mode:"multiplayer",script:"leave"}}
 function {ns}:v{version}/multiplayer/reset_player
@@ -104,13 +102,11 @@ function {ns}:v{version}/multiplayer/reset_player
 		Queue(
 			mode="zombies", prefix="zb", queue_id=2, label="Zombies", emoji="🧟", tab_name="Zombies", color="dark_green",
 			min_players=1, map_field="spawning_points.players",
-			joinable_states=("active",),
 			leave_lines=f"function {ns}:v{version}/zombies/reset_player",
 		),
 		Queue(
 			mode="missions", prefix="mi", queue_id=3, label="Missions", emoji="🎯", tab_name="Mission", color="gold",
 			min_players=1, map_field="spawning_points.mission",
-			joinable_states=("active",),
 			leave_lines=f"function {ns}:v{version}/missions/reset_player",
 		),
 	]

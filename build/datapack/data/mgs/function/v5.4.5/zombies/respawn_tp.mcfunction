@@ -3,7 +3,7 @@
 #
 # @within	mgs:v5.4.5/dialog/close_then
 #			mgs:v5.4.5/zombies/join_game
-#			mgs:v5.4.5/zombies/perks/trigger_coward
+#			mgs:v5.4.5/zombies/perks/coward
 #
 
 execute unless score #in_zombies_map mgs.data matches 1 run return run function mgs:v5.4.5/shared/enter_map {mode:"zombies",fn:"mgs:v5.4.5/zombies/respawn_tp"}

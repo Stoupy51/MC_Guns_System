@@ -37,7 +37,7 @@ scoreboard players set #ec_cap mgs.data 1
 execute if score @s mgs.special.electric_cherry matches 1 at @s run function mgs:v5.4.5/zombies/perks/electric_cherry_shock
 
 # Tombstone: snapshot the perks before they are stripped. Never reached by a Who's Who down.
-execute if score @s mgs.zb.perk.tombstone matches 1 run function mgs:v5.4.5/zombies/perks/tombstone_on_down
+execute if score @s mgs.zb.perk.tombstone matches 1 at @s run function mgs:v5.4.5/zombies/perks/tombstone_on_down
 
 # Solo Quick Revive: snapshot ownership before lose_all strips the perk, since the auto-revive runs a tick later
 # from downed_tick. Recomputed on every down.

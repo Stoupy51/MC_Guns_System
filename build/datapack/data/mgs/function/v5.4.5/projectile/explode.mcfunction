@@ -38,6 +38,10 @@ data modify storage mgs:temp expl.expl_damage set from entity @s data.config.exp
 data modify storage mgs:temp expl.expl_decay set from entity @s data.config.expl_decay
 data modify storage mgs:temp expl.expl_radius set from entity @s data.config.expl_radius
 
+# The model of a grenade is its item, which has no base weapon.
+data modify storage mgs:temp expl.base_weapon set from entity @s data.config.proj_model
+data modify storage mgs:temp expl.base_weapon set from entity @s data.config.base_weapon
+
 data modify storage mgs:temp expl.shooter_uuid set from entity @s data.shooter
 
 # Tagged for damage attribution.
@@ -67,7 +71,7 @@ execute unless data storage mgs:zombies game{state:"active"} if entity @n[tag=mg
 
 data modify storage mgs:input with set value {target:"@s", amount:0.0f, attacker:"@n[tag=mgs.temp_shooter]"}
 execute store result storage mgs:input with.amount float 0.1 run scoreboard players get #direct_dmg mgs.data
-data modify storage mgs:input with.weapon set from storage mgs:gun all
+data modify storage mgs:input with.weapon.stats set from entity @s data.config
 execute as @n[tag=mgs.direct_hit,tag=!mgs.temp_shooter] run function mgs:v5.4.5/utils/signal_and_damage
 tag @e[tag=mgs.direct_hit] remove mgs.direct_hit
 tag @n[tag=mgs.temp_shooter] remove mgs.ticking

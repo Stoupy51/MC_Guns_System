@@ -8,7 +8,6 @@ from .....config.catalogs import (
 	COST_PRIMARY_MAG,
 	COST_SECONDARY_MAG,
 	MAX_PERKS,
-	PICK10_TOTAL,
 	TRIG_HUB,
 	TRIG_HUB_EQUIP1,
 	TRIG_HUB_EQUIP2,
@@ -21,7 +20,9 @@ from .....config.catalogs import (
 	TRIG_SAVE_PRIVATE,
 	TRIG_SAVE_PUBLIC,
 )
-from .shared import editor_fn
+from ....helpers.dialogs import Dialogs
+from ....helpers.pictures import PICTURES
+from .shared import editor_fn, points_component
 
 
 # Functions
@@ -41,129 +42,79 @@ function {fn}/init_state
 function {fn}/hub
 """)
 
-	# Empty actions and the points in the body; rows are appended afterwards.
 	write_versioned_function("multiplayer/editor/hub_base", f"""$data modify storage {ns}:temp dialog set value {{\
 type:"minecraft:multi_action",\
-title:{{text:"Loadout",color:"gold",bold:true}},\
-body:[{{\
-type:"minecraft:plain_message",\
-contents:["",["",{{"text":"Points used"}},": "],{{"text":"$(used)","color":"gold","bold":true}},{{"text":" / {PICK10_TOTAL}","color":"dark_gray"}},{{"text":" ($(pts) left)","color":"gray"}}]\
-}},{{\
-type:"minecraft:plain_message",\
-contents:{{text:"Click a category to change it",color:"gray"}}\
-}}],\
+title:{{text:"Loadout Editor",color:"gold",bold:true}},\
+body:[{{type:"minecraft:plain_message",contents:{points_component(ns)}}}],\
 actions:[],\
 columns:2,\
 pause:false,after_action:"none",\
-exit_action:{{label:"Cancel",action:{{type:"run_command",command:"/trigger {ns}.player.config set 4"}}}}\
+exit_action:{{label:{{text:"Cancel"}},action:{{type:"run_command",command:"/trigger {ns}.player.config set 4"}}}}\
 }}
 """)
 
-	# Rows whose label shows the current selection.
-	def row(trig: int, label_snbt: str, tooltip_snbt: str) -> str:
+	def picked(item: str, name: str) -> str:
+		return f'["",{PICTURES.component(item)},{{"text":" {name}"}}]'
+
+	def empty(label: str) -> str:
+		return f'["",{{"text":"+ ","color":"dark_gray"}},{{"text":"{label}","color":"gray"}}]'
+
+	def hint(text: str) -> str:
+		return f'{{"text":"{text}","color":"gray"}}'
+
+	def magazines(field: str, trigger: int, cost: int) -> tuple[str, str]:
 		return (
-			f'$data modify storage {ns}:temp dialog.actions append value '
-			f'{{label:{label_snbt},tooltip:{tooltip_snbt},'
-			f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {trig}"}}}}'
+			Dialogs.trigger_btn('{"text":"Magazines","color":"dark_gray"}', '{"text":"Pick the gun first","color":"red"}', TRIG_HUB),
+			Dialogs.trigger_btn(f'["","📦 ",{{"text":"Magazines: $({field}_mag_count)"}}]', hint(f"{cost} point each"), trigger),
 		)
 
-	write_versioned_function("multiplayer/editor/hub_row_primary", row(
-		TRIG_HUB_PRIMARY,
-		'["",{text:"\\ud83d\\udd2b "},{text:"Primary: ",color:"white"},{text:"$(primary_name)",color:"green"}]',
-		'{text:"$(primary_scope_name), $(primary_camo_name)\\nClick to change",color:"gray"}',
-	))
-	write_versioned_function("multiplayer/editor/hub_row_primary_mags", row(
-		TRIG_HUB_PRIMARY_MAGS,
-		'["",{text:"\\ud83d\\udce6 "},{text:"Primary Mags: ",color:"white"},{text:"$(primary_mag_count)x",color:"green"}]',
-		f'{{text:"{COST_PRIMARY_MAG} pt per magazine",color:"gray"}}',
-	))
-	write_versioned_function("multiplayer/editor/hub_row_secondary", row(
-		TRIG_HUB_SECONDARY,
-		'["",{text:"\\ud83d\\udd2b "},{text:"Secondary: ",color:"white"},{text:"$(secondary_name)",color:"green"}]',
-		'{text:"$(secondary_scope_name), $(secondary_camo_name)\\nClick to change",color:"gray"}',
-	))
-	write_versioned_function("multiplayer/editor/hub_row_secondary_mags", row(
-		TRIG_HUB_SECONDARY_MAGS,
-		'["",{text:"\\ud83d\\udce6 "},{text:"Secondary Mags: ",color:"white"},{text:"$(secondary_mag_count)x",color:"green"}]',
-		f'{{text:"{COST_SECONDARY_MAG} pt per magazine",color:"gray"}}',
-	))
-	# Knife: camo only, and free; every loadout carries one.
-	write_versioned_function("multiplayer/editor/hub_row_knife", row(
-		TRIG_HUB_KNIFE,
-		'["",{text:"\\ud83d\\udd2a "},{text:"Knife: ",color:"white"},{text:"$(knife_camo_name)",color:"green"}]',
-		'{text:"Free, cosmetic only\\nClick to change",color:"gray"}',
-	))
-	write_versioned_function("multiplayer/editor/hub_row_equip1", row(
-		TRIG_HUB_EQUIP1,
-		'["",{text:"\\ud83d\\udca3 "},{text:"Grenade 1: ",color:"white"},{text:"$(equip_slot1_name)",color:"green"}]',
-		f'{{text:"{COST_GRENADE} pt\\nClick to change",color:"gray"}}',
-	))
-	write_versioned_function("multiplayer/editor/hub_row_equip2", row(
-		TRIG_HUB_EQUIP2,
-		'["",{text:"\\ud83d\\udca3 "},{text:"Grenade 2: ",color:"white"},{text:"$(equip_slot2_name)",color:"green"}]',
-		f'{{text:"{COST_GRENADE} pt\\nClick to change",color:"gray"}}',
-	))
-	write_versioned_function("multiplayer/editor/hub_row_perks", row(
-		TRIG_HUB_PERKS,
-		f'["",{{text:"\\u2b50 "}},{{text:"Perks: ",color:"white"}},{{text:"$(perks)/{MAX_PERKS}",color:"green"}}]',
-		f'{{text:"{COST_PERK} pt per perk",color:"gray"}}',
-	))
+	## Each row in the order of the grid: the editor field it depends on, its button while that field is empty, then once it is filled.
+	rows: list[tuple[str, str, str]] = [
+		("primary",
+			Dialogs.trigger_btn(empty("Primary weapon"), hint("Required"), TRIG_HUB_PRIMARY),
+			Dialogs.trigger_btn(picked("$(primary_full)", "$(primary_name)"), hint("$(primary_scope_name), $(primary_camo_name)\\nClick to change"), TRIG_HUB_PRIMARY)),
+		("primary", *magazines("primary", TRIG_HUB_PRIMARY_MAGS, COST_PRIMARY_MAG)),
+		("secondary",
+			Dialogs.trigger_btn(empty("Secondary weapon"), hint("Optional"), TRIG_HUB_SECONDARY),
+			Dialogs.trigger_btn(picked("$(secondary_full)", "$(secondary_name)"), hint("$(secondary_scope_name), $(secondary_camo_name)\\nClick to change"), TRIG_HUB_SECONDARY)),
+		("secondary", *magazines("secondary", TRIG_HUB_SECONDARY_MAGS, COST_SECONDARY_MAG)),
+		*(
+			(f"equip_slot{slot}",
+				Dialogs.trigger_btn(empty(f"Grenade {slot}"), hint(f"{COST_GRENADE} point"), trigger),
+				Dialogs.trigger_btn(picked(f"$(equip_slot{slot})$(equip_slot{slot}_camo)", f"$(equip_slot{slot}_name)"), hint(f"{COST_GRENADE} point\\nClick to change"), trigger))
+			for slot, trigger in ((1, TRIG_HUB_EQUIP1), (2, TRIG_HUB_EQUIP2))
+		),
+	]
+	write_versioned_function("multiplayer/editor/hub_rows", "\n".join(
+		f'execute if data storage {ns}:temp editor{{{field}:""}} run data modify storage {ns}:temp dialog.actions append value {unset}\n'
+		f'$execute unless data storage {ns}:temp editor{{{field}:""}} run data modify storage {ns}:temp dialog.actions append value {filled}'
+		for field, unset, filled in rows
+	) + f"""
+$data modify storage {ns}:temp dialog.actions append value {Dialogs.trigger_btn(picked("combat_knife$(knife_camo)", "Knife"), hint("$(knife_camo_name) camo, free\\nClick to change"), TRIG_HUB_KNIFE)}
+""")
+	write_versioned_function("multiplayer/editor/hub_perks", f"""
+$data modify storage {ns}:temp dialog.actions append value {Dialogs.trigger_btn(f'["","⭐ ",{{"text":"$(perks)/{MAX_PERKS} perks"}}]', hint(f"{COST_PERK} point each"), TRIG_HUB_PERKS)}
+""")
 
-	unavailable_mags_primary = (
-		f'{{label:["","\\ud83d\\udce6 ",{{text:"Primary Mags \\u2014 Unavailable",color:"dark_gray"}}],'
-		f'tooltip:{{text:"Pick a primary weapon first",color:"red"}},'
-		f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_HUB}"}}}}'
-	)
-	unavailable_mags_secondary = (
-		f'{{label:["","\\ud83d\\udce6 ",{{text:"Secondary Mags \\u2014 Unavailable",color:"dark_gray"}}],'
-		f'tooltip:{{text:"Pick a secondary weapon first",color:"red"}},'
-		f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_HUB}"}}}}'
-	)
-	save_public_btn = (
-		f'{{label:["","\\ud83d\\udcbe ",{{text:"Save as Public",color:"green",bold:true}}],'
-		f'tooltip:{{text:"Everyone can see and use this loadout"}},'
-		f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_SAVE_PUBLIC}"}}}}'
-	)
-	save_private_btn = (
-		f'{{label:["","\\ud83d\\udcbe ",{{text:"Save as Private",color:"yellow",bold:true}}],'
-		f'tooltip:{{text:"Only you can see and use this loadout"}},'
-		f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_SAVE_PRIVATE}"}}}}'
-	)
-	unavailable_save = (
-		f'{{label:["","\\ud83d\\udcbe ",{{text:"Save \\u2014 Unavailable",color:"dark_gray"}}],'
-		f'tooltip:{{text:"A primary weapon is required",color:"red"}},'
-		f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_HUB}"}}}}'
-	)
-
+	saves: list[str] = [
+		Dialogs.trigger_btn('["","🌍 ",{"text":"Save as Public","color":"green","bold":true}]', '{"text":"Everyone can see and use this loadout"}', TRIG_SAVE_PUBLIC),
+		Dialogs.trigger_btn('["","🔒 ",{"text":"Save as Private","color":"yellow","bold":true}]', '{"text":"Only you can see and use this loadout"}', TRIG_SAVE_PRIVATE),
+	]
+	save_denied: str = Dialogs.trigger_btn('["","💾 ",{"text":"Save","color":"dark_gray"}]', '{"text":"A primary weapon is required","color":"red"}', TRIG_HUB)
 	write_versioned_function("multiplayer/editor/hub", f"""
-# Fields added after a state was stored (in {ns}:editor, or embedded in older loadouts) are filled in:
-# hub_row_knife is a macro, and a missing $(knife_camo_name) would fail the row.
+# A state stored before knife camos lacks them, and a missing macro field would fail the rows.
 execute unless data storage {ns}:temp editor.knife_camo run data modify storage {ns}:temp editor.knife_camo set value ""
 execute unless data storage {ns}:temp editor.knife_camo_name run data modify storage {ns}:temp editor.knife_camo_name set value "Default"
 
 function {fn}/recompute_points
-scoreboard players set #pts_used {ns}.data {PICK10_TOTAL}
-scoreboard players operation #pts_used {ns}.data -= @s {ns}.mp.edit_points
-execute store result storage {ns}:temp _hub.pts int 1 run scoreboard players get @s {ns}.mp.edit_points
-execute store result storage {ns}:temp _hub.used int 1 run scoreboard players get #pts_used {ns}.data
-execute store result storage {ns}:temp _hub.perks int 1 run data get storage {ns}:temp editor.perks
+function {fn}/hub_base with storage {ns}:temp _dlg
+function {fn}/hub_rows with storage {ns}:temp editor
+execute store result storage {ns}:temp _dlg.perks int 1 run data get storage {ns}:temp editor.perks
+function {fn}/hub_perks with storage {ns}:temp _dlg
 
-function {fn}/hub_base with storage {ns}:temp _hub
-function {fn}/hub_row_primary with storage {ns}:temp editor
-execute if data storage {ns}:temp editor{{primary:""}} run data modify storage {ns}:temp dialog.actions append value {unavailable_mags_primary}
-execute unless data storage {ns}:temp editor{{primary:""}} run function {fn}/hub_row_primary_mags with storage {ns}:temp editor
-function {fn}/hub_row_secondary with storage {ns}:temp editor
-execute if data storage {ns}:temp editor{{secondary:""}} run data modify storage {ns}:temp dialog.actions append value {unavailable_mags_secondary}
-execute unless data storage {ns}:temp editor{{secondary:""}} run function {fn}/hub_row_secondary_mags with storage {ns}:temp editor
-function {fn}/hub_row_knife with storage {ns}:temp editor
-function {fn}/hub_row_equip1 with storage {ns}:temp editor
-function {fn}/hub_row_equip2 with storage {ns}:temp editor
-function {fn}/hub_row_perks with storage {ns}:temp _hub
-
-# Grayed out until a primary is picked.
-execute if data storage {ns}:temp editor{{primary:""}} run data modify storage {ns}:temp dialog.actions append value {unavailable_save}
-execute unless data storage {ns}:temp editor{{primary:""}} run data modify storage {ns}:temp dialog.actions append value {save_public_btn}
-execute unless data storage {ns}:temp editor{{primary:""}} run data modify storage {ns}:temp dialog.actions append value {save_private_btn}
+execute if data storage {ns}:temp editor{{primary:""}} run data modify storage {ns}:temp dialog.actions append value {save_denied}
+execute unless data storage {ns}:temp editor{{primary:""}} run data modify storage {ns}:temp dialog.actions append value {saves[0]}
+execute unless data storage {ns}:temp editor{{primary:""}} run data modify storage {ns}:temp dialog.actions append value {saves[1]}
 
 function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
 """)

@@ -2,30 +2,28 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+from ....helpers.pictures import PICTURES
+from ...common import ZombiesCommon
+
 
 # Functions
 def write_wallbuy_hover() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	wallbuy_hover_message: str = (
-		f'[{{"text":"🔫 "}},'
-		f'{{"storage":"{ns}:temp","nbt":"_wb_display_name","color":"yellow","interpret":true}},'
-		f'{{"text":" - Cost: ","color":"gray"}},'
-		f'{{"score":{{"name":"#wb_price","objective":"{ns}.data"}},"color":"yellow"}},'
-		f'{{"text":" points","color":"gray"}},'
-		f'{{"storage":"{ns}:temp","nbt":"_wb_price_suffix","color":"gray","interpret":true}}]'
-	)
-
 	## Run as the player.
 	write_versioned_function("zombies/wallbuys/get_hover_name", f"""
 $data modify storage {ns}:temp _wb_weapon set from storage {ns}:zombies wallbuy_data."$(id)"
+""")
+	write_versioned_function("zombies/wallbuys/get_picture", f"""
+$data modify storage {ns}:temp _wb_picture set value {PICTURES.component("$(weapon_id)")}
 """)
 
 	write_versioned_function("zombies/wallbuys/on_hover", f"""
 execute store result storage {ns}:temp _wb_hover.id int 1 run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.wb.id
 function {ns}:v{version}/zombies/wallbuys/get_hover_name with storage {ns}:temp _wb_hover
 function {ns}:v{version}/zombies/wallbuys/get_display_name
+function {ns}:v{version}/zombies/wallbuys/get_picture with storage {ns}:temp _wb_weapon
 
 # Buy, refill or PaP refill.
 execute store result score #wb_buy_price {ns}.data run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.wb.price
@@ -43,11 +41,11 @@ function {ns}:v{version}/zombies/wallbuys/set_hover_price_suffix
 function {ns}:v{version}/zombies/wallbuys/render_hover
 """)
 
-	## The caller prepares the title, #wb_price and the suffix.
-	write_versioned_function("zombies/wallbuys/render_hover", f"""
-data modify storage smithed.actionbar:input message set value {{json:{wallbuy_hover_message},priority:"conditional",freeze:5}}
-function #smithed.actionbar:message
-""")
+	## The caller prepares the name, the picture, #wb_price and the suffix.
+	picture: str = f'{{"storage":"{ns}:temp","nbt":"_wb_picture","interpret":true}}'
+	name: str = f'{{"storage":"{ns}:temp","nbt":"_wb_display_name","color":"yellow","interpret":true}}'
+	suffix: str = f'{{"storage":"{ns}:temp","nbt":"_wb_price_suffix","color":"gray","interpret":true}}'
+	write_versioned_function("zombies/wallbuys/render_hover", ZombiesCommon.price_prompt(f'{picture},"  ",{name}', "#wb_price", suffix))
 
 	## Run as the player, with _wb_weapon.
 	write_versioned_function("zombies/wallbuys/hover_knife", f"""

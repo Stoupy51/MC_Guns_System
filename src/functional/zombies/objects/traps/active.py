@@ -60,7 +60,7 @@ scoreboard players operation @s {ns}.zb.trap.cd /= #ts_den {ns}.data
 
 	## Run as the trap centre marker.
 	write_versioned_function("zombies/traps/cooldown_tick", f"""
-# A cooldown above its max is a stale absolute deadline from older versions: clear it.
+# A loaded save can hold a deadline here instead of a duration: cleared.
 execute if score @s {ns}.zb.trap.cd > @s {ns}.zb.trap.cd_max run scoreboard players set @s {ns}.zb.trap.cd 0
 
 scoreboard players operation @s {ns}.zb.trap.cd -= #tick_delta {ns}.data

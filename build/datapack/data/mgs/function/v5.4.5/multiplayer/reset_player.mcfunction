@@ -2,6 +2,7 @@
 #> mgs:v5.4.5/multiplayer/reset_player
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/players/mp_remove
 #			mgs:v5.4.5/multiplayer/release [ as @a[scores={mgs.mp.in_game=1}] ]
 #			mgs:v5.4.5/stats/login
 #			mgs:v5.4.5/lobby/multiplayer/leave
@@ -26,4 +27,9 @@ scoreboard players set @s mgs.mp.spectate_timer 0
 scoreboard players set @s mgs.mp.in_game 0
 tag @s remove mgs.give_class_menu
 tag @s remove mgs.kc_viewer
+
+# Search & Destroy and Demolition: whoever leaves with the bomb drops it (see snd/recover_bomb).
+tag @s remove mgs.snd_carrier
+tag @s remove mgs.snd_alive
+tag @s remove mgs.demo_atk
 

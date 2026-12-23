@@ -5,6 +5,7 @@
 #
 # @within	mgs:v5.4.5/player/tick
 #			mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/dual_wield/left_click
 #
 
 execute if score @s mgs.mp.in_game matches 1 if data storage mgs:multiplayer game{state:"preparing"} run return run scoreboard players set @s mgs.pending_clicks 0
@@ -61,7 +62,9 @@ function mgs:v5.4.5/kicks/main
 
 execute unless data storage mgs:gun all.stats{fire_mode:"pump"} run function mgs:v5.4.5/casing/main
 
-function mgs:v5.4.5/ammo/decrease
-
 function mgs:v5.4.5/sound/main
+
+execute if score #shot_hand mgs.data matches 1.. run function mgs:v5.4.5/dual_wield/after_shot
+
+function mgs:v5.4.5/ammo/decrease
 

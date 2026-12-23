@@ -28,5 +28,16 @@ scoreboard players operation #st_n mgs.data /= #st_d mgs.data
 scoreboard players operation #st_d mgs.data = #st_n mgs.data
 execute store result storage mgs:temp _sv.d.accuracy_i int 1 run scoreboard players operation #st_n mgs.data /= #10 mgs.data
 execute store result storage mgs:temp _sv.d.accuracy_d int 1 run scoreboard players operation #st_d mgs.data %= #10 mgs.data
+function mgs:v5.4.5/stats/menu/mi_texts with storage mgs:temp _sv.d
+function mgs:v5.4.5/stats/menu/dots {key:"games"}
+function mgs:v5.4.5/stats/menu/dots {key:"completed"}
+function mgs:v5.4.5/stats/menu/dots {key:"time"}
+function mgs:v5.4.5/stats/menu/dots {key:"kills"}
+function mgs:v5.4.5/stats/menu/dots {key:"deaths"}
+function mgs:v5.4.5/stats/menu/dots {key:"kd"}
+function mgs:v5.4.5/stats/menu/dots {key:"headshots"}
+function mgs:v5.4.5/stats/menu/dots {key:"accuracy"}
+function mgs:v5.4.5/stats/menu/dots {key:"shots"}
+function mgs:v5.4.5/stats/menu/dots {key:"hits"}
 function mgs:v5.4.5/stats/menu/mi_dialog with storage mgs:temp _sv.d
 

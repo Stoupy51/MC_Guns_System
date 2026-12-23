@@ -1,13 +1,11 @@
-""" Loadout browsing: the marketplace and My Loadouts list builders.  """
+""" Loadout browsing: the marketplace, My Loadouts and the page of one loadout.  """
 # Imports
-from .favorites import write_favorites_lookup
-from .marketplace import write_marketplace
-from .my_loadouts import write_my_loadouts
+from .card import write_loadout_card
+from .lists import write_loadout_lists
 
 
 # Functions
 def generate_browsing() -> None:
-	write_favorites_lookup()
-	write_my_loadouts()
-	write_marketplace()
+	write_loadout_card()
+	write_loadout_lists()
 

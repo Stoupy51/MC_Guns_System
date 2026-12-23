@@ -47,7 +47,7 @@ scoreboard players set #ec_cap {ns}.data 1
 execute if score @s {ns}.special.electric_cherry matches 1 at @s run function {ns}:v{version}/zombies/perks/electric_cherry_shock
 
 # Tombstone: snapshot the perks before they are stripped. Never reached by a Who's Who down.
-execute if score @s {ns}.zb.perk.tombstone matches 1 run function {ns}:v{version}/zombies/perks/tombstone_on_down
+execute if score @s {ns}.zb.perk.tombstone matches 1 at @s run function {ns}:v{version}/zombies/perks/tombstone_on_down
 
 # Solo Quick Revive: snapshot ownership before lose_all strips the perk, since the auto-revive runs a tick later
 # from downed_tick. Recomputed on every down.
@@ -101,6 +101,7 @@ team join {ns}.downed @n[tag={ns}.downed_new]
 scoreboard players operation @n[tag={ns}.downed_new] {ns}.zb.downed_id = @s {ns}.zb.downed_id
 
 data modify entity @n[tag={ns}.downed_new] equipment set from entity @s equipment
+data remove entity @n[tag={ns}.downed_new] equipment.offhand
 
 # The get_username loot table gives a player_head with the profile, for the skin.
 loot replace entity @n[tag={ns}.downed_new] weapon.mainhand loot {ns}:get_username
@@ -113,7 +114,7 @@ execute unless data storage {ns}:temp rv_name run data modify storage {ns}:temp 
 item replace entity @n[tag={ns}.downed_new] weapon.mainhand with minecraft:air
 
 # see_through, so the name reads through walls and zombies.
-summon minecraft:text_display ~ ~ ~ {{Tags:["{ns}.downed_hud","{ns}.downed_hud_new","{ns}.zombies_entity"],billboard:"vertical",shadow:1b,see_through:1b,teleport_duration:1,transformation:{{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.5f,1.5f,1.5f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}},text:[{{"text":"...","color":"yellow"}},{{"text":" ↓","color":"yellow"}}]}}
+summon minecraft:text_display ~ ~ ~ {{Tags:["{ns}.downed_hud","{ns}.downed_hud_new","{ns}.zombies_entity"],billboard:"vertical",background:0,shadow:1b,see_through:1b,teleport_duration:1,transformation:{{translation:[0.0f,0.0f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.5f,1.5f,1.5f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}},text:[{{"text":"...","color":"yellow"}},{{"text":" ↓","color":"yellow"}}]}}
 function {ns}:v{version}/zombies/revive/set_hud_name with storage {ns}:temp
 
 scoreboard players operation @n[tag={ns}.downed_hud_new] {ns}.zb.downed_id = @s {ns}.zb.downed_id

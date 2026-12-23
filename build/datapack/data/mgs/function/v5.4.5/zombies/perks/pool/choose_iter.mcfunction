@@ -17,7 +17,7 @@ execute if score #pool_roll mgs.data matches 1 run function mgs:v5.4.5/zombies/p
 execute if score #pool_chosen mgs.data matches 0.. run return 0
 execute if score #pool_roll mgs.data matches 2 run function mgs:v5.4.5/zombies/perks/pool/try_index {perk_id:"double_tap"}
 execute if score #pool_chosen mgs.data matches 0.. run return 0
-execute if score #pool_roll mgs.data matches 3 run function mgs:v5.4.5/zombies/perks/pool/try_index {perk_id:"quick_revive"}
+execute if score #pool_roll mgs.data matches 3 unless score @n[tag=mgs.pool_target] mgs.zb.qr_uses matches 3.. run function mgs:v5.4.5/zombies/perks/pool/try_index {perk_id:"quick_revive"}
 execute if score #pool_chosen mgs.data matches 0.. run return 0
 execute if score #pool_roll mgs.data matches 4 run function mgs:v5.4.5/zombies/perks/pool/try_index {perk_id:"mule_kick"}
 execute if score #pool_chosen mgs.data matches 0.. run return 0

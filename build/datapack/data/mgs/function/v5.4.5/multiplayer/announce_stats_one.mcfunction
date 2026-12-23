@@ -7,6 +7,12 @@
 
 # Run as the highest-scoring player not yet announced.
 scoreboard players set #stat_found mgs.data 1
+scoreboard players add #stat_rank mgs.data 1
 tag @s remove mgs.stat_cand
-tellraw @a[scores={mgs.mp.in_game=1}] ["","  ",["",{"text":"[","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.mp.xp_level"},"color":"gold"},{"text":"] ","color":"dark_gray"},{"selector":"@s"}],{"text":" ➤ ","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.mp.kills"},"color":"green"},[{"text":" ","color":"gray"}, {"translate":"mgs.kills","fallback":"kills"}],{"text":" · ","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.mp.deaths"},"color":"red"},[{"text":" ","color":"gray"}, {"translate":"mgs.deaths","fallback":"deaths"}],{"text":" · ","color":"dark_gray"},{"text":"+","color":"gold"},{"score":{"name":"@s","objective":"mgs.mp.xp_session"},"color":"gold"},{"text":" XP","color":"gold"}]
+
+execute store result storage mgs:temp _rank.place int 1 run scoreboard players get #stat_rank mgs.data
+execute store result storage mgs:temp _rank.n0 int 1 run scoreboard players get @s mgs.mp.kills
+execute store result storage mgs:temp _rank.n1 int 1 run scoreboard players get @s mgs.mp.deaths
+execute store result storage mgs:temp _rank.n2 int 1 run scoreboard players get @s mgs.mp.xp_session
+function mgs:v5.4.5/multiplayer/announce_stats_say with storage mgs:temp _rank
 

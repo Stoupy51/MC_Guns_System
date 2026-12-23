@@ -83,7 +83,7 @@ $execute as @n[tag={ns}._ed_new_disp] run loot replace entity @s contents loot {
 tag @e[tag={ns}._ed_new_disp] remove {ns}._ed_new_disp
 """)
 
-	## As zombies/perks/setup_iter: potion by default with per-perk models; the map's display_item and item_model win.
+	## As zombies/perks/setup_iter: the perk's own machine by default; the map's display_item and item_model win.
 	write_versioned_function("maps/editor/displays/perk_machine", f"""
 # Run as the perk machine marker, at it.
 data modify storage {ns}:temp _pk_disp.tag set value "{ns}.ed_disp_new"
@@ -93,9 +93,8 @@ data modify storage {ns}:temp _pk_disp.yaw set value 0.0f
 execute if data entity @s data.display_item run data modify storage {ns}:temp _pk_disp.item_id set from entity @s data.display_item
 execute if data entity @s data.item_model run data modify storage {ns}:temp _pk_disp.item_model set from entity @s data.item_model
 execute if data storage {ns}:temp _pk_disp{{item_id:""}} run data modify storage {ns}:temp _pk_disp.item_id set value "minecraft:potion"
-execute if data storage {ns}:temp _pk_disp{{item_model:""}} run data modify storage {ns}:temp _pk_disp.item_model set value "minecraft:potion"
 data modify storage {ns}:temp _pk_disp.perk_id set from entity @s data.perk_id
-execute if data storage {ns}:temp _pk_disp{{item_model:"minecraft:potion"}} run function {ns}:v{version}/zombies/perks/override_perk_model with storage {ns}:temp _pk_disp
+execute if data storage {ns}:temp _pk_disp{{item_model:""}} run function {ns}:v{version}/zombies/perks/default_model with storage {ns}:temp _pk_disp
 execute if data entity @s data.yaw run data modify storage {ns}:temp _pk_disp.yaw set from entity @s data.yaw
 execute align xyz positioned ~.5 ~-.37 ~.5 positioned ^ ^ ^-0.49 run function {ns}:v{version}/zombies/display/summon_machine_display with storage {ns}:temp _pk_disp
 """)

@@ -5,9 +5,9 @@
 #			mgs:v5.4.5/stats/board/render_next with storage mgs:temp _lb_row
 #
 # @args		rank (unknown)
-#			name (unknown)
 #			lmp (unknown)
+#			name (unknown)
 #
 
-$data modify storage mgs:temp _lb_lines append value ["",{text:"#$(rank) ",color:"gold"},{text:"$(name)",color:"yellow"},{text:" - Level $(lmp)",color:"aqua"},"\n"]
+$data modify storage mgs:temp _lb_lines append value ["",{text:"*+",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{text:"#$(rank)",color:"gold"}]},{text:"#$(rank)",color:"gold"},"   ",{translate:"mgs.level_2",fallback:"Level",color:"gray"},{text:"*+",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{text:"$(lmp)",color:"aqua"}]},{text:"$(lmp)",color:"aqua"},"   ",{text:"$(name)",color:"yellow"},[{text:"",font:"mgs:backwards",extra:[{text:"$(name)",color:"yellow"}]},{text:"+.",font:"mgs:blanks"},"\n"]]
 

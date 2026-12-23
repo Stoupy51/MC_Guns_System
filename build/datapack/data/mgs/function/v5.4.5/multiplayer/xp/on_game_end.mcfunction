@@ -5,6 +5,8 @@
 #			mgs:v5.4.5/dialog/close_then
 #
 
+execute if score #mp_played mgs.data matches 0 run return 0
+
 execute if score #red mgs.mp.team > #blue mgs.mp.team run tag @a[scores={mgs.mp.in_game=1,mgs.mp.team=1}] add mgs.xp_winner
 execute if score #blue mgs.mp.team > #red mgs.mp.team run tag @a[scores={mgs.mp.in_game=1,mgs.mp.team=2}] add mgs.xp_winner
 

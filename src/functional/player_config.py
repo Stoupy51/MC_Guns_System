@@ -58,13 +58,14 @@ from ..config.catalogs import (
 	TRIG_SECONDARY_SCOPE_BASE,
 	TRIG_SELECT_BASE,
 	TRIG_SET_DEFAULT_BASE,
+	TRIG_SETUP_BASE,
 	TRIG_TOGGLE_VIS_BASE,
-	TRIG_UNSET_DEFAULT,
 	TRIG_ZB_KNIFE_CAMO_BASE,
 	TRIG_ZB_KNIFE_MENU,
 )
 from .helpers import MGS_TAG
-from .helpers.dialogs import Dialogs
+from .helpers.dialogs import SETUP_MODES, Dialogs
+from .helpers.table import at_left, at_right
 from .lobby.queues import queues
 from .multiplayer.classes import MultiplayerClasses
 
@@ -118,7 +119,7 @@ execute if score @s {ns}.mp.map_edit matches 1 run function {ns}:v{version}/maps
 	like_max = TRIG_LIKE_BASE + 9999
 	delete_max = TRIG_DELETE_BASE + 9999
 	toggle_vis_max = TRIG_TOGGLE_VIS_BASE + 9999
-	set_default_max = TRIG_SET_DEFAULT_BASE + 9998  # 69999 is reserved for UNSET_DEFAULT
+	set_default_max = TRIG_SET_DEFAULT_BASE + 9999
 
 	write_versioned_function("player/config/process", f"""
 # Isolates simultaneous editors.
@@ -126,17 +127,14 @@ execute store result storage {ns}:temp _pid int 1 run scoreboard players get @s 
 function {ns}:v{version}/multiplayer/editor/load_state with storage {ns}:temp
 scoreboard players set #dialog_shown {ns}.data 0
 
-# 1 config menu, 2 hitmarker sound, 3 damage debug in chat, 4 class menu, 6-9 zombies passive and ability, 11-20 class 1-10.
+# 1 config menu, 2 hitmarker sound, 3 damage debug in chat, 4 class menu, 5-9 zombies passive and ability, 11-20 class 1-10.
 execute if score @s {ns}.player.config matches 1 run function {ns}:v{version}/player/config/menu
 execute if score @s {ns}.player.config matches 2 run function {ns}:v{version}/player/config/toggle_hitmarker
 execute if score @s {ns}.player.config matches 3 run function {ns}:v{version}/player/config/toggle_damage_debug
 execute if score @s {ns}.player.config matches 4 run function {ns}:v{version}/multiplayer/select_class
 execute if score @s {ns}.player.config matches 5 run function {ns}:v{version}/zombies/passive_ability_menu
-execute if score @s {ns}.player.config matches 6 run function {ns}:v{version}/zombies/perks/set_passive_1
-execute if score @s {ns}.player.config matches 7 run function {ns}:v{version}/zombies/perks/set_passive_2
-execute if score @s {ns}.player.config matches 8 run function {ns}:v{version}/zombies/perks/set_ability_1
-execute if score @s {ns}.player.config matches 9 run function {ns}:v{version}/zombies/perks/set_ability_2
-{"".join(f'execute if score @s {ns}.player.config matches {10 + class_num} run function {ns}:v{version}/multiplayer/set_class {{class_num:{class_num},class_name:"{MultiplayerClasses.CLASSES[class_id]["name"]}"}}{chr(10)}' for class_id, class_num in MultiplayerClasses.CLASS_IDS.items())}
+execute if score @s {ns}.player.config matches 6..9 run function {ns}:v{version}/zombies/passive_ability_pick
+{"".join(f'execute if score @s {ns}.player.config matches {10 + class_num} run function {ns}:v{version}/multiplayer/choose_class {{class:{class_num},name:"{MultiplayerClasses.CLASSES[class_id]["name"]}"}}{chr(10)}' for class_id, class_num in MultiplayerClasses.CLASS_IDS.items())}
 # Custom loadout editor.
 execute if score @s {ns}.player.config matches {TRIG_EDITOR_START} run function {ns}:v{version}/multiplayer/editor/start
 execute if score @s {ns}.player.config matches {TRIG_MARKETPLACE} run function {ns}:v{version}/multiplayer/marketplace/browse
@@ -176,9 +174,8 @@ execute if score @s {ns}.player.config matches {TRIG_LIKE_BASE}..{like_max} run 
 execute if score @s {ns}.player.config matches {TRIG_DELETE_BASE}..{delete_max} run function {ns}:v{version}/multiplayer/custom/delete
 execute if score @s {ns}.player.config matches {TRIG_TOGGLE_VIS_BASE}..{toggle_vis_max} run function {ns}:v{version}/multiplayer/custom/toggle_visibility
 execute if score @s {ns}.player.config matches {TRIG_SET_DEFAULT_BASE}..{set_default_max} run function {ns}:v{version}/multiplayer/custom/set_default
-execute if score @s {ns}.player.config matches {TRIG_UNSET_DEFAULT} run function {ns}:v{version}/multiplayer/custom/unset_default
 execute if score @s {ns}.player.config matches {TRIG_EDIT_BASE}..{edit_max} run function {ns}:v{version}/multiplayer/custom/edit
-execute if score @s {ns}.player.config matches {TRIG_MANAGE_BASE}..{manage_max} run function {ns}:v{version}/multiplayer/my_loadouts/manage
+execute if score @s {ns}.player.config matches {TRIG_MANAGE_BASE}..{manage_max} run function {ns}:v{version}/multiplayer/custom/open
 # Zombies knife camo.
 execute if score @s {ns}.player.config matches {TRIG_ZB_KNIFE_MENU} run function {ns}:v{version}/zombies/knife_camo/menu
 execute if score @s {ns}.player.config matches {TRIG_ZB_KNIFE_CAMO_BASE}..{TRIG_ZB_KNIFE_CAMO_BASE + len(CAMO_VARIANTS) - 1} run function {ns}:v{version}/zombies/knife_camo/pick
@@ -194,6 +191,8 @@ execute if score @s {ns}.player.config matches {TRIG_MARKETPLACE_FAV_ONLY} run f
 execute if score @s {ns}.player.config matches {TRIG_MARKETPLACE_LIKES} run function {ns}:v{version}/multiplayer/marketplace/browse_likes
 execute if score @s {ns}.player.config matches {TRIG_MY_LOADOUTS_FAV_ONLY} run function {ns}:v{version}/multiplayer/my_loadouts/browse_fav_only
 # Public lobby.
+# The setup menus only show things: their buttons run commands, which stay with the operators.
+{"".join(f"execute if score @s {ns}.player.config matches {TRIG_SETUP_BASE + index} if entity @s[tag={ns}.config_access] run function {ns}:v{version}/{mode}/setup{chr(10)}" for index, mode in enumerate(SETUP_MODES))}
 execute if score @s {ns}.player.config matches {TRIG_LOBBY_LEAVE} run function {ns}:v{version}/lobby/send_home
 {"".join(f'execute if score @s {ns}.player.config matches {TRIG_LOBBY_LEAVE + queue.queue_id} run function {ns}:v{version}/lobby/{queue.mode}/join{chr(10)}' for queue in queues())}
 
@@ -223,7 +222,10 @@ function {ns}:v{version}/player/config/menu
 
 	## Built per player, so toggle states show live; opened by /trigger set 1.
 	write_versioned_function("player/config/menu", f"""
-data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","🎮 ",{{text:"Player Settings",color:"gold",bold:true}}],body:[{{type:"minecraft:plain_message",contents:{{text:"Toggle your personal settings","color":"gray"}}}}],actions:[],columns:1,pause:false,after_action:"none",exit_action:{Dialogs.close_done_snbt()}}}
+data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","🎮 ",{{text:"Player Settings",color:"gold",bold:true}}],actions:[],columns:2,pause:false,after_action:"none",exit_action:{Dialogs.close_done_snbt()}}}
+execute store result storage {ns}:temp _levels.mp int 1 run scoreboard players get @s {ns}.mp.xp_level
+execute store result storage {ns}:temp _levels.zb int 1 run scoreboard players get @s {ns}.zb.xp_level
+function {ns}:v{version}/player/config/show_levels with storage {ns}:temp _levels
 execute if score #public_lobby {ns}.config matches 1 run function {ns}:v{version}/lobby/menu_buttons
 
 execute unless score @s {ns}.player.hitmarker matches 0 run data modify storage {ns}:temp dialog.actions append value {{label:["",{{text:"Hitmarker Sound: "}},{{text:"ON ✔",color:"green"}}],tooltip:{{text:"Toggle hitmarker sound on entity hit"}},action:{{type:"run_command",command:"/trigger {ns}.player.config set 2"}}}}
@@ -240,6 +242,14 @@ data modify storage {ns}:temp dialog.actions append value {{label:["","🔪 ",{{
 execute if entity @s[tag={ns}.config_access] run data modify storage {ns}:temp dialog.actions append value {{label:["","☣ ",{{text:"Configuration",color:"red",bold:true}}],tooltip:{{text:"Game modes and server settings (operators only)"}},action:{{type:"show_dialog",dialog:"{Dialogs.dialog_ref('config')}"}}}}
 
 function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
+""")
+
+	levels: str = ',"\\n",'.join(
+		f'"{icon}  ",{at_left(f'{{text:"{mode}",color:"gray"}}', 72)},{{text:"level",color:"gold"}},{at_right(f'{{text:"$({key})",color:"gold"}}', 24)}'
+		for icon, mode, key in (("⚔", "Multiplayer", "mp"), ("🧟", "Zombies", "zb"))
+	)
+	write_versioned_function("player/config/show_levels", f"""
+$data modify storage {ns}:temp dialog.body set value [{{type:"minecraft:plain_message",contents:["",{levels}]}}]
 """)
 
 	write_versioned_function("player/config/damage_debug", f"""

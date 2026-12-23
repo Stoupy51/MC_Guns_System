@@ -30,22 +30,23 @@ function {ns}:v{version}/zombies/powerups/spawn_display with storage {ns}:temp _
 	# the argument is `label`, not `text`, or the outer quoted value would be translated instead.
 	dispatch_lines: str = "\n".join(
 		f'$execute if data storage {ns}:temp _pu_spawn{{"type":"{pu_id}"}} run function {ns}:v{version}/zombies/powerups/spawn_type '
-		f'{{x:$(x),y:$(y),z:$(z),uid:$(uid),item:"{v.item}",type_num:{v.type_num},'
+		f'{{x:$(x),y:$(y),z:$(z),uid:$(uid),type:"{pu_id}",type_num:{v.type_num},'
 		f'label:\'{{"text":"{v.display}","color":"{v.color}","bold":true}}\'}}'
 		for pu_id, v in POWERUP_TYPES.items()
 	)
 	write_versioned_function("zombies/powerups/spawn_display", dispatch_lines)
 
-	# Macro arguments: x, y, z, uid, item, type_num, label.
+	# Macro arguments: x, y, z, uid, type, type_num, label.
+	model: str = f'"{ns}:powerup/$(type)"'
 	write_versioned_function("zombies/powerups/spawn_type", f"""
-$summon minecraft:item $(x) $(y) $(z) {{Tags:["{ns}.pu_item","{ns}.pu_item_new","{ns}.zombies_entity"],PickupDelay:32767,Invulnerable:1b,Item:{{id:"$(item)",count:1,components:{{"minecraft:custom_data":{{{ns}:{{powerup_uid:$(uid)}}}}}}}}}}
+$summon minecraft:item $(x) $(y) $(z) {{Tags:["{ns}.pu_item","{ns}.pu_item_new","{ns}.zombies_entity"],PickupDelay:32767,Invulnerable:1b,Item:{{id:"minecraft:nether_star",count:1,components:{{"minecraft:item_model":{model},"minecraft:custom_data":{{{ns}:{{powerup_uid:$(uid),powerup_model:{model}}}}}}}}}}}
 $scoreboard players set @n[type=minecraft:item,tag={ns}.pu_item_new] {ns}.zb.pu.type $(type_num)
 scoreboard players set @n[type=minecraft:item,tag={ns}.pu_item_new] {ns}.zb.pu.timer {POWERUP_LIFETIME}
 tag @n[type=minecraft:item,tag={ns}.pu_item_new] remove {ns}.pu_item_new
 
 # Live count gating the per-item scans in game_tick. pu_item is Invulnerable, so it only dies through tracked paths.
 scoreboard players add #pu_active {ns}.data 1
-$execute positioned $(x) $(y) $(z) run summon minecraft:text_display ~ ~1.0 ~ {{Tags:["{ns}.pu_text","{ns}.zombies_entity"],text:$(label),billboard:"vertical",background:0,shadow:true,view_range:64.0f,transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.5f,1.5f,1.5f]}}}}
+$execute positioned $(x) $(y) $(z) run summon minecraft:text_display ~ ~1.0 ~ {{Tags:["{ns}.pu_text","{ns}.zombies_entity"],text:$(label),billboard:"vertical",background:0,shadow:true,brightness:{{sky:15,block:15}},view_range:64.0f,transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.5f,1.5f,1.5f]}}}}
 
 {pu_snd(ns, "item/spawn", 0.7)}
 """)
@@ -78,7 +79,6 @@ scoreboard players remove #pu_active {ns}.data 1
 
 	# BO2's 0.4 s cycle: 4 ticks on, 4 off.
 	write_versioned_function("zombies/powerups/blink_tick", f"""
-execute if score #zb_blink_state {ns}.data matches 0 run data modify entity @s Item.components."minecraft:custom_data".{ns}.powerup_model set from entity @s Item.components."minecraft:item_model"
 execute if score #zb_blink_state {ns}.data matches 0 run data modify entity @s Item.components."minecraft:item_model" set value "minecraft:air"
 execute if score #zb_blink_state {ns}.data matches 1 run data modify entity @s Item.components."minecraft:item_model" set from entity @s Item.components."minecraft:custom_data".{ns}.powerup_model
 # text_display has no visibility tag, so view_range toggles it.

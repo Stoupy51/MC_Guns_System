@@ -47,5 +47,28 @@ data modify storage mgs:temp _sv.d.snd_games set from storage mgs:temp _sv.p.mp.
 data modify storage mgs:temp _sv.d.snd_wins set from storage mgs:temp _sv.p.mp.modes.snd.wins
 data modify storage mgs:temp _sv.d.demo_games set from storage mgs:temp _sv.p.mp.modes.demo.games
 data modify storage mgs:temp _sv.d.demo_wins set from storage mgs:temp _sv.p.mp.modes.demo.wins
+function mgs:v5.4.5/stats/menu/mp_texts with storage mgs:temp _sv.d
+function mgs:v5.4.5/stats/menu/dots {key:"games"}
+function mgs:v5.4.5/stats/menu/dots {key:"wins"}
+function mgs:v5.4.5/stats/menu/dots {key:"losses"}
+function mgs:v5.4.5/stats/menu/dots {key:"win_rate"}
+function mgs:v5.4.5/stats/menu/dots {key:"time"}
+function mgs:v5.4.5/stats/menu/dots {key:"ffa"}
+function mgs:v5.4.5/stats/menu/dots {key:"tdm"}
+function mgs:v5.4.5/stats/menu/dots {key:"dom"}
+function mgs:v5.4.5/stats/menu/dots {key:"hp"}
+function mgs:v5.4.5/stats/menu/dots {key:"snd"}
+function mgs:v5.4.5/stats/menu/dots {key:"demo"}
+function mgs:v5.4.5/stats/menu/dots {key:"kills"}
+function mgs:v5.4.5/stats/menu/dots {key:"deaths"}
+function mgs:v5.4.5/stats/menu/dots {key:"kd"}
+function mgs:v5.4.5/stats/menu/dots {key:"headshots"}
+function mgs:v5.4.5/stats/menu/dots {key:"accuracy"}
+function mgs:v5.4.5/stats/menu/dots {key:"shots"}
+function mgs:v5.4.5/stats/menu/dots {key:"hits"}
+function mgs:v5.4.5/stats/menu/dots {key:"objectives"}
+function mgs:v5.4.5/stats/menu/dots {key:"captures"}
+function mgs:v5.4.5/stats/menu/dots {key:"plants"}
+function mgs:v5.4.5/stats/menu/dots {key:"defuses"}
 function mgs:v5.4.5/stats/menu/mp_dialog with storage mgs:temp _sv.d
 

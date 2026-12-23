@@ -38,7 +38,7 @@ execute unless entity @a[scores={{{queue.in_game}=1}}] {running} run function {n
 
 	late_joins: str = "\n".join(
 		f'execute if data storage {ns}:{mode} game{{state:"{state}"}} as {members} unless score @s {queue.in_game} matches 1 run function {ns}:v{version}/{mode}/join_game'
-		for state in queue.joinable_states
+		for state in ("preparing", "active")
 	)
 	## A player waiting in the queue is told apart in the tab list; the game's own team replaces this one on start and the second after the game's reset brings it back.
 	team: str = f"{ns}.queue_{p}"
@@ -148,6 +148,7 @@ function {path}/welcome
 	leave_button: str = (
 		f'{{"text":"","color":"yellow",'
 		f'"click_event":{{"action":"run_command","command":"/trigger {ns}.player.config set {TRIG_LOBBY_LEAVE}"}},'
+		f'"hover_event":{{"action":"show_text","value":"Leave your queue and your game"}},'
 		f'"extra":["[🏠 ",{{"text":"Leave the queue"}},"]"]}}'
 	)
 	counts: str = "\n".join(f"execute store result score #lv_{queue.prefix}_count {ns}.data if entity {queue.members}" for queue in all_queues)

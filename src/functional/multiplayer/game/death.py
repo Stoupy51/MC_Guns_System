@@ -3,11 +3,12 @@
 from stewbeet import Mem, write_versioned_function
 
 from ....config.stats.keys import REMAINING_BULLETS
-from ...core.death_messages import KillCopy, write_death_messages
+from ...core.death_messages import KillCopy, kill_icon_lines, write_death_messages
 from ...helpers.probes import Probe
 from ...helpers.text import Text
 from ...helpers.titles import TitleTimes
 from ...progression.awards import MP_AWARDS
+from ..gamemodes.base import DEFEAT, TEAMS, VICTORY, team_score_text
 from ..gamemodes.dispatch import gm_dispatch
 
 
@@ -41,6 +42,7 @@ execute store result score #mp_kill_headshot {ns}.data run data get storage {ns}
 # Hit effects, hitmarker and DPS, for bullet hits.
 execute if data storage {ns}:temp _mp_death.amount run function #{ns}:signals/damage with storage {ns}:temp _mp_death
 
+{kill_icon_lines("_mp_death")}
 execute if score #mp_death_attacked {ns}.data matches 1 run function {ns}:v{version}/multiplayer/simulate_death_fire_kill with storage {ns}:temp _mp_death
 
 # No attacker: a random self-death message.
@@ -60,20 +62,21 @@ scoreboard players reset @s {ns}.stuck_id
 # First, while the gun is still held: it can be picked up for 30 s.
 execute at @s run function {ns}:v{version}/multiplayer/drop_held_weapon
 
-# S&D: no respawn.
-execute if data storage {ns}:multiplayer game{{gamemode:"snd"}} run return run function {ns}:v{version}/multiplayer/gamemodes/snd/on_death
-
-# 3 s of spectating.
+# 3 s of watching their killer. S&D has no respawn, and its dead watch their own team instead: they would give the killer's position away.
 gamemode spectator @s
 scoreboard players set @s {ns}.mp.spectate_timer 60
-
-spectate @p[tag={ns}.temp_killer,gamemode=!spectator] @s
-execute unless entity @a[tag={ns}.temp_killer] run function {ns}:v{version}/multiplayer/spectate_random_player
+execute if data storage {ns}:multiplayer game{{gamemode:"snd"}} run function {ns}:v{version}/multiplayer/gamemodes/snd/on_death
+execute unless data storage {ns}:multiplayer game{{gamemode:"snd"}} run spectate @p[tag={ns}.temp_killer,gamemode=!spectator] @s
+execute unless data storage {ns}:multiplayer game{{gamemode:"snd"}} unless entity @a[tag={ns}.temp_killer] run function {ns}:v{version}/multiplayer/spectate_random_player
 tag @a[tag={ns}.temp_killer] remove {ns}.temp_killer
+
+# The deciding kill's victim keeps the result of the match on screen.
+execute if score #mp_end_tick {ns}.data matches 1.. run return 0
 
 {TitleTimes.RESPAWN.cmd()}
 title @s title ["☠"]
 title @s subtitle [{{"text":"Respawning in 3 seconds...","color":"gray"}}]
+execute if data storage {ns}:multiplayer game{{gamemode:"snd"}} run title @s subtitle [{{"text":"Respawning next round","color":"gray"}}]
 execute at @s run playsound minecraft:entity.player.hurt ambient @s
 """)
 
@@ -143,6 +146,9 @@ function {ns}:v{version}/shared/drops/drop
 execute unless data storage {ns}:multiplayer game{{state:"active"}} run return fail
 execute unless score @s {ns}.mp.in_game matches 1 run return fail
 
+# Only a player is worth a point: the signal also fires for a mob.
+execute unless entity @a[tag={ns}.temp_victim] run return fail
+
 # The match is decided: a later kill of the same tick scores nothing and reaches no win path.
 execute if score #mp_end_tick {ns}.data matches 1.. run return fail
 
@@ -152,14 +158,22 @@ execute if score #mp_end_tick {ns}.data matches 1.. run return fail
 	## Shared by TDM, DOM and HP.
 	write_versioned_function("multiplayer/check_team_win", f"""
 execute store result score #score_limit {ns}.data run data get storage {ns}:multiplayer game.score_limit
-# A Domination score tick can take both teams over the limit: one winner only.
-execute if score #red {ns}.mp.team >= #score_limit {ns}.data run return run function {ns}:v{version}/multiplayer/team_wins {{team:"Red"}}
-execute if score #blue {ns}.mp.team >= #score_limit {ns}.data run function {ns}:v{version}/multiplayer/team_wins {{team:"Blue"}}
+# A Domination score tick can take both teams over the limit: level there, the match goes on until one leads.
+execute if score #red {ns}.mp.team >= #score_limit {ns}.data if score #red {ns}.mp.team > #blue {ns}.mp.team run return run function {ns}:v{version}/multiplayer/team_wins {{team:"Red"}}
+execute if score #blue {ns}.mp.team >= #score_limit {ns}.data if score #blue {ns}.mp.team > #red {ns}.mp.team run function {ns}:v{version}/multiplayer/team_wins {{team:"Blue"}}
 """)
 
+	## The winner is always the team ahead.
+	results: str = "\n".join(
+		f"execute if score #{color} {ns}.mp.team > #{TEAMS[3 - team][1]} {ns}.mp.team run title @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team={reader}}}] title {title}"
+		for team, (_, color) in TEAMS.items()
+		for reader, title in ((team, VICTORY), (3 - team, DEFEAT))
+	)
 	write_versioned_function("multiplayer/team_wins", f"""
 $tellraw @a[scores={{{ns}.mp.in_game=1}}] ["","🏆 ",{{"text":"$(team) Team Wins!","color":"gold","bold":true}}]
-tellraw @a[scores={{{ns}.mp.in_game=1}}] ["",[{{"text":"","color":"gray"}},"  ",{{"text":"Final Score - Red"}},": "],{{"score":{{"name":"#red","objective":"{ns}.mp.team"}},"color":"red"}},[{{"text":"","color":"gray"}}," ",{{"text":"vs Blue"}},": "],{{"score":{{"name":"#blue","objective":"{ns}.mp.team"}},"color":"blue"}}]
+{TitleTimes.BANNER.cmd(f"@a[scores={{{ns}.mp.in_game=1}}]")}
+title @a[scores={{{ns}.mp.in_game=1}}] subtitle {team_score_text()}
+{results}
 
 function {ns}:v{version}/multiplayer/request_end
 """)

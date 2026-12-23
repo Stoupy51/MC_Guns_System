@@ -12,5 +12,5 @@ scoreboard players operation @s mgs.data -= #tick_delta mgs.data
 # Blinking before the blast.
 particle small_flame ~ ~0.3 ~ 0 0 0 0 1 force @a[distance=..32]
 
-execute if score @s mgs.data matches ..0 run function mgs:v5.4.5/grenade/detonate
+execute if score @s mgs.data matches ..0 at @s run function mgs:v5.4.5/grenade/detonate
 

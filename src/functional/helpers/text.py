@@ -99,13 +99,13 @@ class Text:
 		renders uncolored/unstyled, while the alphanumeric core keeps the given style.
 
 		Args:
-			text: The text to display (may contain leading/trailing emoji/symbols).
+			text: The text to display (may contain leading/trailing emoji/symbols, and macro variables).
 			**style: Component attributes like color or bold.
 
 		Returns:
 			JsonDict | list: A single styled component, or a list with a neutral head.
 		"""
-		m = re.match(r'^([^a-zA-Z0-9]*)(.*?)([^a-zA-Z0-9]*)$', text, re.DOTALL)
+		m = re.match(r'^([^a-zA-Z0-9$]*)(.*?)([^a-zA-Z0-9)]*)$', text, re.DOTALL)
 		prefix, alpha, suffix = m.groups() if m else ("", text, "")
 		if not alpha or (not prefix and not suffix):
 			return {"text": text, **style}

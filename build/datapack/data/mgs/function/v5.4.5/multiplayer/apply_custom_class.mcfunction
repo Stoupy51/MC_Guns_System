@@ -5,11 +5,16 @@
 #			mgs:v5.4.5/multiplayer/apply_class
 #
 
-# mp.class is minus the loadout id.
 scoreboard players operation #loadout_id mgs.data = @s mgs.mp.class
 scoreboard players operation #loadout_id mgs.data *= #minus_one mgs.data
+execute store result storage mgs:temp _target.id int 1 run scoreboard players get #loadout_id mgs.data
+function mgs:v5.4.5/multiplayer/custom/find with storage mgs:temp _target
+execute unless data storage mgs:temp _loadout run return run function mgs:v5.4.5/multiplayer/replace_lost_class
 
-data modify storage mgs:temp _find_iter set from storage mgs:multiplayer custom_loadouts
-
-execute if data storage mgs:temp _find_iter[0] run function mgs:v5.4.5/multiplayer/apply_custom_found
+# Same layout as a standard class. A loadout saved before knife camos has none, and apply_class_dynamic defaults it.
+data modify storage mgs:temp current_class set value {slots:[],perks:[]}
+data modify storage mgs:temp current_class.slots set from storage mgs:temp _loadout.slots
+data modify storage mgs:temp current_class.perks set from storage mgs:temp _loadout.perks
+data modify storage mgs:temp current_class.knife_camo set from storage mgs:temp _loadout.knife_camo
+function mgs:v5.4.5/multiplayer/apply_class_dynamic
 

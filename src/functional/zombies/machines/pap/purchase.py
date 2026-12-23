@@ -7,7 +7,7 @@ from ....core.feedback import ZombiesFeedback
 from ....helpers import MGS_TAG
 from ....progression import Xp
 from ...common import ZombiesCommon
-from .shared import REPAP_SCOPE_PRICE
+from .shared import REPAP_SCOPE_PRICE, mark_maxed
 
 
 # Functions
@@ -85,10 +85,6 @@ execute if score @n[tag=bs.interaction.target] {ns}.pap_anim matches 206.. run r
 execute store result score #pap_power {ns}.data run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.pap.power
 execute if score #pap_power {ns}.data matches 1 unless score #zb_power {ns}.data matches 1 run return run {deny_requires_power}
 
-execute store result score #pap_price {ns}.data run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.pap.price
-execute if score #zb_bonfire_sale_timer {ns}.data matches 1.. run scoreboard players set #pap_price {ns}.data 1000
-execute unless score @s {ns}.zb.points >= #pap_price {ns}.data run return run {deny_not_enough_points}
-
 # Must be hotbar.1, 2 or 3.
 execute store result score #pap_sel {ns}.data run data get entity @s SelectedItemSlot
 execute unless score #pap_sel {ns}.data matches 1..3 run return run {deny_hold_weapon_slot}
@@ -118,6 +114,10 @@ scoreboard players remove #pap_next_idx {ns}.data 1
 # The max level comes from the longest pap_stats list.
 function {ns}:v{version}/zombies/pap/compute_max_level
 execute if score #pap_next {ns}.data > #pap_max {ns}.data run return run function {ns}:v{version}/zombies/pap/repap_scope_only with storage {ns}:temp _pap
+
+execute store result score #pap_price {ns}.data run scoreboard players get @n[tag=bs.interaction.target] {ns}.zb.pap.price
+execute if score #zb_bonfire_sale_timer {ns}.data matches 1.. run scoreboard players set #pap_price {ns}.data 1000
+execute unless score @s {ns}.zb.points >= #pap_price {ns}.data run return run {deny_not_enough_points}
 
 # Kept for the lore annotation.
 data modify storage {ns}:temp _pap_old_stats set from storage {ns}:temp _pap_extract.stats
@@ -150,6 +150,7 @@ data remove storage {ns}:temp _pap_extract.stats.scope_level
 execute if data storage {ns}:temp _pap_old_stats.scope_level run data modify storage {ns}:temp _pap_extract.stats.scope_level set from storage {ns}:temp _pap_old_stats.scope_level
 
 execute store result storage {ns}:temp _pap_extract.stats.pap_level int 1 run scoreboard players get #pap_next {ns}.data
+{mark_maxed(ns)}
 
 execute if data storage {ns}:temp _pap_extract.stats.{PAP_STATS}.pap_name run function {ns}:v{version}/zombies/pap/resolve_runtime_name
 

@@ -5,26 +5,15 @@
 #			mgs:v5.4.5/player/config/process
 #			mgs:v5.4.5/multiplayer/editor/save
 #			mgs:v5.4.5/multiplayer/custom/delete
-#			mgs:v5.4.5/multiplayer/custom/toggle_visibility
 #
 
-data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:{translate:"mgs.my_loadouts",fallback:"My Loadouts",color:"gold",bold:true},body:{type:"minecraft:item",item:{id:"minecraft:written_book"},description:{contents:{translate:"mgs.click_a_loadout_to_manage_it",fallback:"Click a loadout to manage it",color:"gray"}},show_decoration:false,show_tooltip:true},actions:[],columns:3,pause:false,after_action:"none",exit_action:{label:"Back",action:{type:"run_command",command:"/trigger mgs.player.config set 4"}}}
+data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:{translate:"mgs.my_loadouts",fallback:"My Loadouts",color:"gold",bold:true},body:[{type:"minecraft:plain_message",width:300,contents:["",[{"text": "[", "color": "gold", "click_event": {"action": "run_command", "command": "/trigger mgs.player.config set 102"}}, "All", "]"],"  ",[{"text": "[", "color": "gray", "click_event": {"action": "run_command", "command": "/trigger mgs.player.config set 1603"}}, "Favorites", "]"],"  ",[{"text": "[", "color": "green", "click_event": {"action": "run_command", "command": "/trigger mgs.player.config set 100"}}, "+ Create", "]"]]}],actions:[],columns:2,pause:false,after_action:"none",exit_action:{label:{translate:"mgs.back",fallback:"Back"},tooltip:{translate:"mgs.back_to_the_classes",fallback:"Back to the classes"},action:{type:"run_command",command:"/trigger mgs.player.config set 4"}}}
+scoreboard players set #list_own mgs.data 1
+scoreboard players set #list_favorites mgs.data 0
+function mgs:v5.4.5/multiplayer/custom/list_rows
 
-data modify storage mgs:temp dialog.actions append value {label:["","⭐ ",{translate:"mgs.favorites",fallback:"Favorites",color:"yellow",bold:true}],tooltip:{translate:"mgs.show_only_your_favorited_loadouts",fallback:"Show only your favorited loadouts"},action:{type:"run_command",command:"/trigger mgs.player.config set 1603"}}
-data modify storage mgs:temp dialog.actions append value {label:["","📋 ",{translate:"mgs.all",fallback:"All",color:"aqua",bold:true}],tooltip:{translate:"mgs.show_all_your_loadouts_favorites_first_then_private_then_public",fallback:"Show all your loadouts (favorites first, then private, then public)"},action:{type:"run_command",command:"/trigger mgs.player.config set 102"}}
-data modify storage mgs:temp dialog.actions append value {label:["","✚ ",{translate:"mgs.create",fallback:"Create",color:"green",bold:true}],tooltip:{translate:"mgs.build_a_new_custom_loadout_from_scratch",fallback:"Build a new custom loadout from scratch"},action:{type:"run_command",command:"/trigger mgs.player.config set 100"}}
-
-# Read for the ordering.
-function mgs:v5.4.5/multiplayer/shared/load_player_favorites
-
-data modify storage mgs:temp _iter set from storage mgs:multiplayer custom_loadouts
-execute if data storage mgs:temp _iter[0] run function mgs:v5.4.5/multiplayer/my_loadouts/build_list_favs
-
-data modify storage mgs:temp _iter set from storage mgs:multiplayer custom_loadouts
-execute if data storage mgs:temp _iter[0] run function mgs:v5.4.5/multiplayer/my_loadouts/build_list_privates
-
-data modify storage mgs:temp _iter set from storage mgs:multiplayer custom_loadouts
-execute if data storage mgs:temp _iter[0] run function mgs:v5.4.5/multiplayer/my_loadouts/build_list_publics
-
+data modify storage mgs:temp dialog.actions append from storage mgs:temp _rows[{favorite:1b}]
+data modify storage mgs:temp dialog.actions append from storage mgs:temp _rows[{favorite:0b}]
+execute unless data storage mgs:temp dialog.actions[0] run data modify storage mgs:temp dialog.actions append value {label:[{text:"+ ",color:"green"}, {translate:"mgs.create_a_loadout",fallback:"Create a loadout"}],tooltip:{translate:"mgs.no_loadout_here_yet",fallback:"No loadout here yet"},action:{type:"run_command",command:"/trigger mgs.player.config set 100"}}
 function mgs:v5.4.5/multiplayer/show_dialog with storage mgs:temp
 

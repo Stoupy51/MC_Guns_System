@@ -15,7 +15,7 @@ tag @s add mgs.grenade_stuck
 execute if score $move.hit_flag bs.lambda matches -1 run function mgs:v5.4.5/grenade/stick_to_entity
 
 # A web grenade bursts at once on a mob hit, but waits its fuse on a surface.
-execute if score $move.hit_flag bs.lambda matches -1 if data entity @s data.config{grenade_type:"web"} run return run function mgs:v5.4.5/grenade/detonate
+execute if score $move.hit_flag bs.lambda matches -1 if data entity @s data.config{grenade_type:"web"} at @s run return run function mgs:v5.4.5/grenade/detonate
 
 playsound minecraft:block.honey_block.place player @a[distance=..32] ~ ~ ~ 1 1.2
 

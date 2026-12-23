@@ -15,10 +15,6 @@ execute if score @n[tag=bs.interaction.target] mgs.pap_anim matches 206.. run re
 execute store result score #pap_power mgs.data run scoreboard players get @n[tag=bs.interaction.target] mgs.zb.pap.power
 execute if score #pap_power mgs.data matches 1 unless score #zb_power mgs.data matches 1 run return run function mgs:v5.4.5/zombies/deny/message {msg:'{"translate":"mgs.this_pack_a_punch_machine_requires_power","fallback":"This Pack-a-Punch machine requires power.","color":"red"}'}
 
-execute store result score #pap_price mgs.data run scoreboard players get @n[tag=bs.interaction.target] mgs.zb.pap.price
-execute if score #zb_bonfire_sale_timer mgs.data matches 1.. run scoreboard players set #pap_price mgs.data 1000
-execute unless score @s mgs.zb.points >= #pap_price mgs.data run return run function mgs:v5.4.5/zombies/deny/not_enough_points {score:"#pap_price",obj:"mgs.data"}
-
 # Must be hotbar.1, 2 or 3.
 execute store result score #pap_sel mgs.data run data get entity @s SelectedItemSlot
 execute unless score #pap_sel mgs.data matches 1..3 run return run function mgs:v5.4.5/zombies/deny/message {msg:'{"translate":"mgs.hold_weapon_slot_1_2_or_3_to_use_pack_a_punch","fallback":"Hold weapon slot 1, 2, or 3 to use Pack-a-Punch.","color":"red"}'}
@@ -48,6 +44,10 @@ scoreboard players remove #pap_next_idx mgs.data 1
 # The max level comes from the longest pap_stats list.
 function mgs:v5.4.5/zombies/pap/compute_max_level
 execute if score #pap_next mgs.data > #pap_max mgs.data run return run function mgs:v5.4.5/zombies/pap/repap_scope_only with storage mgs:temp _pap
+
+execute store result score #pap_price mgs.data run scoreboard players get @n[tag=bs.interaction.target] mgs.zb.pap.price
+execute if score #zb_bonfire_sale_timer mgs.data matches 1.. run scoreboard players set #pap_price mgs.data 1000
+execute unless score @s mgs.zb.points >= #pap_price mgs.data run return run function mgs:v5.4.5/zombies/deny/not_enough_points {score:"#pap_price",obj:"mgs.data"}
 
 # Kept for the lore annotation.
 data modify storage mgs:temp _pap_old_stats set from storage mgs:temp _pap_extract.stats
@@ -80,6 +80,7 @@ data remove storage mgs:temp _pap_extract.stats.scope_level
 execute if data storage mgs:temp _pap_old_stats.scope_level run data modify storage mgs:temp _pap_extract.stats.scope_level set from storage mgs:temp _pap_old_stats.scope_level
 
 execute store result storage mgs:temp _pap_extract.stats.pap_level int 1 run scoreboard players get #pap_next mgs.data
+execute if score #pap_next mgs.data = #pap_max mgs.data run data modify storage mgs:temp _pap_extract.stats.pap_maxed set value true
 
 execute if data storage mgs:temp _pap_extract.stats.pap_stats.pap_name run function mgs:v5.4.5/zombies/pap/resolve_runtime_name
 

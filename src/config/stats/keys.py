@@ -84,6 +84,9 @@ SPEED_MULTIPLY_BASE: str = "speed_multiply_base"
 """ Optional movement speed multiplier applied while the weapon is held.
 Uses the attribute operation `add_multiplied_base` on movement_speed.
 Negative values slow the player (e.g. -0.08 = -8% base speed). """
+DUAL_WIELD: str = "dual_wield"
+""" Optional second gun, held in the off hand (weapon/dual_wield.py): its `name`, a text component, then its own `model`, `stats` and `sounds`
+when they are not those of the first gun. The function `mgs:dual_wield/pair` writes it from the two guns a player holds. """
 
 # Projectiles (slow bullets: RPG rockets, grenades)
 PROJECTILE_SPEED: str = "proj_speed"
@@ -139,6 +142,7 @@ STATS_FIELDS: tuple[str, ...] = (
 	KICK,
 	WEIGHT,
 	SPEED_MULTIPLY_BASE,
+	DUAL_WIELD,
 	PROJECTILE_SPEED,
 	PROJECTILE_GRAVITY,
 	PROJECTILE_LIFETIME,

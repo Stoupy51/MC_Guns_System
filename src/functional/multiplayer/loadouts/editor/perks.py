@@ -2,16 +2,11 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
-from .....config.catalogs import (
-	COST_PERK,
-	MAX_PERKS,
-	PERKS,
-	PICK10_TOTAL,
-	TRIG_HUB,
-	TRIG_PERK_BASE,
-)
+from .....config.catalogs import COST_PERK, MAX_PERKS, PERKS, TRIG_PERK_BASE, Perk
 from ....helpers import MGS_TAG
-from .shared import editor_fn
+from ....helpers.dialogs import Dialogs
+from ....helpers.table import at_left, blank, text_width
+from .shared import editor_fn, write_submenu
 
 
 # Functions
@@ -21,84 +16,45 @@ def write_editor_perks() -> None:
 
 	fn: str = editor_fn(ns, version)
 
-	## Perks submenu: selected perks show green with a ✔, others aqua; the budget is recomputed.
-	perk_tooltip = '["",{{"text":"{desc}","color":"gray"}},["","\\n",{{"text":"Cost"}},": "],[{{"text":"{cost}","color":"gold"}}]," pt",{{"text":"\\nClick to toggle on/off","color":"dark_gray"}}]'
-	perk_button_lines = ""
-	for perk_idx, p in enumerate(PERKS):
-		perk_id, perk_name, perk_desc = p.perk_id, p.display_name, p.description
-		trig = TRIG_PERK_BASE + perk_idx
-		tip = perk_tooltip.format(desc=perk_desc, cost=COST_PERK)
-		sel = (
-			f'{{label:{{text:"\\u2714 {perk_name}",color:"green",bold:true}},'
-			f'tooltip:{tip},action:{{type:"run_command",command:"/trigger {ns}.player.config set {trig}"}}}}'
-		)
-		unsel = (
-			f'{{label:{{text:"{perk_name}",color:"aqua"}},'
-			f'tooltip:{tip},action:{{type:"run_command",command:"/trigger {ns}.player.config set {trig}"}}}}'
-		)
-		perk_button_lines += (
-			f'execute if data storage {ns}:temp editor{{perks:["{perk_id}"]}} run data modify storage {ns}:temp dialog.actions append value {sel}\n'
-			f'execute unless data storage {ns}:temp editor{{perks:["{perk_id}"]}} run data modify storage {ns}:temp dialog.actions append value {unsel}\n'
-		)
-
-	write_versioned_function("multiplayer/editor/show_perks_dialog", f"""
-function {fn}/recompute_points
-execute store result storage {ns}:temp _pts int 1 run scoreboard players get @s {ns}.mp.edit_points
-execute store result storage {ns}:temp _perk_count int 1 run data get storage {ns}:temp editor.perks
-
-function {fn}/show_perks_dialog_base with storage {ns}:temp
-{perk_button_lines}
-function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
-""")
-
-	write_versioned_function("multiplayer/editor/show_perks_dialog_base", f"""$data modify storage {ns}:temp dialog set value {{\
-type:"minecraft:multi_action",\
-title:{{text:"Loadout - Perks",color:"gold",bold:true}},\
-body:[{{\
-type:"minecraft:plain_message",\
-contents:["",["",{{"text":"Points remaining"}},": "],{{"text":"$(_pts)","color":"gold","bold":true}},{{"text":" / {PICK10_TOTAL}","color":"dark_gray"}}]\
-}},{{\
-type:"minecraft:plain_message",\
-contents:{{text:"Toggle perks below (max {MAX_PERKS}, {COST_PERK} pt each). Selected: $(_perk_count)/{MAX_PERKS}",color:"gray"}}\
-}}],\
-actions:[],\
-columns:2,\
-pause:false,after_action:"none",\
-exit_action:{{label:"Back",action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_HUB}"}}}}\
-}}
-""")
+	## The effect sits in the label, so a perk is read without hovering it. The picked ones are then marked.
+	write_submenu("perks_dialog", "Perks", f"{COST_PERK} point each, {MAX_PERKS} at most", [
+		Dialogs.trigger_btn(perk_label(perk, picked=False), '{"text":"Click to toggle on or off"}', TRIG_PERK_BASE + index)
+		for index, perk in enumerate(PERKS)
+	], columns=1, width=330)
+	marks: str = "\n".join(
+		f'execute if data storage {ns}:temp editor{{perks:["{perk.perk_id}"]}} run '
+		f"data modify storage {ns}:temp dialog.actions[{index}].label set value {perk_label(perk, picked=True)}"
+		for index, perk in enumerate(PERKS)
+	)
+	write_versioned_function("multiplayer/editor/show_perks_dialog_buttons", marks)
 
 	## Toggle a perk, then show the perks dialog again.
-	pick_perk_dispatch = ""
-	for perk_idx, p in enumerate(PERKS):
-		perk_id = p.perk_id
-		trig = TRIG_PERK_BASE + perk_idx
-		pick_perk_dispatch += (
-			f'execute if score @s {ns}.player.config matches {trig} run '
-			f'data modify storage {ns}:temp _toggle_perk set value "{perk_id}"\n'
-		)
-
+	picks: str = "\n".join(
+		f'execute if score @s {ns}.player.config matches {TRIG_PERK_BASE + index} run data modify storage {ns}:temp _toggle_perk set value "{perk.perk_id}"'
+		for index, perk in enumerate(PERKS)
+	)
 	write_versioned_function("multiplayer/editor/pick_perk", f"""
-{pick_perk_dispatch}
-function {fn}/toggle_perk with storage {ns}:temp
+{picks}
+execute store success score #ed_ok {ns}.data run function {fn}/toggle_perk with storage {ns}:temp
 
 # Overkill changes what the secondary slot holds, so toggling it clears the secondary.
-execute if data storage {ns}:temp {{_toggle_perk:"overkill"}} run function {fn}/clear_secondary
+execute if score #ed_ok {ns}.data matches 1 if data storage {ns}:temp {{_toggle_perk:"overkill"}} run function {fn}/clear_secondary
 
 function {fn}/show_perks_dialog
 """)
 
+	## Succeeds once the perk was added or removed.
 	write_versioned_function("multiplayer/editor/toggle_perk", f"""
-# Already selected: remove it (the recompute refunds it).
 $execute if data storage {ns}:temp editor{{perks:["$(_toggle_perk)"]}} run return run function {fn}/remove_perk
 
 execute store result score #perk_count {ns}.data run data get storage {ns}:temp editor.perks
-execute if score #perk_count {ns}.data matches {MAX_PERKS}.. run return run tellraw @s [{MGS_TAG},{{"text":"Max {MAX_PERKS} perks allowed!","color":"red"}}]
+execute if score #perk_count {ns}.data matches {MAX_PERKS}.. run tellraw @s [{MGS_TAG},{{"text":"Max {MAX_PERKS} perks allowed!","color":"red"}}]
+execute if score #perk_count {ns}.data matches {MAX_PERKS}.. run return fail
 
 # Snapshot, add, commit (reverts on overflow).
 data modify storage {ns}:temp _ed_bak set from storage {ns}:temp editor
 $data modify storage {ns}:temp editor.perks append value "$(_toggle_perk)"
-execute store success score #ed_ok {ns}.data run function {fn}/commit_check
+return run function {fn}/commit_check
 """)
 
 	# Rebuild the list without the toggled perk.
@@ -106,6 +62,7 @@ execute store success score #ed_ok {ns}.data run function {fn}/commit_check
 data modify storage {ns}:temp _remove_iter set from storage {ns}:temp editor.perks
 data modify storage {ns}:temp editor.perks set value []
 function {fn}/rebuild_perks with storage {ns}:temp
+return 1
 """)
 	write_versioned_function("multiplayer/editor/rebuild_perks", f"""
 execute unless data storage {ns}:temp _remove_iter[0] run return 0
@@ -114,4 +71,13 @@ data remove storage {ns}:temp _remove_iter[0]
 $execute unless data storage {ns}:temp {{_perk_val:"$(_toggle_perk)"}} run data modify storage {ns}:temp editor.perks append from storage {ns}:temp _perk_val
 function {fn}/rebuild_perks with storage {ns}:temp
 """)
+
+
+def perk_label(perk: Perk, *, picked: bool) -> str:
+	""" Button label of a perk in three columns: whether it is picked, its name and what it does. """
+	name_width: int = max(text_width(other.display_name) for other in PERKS) + 10
+	description_width: int = max(text_width(other.description) for other in PERKS)
+	mark: str = '"✅ "' if picked else blank(text_width("✅ "))
+	name: str = at_left(f'{{text:"{perk.display_name}",color:"{"green" if picked else "gold"}"}}', name_width)
+	return f'["",{mark},{name},{at_left(f'{{text:"{perk.description}",color:"gray"}}', description_width)}]'
 

@@ -46,7 +46,7 @@ execute if score @s {ns}.zb.tsp.{pid} matches 1 run scoreboard players set @s {n
 	)
 	ts_marker: str = f'{{{ts_tags},Glowing:true,billboard:"vertical",teleport_duration:1,{ts_item},{ts_transform}}}'
 
-	# Run from revive/on_down before lose_all, as the player; the death position is in temp rv_x, rv_y, rv_z.
+	# Run from revive/on_down before lose_all, as the player, at their body.
 	write_versioned_function("zombies/perks/tombstone_on_down", f"""
 # A solo bleed-out is game over, so there is nothing to recover to.
 execute store result score #ts_ingame {ns}.data if entity @a[scores={{{ns}.zb.in_game=1}}]
@@ -54,17 +54,11 @@ execute if score #ts_ingame {ns}.data matches ..1 run return 0
 
 {ts_snapshot}
 
-# Tagged with the owner's downed_id, then moved to the death spot.
 summon minecraft:item_display ~ ~ ~ {ts_marker}
 scoreboard players operation @n[tag={ns}.tombstone_new] {ns}.zb.downed_id = @s {ns}.zb.downed_id
 scoreboard players set @n[tag={ns}.tombstone_new] {ns}.zb.ts.state 0
 scoreboard players set @n[tag={ns}.tombstone_new] {ns}.zb.ts.timer 0
-function {ns}:v{version}/zombies/perks/tombstone_tp with storage {ns}:temp
 tag @e[tag={ns}.tombstone_new] remove {ns}.tombstone_new
-""")
-
-	write_versioned_function("zombies/perks/tombstone_tp", f"""
-$tp @n[tag={ns}.tombstone_new] $(rv_x) $(rv_y) $(rv_z)
 """)
 
 	# Run from revive_complete: the owner was revived, so the marker and snapshot go.

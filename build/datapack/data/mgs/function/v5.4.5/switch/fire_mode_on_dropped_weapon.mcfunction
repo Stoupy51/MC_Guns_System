@@ -5,12 +5,13 @@
 #			mgs:v5.4.5/switch/check_fire_mode_on_drop
 #
 
-# The nearest dropped gun, only if the main hand is empty.
-tag @s add mgs.to_pickup
-execute unless items entity @s weapon.mainhand * as @n[type=item,distance=..3,nbt={Item:{components:{"minecraft:custom_data":{mgs:{gun:true}}}}}] run function mgs:v5.4.5/switch/weapon_back_to_mainhand
-tag @s remove mgs.to_pickup
+# Something else was dropped, from the inventory screen: the hand still holds its gun.
+execute if items entity @s weapon.mainhand * run return 0
 
-# The weapon is back in the main hand; a single-mode weapon has nothing to cycle.
+# The nearest dropped gun. A single-mode weapon has nothing to cycle.
+tag @s add mgs.to_pickup
+execute as @n[type=item,distance=..3,nbt={Item:{components:{"minecraft:custom_data":{mgs:{gun:true}}}}}] run function mgs:v5.4.5/switch/weapon_back_to_mainhand
+tag @s remove mgs.to_pickup
 function mgs:v5.4.5/utils/copy_gun_data
 execute unless data storage mgs:gun all.stats.fire_modes[1] run return 0
 function mgs:v5.4.5/switch/do_toggle_fire_mode

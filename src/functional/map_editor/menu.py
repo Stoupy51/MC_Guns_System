@@ -135,7 +135,7 @@ tellraw @s {SEP}
 tellraw @s ["","  📝 ",[{{"text":"","color":"gold","bold":true}},{{"text":"Create New {mode_info.name} Map"}}]]
 tellraw @s {SEP}
 tellraw @s {{"text":"Run this command to create a new map:","color":"yellow"}}
-tellraw @s [{{"text":"","color":"aqua","click_event":{{"action":"suggest_command","command":"/data modify storage {ns}:maps {sk} append value {{{create_snbt}}}"}}}},"/data modify storage {ns}:maps {sk} append value {{...}}"]
+tellraw @s [{{"text":"","color":"aqua","hover_event":{{"action":"show_text","value":"Click to paste the command"}},"click_event":{{"action":"suggest_command","command":"/data modify storage {ns}:maps {sk} append value {{{create_snbt}}}"}}}},"/data modify storage {ns}:maps {sk} append value {{...}}"]
 tellraw @s ["  ",{{"text":"⬆ Click to paste the command, then edit the id/name/description.","color":"gray","italic":true}}]
 tellraw @s ["  ",{{"text":"dimension: minecraft:overworld, {ns}:zombies or any other, also changed later from Settings in the map list.","color":"gray","italic":true}}]
 tellraw @s ""

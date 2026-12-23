@@ -27,10 +27,11 @@ scoreboard players operation @s {ns}.zb.dw_cd = @s {ns}.zb.dw_uses
 scoreboard players operation @s {ns}.zb.dw_cd *= #1200 {ns}.data
 
 # Reuses the revive teleport macro.
+data modify storage {ns}:temp rv_dim set from entity @s LastDeathLocation.dimension
 execute store result storage {ns}:temp rv_x double 0.001 run data get entity @s LastDeathLocation.pos[0] 1000
 execute store result storage {ns}:temp rv_y double 0.001 run data get entity @s LastDeathLocation.pos[1] 1000
 execute store result storage {ns}:temp rv_z double 0.001 run data get entity @s LastDeathLocation.pos[2] 1000
-function {ns}:v{version}/zombies/revive/tp_revive_pos with storage {ns}:temp
+function {ns}:v{version}/zombies/revive/tp_to_body with storage {ns}:temp
 
 # Juggernog's health is respected.
 gamemode adventure @s
@@ -42,17 +43,17 @@ scoreboard players set @s {ns}.stam_seen 0
 # 9 s: resistance V, one-shot melee, mobility.
 scoreboard players set @s {ns}.zb.dw_timer 180
 tag @s add {ns}.dying_wish_active
-effect give @s minecraft:resistance 180 4 true
-effect give @s minecraft:fire_resistance 180 0 true
-effect give @s minecraft:strength 180 4 true
-effect give @s minecraft:speed 180 1 true
+effect give @s minecraft:resistance 10 4 true
+effect give @s minecraft:fire_resistance 10 0 true
+effect give @s minecraft:strength 10 4 true
+effect give @s minecraft:speed 10 1 true
 attribute @s minecraft:attack_damage modifier add {ns}:dying_wish 200 add_value
 
 {TitleTimes.EVENT.cmd()}
 title @s title ["⚔"]
 title @s subtitle [{{"text":"DYING WISH: Berserk!","color":"dark_red"}}]
-particle minecraft:totem_of_undying ~ ~1 ~ 0.5 1 0.5 0.3 80 force @a[distance=..32]
-playsound minecraft:item.totem.use player @a[distance=..32] ~ ~ ~ 1 0.8
+execute at @s run particle minecraft:totem_of_undying ~ ~1 ~ 0.5 1 0.5 0.3 80 force @a[distance=..32]
+execute at @s run playsound minecraft:item.totem.use player @a[distance=..32] ~ ~ ~ 1 0.8
 tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="blue")},{{"text":" refuses to die!","color":"gray"}}]
 """)
 

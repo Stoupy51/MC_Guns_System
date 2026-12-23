@@ -17,7 +17,7 @@ execute if score #kc_window mgs.data matches 1 unless score #kc_wait mgs.data ma
 execute if score #mp_end_tick mgs.data matches 1.. run return run function mgs:v5.4.5/multiplayer/end
 
 # The XP bar is the progression HUD, so a stray orb would show a level nobody earned; tick_player re-asserts the bar every second.
-kill @e[type=experience_orb]
+execute at @a[scores={mgs.mp.in_game=1},limit=1] run kill @e[type=experience_orb,distance=..200]
 
 # 3 s respawn countdown in real time; range checks, since a 2+ tick delta can jump over an exact 0.
 execute as @a[scores={mgs.mp.in_game=1,mgs.mp.spectate_timer=1..}] run scoreboard players operation @s mgs.mp.spectate_timer -= #tick_delta mgs.data

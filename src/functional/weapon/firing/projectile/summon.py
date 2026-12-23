@@ -30,7 +30,14 @@ execute if score #bullets_to_fire {ns}.data matches 1.. run function {ns}:v{vers
 
 	proj_stats = [EXPLOSION_DAMAGE, EXPLOSION_DECAY, EXPLOSION_RADIUS, DAMAGE, PROJECTILE_GRAVITY, PROJECTILE_SPEED, PROJECTILE_LIFETIME, PROJECTILE_MODEL, BASE_WEAPON, "pap_level"]
 	proj_copy = "\n".join(f"data modify storage {ns}:temp proj.{s} set from storage {ns}:gun all.stats.{s}" for s in proj_stats)
+	fire: str = f"if block ~ ~ ~ #{ns}:v{version}/projectile_pass_through summon item_display run return run function {ns}:v{version}/projectile/init"
+	hands: str = "\n".join(
+		f"execute if score #shot_hand {ns}.data matches {hand} anchored eyes positioned ^{side} ^-0.2 ^0.69 facing ^{-side} ^0.2 ^10 {fire}"
+		for hand, side in ((1, -0.3), (2, 0.3))
+	)
 	write_versioned_function("projectile/summon", f"""
+scoreboard players add #slow_bullet_count {ns}.data 1
+
 # Spread from the accuracy value.
 function {ns}:v{version}/raycast/accuracy/get_value
 
@@ -39,11 +46,10 @@ data modify storage {ns}:temp proj set value {{}}
 
 # At the muzzle, 0.69 ahead of the eyes, only when that spot is open, else at the eyes: flush against a wall the muzzle is inside it,
 # and a projectile starting inside a block never registers an entry collision (bs.move sees it leave), so it went through thick walls.
-execute anchored eyes positioned ^ ^ ^0.69 store success score #proj_muzzle_free {ns}.data if block ~ ~ ~ #{ns}:v{version}/projectile_pass_through
-execute if score #proj_muzzle_free {ns}.data matches 1 anchored eyes positioned ^ ^ ^0.69 summon item_display run function {ns}:v{version}/projectile/init
-execute if score #proj_muzzle_free {ns}.data matches 0 anchored eyes positioned ^ ^ ^0 summon item_display run function {ns}:v{version}/projectile/init
-
-scoreboard players add #slow_bullet_count {ns}.data 1
+# Each gun of a dual wield has its own muzzle, and aims at the point ten blocks down the crosshair.
+{hands}
+execute anchored eyes positioned ^ ^ ^0.69 {fire}
+execute anchored eyes positioned ^ ^ ^ summon item_display run function {ns}:v{version}/projectile/init
 """)
 
 	write_versioned_function("projectile/init", f"""

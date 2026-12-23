@@ -3,6 +3,7 @@
 from stewbeet import Mem, write_versioned_function
 
 from ....helpers import MGS_TAG
+from ....helpers.gauges import Gauge
 from ....helpers.probes import Probe
 from .shared import (
 	BLEED_OUT_TICKS,
@@ -92,21 +93,23 @@ tag @e[tag={ns}.downed_mine_temp] remove {ns}.downed_mine_temp
 # Solo Quick Revive: gated on the zb_qr_armed snapshot, since lose_all already removed the perk (see on_down).
 execute if score #zb_reviving {ns}.data matches 0 if entity @s[tag={ns}.zb_qr_armed] run function {ns}:v{version}/zombies/revive/check_solo_qr
 
-# Bleed timer, except during the solo Quick Revive (which has its own actionbar): seconds = bleed / 20, tenths = (bleed % 20) / 2.
-execute if score #zb_reviving {ns}.data matches ..1 run scoreboard players operation #rv_disp_sec {ns}.data = @s {ns}.zb.bleed
-execute if score #zb_reviving {ns}.data matches ..1 run scoreboard players operation #rv_disp_sec {ns}.data /= #20 {ns}.data
-execute if score #zb_reviving {ns}.data matches ..1 run scoreboard players operation #rv_disp_tenth {ns}.data = @s {ns}.zb.bleed
-execute if score #zb_reviving {ns}.data matches ..1 run scoreboard players operation #rv_disp_tenth {ns}.data %= #20 {ns}.data
-execute if score #zb_reviving {ns}.data matches ..1 run scoreboard players operation #rv_disp_tenth {ns}.data /= #2 {ns}.data
-execute if score #zb_reviving {ns}.data matches ..1 run data modify storage smithed.actionbar:input message set value {{json:[{{"text":"☠ ","color":"white"}},{{"text":"Bleeding out: ","color":"red"}},{{"score":{{"name":"#rv_disp_sec","objective":"{ns}.data"}},"color":"gray"}},{{"text":".","color":"gray"}},{{"score":{{"name":"#rv_disp_tenth","objective":"{ns}.data"}},"color":"gray"}},{{"text":"s","color":"dark_gray"}}],priority:"override",freeze:2}}
-execute if score #zb_reviving {ns}.data matches ..1 run function #smithed.actionbar:message
+# The solo Quick Revive has its own action bar.
+execute if score #zb_reviving {ns}.data matches ..1 run function {ns}:v{version}/zombies/revive/show_bleeding
 
 {revive_body_progress(f"{ns}:v{version}/zombies/revive/revive_complete")}
 
-execute if score @s {ns}.zb.bleed matches ..0 run function {ns}:v{version}/zombies/revive/bleed_out
+execute if score @s {ns}.zb.bleed matches ..0 run return run function {ns}:v{version}/zombies/revive/bleed_out
 
 # No healthy player left and no solo revive running: bleed out now.
 execute if score #zb_reviving {ns}.data matches 0 unless entity @a[scores={{{ns}.zb.in_game=1,{ns}.zb.downed=0}},gamemode=!spectator] run function {ns}:v{version}/zombies/revive/bleed_out
+""")
+
+	write_versioned_function("zombies/revive/show_bleeding", f"""
+scoreboard players operation #rv_bleed {ns}.data = @s {ns}.zb.bleed
+{Gauge.fill("#rv_bleed", f"#{BLEED_OUT_TICKS}")}
+scoreboard players operation #rv_bleed {ns}.data /= #20 {ns}.data
+data modify storage smithed.actionbar:input message set value {{json:["☠  ",{{"text":"Bleeding out  ","color":"red"}},{Gauge.component("red")},"  ",{{"score":{{"name":"#rv_bleed","objective":"{ns}.data"}}}},{{"text":"s","color":"gray"}}],priority:"override",freeze:2}}
+function #smithed.actionbar:message
 """)
 
 	## Run as the downed player's mannequin, at it; #crawl_vx and #crawl_vz come from downed_tick.
@@ -139,31 +142,29 @@ execute if score @s {ns}.zb.qr_uses matches {SOLO_QR_MAX}.. run return 0
 # #zb_reviving 2 skips the decay logic.
 scoreboard players set #zb_reviving {ns}.data 2
 
+execute if score @s {ns}.zb.revive_p matches 0 run title @s subtitle {{"text":"You are down! Quick Revive gets you back up.","color":"gray"}}
 scoreboard players operation @s {ns}.zb.revive_p += #tick_delta {ns}.data
 
-scoreboard players operation #rv_qr_sec {ns}.data = @s {ns}.zb.revive_p
-scoreboard players operation #rv_qr_sec {ns}.data /= #20 {ns}.data
-scoreboard players operation #rv_qr_tenth {ns}.data = @s {ns}.zb.revive_p
-scoreboard players operation #rv_qr_tenth {ns}.data %= #20 {ns}.data
-scoreboard players operation #rv_qr_tenth {ns}.data /= #2 {ns}.data
-data modify storage smithed.actionbar:input message set value {{json:[{{"text":"⚡ ","color":"white"}},{{"text":"Solo Quick Revive: ","color":"aqua"}},{{"score":{{"name":"#rv_qr_sec","objective":"{ns}.data"}},"color":"green"}},{{"text":".","color":"green"}},{{"score":{{"name":"#rv_qr_tenth","objective":"{ns}.data"}},"color":"green"}},{{"text":"s / {SOLO_QR_TICKS // 20}.{(SOLO_QR_TICKS % 20) // 2}s","color":"gray"}}],priority:"override",freeze:2}}
+scoreboard players operation #rv_solo {ns}.data = @s {ns}.zb.revive_p
+{Gauge.fill("#rv_solo", f"#{SOLO_QR_TICKS}")}
+data modify storage smithed.actionbar:input message set value {{json:["⚡  ",{{"text":"Quick Revive  ","color":"aqua"}},{Gauge.component("aqua")}],priority:"override",freeze:2}}
 function #smithed.actionbar:message
 
 execute if score @s {ns}.zb.revive_p matches {SOLO_QR_TICKS}.. run function {ns}:v{version}/zombies/revive/solo_qr_complete
 """)
 
 	write_versioned_function("zombies/revive/solo_qr_complete", f"""
-scoreboard players add @s {ns}.zb.qr_uses 1
-
-# The perk must be rebought after each use; lose_all already took perk.quick_revive.
-tag @s remove {ns}.perk.quick_revive
 tag @s remove {ns}.zb_qr_armed
-
-# {ns}.zb.qr_uses caps the uses (see perks/on_right_click).
-scoreboard players set @s {ns}.zb.perk.quick_revive 0
-execute if score @s {ns}.zb.qr_uses matches {SOLO_QR_MAX}.. run tellraw @s [{MGS_TAG},{{"text":"Quick Revive exhausted! ({SOLO_QR_MAX}/{SOLO_QR_MAX}) No more self-revives this game.","color":"dark_red"}}]
-execute unless score @s {ns}.zb.qr_uses matches {SOLO_QR_MAX}.. run tellraw @s [{MGS_TAG},{{"text":"Quick Revive used! ({SOLO_QR_MAX - 1 if SOLO_QR_MAX > 1 else 0}/{SOLO_QR_MAX}) Rebuy for another self-revive.","color":"gray"}}]
-
+function {ns}:v{version}/zombies/revive/spend_solo_qr
 function {ns}:v{version}/zombies/revive/revive_complete
+""")
+
+	## The perk must be rebought after each use, and zb.qr_uses caps them (see perks/on_right_click).
+	write_versioned_function("zombies/revive/spend_solo_qr", f"""
+scoreboard players add @s {ns}.zb.qr_uses 1
+tag @s remove {ns}.perk.quick_revive
+scoreboard players set @s {ns}.zb.perk.quick_revive 0
+execute if score @s {ns}.zb.qr_uses matches {SOLO_QR_MAX}.. run return run tellraw @s [{MGS_TAG},{{"text":"Quick Revive exhausted! ({SOLO_QR_MAX}/{SOLO_QR_MAX}) No more self-revives this game.","color":"dark_red"}}]
+tellraw @s [{MGS_TAG},{{"text":"Quick Revive used! (","color":"gray"}},{{"score":{{"name":"@s","objective":"{ns}.zb.qr_uses"}},"color":"gray"}},{{"text":"/{SOLO_QR_MAX}) Rebuy for another self-revive.","color":"gray"}}]
 """)
 

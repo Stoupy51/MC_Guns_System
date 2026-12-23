@@ -1,58 +1,88 @@
-""" The end-of-match stat lines a ranked game reports. """
+""" The ranking every mode ends on: a table in the chat, one line per player. """
 # Imports
-from stewbeet import write_versioned_function
+from dataclasses import dataclass
+
+from stewbeet import Mem, write_versioned_function
+
+from .table import at_right, blank
+from .text import Text
+
+# Constants
+PLACE_WIDTH: int = 26
+STAT_WIDTH: int = 46
+""" Pixels of the columns. """
 
 
 # Classes
-class RankedStats:
-	""" The end-of-match stat lines a ranked game reports. """
+@dataclass(frozen=True)
+class RankedStat:
+	""" One column of numbers, under its title. """
+	objective: str
+	""" Without the project's namespace. """
+	title: str
+	color: str
+	sign: str = ""
 
-	# Functions
-	@staticmethod
-	def write_ranked_stats_functions(ns: str, version: str, name: str, in_game_score: str, rank_objective: str, line: str) -> str:
-		""" Generate the function pair that announces every in-game player once, highest score first.
 
-		Each pass announces the highest remaining score and drops that player from the candidates.
+# Functions
+def ranking_lines(path: str, mode: str, stats: tuple[RankedStat, ...], *, side: str = "mp") -> str:
+	""" Write the functions of a ranking, and return the commands announcing it to the players of the mode.
 
-		Args:
-			name: Base function path, e.g. "multiplayer/announce_stats".
-			in_game_score: Score marking players in this game, e.g. "mp.in_game".
-			rank_objective: Objective to sort by, descending, e.g. "mp.kills".
-			line: The tellraw command to run as each player, in rank order.
+	Args:
+		path:  Where the functions go, like `multiplayer/announce_stats`.
+		mode:  Score prefix of the mode, like `mp`.
+		stats: The first one ranks the players, highest first.
+		side:  Which of the two levels is shown in front of a name, `mp` or `zb`.
+	"""
+	ns: str = Mem.ctx.project_id
+	version: str = Mem.ctx.project_version
+	rank_objective: str = f"{ns}.{stats[0].objective}"
+	left: str = f"@a[tag={ns}.stat_cand]"
+	titles: str = ",".join(at_right(f'{{text:"{stat.title}",color:"gray"}}', STAT_WIDTH) for stat in stats)
+	numbers: str = ",".join(at_right(f'{{text:"{stat.sign}$(n{index})",color:"{stat.color}"}}', STAT_WIDTH) for index, stat in enumerate(stats))
+	read_numbers: str = "\n".join(
+		f"execute store result storage {ns}:temp _rank.n{index} int 1 run scoreboard players get @s {ns}.{stat.objective}"
+		for index, stat in enumerate(stats)
+	)
 
-		Returns:
-			str: The lines to place where the ranked announcement should appear.
-		"""
-		cand: str = f"{ns}.stat_cand"
-
-		write_versioned_function(f"{name}_iter", f"""
-execute unless entity @a[tag={cand}] run return 0
+	write_versioned_function(f"{path}_iter", f"""
+execute unless entity {left} run return 0
 
 # These objectives never go negative, so 0 is a safe floor.
 scoreboard players set #stat_max {ns}.data 0
-scoreboard players operation #stat_max {ns}.data > @a[tag={cand}] {ns}.{rank_objective}
+scoreboard players operation #stat_max {ns}.data > {left} {rank_objective}
 
 # One player with that score; #stat_found keeps ties from printing at once.
 scoreboard players set #stat_found {ns}.data 0
-execute as @a[tag={cand}] if score @s {ns}.{rank_objective} = #stat_max {ns}.data if score #stat_found {ns}.data matches 0 run function {ns}:v{version}/{name}_one
+execute as {left} if score @s {rank_objective} = #stat_max {ns}.data if score #stat_found {ns}.data matches 0 run function {ns}:v{version}/{path}_one
 
 # A candidate with no score matches nothing and would recurse forever, so stragglers are dropped.
-execute if score #stat_found {ns}.data matches 0 run return run tag @a remove {cand}
+execute if score #stat_found {ns}.data matches 0 run return run tag @a remove {ns}.stat_cand
 
 # Depth is bounded by the player count.
-function {ns}:v{version}/{name}_iter
+function {ns}:v{version}/{path}_iter
 """)
 
-		write_versioned_function(f"{name}_one", f"""
+	write_versioned_function(f"{path}_one", f"""
 # Run as the highest-scoring player not yet announced.
 scoreboard players set #stat_found {ns}.data 1
-tag @s remove {cand}
-{line}
+scoreboard players add #stat_rank {ns}.data 1
+tag @s remove {ns}.stat_cand
+
+execute store result storage {ns}:temp _rank.place int 1 run scoreboard players get #stat_rank {ns}.data
+{read_numbers}
+function {ns}:v{version}/{path}_say with storage {ns}:temp _rank
+""")
+	write_versioned_function(f"{path}_say", f"""
+$tellraw @a[scores={{{ns}.{mode}.in_game=1}}] ["",{at_right('{text:"#$(place)",color:"gold"}', PLACE_WIDTH)},{numbers},"   ",{Text.player(ns, "@s", side=side)}]
 """)
 
-		return f"""
-tag @a[scores={{{ns}.{in_game_score}=1}}] add {cand}
-function {ns}:v{version}/{name}_iter
-tag @a remove {cand}
+	return f"""
+tellraw @a[scores={{{ns}.{mode}.in_game=1}}] ["",{blank(PLACE_WIDTH)},{titles}]
+scoreboard players set #stat_rank {ns}.data 0
+tag @a[scores={{{ns}.{mode}.in_game=1}}] add {ns}.stat_cand
+function {ns}:v{version}/{path}_iter
+tag @a remove {ns}.stat_cand
+tellraw @a[scores={{{ns}.{mode}.in_game=1}}] ""
 """.strip()
 

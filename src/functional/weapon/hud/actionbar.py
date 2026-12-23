@@ -1,9 +1,10 @@
-""" Actionbar HUD: fire-mode indicator and ammo counter. """
+""" Actionbar HUD: fire-mode indicator, ammo counter and the progress of a reload. """
 # Imports
 from stewbeet import Mem, write_versioned_function
 
 from ....config.stats.colors import END_HEX, START_HEX
-from ....config.stats.keys import CAPACITY, FIRE_MODE, FIRE_MODES, REMAINING_BULLETS
+from ....config.stats.keys import CAPACITY, FIRE_MODE, FIRE_MODES, REMAINING_BULLETS, SINGLE_RELOAD
+from ...helpers.gauges import Gauge
 
 
 # Functions
@@ -33,9 +34,18 @@ execute store result score #remaining {ns}.data run scoreboard players get @s {n
 
 data modify storage {ns}:temp actionbar.list append value " "
 
-# Above 15 bullets, numbers; otherwise icons.
-execute if score #capacity {ns}.data matches 16.. run function {ns}:v{version}/actionbar/add_numeric_ammo
-execute if score #capacity {ns}.data matches ..15 run function {ns}:v{version}/actionbar/add_icon_ammo
+# Above 15 bullets, numbers; otherwise icons. Shells loaded one by one already show how far their reload is.
+scoreboard players set #ab_reload {ns}.data 0
+execute if entity @s[tag={ns}.reloading] unless data storage {ns}:gun all.stats.{SINGLE_RELOAD} run scoreboard players set #ab_reload {ns}.data 1
+execute if score #ab_reload {ns}.data matches 1 run function {ns}:v{version}/actionbar/add_reload
+execute if score #ab_reload {ns}.data matches 0 if score #capacity {ns}.data matches 16.. run function {ns}:v{version}/actionbar/add_numeric_ammo
+execute if score #ab_reload {ns}.data matches 0 if score #capacity {ns}.data matches ..15 run function {ns}:v{version}/actionbar/add_icon_ammo
+
+data modify storage {ns}:temp actionbar.list append value {{"text":" | ","color":"#{END_HEX}"}}
+execute store result score #reserve {ns}.data run scoreboard players get @s {ns}.reserve_ammo
+data modify storage {ns}:temp actionbar.list append value {{"score":{{"name":"#reserve","objective":"{ns}.data"}}}}
+data modify storage {ns}:temp actionbar.list append value {{"text":"x "}}
+data modify storage {ns}:temp actionbar.list append value {{"text":"A","font":"{ns}:icons","shadow_color":[0,0,0,0],"color":"gray"}}
 
 function {ns}:v{version}/actionbar/add_dps
 
@@ -65,28 +75,15 @@ scoreboard players set #ab_modes {ns}.data 0
 data modify storage {ns}:temp actionbar.list append value {{"text":" ] ","color":"#{END_HEX}"}}
 """)
 
-	# Above 15 bullets: "remaining | reserve".
 	write_versioned_function("actionbar/add_numeric_ammo", f"""
 data modify storage {ns}:temp actionbar.list append value {{"score":{{"name":"#remaining","objective":"{ns}.data"}}}}
 data modify storage {ns}:temp actionbar.list append value {{"text":"x "}}
 data modify storage {ns}:temp actionbar.list append value {{"text":"A","font":"{ns}:icons","shadow_color":[0,0,0,0],"color":"white"}}
-data modify storage {ns}:temp actionbar.list append value {{"text":" | ","color":"#{END_HEX}"}}
-execute store result score #reserve {ns}.data run scoreboard players get @s {ns}.reserve_ammo
-data modify storage {ns}:temp actionbar.list append value {{"score":{{"name":"#reserve","objective":"{ns}.data"}}}}
-data modify storage {ns}:temp actionbar.list append value {{"text":"x "}}
-data modify storage {ns}:temp actionbar.list append value {{"text":"A","font":"{ns}:icons","shadow_color":[0,0,0,0],"color":"gray"}}
 """)
 
-	# Up to 15 bullets: icons, then the reserve.
 	write_versioned_function("actionbar/add_icon_ammo", f"""
 scoreboard players set #i {ns}.data 0
 execute if score #i {ns}.data < #capacity {ns}.data run function {ns}:v{version}/actionbar/build_icon_loop
-
-data modify storage {ns}:temp actionbar.list append value {{"text":" | ","color":"#{END_HEX}"}}
-execute store result score #reserve {ns}.data run scoreboard players get @s {ns}.reserve_ammo
-data modify storage {ns}:temp actionbar.list append value {{"score":{{"name":"#reserve","objective":"{ns}.data"}}}}
-data modify storage {ns}:temp actionbar.list append value {{"text":"x ","color":"gray"}}
-data modify storage {ns}:temp actionbar.list append value {{"text":"A","font":"{ns}:icons","shadow_color":[0,0,0,0],"color":"gray"}}
 """)
 
 	write_versioned_function("actionbar/build_icon_loop", f"""
@@ -99,6 +96,15 @@ execute if score #i {ns}.data >= #remaining {ns}.data run data modify storage {n
 scoreboard players add #i {ns}.data 1
 
 execute if score #i {ns}.data < #capacity {ns}.data run function {ns}:v{version}/actionbar/build_icon_loop
+""")
+
+	write_versioned_function("actionbar/add_reload", f"""
+scoreboard players operation #ab_total {ns}.data = @s {ns}.reload_ticks
+scoreboard players operation #ab_done {ns}.data = #ab_total {ns}.data
+scoreboard players operation #ab_done {ns}.data += #total_tick {ns}.data
+scoreboard players operation #ab_done {ns}.data -= @s {ns}.cooldown
+{Gauge.fill("#ab_done", "#ab_total")}
+data modify storage {ns}:temp actionbar.list append value {Gauge.component(f"#{END_HEX}")}
 """)
 
 	# Green ● when ready to fire, dark red ● on cooldown.

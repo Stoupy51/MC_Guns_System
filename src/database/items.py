@@ -226,7 +226,7 @@ def add_machines_and_props() -> None:
 		"minecraft:block/hay_block_top": "minecraft:block/light_gray_concrete",
 	}, default="minecraft:block/gray_concrete"))
 
-	# A new perk needs an entry in PERK_MACHINES and a default line in the perks setup_iter.
+	# A new perk needs an entry in PERK_MACHINES.
 	Item(id="perk_machine", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("perk_machine")))
 	for perk_id, accent in PERK_MACHINES.items():
 		Item(id=f"perk_machine_{perk_id}", override_model=perk_machine_model(accent))

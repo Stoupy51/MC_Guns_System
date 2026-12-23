@@ -15,12 +15,10 @@
 #			mgs:v5.4.5/zombies/wallbuys/buy_tactical {slot:"hotbar.6",group:"hotbar",index:6}
 #			mgs:v5.4.5/zombies/wallbuys/buy_lethal_web {slot:"hotbar.7",group:"hotbar",index:7}
 #			mgs:v5.4.5/zombies/wallbuys/give_tactical {slot:"hotbar.6",group:"hotbar",index:6}
-#			mgs:v5.4.5/zombies/wallbuys/give_to_slot {slot:"hotbar.$(hotbar)",group:"hotbar",index:$(hotbar)}
-#			mgs:v5.4.5/zombies/wallbuys/give_to_slot {slot:"inventory.$(inventory)",group:"inventory",index:$(inventory)}
-#			mgs:v5.4.5/zombies/wallbuys/reload_pair {slot:"hotbar.$(hotbar)",group:"hotbar",index:$(hotbar)}
-#			mgs:v5.4.5/zombies/wallbuys/reload_pair {slot:"inventory.$(inventory)",group:"inventory",index:$(inventory)}
-#			mgs:v5.4.5/zombies/wallbuys/replace_pair {slot:"hotbar.$(hotbar)",group:"hotbar",index:$(hotbar)}
-#			mgs:v5.4.5/zombies/wallbuys/replace_pair {slot:"inventory.$(inventory)",group:"inventory",index:$(inventory)}
+#			mgs:v5.4.5/zombies/wallbuys/give_to_slot {slot:"hotbar.$(slot)",group:"hotbar",index:$(slot)}
+#			mgs:v5.4.5/zombies/wallbuys/give_to_slot {slot:"inventory.$(slot)",group:"inventory",index:$(slot)}
+#			mgs:v5.4.5/zombies/wallbuys/refill_owned {slot:"hotbar.$(slot)",group:"hotbar",index:$(slot)}
+#			mgs:v5.4.5/zombies/wallbuys/refill_owned {slot:"inventory.$(slot)",group:"inventory",index:$(slot)}
 #			mgs:v5.4.5/zombies/perks/apply/widows_wine {slot:"hotbar.7",group:"hotbar",index:7}
 #			mgs:v5.4.5/zombies/perks/reapply/widows_wine {slot:"hotbar.7",group:"hotbar",index:7}
 #			mgs:v5.4.5/zombies/save/restore_player {slot:"hotbar.7",group:"hotbar",index:7}

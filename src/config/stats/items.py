@@ -32,6 +32,16 @@ class ItemBuilder:
 		return json.loads(stp.read_file(path).replace("mgs:item", f"{Mem.ctx.project_id}:item"))
 
 	@staticmethod
+	def mirror_to_left_hand(model: JsonDict) -> None:
+		""" Make an item look the same in the left hand as in the right one, for a dual wield.
+		The game reverses the rotations it is given for the left hand, so these are written reversed: the barrel still points forward. """
+		display: JsonDict = model["display"]
+		for person in ("firstperson", "thirdperson"):
+			right: JsonDict = display[f"{person}_righthand"]
+			x, y, z = right.get("rotation", (0, 0, 0))
+			display[f"{person}_lefthand"] = {**right, "rotation": [x, -y, -z]}
+
+	@staticmethod
 	def add_item(id: str, stats: JsonDict | None = None, model_path: str | None = None, max_stack_size: int = 1) -> Item:
 		if model_path == "auto":
 			model_path = ItemBuilder.get_model_path(id)
@@ -41,7 +51,11 @@ class ItemBuilder:
 			"custom_data": {ns: {"gun":True, **stats} if stats else {"casing":True}},
 			"rarity": "common",
 		}
+		model: JsonDict | None = ItemBuilder.load_model(model_path) if model_path else None
 		if stats:
+			if model:
+				ItemBuilder.mirror_to_left_hand(model)
+
 			# Left-click detection (weapon/left_click): a zero-reach piercing_weapon makes every swing fire the enchantment's post_piercing_attack, even at air,
 			# which reloads. The enchantment is hidden from the tooltip and its glint suppressed.
 			components |= {
@@ -54,6 +68,6 @@ class ItemBuilder:
 			id=id,
 			base_item="minecraft:poisonous_potato" if stats else CUSTOM_ITEM_VANILLA,
 			components=components,
-			override_model=(ItemBuilder.load_model(model_path) if model_path else None),
+			override_model=model,
 		)
 

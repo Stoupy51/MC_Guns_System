@@ -69,8 +69,7 @@ execute if score #mob_has_target {ns}.data matches 1 if entity @a[tag={ns}.targe
 execute if score #mob_dead_target {ns}.data matches 1 run scoreboard players set #mob_has_target {ns}.data 0
 execute if score #mob_dead_target {ns}.data matches 1 run tag @a[tag={ns}.target] remove {ns}.target
 
-# The nearest-player result goes to a scratch score: `store success` writes 0 when a guard filters the command out,
-# which zeroed the attacker hit above. The range test is separate from `tag ... add`, which fails when the tag is already there.
+# The range test is separate from `tag ... add`, which fails when the tag is already there.
 scoreboard players set #mob_near_target {ns}.data 0
 execute if score #mob_has_target {ns}.data matches 0 if entity @p[distance=..64,gamemode=!spectator,gamemode=!creative] run scoreboard players set #mob_near_target {ns}.data 1
 execute if score #mob_near_target {ns}.data matches 1 run tag @p[distance=..64,gamemode=!spectator,gamemode=!creative] add {ns}.target

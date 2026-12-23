@@ -45,9 +45,6 @@ execute if score @s {ns}.special.infinite_ammo matches 1.. run return run functi
 
 scoreboard players remove @s {ns}.{REMAINING_BULLETS} 1
 execute if score @s {ns}.{REMAINING_BULLETS} matches ..0 run function {ns}:v{version}/ammo/reload
-
-# Read by the mid-reload sound check.
-execute if data storage {ns}:gun all.sounds.playermid run tag @s add {ns}.reload_mid_sound
 """)
 
 	write_versioned_function("ammo/infinite_refill", f"""

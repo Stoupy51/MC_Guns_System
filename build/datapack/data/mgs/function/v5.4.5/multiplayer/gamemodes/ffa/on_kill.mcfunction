@@ -7,7 +7,7 @@
 
 scoreboard players add @s mgs.mp.kills 1
 
-function mgs:v5.4.5/multiplayer/refresh_sidebar_ffa
+function mgs:v5.4.5/multiplayer/gamemodes/ffa/sidebar
 
 execute store result score #score_limit mgs.data run data get storage mgs:multiplayer game.score_limit
 execute if score @s mgs.mp.kills >= #score_limit mgs.data run function mgs:v5.4.5/multiplayer/gamemodes/ffa/player_wins

@@ -8,7 +8,7 @@
 		"bold": true
 	},
 	"body": [
-		{"type": "minecraft:plain_message","contents": {"translate": "mgs.server_wide_grenade_explosion_power","fallback": "Server-wide grenade explosion power","color": "gray"}}
+		{"type": "minecraft:plain_message","width": 300,"contents": {"translate": "mgs.server_wide_grenade_explosion_power","fallback": "Server-wide grenade explosion power","color": "gray"}}
 	],
 	"actions": [
 		{"label": {"text": "0","color": "green"},"tooltip": {"translate": "mgs.set_grenade_explosion_power_to_0_disabled","fallback": "Set Grenade Explosion Power to 0 (disabled)"},"action": {"type": "run_command","command": "/scoreboard players set #grenade_explosion_power mgs.config 0"}},

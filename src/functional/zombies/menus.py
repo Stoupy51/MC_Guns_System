@@ -1,26 +1,15 @@
 """ Zombies setup, map selection and admin dialogs. """
 # Imports
+import json
+
 from stewbeet import Mem, write_versioned_function
 
+from ..core.setup_menus import write_setup_menu
 from ..helpers import MGS_TAG
 from ..helpers.dialogs import Dialogs, PickerOption
+from .rewards.powerups.icons import icon
 from .rewards.powerups.types import POWERUP_TYPES
 
-# Constants
-PU_ADMIN_EMOJI: dict[str, str] = {
-	"max_ammo": "📦",
-	"insta_kill": "💀",
-	"double_points": "💰",
-	"carpenter": "🔨",
-	"nuke": "☢",
-	"unlimited_ammo": "🔫",
-	"random_perk": "🧪",
-	"free_pap": "💠",
-	"cash_drop": "💵",
-	"fire_sale": "🏷",
-	"bonfire_sale": "🔥",
-}
-""" Button emoji per power-up for the admin Force Power-Up menu (falls back to ⚡). """
 
 # Functions
 def generate_zombies_menus() -> None:
@@ -35,14 +24,14 @@ def generate_zombies_menus() -> None:
 	Dialogs.register_value_picker("zombies/setup/variant", "Variant", "Choose the zombies experience", variant_opts, back_dialog="zombies/setup")
 
 	setup_actions = [
-		Dialogs.dialog_run_btn("🗺 Select Map", f"/function {ns}:v{version}/zombies/map_select", "Browse and select a zombies map", "dark_green"),
-		Dialogs.dialog_show_btn(f"{ns}:zombies/setup/variant", "🧬 Variant", "Choose the zombies experience"),
+		Dialogs.dialog_run_btn("🗺 $(map)", f"/function {ns}:v{version}/zombies/map_select", "Change the map", "$(map_color)"),
+		Dialogs.dialog_show_btn(f"{ns}:zombies/setup/variant", "🧬 $(variant)", "Change the zombies experience", "yellow"),
+		Dialogs.dialog_run_btn("👥 Manage Players ($(players))", f"/function {ns}:v{version}/players/list_zombies", "Add or remove players from the zombies game", "dark_aqua"),
+		# The zombies equivalent of multiplayer's "Auto Team".
+		Dialogs.dialog_run_btn("👥 All Players Join", f"/execute as @a run function {ns}:v{version}/players/zb_join", "Add every online player to the zombies game", "green"),
 		Dialogs.dialog_final_btn("▶ START", "zombies/start", "Start the zombies game", "green"),
 		Dialogs.dialog_final_btn("■ STOP", "zombies/stop", "Stop the zombies game", "red"),
 		Dialogs.dialog_final_btn("⟲ Fast Restart", "zombies/restart", "Stop and immediately restart with the same map, variant and players", "gold"),
-		Dialogs.dialog_run_btn("👥 Manage Players", f"/function {ns}:v{version}/players/list_zombies", "Add or remove players from the zombies game", "dark_aqua"),
-		# The zombies equivalent of multiplayer's "Auto Team".
-		Dialogs.dialog_run_btn("👥 All Players Join", f"/execute as @a run function {ns}:v{version}/players/zb_join", "Add every online player to the zombies game", "green"),
 		Dialogs.dialog_final_btn("+ Join", "zombies/join_game", "Join the ongoing zombies game as a late joiner", "yellow"),
 		Dialogs.dialog_run_btn("📂 Load Save", f"/function {ns}:v{version}/zombies/save/load_menu", "Resume a game saved between two rounds", "gold"),
 		Dialogs.dialog_show_btn(f"{ns}:zombies/admin", "🛠 Admin / Debug", "Skip rounds, grant points and force power-ups (operators only)"),
@@ -50,23 +39,23 @@ def generate_zombies_menus() -> None:
 		Dialogs.dialog_run_btn("🎁 Map Box Pool", f"/function {ns}:v{version}/zombies/mystery_box/pool/edit_map", "Give the selected map a mystery box pool of its own", "light_purple"),
 		Dialogs.dialog_run_btn("🎁 Clear Map Box Pool", f"/function {ns}:v{version}/zombies/mystery_box/pool/clear_map", "The selected map goes back to the global pool", "gray"),
 	]
-	Dialogs.register_dialog("zombies/setup", {
-		"type": "minecraft:multi_action",
-		"title": ["", "🧟 ", {"text": "Zombies Setup", "color": "dark_green", "bold": True}, " 🧟"],
-		"body": [{"type": "minecraft:plain_message", "contents": {"text": "Pick a map and variant, then Start", "color": "gray"}}],
-		"actions": setup_actions,
-		"columns": 2,
-		"exit_action": Dialogs.dialog_back_action("config", tooltip="Return to the configuration menu"),
-	})
-
-	write_versioned_function("zombies/setup", f"dialog show @s {Dialogs.dialog_ref('zombies/setup')}")
+	write_setup_menu(
+		"zombies", ["🧟 ", {"text": "Zombies Setup", "color": "green", "bold": True}, " 🧟"],
+		prepare=f"""
+data modify storage {ns}:temp _setup.variant set value "Vanilla"
+execute if data storage {ns}:zombies game{{variant:"zonweeb"}} run data modify storage {ns}:temp _setup.variant set value "Zonweeb"
+execute store result storage {ns}:temp _setup.players int 1 if entity @a[scores={{{ns}.zb.in_game=1}}]
+""".strip(),
+		actions=setup_actions,
+	)
 
 	## Admin menu: every action reuses the normal game paths, so it cannot produce a state the round logic never does.
 	## Each button is a /function, which vanilla restricts to permission level 2.
 	generate_zombies_admin_menu(ns, version)
 
+	back: str = json.dumps(Dialogs.open_action("zombies/setup"))
 	write_versioned_function("zombies/map_select", f"""
-data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","🗺 ",{{text:"Select Zombies Map",color:"dark_green",bold:true}}],body:[{{type:"minecraft:plain_message",contents:{{text:"Click a map to select it",color:"gray"}}}}],actions:[],columns:1,pause:false,after_action:"none",exit_action:{{label:["","◀ ",{{text:"Back",color:"gray"}}],tooltip:{{text:"Return to setup"}},action:{{type:"show_dialog",dialog:"{ns}:v{version}/zombies/setup"}}}}}}
+data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","🗺 ",{{text:"Select Zombies Map",color:"dark_green",bold:true}}],body:[{{type:"minecraft:plain_message",contents:{{text:"Click a map to select it",color:"gray"}}}}],actions:[],columns:1,pause:false,after_action:"none",exit_action:{{label:["","◀ ",{{text:"Back",color:"gray"}}],tooltip:{{text:"Return to setup"}},action:{back}}}}}
 
 data modify storage {ns}:temp _map_iter set from storage {ns}:maps zombies
 scoreboard players set #map_idx {ns}.data 0
@@ -74,7 +63,7 @@ data modify storage {ns}:temp _map_select_mode set value "zombies"
 execute if data storage {ns}:temp _map_iter[0] run function {ns}:v{version}/shared/maps/select_iter
 
 # multi_action needs at least one action.
-execute unless data storage {ns}:temp dialog.actions[0] run data modify storage {ns}:temp dialog.actions append value {{label:{{text:"No zombies maps",color:"red"}},tooltip:{{text:"Create one in the map editor first"}},action:{{type:"show_dialog",dialog:"{ns}:v{version}/zombies/setup"}}}}
+execute unless data storage {ns}:temp dialog.actions[0] run data modify storage {ns}:temp dialog.actions append value {{label:{{text:"No zombies maps",color:"red"}},tooltip:{{text:"Create one in the map editor first"}},action:{back}}}
 
 function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
 """)
@@ -134,10 +123,13 @@ tag @a[tag={ns}.pu_collecting] remove {ns}.pu_collecting
 	## A sub-dialog keeps the main admin dialog readable.
 	Dialogs.register_dialog("zombies/admin/powerups", {
 		"type": "minecraft:multi_action",
-		"title": ["", "🛠 ", {"text": "Force Power-Up", "color": "dark_red", "bold": True}],
-		"body": [{"type": "minecraft:plain_message", "contents": {"text": "Triggers the real power-up, for everyone", "color": "gray"}}],
+		"title": ["", "🛠 ", {"text": "Force Power-Up", "color": "red", "bold": True}],
+		"body": [{"type": "minecraft:plain_message", "width": 300, "contents": {"text": "Triggers the real power-up, for everyone", "color": "gray"}}],
 		"actions": [
-			Dialogs.dialog_run_btn(f"{PU_ADMIN_EMOJI.get(pu_id, '⚡')} {v.display}", f'/function {ns}:v{version}/zombies/admin/powerup {{type:"{pu_id}"}}', f"Force {v.display} for everyone", v.color)
+			{
+				**Dialogs.dialog_run_btn("", f'/function {ns}:v{version}/zombies/admin/powerup {{type:"{pu_id}"}}', f"Force {v.display} for everyone"),
+				"label": ["", json.loads(icon(pu_id)), {"text": f"  {v.display}", "color": v.color}],
+			}
 			for pu_id, v in POWERUP_TYPES.items()
 		],
 		"columns": 2,
@@ -146,7 +138,7 @@ tag @a[tag={ns}.pu_collecting] remove {ns}.pu_collecting
 
 	Dialogs.register_dialog("zombies/admin", {
 		"type": "minecraft:multi_action",
-		"title": ["", "🛠 ", {"text": "Zombies Admin", "color": "dark_red", "bold": True}],
+		"title": ["", "🛠 ", {"text": "Zombies Admin", "color": "red", "bold": True}],
 		"body": [{"type": "minecraft:plain_message", "contents": {"text": "Debug tools (operators only)", "color": "gray"}}],
 		"actions": [
 			Dialogs.dialog_run_btn("⏭ Skip Round", f"/function {ns}:v{version}/zombies/admin/round_skip_1", "End this round and start the next one", "yellow"),

@@ -23,6 +23,8 @@ execute store result score #mp_kill_headshot mgs.data run data get storage mgs:t
 # Hit effects, hitmarker and DPS, for hits.
 execute if data storage mgs:temp _mi_death.amount run function #mgs:signals/damage with storage mgs:temp _mi_death
 
+data modify storage mgs:temp kill_icon set value ""
+execute if data storage mgs:temp _mi_death.weapon.stats.base_weapon run function mgs:v5.4.5/shared/set_kill_icon with storage mgs:temp _mi_death.weapon.stats
 execute if data storage mgs:temp _mi_death.attacker run function mgs:v5.4.5/missions/tag_attacker with storage mgs:temp _mi_death
 
 # No vanilla death: the body is still where it fell, so the camera stays there instead of snapping to a teammate.

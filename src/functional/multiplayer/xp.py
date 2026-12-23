@@ -23,10 +23,11 @@ def generate_multiplayer_xp() -> None:
 	ns: str = Mem.ctx.project_id
 
 	## Run as the killer; both death paths set #mp_kill_headshot before this (simulate_death from the payload, vanilla_kill_credit zeroes it).
-	## The state guard matters: the same signal fires for zombies and missions kills.
+	## The guards matter: the same signal fires for zombies and missions kills, and for a mob killed on the map.
 	write_versioned_function("multiplayer/xp/on_kill", f"""
 execute unless data storage {ns}:multiplayer game{{state:"active"}} run return fail
 execute unless score @s {ns}.mp.in_game matches 1 run return fail
+execute unless entity @a[tag={ns}.temp_victim] run return fail
 
 {Xp.give("mp", "kill")}
 execute if score #mp_kill_headshot {ns}.data matches 1 run {Xp.give("mp", "headshot")}
@@ -35,6 +36,8 @@ execute if score #mp_kill_headshot {ns}.data matches 1 run {Xp.give("mp", "heads
 	## Run from multiplayer/stop, before the ranked stats line reads xp_session and before mp.in_game is cleared;
 	## it shows in each player's `+N XP`.
 	write_versioned_function("multiplayer/xp/on_game_end", f"""
+execute if score #mp_played {ns}.data matches 0 run return 0
+
 execute if score #red {ns}.mp.team > #blue {ns}.mp.team run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}}] add {ns}.{WINNER_TAG}
 execute if score #blue {ns}.mp.team > #red {ns}.mp.team run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}] add {ns}.{WINNER_TAG}
 

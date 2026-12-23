@@ -36,7 +36,7 @@ def write_config_menu() -> None:
 	], back_dialog="config/global")
 
 	# Player specials: the clicking player's own scores.
-	durations: dict[str, tuple[int, str]] = {"OFF": (0, "red"), "10s": (200, "yellow"), "30s": (600, "yellow"), "60s": (1200, "yellow"), "∞": (72000, "light_purple")}
+	durations: dict[str, tuple[int, str]] = {"OFF": (0, "red"), "10s": (200, "yellow"), "30s": (600, "yellow"), "60s": (1200, "yellow"), "1h": (72000, "light_purple")}
 	percents: dict[str, tuple[int, str]] = {"0%": (0, "red"), "20%": (20, "yellow"), "50%": (50, "yellow"), "80%": (80, "green")}
 
 	def special_opts(special: str, values: dict[str, tuple[int, str]], hover: Callable[[str, int], str]) -> list[PickerOption]:
@@ -98,7 +98,7 @@ def write_config_menu() -> None:
 	Dialogs.register_dialog("config", {
 		"type": "minecraft:multi_action",
 		"title": Text.split_emoji("☣ MGS Configuration ☣", color="gold", bold=True),
-		"body": [{"type": "minecraft:plain_message", "contents": {"text": "Pick a game mode, or a settings category", "color": "gray"}}],
+		"body": [{"type": "minecraft:plain_message", "width": 300, "contents": {"text": "Pick a game mode, or a settings category", "color": "gray"}}],
 		"actions": config_actions,
 		"columns": 3,
 		"exit_action": Dialogs.close_action({"translate": "gui.done"}),

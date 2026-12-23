@@ -31,6 +31,8 @@ execute store result score #mp_kill_headshot mgs.data run data get storage mgs:t
 # Hit effects, hitmarker and DPS, for bullet hits.
 execute if data storage mgs:temp _mp_death.amount run function #mgs:signals/damage with storage mgs:temp _mp_death
 
+data modify storage mgs:temp kill_icon set value ""
+execute if data storage mgs:temp _mp_death.weapon.stats.base_weapon run function mgs:v5.4.5/shared/set_kill_icon with storage mgs:temp _mp_death.weapon.stats
 execute if score #mp_death_attacked mgs.data matches 1 run function mgs:v5.4.5/multiplayer/simulate_death_fire_kill with storage mgs:temp _mp_death
 
 # No attacker: a random self-death message.

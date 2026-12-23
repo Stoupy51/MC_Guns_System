@@ -2,11 +2,11 @@
 #> mgs:v5.4.5/multiplayer/editor/hub_base
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/multiplayer/editor/hub with storage mgs:temp _hub
+#			mgs:v5.4.5/multiplayer/editor/hub with storage mgs:temp _dlg
 #
-# @args		used (unknown)
+# @args		pips (unknown)
 #			pts (unknown)
 #
 
-$data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:{translate:"mgs.loadout",fallback:"Loadout",color:"gold",bold:true},body:[{type:"minecraft:plain_message",contents:["",["",{"translate":"mgs.points_used","fallback":"Points used"},": "],{"text":"$(used)","color":"gold","bold":true},{"text":" / 10","color":"dark_gray"},{"text":" ($(pts) left)","color":"gray"}]},{type:"minecraft:plain_message",contents:{translate:"mgs.click_a_category_to_change_it",fallback:"Click a category to change it",color:"gray"}}],actions:[],columns:2,pause:false,after_action:"none",exit_action:{label:"Cancel",action:{type:"run_command",command:"/trigger mgs.player.config set 4"}}}
+$data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:{translate:"mgs.loadout_editor",fallback:"Loadout Editor",color:"gold",bold:true},body:[{type:"minecraft:plain_message",contents:["",{"text":"$(pips)","font":"mgs:icons","shadow_color":[0,0,0,0]},"  ",{"text":"$(pts)","color":"gold","bold":true},[{"text":"/10 ","color":"gray"}, {"translate":"mgs.points_left","fallback":"points left"}]]}],actions:[],columns:2,pause:false,after_action:"none",exit_action:{label:{translate:"mgs.cancel",fallback:"Cancel"},action:{type:"run_command",command:"/trigger mgs.player.config set 4"}}}
 

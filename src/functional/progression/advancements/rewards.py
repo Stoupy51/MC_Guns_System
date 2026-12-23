@@ -3,10 +3,10 @@
 Vanilla runs these as the player who unlocked, once, when the advancement transitions to completed.
 Granting an advancement the player already has does nothing, so nothing can pay twice.
 
-The payout rides the `challenge` award row, which is `scaled`, so one row covers all 56 amounts and `Xp.suffix` reads `#xp_gain` instead of a compile-time number.
+The payout rides the `challenge` award row, which is `scaled`, so one row covers every amount and `Xp.suffix` reads `#xp_gain` instead of a compile-time number.
 `#xp_gain` is therefore set before the message is written, since a score component resolves when the command runs.
 
-Every unlock is announced to the whole server, with the XP amount shown only to the earner.
+Every unlock is announced to the players of its mode, with the XP amount shown only to the earner.
 """
 # Imports
 import json
@@ -15,7 +15,7 @@ from stewbeet import Mem, write_tag, write_versioned_function
 
 from ...helpers import MGS_TAG
 from ...helpers.text import Text
-from ..xp import EARNER_TAG, Xp
+from ..xp import Xp
 from .catalog import CHAINS, EVENTS, Catalog
 from .model import Chain, EventChallenge
 
@@ -25,6 +25,8 @@ SIGNAL_TAG: str = "progression/on_challenge_unlock"
 subscribes instead of editing these functions, exactly like `progression/on_level_up`. """
 AWARD_KEY: str = "challenge"
 """ The row every challenge pays through, one per XP pool. """
+UNLOCKER_TAG: str = "adv_unlocker"
+""" On the player whose unlock is being announced. Not `EARNER_TAG`, which the award running this reward may still need. """
 SAVED_GAIN: str = "#adv_gain_prev"
 """ Whatever `#xp_gain` held before a reward overwrote it with the payout, put back on the way out.
 A reward runs nested inside the `advancement grant` that unlocked it, so the caller's `#xp_gain` has to survive the trip.
@@ -45,17 +47,17 @@ class Rewards:
 		def message(*parts: str) -> str:
 			return f'{{"text":"","hover_event":{hover},"extra":[{MGS_TAG},{{"text":"🏆 ","color":"white"}},{",".join(parts)}]}}'
 
-		## Every player in a game of that side hears about every unlock; only the earner sees the amount.
-		earner_tag: str = f"{ns}.{EARNER_TAG}"
+		## A mission challenge pays into the Multiplayer pool, so the branch says whose players hear about it.
+		unlocker: str = f"{ns}.{UNLOCKER_TAG}"
 		payload: str = '{branch:"$(branch)",chain:"$(chain)",tier:$(tier),side:"' + side + '",xp:$(xp)}'
 
 		## A reward runs inside the `advancement grant` that unlocked it, where #xp_gain may be in use (zombies/round_complete reads it back after the round-end tag).
 		return f"""
 scoreboard players operation {SAVED_GAIN} {ns}.data = #xp_gain {ns}.data
 $scoreboard players set #xp_gain {ns}.data $(xp)
-tag @s add {earner_tag}
-$tellraw @a[scores={{{ns}.{side}.in_game=1}},tag=!{earner_tag}] {message(Text.player(ns, "@s", side=side, color="yellow"), '{"text":" unlocked challenge: ","color":"gray"}', "$(title)")}
-tag @s remove {earner_tag}
+tag @s add {unlocker}
+$tellraw @a[scores={{{ns}.$(branch).in_game=1}},tag=!{unlocker}] {message(Text.player(ns, "@s", side=side, color="yellow"), '{"text":" unlocked challenge: ","color":"gray"}', "$(title)")}
+tag @s remove {unlocker}
 $tellraw @s {message('{"text":"Challenge unlocked: ","color":"gray"}', "$(title)", Xp.suffix(side, AWARD_KEY))}
 {Xp.give(side, AWARD_KEY)}
 playsound minecraft:ui.toast.challenge_complete player @s ~ ~ ~ 1 1

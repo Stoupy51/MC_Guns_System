@@ -2,6 +2,7 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+from ...player.revive.shared import SOLO_QR_MAX
 from .definitions import PERK_DEFINITIONS
 
 
@@ -33,7 +34,9 @@ function {ns}:v{version}/zombies/perks/pool/choose_iter
 
 	iter_lines: str = ""
 	for i, perk_id in enumerate(perk_ids):
-		iter_lines += f'execute if score #pool_roll {ns}.data matches {i} run function {ns}:v{version}/zombies/perks/pool/try_index {{perk_id:"{perk_id}"}}\n'
+		# Its solo revives are spent for the whole game.
+		useless: str = f" unless score @n[tag={ns}.pool_target] {ns}.zb.qr_uses matches {SOLO_QR_MAX}.." if perk_id == "quick_revive" else ""
+		iter_lines += f'execute if score #pool_roll {ns}.data matches {i}{useless} run function {ns}:v{version}/zombies/perks/pool/try_index {{perk_id:"{perk_id}"}}\n'
 		iter_lines += f"execute if score #pool_chosen {ns}.data matches 0.. run return 0\n"
 	write_versioned_function("zombies/perks/pool/choose_iter", f"""
 # At most one full loop.

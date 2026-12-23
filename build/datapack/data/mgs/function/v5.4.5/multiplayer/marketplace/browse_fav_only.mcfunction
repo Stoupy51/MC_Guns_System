@@ -5,17 +5,13 @@
 #			mgs:v5.4.5/player/config/process
 #
 
-data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:{translate:"mgs.marketplace",fallback:"Marketplace",color:"light_purple",bold:true},body:{type:"minecraft:item",item:{id:"minecraft:emerald"},description:{contents:{translate:"mgs.browse_public_loadouts_from_all_players",fallback:"Browse public loadouts from all players",color:"gray"}},show_decoration:false,show_tooltip:true},actions:[],columns:3,pause:false,after_action:"none",exit_action:{label:"Back",action:{type:"run_command",command:"/trigger mgs.player.config set 4"}}}
-data modify storage mgs:temp dialog.title set value [{text:"",color:"light_purple",bold:true},{translate:"mgs.marketplace",fallback:"Marketplace"}," — ",{translate:"mgs.favorites",fallback:"Favorites"}]
+data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:{translate:"mgs.marketplace",fallback:"Marketplace",color:"gold",bold:true},body:[{type:"minecraft:plain_message",width:300,contents:["",[{"text": "[", "color": "gray", "click_event": {"action": "run_command", "command": "/trigger mgs.player.config set 1600"}}, "All", "]"],"  ",[{"text": "[", "color": "gold", "click_event": {"action": "run_command", "command": "/trigger mgs.player.config set 1601"}}, "Favorites", "]"],"  ",[{"text": "[", "color": "gray", "click_event": {"action": "run_command", "command": "/trigger mgs.player.config set 1602"}}, "Best liked", "]"],"  ",[{"text": "[", "color": "green", "click_event": {"action": "run_command", "command": "/trigger mgs.player.config set 100"}}, "+ Create", "]"]]}],actions:[],columns:2,pause:false,after_action:"none",exit_action:{label:{translate:"mgs.back",fallback:"Back"},tooltip:{translate:"mgs.back_to_the_classes",fallback:"Back to the classes"},action:{type:"run_command",command:"/trigger mgs.player.config set 4"}}}
+scoreboard players set #list_own mgs.data 0
+scoreboard players set #list_favorites mgs.data 1
+function mgs:v5.4.5/multiplayer/custom/list_rows
 
-data modify storage mgs:temp dialog.actions append value {label:["","📋 ",{translate:"mgs.all",fallback:"All",color:"white",bold:true}],tooltip:{translate:"mgs.show_all_public_loadouts_your_favorites_first",fallback:"Show all public loadouts (your favorites first)"},action:{type:"run_command",command:"/trigger mgs.player.config set 1600"}}
-data modify storage mgs:temp dialog.actions append value {label:["","⭐ ",{translate:"mgs.favorites",fallback:"Favorites",color:"gold",bold:true}],tooltip:{translate:"mgs.show_only_loadouts_you_favorited",fallback:"Show only loadouts you favorited"},action:{type:"run_command",command:"/trigger mgs.player.config set 1601"}}
-data modify storage mgs:temp dialog.actions append value {label:["","❤ ",{translate:"mgs.best_liked",fallback:"Best Liked",color:"white",bold:true}],tooltip:{translate:"mgs.show_all_public_loadouts_sorted_by_most_likes",fallback:"Show all public loadouts sorted by most likes"},action:{type:"run_command",command:"/trigger mgs.player.config set 1602"}}
-
-function mgs:v5.4.5/multiplayer/shared/load_player_favorites
-
-data modify storage mgs:temp _iter set from storage mgs:multiplayer custom_loadouts
-execute if data storage mgs:temp _iter[0] run function mgs:v5.4.5/multiplayer/marketplace/build_list_favs
-
+data modify storage mgs:temp dialog.actions append from storage mgs:temp _rows[{favorite:1b}]
+data modify storage mgs:temp dialog.actions append from storage mgs:temp _rows[{favorite:0b}]
+execute unless data storage mgs:temp dialog.actions[0] run data modify storage mgs:temp dialog.actions append value {label:[{text:"+ ",color:"green"}, {translate:"mgs.create_a_loadout",fallback:"Create a loadout"}],tooltip:{translate:"mgs.no_loadout_here_yet",fallback:"No loadout here yet"},action:{type:"run_command",command:"/trigger mgs.player.config set 100"}}
 function mgs:v5.4.5/multiplayer/show_dialog with storage mgs:temp
 

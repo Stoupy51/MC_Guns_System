@@ -28,8 +28,7 @@ tag @s remove mgs.downed_spectator
 
 # Respawned at round end.
 gamemode spectator @s
-execute as @r[scores={mgs.zb.in_game=1,mgs.zb.downed=0},gamemode=!spectator,limit=1] run spectate @s
-execute unless entity @a[scores={mgs.zb.in_game=1,mgs.zb.downed=0},gamemode=!spectator] run tp @s ~ ~ ~
+spectate @r[scores={mgs.zb.in_game=1,mgs.zb.downed=0},gamemode=!spectator] @s
 
 title @s times 0 60 20
 title @s title ["☠"]

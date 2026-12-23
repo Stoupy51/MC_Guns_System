@@ -2,7 +2,7 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
-from ...core.death_messages import KillCopy, write_death_messages
+from ...core.death_messages import KillCopy, kill_icon_lines, write_death_messages
 from ...helpers.text import Text
 from ...helpers.titles import TitleTimes
 
@@ -32,6 +32,7 @@ execute store result score #mp_kill_headshot {ns}.data run data get storage {ns}
 # Hit effects, hitmarker and DPS, for hits.
 execute if data storage {ns}:temp _mi_death.amount run function #{ns}:signals/damage with storage {ns}:temp _mi_death
 
+{kill_icon_lines("_mi_death")}
 execute if data storage {ns}:temp _mi_death.attacker run function {ns}:v{version}/missions/tag_attacker with storage {ns}:temp _mi_death
 
 # No vanilla death: the body is still where it fell, so the camera stays there instead of snapping to a teammate.
@@ -54,6 +55,7 @@ scoreboard players operation #temp {ns}.mp.killed_by = @s {ns}.mp.killed_by
 tag @e[predicate={ns}:v{version}/multiplayer/is_noted_killer] add {ns}.temp_killer
 scoreboard players reset @s {ns}.mp.killed_by
 scoreboard players set #mp_kill_headshot {ns}.data 0
+data modify storage {ns}:temp kill_icon set value ""
 
 scoreboard players add @s {ns}.mi.deaths 1
 scoreboard players add @s {ns}.st.mi.deaths 1
@@ -100,13 +102,9 @@ title @s subtitle [{{"text":"Respawning in 3 seconds...","color":"gray"}}]
 execute at @s run playsound minecraft:entity.player.hurt ambient @s
 """)
 
-	write_versioned_function("missions/spectate_random_player", f"""
-execute as @r[scores={{{ns}.mi.in_game=1}},gamemode=!spectator] run spectate @s @p[scores={{{ns}.mp.spectate_timer=1..}},sort=nearest]
-""")
+	write_versioned_function("missions/spectate_random_player", f"spectate @r[scores={{{ns}.mi.in_game=1}},gamemode=!spectator] @s")
 
 	write_versioned_function("missions/actual_respawn", f"""
-spectate @s
-
 gamemode adventure @s
 
 function {ns}:v{version}/missions/respawn_tp
@@ -116,7 +114,7 @@ scoreboard players set @s {ns}.mi.died_here 0
 scoreboard players set @s {ns}.stam_seen 0
 
 # Lost on death.
-execute unless score @s {ns}.mp.class matches 0 run function {ns}:v{version}/multiplayer/apply_class
+function {ns}:v{version}/multiplayer/apply_class
 
 item replace entity @s hotbar.3 with compass[custom_data={{{ns}:{{compass:true}}}}]
 

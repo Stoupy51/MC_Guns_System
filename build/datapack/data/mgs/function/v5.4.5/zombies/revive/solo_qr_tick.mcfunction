@@ -10,14 +10,18 @@ execute if score @s mgs.zb.qr_uses matches 3.. run return 0
 # #zb_reviving 2 skips the decay logic.
 scoreboard players set #zb_reviving mgs.data 2
 
+execute if score @s mgs.zb.revive_p matches 0 run title @s subtitle {"translate":"mgs.you_are_down_quick_revive_gets_you_back_up","fallback":"You are down! Quick Revive gets you back up.","color":"gray"}
 scoreboard players operation @s mgs.zb.revive_p += #tick_delta mgs.data
 
-scoreboard players operation #rv_qr_sec mgs.data = @s mgs.zb.revive_p
-scoreboard players operation #rv_qr_sec mgs.data /= #20 mgs.data
-scoreboard players operation #rv_qr_tenth mgs.data = @s mgs.zb.revive_p
-scoreboard players operation #rv_qr_tenth mgs.data %= #20 mgs.data
-scoreboard players operation #rv_qr_tenth mgs.data /= #2 mgs.data
-data modify storage smithed.actionbar:input message set value {json:[{"text":"⚡ ","color":"white"},{"translate":"mgs.solo_quick_revive","fallback":"Solo Quick Revive: ","color":"aqua"},{"score":{"name":"#rv_qr_sec","objective":"mgs.data"},"color":"green"},{"text":".","color":"green"},{"score":{"name":"#rv_qr_tenth","objective":"mgs.data"},"color":"green"},{"translate":"mgs.s_10_0s","fallback":"s / 10.0s","color":"gray"}],priority:"override",freeze:2}
+scoreboard players operation #rv_solo mgs.data = @s mgs.zb.revive_p
+scoreboard players operation #gauge mgs.data = #rv_solo mgs.data
+scoreboard players operation #gauge mgs.data *= #30 mgs.data
+scoreboard players operation #gauge mgs.data /= #200 mgs.data
+execute unless score #gauge mgs.data matches 0.. run scoreboard players set #gauge mgs.data 0
+execute if score #gauge mgs.data matches 30.. run scoreboard players set #gauge mgs.data 30
+execute store result storage mgs:temp gauge.steps int 1 run scoreboard players get #gauge mgs.data
+function mgs:v5.4.5/shared/set_gauge with storage mgs:temp gauge
+data modify storage smithed.actionbar:input message set value {json:["⚡  ",{"translate":"mgs.quick_revive_2","fallback":"Quick Revive  ","color":"aqua"},{"storage":"mgs:temp","nbt":"gauge.text","interpret":true,"color":"aqua"}],priority:"override",freeze:2}
 function #smithed.actionbar:message
 
 execute if score @s mgs.zb.revive_p matches 200.. run function mgs:v5.4.5/zombies/revive/solo_qr_complete

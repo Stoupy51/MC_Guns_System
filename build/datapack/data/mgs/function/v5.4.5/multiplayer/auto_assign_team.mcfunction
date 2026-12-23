@@ -2,10 +2,10 @@
 #> mgs:v5.4.5/multiplayer/auto_assign_team
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/players/mp_auto_one
 #			mgs:v5.4.5/multiplayer/start [ as @a[scores={mgs.mp.in_game=1}] ]
 #			mgs:v5.4.5/multiplayer/join_game
 #			mgs:v5.4.5/multiplayer/gamemodes/tdm/setup [ as @a[scores={mgs.mp.in_game=1,mgs.mp.team=0}] ]
-#			dialog mgs:v5.4.5/multiplayer/setup
 #
 
 # FFA: everyone goes to the single FFA team instead of being split red and blue.

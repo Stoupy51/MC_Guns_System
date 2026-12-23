@@ -8,6 +8,7 @@
 execute store result storage mgs:temp _wb_hover.id int 1 run scoreboard players get @n[tag=bs.interaction.target] mgs.zb.wb.id
 function mgs:v5.4.5/zombies/wallbuys/get_hover_name with storage mgs:temp _wb_hover
 function mgs:v5.4.5/zombies/wallbuys/get_display_name
+function mgs:v5.4.5/zombies/wallbuys/get_picture with storage mgs:temp _wb_weapon
 
 # Buy, refill or PaP refill.
 execute store result score #wb_buy_price mgs.data run scoreboard players get @n[tag=bs.interaction.target] mgs.zb.wb.price

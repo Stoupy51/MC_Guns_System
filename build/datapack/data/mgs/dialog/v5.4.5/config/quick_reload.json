@@ -8,7 +8,7 @@
 		"bold": true
 	},
 	"body": [
-		{"type": "minecraft:plain_message","contents": {"translate": "mgs.reduce_reload_time_self_only","fallback": "Reduce reload time (self only)","color": "gray"}}
+		{"type": "minecraft:plain_message","width": 300,"contents": {"translate": "mgs.reduce_reload_time_self_only","fallback": "Reduce reload time (self only)","color": "gray"}}
 	],
 	"actions": [
 		{"label": {"text": "0%","color": "red"},"tooltip": [{"translate": "mgs.set_quick_reload_to","fallback": "Set quick reload to"}, " 0%"],"action": {"type": "run_command","command": "/scoreboard players set @s mgs.special.quick_reload 0"}},

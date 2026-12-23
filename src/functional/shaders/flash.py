@@ -9,7 +9,7 @@ new burst is always a brand new chain with a fresh clock.
 from dataclasses import dataclass
 
 from beet import FragmentShader, Texture
-from stewbeet import POST_SHADER_HEADER, JsonDict, McFunction, Mem, post_uniform, timed_post_effect, write_versioned_function
+from stewbeet import POST_SHADER_HEADER, JsonDict, Mem, post_uniform, timed_post_effect, write_versioned_function
 
 # Constants
 FULL_TICKS: float = 1.0
@@ -39,8 +39,11 @@ PAP_OBSERVER_ALPHA: float = 0.15
 PAP_OBSERVER_MIN_DISTANCE: int = 4
 """ Blocks under which other players see no Pack-a-Punch flash particle: it fills the whole screen at close range. """
 
-OBSERVER_MUZZLE: str ="^-0.35 ^-0.3 ^1"
+OBSERVER_MUZZLE: str = "^-0.35 ^-0.3 ^1"
 """ Where other players see the flash particle, from the shooter's eyes: the third-person gun is held right and low. """
+
+OBSERVER_MUZZLE_LEFT: str = "^0.35 ^-0.3 ^1"
+""" Same, for the left gun of a dual wield. """
 
 
 @dataclass(frozen=True)
@@ -51,13 +54,17 @@ class FlashVariant:
 	pap: bool
 	zoomed: bool
 	""" Whether the observer is aiming down sights, which moves the muzzle to the screen centre. """
+	left: bool = False
+	""" Whether the left gun of a dual wield fires, which mirrors the muzzle. """
 
 
 FLASH_VARIANTS: list[FlashVariant] = [
 	FlashVariant(suffix="",          pap=False, zoomed=False),
 	FlashVariant(suffix="_zoom",     pap=False, zoomed=True),
+	FlashVariant(suffix="_left",     pap=False, zoomed=False, left=True),
 	FlashVariant(suffix="_pap",      pap=True,  zoomed=False),
 	FlashVariant(suffix="_pap_zoom", pap=True,  zoomed=True),
+	FlashVariant(suffix="_pap_left", pap=True,  zoomed=False, left=True),
 ]
 
 FLASH_IDS: list[str] = [f"flash{variant.suffix}_{slot}" for variant in FLASH_VARIANTS for slot in (0, 1)]
@@ -191,7 +198,7 @@ def register_variants(ns: str) -> None:
 	]
 	for variant in FLASH_VARIANTS:
 		tint: list[float] = [*PAP_TINT, 1.0] if variant.pap else [*FLASH_TINT, 0.0]
-		spark: list[float] = [0.0, -0.125, 0.6, 0.6] if variant.zoomed else [0.085, -0.11, 0.45, 0.45]
+		spark: list[float] = [0.0, -0.125, 0.6, 0.6] if variant.zoomed else [-0.085 if variant.left else 0.085, -0.11, 0.45, 0.45]
 		for slot in (0, 1):
 			timed_post_effect(
 				f"flash{variant.suffix}_{slot}",
@@ -217,21 +224,14 @@ execute if score #has_pap_level {ns}.data matches 1 unless data storage {ns}:gun
 execute if score #has_pap_level {ns}.data matches 0 unless data storage {ns}:gun all.stats.grenade_type run function {ns}:v{version}/player/apply_flash
 """)
 
-	observer_flash: dict[bool, str] = {
-		False: f"at @s anchored eyes run particle flash{{color:{[*FLASH_TINT, 1.0]}}} {OBSERVER_MUZZLE} 0 0 0 0 1 force @a[distance=0.01..48]",
-		True: f"at @s anchored eyes run particle flash{{color:{[*PAP_TINT, PAP_OBSERVER_ALPHA]}}} {OBSERVER_MUZZLE} 0 0 0 0 1 force @a[distance={PAP_OBSERVER_MIN_DISTANCE}..48]",
-	}
 	for name, pap in (("apply_flash", False), ("apply_pap_flash", True)):
-		adds: McFunction = ""
-		for variant in (v for v in FLASH_VARIANTS if v.pap == pap):
-			aim: str = "if" if variant.zoomed else "unless"
-			for slot in (0, 1):
-				index: int = FLASH_IDS.index(f"flash{variant.suffix}_{slot}") + 1
-				guard: str = f"execute {aim} score @s {ns}.zoom matches 1 if score @s {ns}.flash_slot matches {slot} run"
-				adds += f"""
-{guard} posteffect add @s {ns}:flash{variant.suffix}_{slot}
-{guard} scoreboard players set @s {ns}.flash_id {index}
-"""
+		tint: list[float] = [*PAP_TINT, PAP_OBSERVER_ALPHA] if pap else [*FLASH_TINT, 1.0]
+		nearest: float = PAP_OBSERVER_MIN_DISTANCE if pap else 0.01
+		observer_flash: str = "\n".join(
+			f"execute {hand} score #shot_hand {ns}.data matches 2 at @s anchored eyes run particle flash{{color:{tint}}} {muzzle} 0 0 0 0 1 force @a[distance={nearest}..48]"
+			for hand, muzzle in (("unless", OBSERVER_MUZZLE), ("if", OBSERVER_MUZZLE_LEFT))
+		)
+		adds: str = "".join(variant_lines(ns, variant) for variant in FLASH_VARIANTS if variant.pap == pap)
 		write_versioned_function(f"player/{name}", f"""
 # At most one burst per {COOLDOWN_TICKS} ticks
 execute if score @s {ns}.last_muzzle_flash > #total_tick {ns}.data run return 0
@@ -239,7 +239,7 @@ scoreboard players set @s {ns}.last_muzzle_flash {COOLDOWN_TICKS}
 scoreboard players operation @s {ns}.last_muzzle_flash += #total_tick {ns}.data
 
 # The cooldown above also paces what other players see: a gun firing every tick would stack the particles into a wall.
-execute {observer_flash[pap]}
+{observer_flash}
 
 # Swap the previous burst for the other slot, so the new one is always a fresh chain.
 # The sprite sits at the muzzle, which moves on ADS, so the variant follows the shooter's aim.
@@ -269,4 +269,19 @@ scoreboard players set @s {ns}.flash_id 0
 function {ns}:v{version}/player/flash_clear
 scoreboard players reset @s {ns}.flash_off
 """)
+
+
+def variant_lines(ns: str, variant: FlashVariant) -> str:
+	""" Commands applying a variant when the aim and the hand of the shooter call for it, in the slot the last burst left free. """
+	aim: str = "if" if variant.zoomed else "unless"
+	hand: str = "if" if variant.left else "unless"
+	lines: str = ""
+	for slot in (0, 1):
+		effect_id: str = f"flash{variant.suffix}_{slot}"
+		guard: str = f"execute {aim} score @s {ns}.zoom matches 1 {hand} score #shot_hand {ns}.data matches 2 if score @s {ns}.flash_slot matches {slot} run"
+		lines += f"""
+{guard} posteffect add @s {ns}:{effect_id}
+{guard} scoreboard players set @s {ns}.flash_id {FLASH_IDS.index(effect_id) + 1}
+"""
+	return lines
 

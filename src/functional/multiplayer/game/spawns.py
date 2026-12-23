@@ -18,6 +18,9 @@ def write_multiplayer_spawns() -> None:
 {CoreSpawning.spawn_category_lines("multiplayer", "blue", "spawn_blue")}
 
 {CoreSpawning.spawn_category_lines("multiplayer", "general", "spawn_general")}
+
+# On a map without general spawns, a free for all uses the ones of both teams.
+execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} unless entity @e[type=minecraft:marker,tag={ns}.spawn_general] run tag @e[type=minecraft:marker,tag={ns}.spawn_point,tag={ns}.multiplayer_entity] add {ns}.spawn_general
 """)
 
 	CoreSpawning.write_array_spawn_iter("multiplayer")
@@ -40,11 +43,11 @@ tag @e[tag={ns}.spawn_used] remove {ns}.spawn_used
 	write_versioned_function("multiplayer/pick_spawn", f"""
 tag @s add {ns}.spawn_pending
 
-# FFA or team 0: every other in-game player is an enemy.
-execute if score @s {ns}.mp.team matches 0 run tag @a[scores={{{ns}.mp.in_game=1}}] add {ns}.spawn_enemy
+# FFA or team 0: every other living player is an enemy.
+execute if score @s {ns}.mp.team matches 0 run tag @a[gamemode=!spectator,scores={{{ns}.mp.in_game=1}}] add {ns}.spawn_enemy
 # Team modes: only the other team.
-execute if score @s {ns}.mp.team matches 1 run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2..}}] add {ns}.spawn_enemy
-execute if score @s {ns}.mp.team matches 2 run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=..1}}] add {ns}.spawn_enemy
+execute if score @s {ns}.mp.team matches 1 run tag @a[gamemode=!spectator,scores={{{ns}.mp.in_game=1,{ns}.mp.team=2..}}] add {ns}.spawn_enemy
+execute if score @s {ns}.mp.team matches 2 run tag @a[gamemode=!spectator,scores={{{ns}.mp.in_game=1,{ns}.mp.team=..1}}] add {ns}.spawn_enemy
 tag @s remove {ns}.spawn_enemy
 
 # #mp_cand_count follows the tagged candidates, so the "all contested" fallback tests a score instead of scanning @e.

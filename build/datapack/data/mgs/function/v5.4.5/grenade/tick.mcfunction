@@ -43,5 +43,6 @@ execute if entity @s[tag=mgs.monkey_bomb] at @s run function mgs:v5.4.5/zombies/
 
 scoreboard players operation @s mgs.data -= #tick_delta mgs.data
 
-execute if score @s mgs.data matches ..0 run function mgs:v5.4.5/grenade/detonate
+# Where the move above left it.
+execute if score @s mgs.data matches ..0 at @s run function mgs:v5.4.5/grenade/detonate
 

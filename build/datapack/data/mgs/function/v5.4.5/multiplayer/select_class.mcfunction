@@ -10,19 +10,21 @@
 #			mgs:v5.4.5/multiplayer/join_game
 #			mgs:v5.4.5/missions/preload_complete [ as @a[scores={mgs.mi.in_game=1}] ]
 #			mgs:v5.4.5/missions/join_game
-#			dialog mgs:v5.4.5/multiplayer/setup
-#			dialog mgs:v5.4.5/missions/setup
+#			string in mgs:v5.4.5/multiplayer/show_setup
+#			string in mgs:v5.4.5/missions/show_setup
 #
 
-data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:{translate:"mgs.select_your_class_2",fallback:"Select Your Class",color:"gold",bold:true},body:{type:"minecraft:item",item:{id:"minecraft:crossbow"},description:{contents:{translate:"mgs.choose_a_class_for_multiplayer",fallback:"Choose a class for multiplayer",color:"gray"}},show_decoration:false,show_tooltip:true},actions:[],columns:2,pause:false,after_action:"none",exit_action:{"label": "Cancel", "action": {"type": "run_command", "command": "/trigger mgs.player.config set 1640"}}}
+data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:{translate:"mgs.select_your_class_2",fallback:"Select Your Class",color:"gold",bold:true},body:{type:"minecraft:plain_message",width:300,contents:{translate:"mgs.pick_a_class_or_build_your_own",fallback:"Pick a class, or build your own",color:"gray"}},actions:[],columns:2,pause:false,after_action:"none",exit_action:{"label": {"translate": "mgs.cancel","fallback": "Cancel"}, "action": {"type": "run_command", "command": "/trigger mgs.player.config set 1640"}}}
 
+scoreboard players operation #class_trigger mgs.data = @s mgs.mp.class
+execute if score #class_trigger mgs.data matches 0 if entity @s[tag=mgs.give_class_menu] run scoreboard players set #class_trigger mgs.data 1
+execute if score #class_trigger mgs.data matches ..-1 run function mgs:v5.4.5/multiplayer/find_current_loadout
+execute if score #class_trigger mgs.data matches 1.. run scoreboard players add #class_trigger mgs.data 10
 data modify storage mgs:temp class_iter set from storage mgs:multiplayer classes_list
+function mgs:v5.4.5/multiplayer/build_class_btn with storage mgs:temp class_iter[0]
 
-execute if data storage mgs:temp class_iter[0] run function mgs:v5.4.5/multiplayer/build_class_btn with storage mgs:temp class_iter[0]
-
-data modify storage mgs:temp dialog.actions append value {label:[{text:"✚ ",color:"aqua",bold:true},{translate:"mgs.create_loadout",fallback:"Create Loadout"}],tooltip:{translate:"mgs.build_a_custom_loadout_from_scratch",fallback:"Build a custom loadout from scratch"},action:{type:"run_command",command:"/trigger mgs.player.config set 100"}}
-data modify storage mgs:temp dialog.actions append value {label:["","📦 ",{translate:"mgs.my_loadouts",fallback:"My Loadouts",color:"yellow",bold:true}],tooltip:{translate:"mgs.manage_your_custom_loadouts",fallback:"Manage your custom loadouts"},action:{type:"run_command",command:"/trigger mgs.player.config set 102"}}
-data modify storage mgs:temp dialog.actions append value {label:["","🌍 ",{translate:"mgs.marketplace",fallback:"Marketplace",color:"light_purple",bold:true}],tooltip:{translate:"mgs.browse_public_loadouts_from_other_players",fallback:"Browse public loadouts from other players"},action:{type:"run_command",command:"/trigger mgs.player.config set 101"}}
-
+data modify storage mgs:temp dialog.actions append value {label:["","📦 ",{translate:"mgs.my_loadouts",fallback:"My Loadouts",color:"yellow",bold:true}],tooltip:{translate:"mgs.the_classes_you_built",fallback:"The classes you built"},action:{type:"run_command",command:"/trigger mgs.player.config set 102"}}
+data modify storage mgs:temp dialog.actions append value {label:["","🌍 ",{translate:"mgs.marketplace",fallback:"Marketplace",color:"light_purple",bold:true}],tooltip:{translate:"mgs.public_classes_of_every_player",fallback:"Public classes of every player"},action:{type:"run_command",command:"/trigger mgs.player.config set 101"}}
+data modify storage mgs:temp dialog.actions append value {label:[{text:"+ ",color:"green",bold:true}, {translate:"mgs.create_a_loadout",fallback:"Create a loadout"}],tooltip:{translate:"mgs.build_a_class_from_scratch",fallback:"Build a class from scratch"},action:{type:"run_command",command:"/trigger mgs.player.config set 100"}}
 function mgs:v5.4.5/multiplayer/show_dialog with storage mgs:temp
 

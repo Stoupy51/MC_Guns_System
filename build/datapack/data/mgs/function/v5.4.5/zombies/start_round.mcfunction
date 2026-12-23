@@ -36,8 +36,9 @@ execute if score #zb_round mgs.data matches ..15 run scoreboard players set #zb_
 execute if score #zb_round mgs.data matches ..10 run scoreboard players set #zb_level mgs.data 2
 execute if score #zb_round mgs.data matches ..5 run scoreboard players set #zb_level mgs.data 1
 
-# Clamped at 4, used by both round-size formulas.
+# From 1 (everyone offline when the round starts) to 4, used by both round-size formulas.
 execute store result score #zb_player_count mgs.data if entity @a[scores={mgs.zb.in_game=1},gamemode=!spectator]
+execute if score #zb_player_count mgs.data matches 0 run scoreboard players set #zb_player_count mgs.data 1
 execute if score #zb_player_count mgs.data matches 5.. run scoreboard players set #zb_player_count mgs.data 4
 
 execute if score #zb_special_round mgs.data matches 0 run function mgs:v5.4.5/zombies/calc_round_count_zombies
@@ -62,19 +63,20 @@ function #mgs:zombies/on_round_start
 
 function mgs:v5.4.5/zombies/refresh_sidebar
 
-execute if score #zb_special_round mgs.data matches 0 run tellraw @a[scores={mgs.zb.in_game=1}] ["",{"text":"","color":"dark_green","bold":true},"🧟 ",{"translate":"mgs.round_2","fallback":"Round ","color":"red"},{"score":{"name":"#zb_round","objective":"mgs.data"},"color":"gold","bold":true},[{"text":" ","color":"red"}, {"translate":"mgs.has_begun","fallback":"has begun!"}]]
+title @a[scores={mgs.zb.in_game=1}] times 15 40 25
+title @a[scores={mgs.zb.in_game=1}] subtitle ""
+execute if score #zb_special_round mgs.data matches 1 run title @a[scores={mgs.zb.in_game=1}] subtitle {"translate":"mgs.special_round","fallback":"Special round","color":"gold"}
+title @a[scores={mgs.zb.in_game=1}] title ["",{"translate":"mgs.round_2","fallback":"Round ","color":"red"},{"score":{"name":"#zb_round","objective":"mgs.data"},"color":"red","bold":true}]
 execute if score #zb_special_round mgs.data matches 0 as @a[scores={mgs.zb.in_game=1}] at @s run playsound mgs:zombies/round_start_generic ambient @s ~ ~ ~ 0.3 1.0
 
-# Special rounds have their own announcement and howl instead of the round jingle; what comes depends on the map's special spawns.
-execute if score #zb_special_round mgs.data matches 1 run tellraw @a[scores={mgs.zb.in_game=1}] ["",{"text":"","color":"dark_red","bold":true},"⚠ ",{"translate":"mgs.round_2","fallback":"Round ","color":"dark_red"},{"score":{"name":"#zb_round","objective":"mgs.data"},"color":"gold","bold":true},[{"text":" ","color":"dark_red"}, {"translate":"mgs.is_a_special_round","fallback":"is a special round!"}]]
+# Special rounds have their own howl instead of the round jingle; what comes depends on the map's special spawns.
 execute if score #zb_special_round mgs.data matches 1 as @a[scores={mgs.zb.in_game=1}] at @s run playsound minecraft:entity.wolf.howl ambient @s ~ ~ ~ 1.0 0.6
 
 # +2, capped at 4.
 execute as @a[scores={mgs.zb.in_game=1},gamemode=!spectator] run function mgs:v5.4.5/zombies/inventory/replenish_grenades
 
-# Zonweeb only.
-execute if data storage mgs:zombies game{variant:"zonweeb"} run function mgs:v5.4.5/zombies/perks/reduce_cooldowns
-execute if data storage mgs:zombies game{variant:"zonweeb"} run function mgs:v5.4.5/zombies/perks/check_guardian
+scoreboard players remove @a[scores={mgs.zb.in_game=1,mgs.zb.ability_cd=1..}] mgs.zb.ability_cd 1
+execute if data storage mgs:zombies game{variant:"zonweeb"} run function mgs:v5.4.5/zombies/perks/guardians
 
 scoreboard players set #zb_drops_this_round mgs.data 0
 scoreboard players set #zb_cycle_done mgs.data 0

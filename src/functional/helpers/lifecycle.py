@@ -1,9 +1,10 @@
 """ Command blocks every mode's start, prep and late-join flows are assembled from. """
 # Imports
-from stewbeet import McFunction, Mem
+from stewbeet import McFunction, Mem, write_versioned_function
 
 from . import MGS_TAG
 from .text import Text
+from .titles import TitleTimes
 
 
 # Classes
@@ -18,11 +19,17 @@ class GameLifecycle:
 
 	@staticmethod
 	def game_start_guards(ns: str, storage: str, mode_name: str) -> str:
-		""" Return the 2-line guard for game start functions (active + preparing). """
+		""" Return the guard for game start functions, one line per state but the lobby. """
 		return f"""
 execute if data storage {ns}:{storage} game{{state:"active"}} run return run tellraw @s [{MGS_TAG},{{"text":"{mode_name} already in progress!","color":"red"}}]
 execute if data storage {ns}:{storage} game{{state:"preparing"}} run return run tellraw @s [{MGS_TAG},{{"text":"{mode_name} already preparing!","color":"red"}}]
+execute if data storage {ns}:{storage} game{{state:"ended"}} run return run tellraw @s [{MGS_TAG},{{"text":"{mode_name} still on its end screen, press STOP to skip it!","color":"red"}}]
 """.strip()
+
+	@staticmethod
+	def game_stop_guard(ns: str, storage: str) -> str:
+		""" Return the guard for game stop functions: in the lobby there is nothing to end, and the players waiting keep their place. """
+		return f'execute if data storage {ns}:{storage} game{{state:"lobby"}} run return run tellraw @s [{MGS_TAG},{{"text":"No game to stop!","color":"red"}}]'
 
 	@staticmethod
 	def normalize_map_command_lines(ns: str, storage: str) -> str:
@@ -66,6 +73,32 @@ execute as {selector} run attribute @s minecraft:jump_strength base set 0
 """
 
 	@staticmethod
+	def write_countdown(mode: str, score_prefix: str, goal: str, prepare: str = "") -> None:
+		""" Write `<mode>/countdown`, which shows the seconds left before a game starts under the name of its map, from `#<prefix>_prep` down.
+
+		Args:
+			goal:    Component in front of the seconds.
+			prepare: Commands `goal` needs.
+		"""
+		ns: str = Mem.ctx.project_id
+		function: str = f"{ns}:v{Mem.ctx.project_version}/{mode}/countdown"
+		players: str = f"@a[scores={{{ns}.{score_prefix}.in_game=1}}]"
+		seconds: str = f"#{score_prefix}_prep {ns}.data"
+		write_versioned_function(f"{mode}/countdown", f"""
+execute unless data storage {ns}:{mode} game{{state:"preparing"}} run return 0
+execute if score {seconds} matches ..0 run return 0
+
+{prepare}
+{TitleTimes.COUNTDOWN.cmd(players)}
+title {players} subtitle ["",{goal},"   ",{{"score":{{"name":"#{score_prefix}_prep","objective":"{ns}.data"}},"color":"yellow","bold":true}}]
+title {players} title {{"storage":"{ns}:{mode}","nbt":"game.map.name","interpret":true,"color":"gold","bold":true}}
+execute if score {seconds} matches ..3 as {players} at @s run playsound minecraft:block.note_block.hat player @s ~ ~ ~ 1 1
+
+scoreboard players remove {seconds} 1
+schedule function {function} 20t
+""")
+
+	@staticmethod
 	def end_prep_transition_lines(ns: str, storage: str, score_prefix: str) -> McFunction:
 		"""Return shared end-prep transition lines (guard, active state, restore, clear effects)."""
 		selector: str = f'@a[scores={{{ns}.{score_prefix}.in_game=1}}]'
@@ -80,6 +113,19 @@ effect clear {selector} night_vision
 """
 
 	@staticmethod
+	def login_lines(ns: str, storage: str, score_prefix: str) -> str:
+		""" Return the lines sorting out a mode's player who logs back in: out of a game that ended without them, or free of the preparation they left in.
+
+		The class menu tag tells a player of the ended game from one who only waits in the lobby for the next.
+		"""
+		in_game: str = f"{ns}.{score_prefix}.in_game"
+		return f"""
+execute if entity @s[tag={ns}.give_class_menu,scores={{{in_game}=1}}] if data storage {ns}:{storage} game{{state:"lobby"}} run function {ns}:v{Mem.ctx.project_version}/{storage}/reset_player
+execute if score @s {in_game} matches 1 if data storage {ns}:{storage} game{{state:"active"}} run attribute @s minecraft:movement_speed base reset
+execute if score @s {in_game} matches 1 if data storage {ns}:{storage} game{{state:"active"}} run attribute @s minecraft:jump_strength base reset
+""".strip()
+
+	@staticmethod
 	def late_join_flow_lines(
 		ns: str,
 		storage: str,
@@ -91,7 +137,6 @@ effect clear {selector} night_vision
 		announce_text: str,
 		announce_color: str,
 		*,
-		allow_preparing: bool = False,
 		setup_extra_lines: str = "",
 		post_class_lines: str = "",
 		class_menu_lines: str = "",
@@ -102,9 +147,8 @@ effect clear {selector} night_vision
 		class_menu_lines: replaces the default multiplayer class/loadout selection block.
 		Modes without loadouts (zombies gives a fixed knife + starting pistol) pass their own giving logic here so a late-joiner isn't prompted to pick a multiplayer class. """
 		version: str = Mem.ctx.project_version
-		preparing_guard: str = f' unless data storage {ns}:{storage} game{{state:"preparing"}}' if allow_preparing else ""
 		guard_line: str = (
-			f'execute unless data storage {ns}:{storage} game{{state:"active"}}{preparing_guard} '
+			f'execute unless data storage {ns}:{storage} game{{state:"active"}} unless data storage {ns}:{storage} game{{state:"preparing"}} '
 			f'run return run tellraw @s [{MGS_TAG},{{"text":"{no_active_text}","color":"red"}}]'
 		)
 		double_join_guard: str = (
@@ -126,10 +170,8 @@ effect clear {selector} night_vision
 			# Mode-specific loadout (zombies gives a fixed knife and pistol, no class prompt).
 			parts.append(class_menu_lines.strip())
 		else:
-			parts.extend([
-				f'# Enable class menu and show class selection\ntag @s add {ns}.give_class_menu\nfunction {ns}:v{version}/multiplayer/select_class',
-				f'# Apply class if already chosen\nexecute unless score @s {ns}.mp.class matches 0 run function {ns}:v{version}/multiplayer/apply_class',
-			])
+			# The class before its menu, which marks the one given.
+			parts.append(f'tag @s add {ns}.give_class_menu\nfunction {ns}:v{version}/multiplayer/apply_class\nfunction {ns}:v{version}/multiplayer/select_class')
 		if post_class_lines.strip():
 			parts.append(post_class_lines.strip())
 		parts.extend([
@@ -140,8 +182,12 @@ effect clear {selector} night_vision
 		return "\n\n".join(parts)
 
 	@staticmethod
-	def mode_start_map_bootstrap_lines(ns: str, mode: str, *, normalize_legacy: bool) -> str:
-		""" Return the shared start bootstrap: selection check, load, copy, and preparing state. """
+	def mode_start_map_bootstrap_lines(ns: str, mode: str, *, normalize_legacy: bool, map_guards: str = "") -> str:
+		""" Return the shared start bootstrap: selection check, load, copy, and preparing state.
+
+		Args:
+			map_guards: Lines refusing to start on the map just loaded in `game.map`.
+		"""
 		parts: list[str] = []
 		parts.append(f"""
 execute if data storage {ns}:{mode} game{{map_id:""}} run return run tellraw @s [{MGS_TAG},{{"text":"No map selected! Use the setup menu to select a map.","color":"red"}}]
@@ -152,6 +198,8 @@ execute unless score #map_load_found {ns}.data matches 1 run return run tellraw 
 data modify storage {ns}:{mode} game.map set from storage {ns}:temp map_load.result
 data remove storage {ns}:temp map_load
 """.strip())
+		if map_guards:
+			parts.append(map_guards)
 		if normalize_legacy:
 			parts.append(GameLifecycle.normalize_map_command_lines(ns, mode))
 		parts.append(f'# Set state to preparing\ndata modify storage {ns}:{mode} game.state set value "preparing"')

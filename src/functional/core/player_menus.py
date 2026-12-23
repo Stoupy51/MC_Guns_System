@@ -8,8 +8,11 @@ runs as the clicker, so it wraps the action in `execute as @a[scores={bs.id=<N>}
 
 """
 # Imports
+import json
+
 from stewbeet import Mem, write_versioned_function
 
+from ..helpers.dialogs import Dialogs
 from ..helpers.lifecycle import GameLifecycle
 
 
@@ -99,47 +102,54 @@ data modify storage {ns}:temp _plr_iter set value []
 execute as @a run function {ns}:v{version}/players/append_self
 
 # One row per player; stays open after a pick, Back returns to setup.
-data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","👥 ",{{text:"Manage Players",color:"%COLOR%",bold:true}}],body:[{{type:"minecraft:plain_message",contents:{{text:"One row per player, click a name to refresh",color:"gray"}}}}],actions:[],columns:%COLUMNS%,pause:false,after_action:"none",exit_action:{{label:["","◀ ",{{text:"Back",color:"gray"}}],tooltip:{{text:"Return to setup"}},action:{{type:"run_command",command:"/function {ns}:v{version}/%BACK%"}}}}}}
+data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","👥 ",{{text:"Manage Players",color:"%COLOR%",bold:true}}],body:[{{type:"minecraft:plain_message",contents:{{text:"One row per player, click a name to refresh",color:"gray"}}}}],actions:[],columns:%COLUMNS%,pause:false,after_action:"none",exit_action:{{label:["","◀ ",{{text:"Back",color:"gray"}}],tooltip:{{text:"Return to setup"}},action:%BACK%}}}}
 
 execute if data storage {ns}:temp _plr_iter[0] run function {ns}:v{version}/players/list_iter
 
 # multi_action needs at least one action.
-execute unless data storage {ns}:temp dialog.actions[0] run data modify storage {ns}:temp dialog.actions append value {{label:{{text:"No players online",color:"red"}},tooltip:{{text:"Nobody to manage"}},action:{{type:"run_command",command:"/function {ns}:v{version}/%BACK%"}}}}
+execute unless data storage {ns}:temp dialog.actions[0] run data modify storage {ns}:temp dialog.actions append value {{label:{{text:"No players online",color:"red"}},tooltip:{{text:"Nobody to manage"}},action:%BACK%}}
 
 function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
 """
 	# columns == buttons per row of that mode's row builder.
-	for mode, color, back, columns in [
-		("multiplayer", "gold", "multiplayer/setup", 4),
-		("zombies", "dark_green", "zombies/setup", 3),
-		("missions", "aqua", "missions/setup", 3),
-	]:
+	for mode, color, columns in [("multiplayer", "gold", 4), ("zombies", "dark_green", 3), ("missions", "aqua", 3)]:
 		write_versioned_function(f"players/list_{mode}", list_body
 			.replace("%MODE%", mode).replace("%COLOR%", color)
-			.replace("%BACK%", back).replace("%COLUMNS%", str(columns)))
+			.replace("%BACK%", json.dumps(Dialogs.open_action(f"{mode}/setup"))).replace("%COLUMNS%", str(columns)))
+
+	def late_join_line(mode: str, prefix: str) -> str:
+		""" The mode's late-join flow, for a target who is not in the game under way. """
+		return (
+			f'execute unless score @s {ns}.{prefix}.in_game matches 1 unless data storage {ns}:{mode} game{{state:"lobby"}} '
+			f'unless data storage {ns}:{mode} game{{state:"ended"}} run function {ns}:v{version}/{mode}/join_game'
+		)
 
 	# Run as the target. In a live game the late-join flow runs first, then the chosen team overrides its auto-assign.
-	write_versioned_function("players/mp_to_red", f"""
+	for team_id, side in enumerate(("red", "blue"), start=1):
+		write_versioned_function(f"players/mp_to_{side}", f"""
 {GameLifecycle.other_mode_guard_lines(ns, "mp")}
-execute if score @s {ns}.mp.in_game matches 0 if data storage {ns}:multiplayer game{{state:"active"}} run function {ns}:v{version}/multiplayer/join_game
-execute if score @s {ns}.mp.in_game matches 0 if data storage {ns}:multiplayer game{{state:"preparing"}} run function {ns}:v{version}/multiplayer/join_game
+{late_join_line("multiplayer", "mp")}
+
+# Free For All has no sides.
+execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} unless data storage {ns}:multiplayer game{{state:"lobby"}} run return 1
 scoreboard players set @s {ns}.mp.in_game 1
-scoreboard players set @s {ns}.mp.team 1
-team join {ns}.red @s
-tellraw @s ["",{{"text":"Assigned to ","color":"white"}},{{"text":"Red Team","color":"red","bold":true}}]
+scoreboard players set @s {ns}.mp.team {team_id}
+team join {ns}.{side} @s
+tellraw @s ["",{{"text":"Assigned to ","color":"white"}},{{"text":"{side.capitalize()} Team","color":"{side}","bold":true}}]
 """)
 
-	write_versioned_function("players/mp_to_blue", f"""
-{GameLifecycle.other_mode_guard_lines(ns, "mp")}
-execute if score @s {ns}.mp.in_game matches 0 if data storage {ns}:multiplayer game{{state:"active"}} run function {ns}:v{version}/multiplayer/join_game
-execute if score @s {ns}.mp.in_game matches 0 if data storage {ns}:multiplayer game{{state:"preparing"}} run function {ns}:v{version}/multiplayer/join_game
-scoreboard players set @s {ns}.mp.in_game 1
-scoreboard players set @s {ns}.mp.team 2
-team join {ns}.blue @s
-tellraw @s ["",{{"text":"Assigned to ","color":"white"}},{{"text":"Blue Team","color":"blue","bold":true}}]
+	## Everyone online but the players of the other modes.
+	write_versioned_function("players/mp_auto", f"""
+execute as @a[sort=random] unless score @s {ns}.zb.in_game matches 1 unless score @s {ns}.mi.in_game matches 1 run function {ns}:v{version}/players/mp_auto_one
+""")
+	write_versioned_function("players/mp_auto_one", f"""
+{late_join_line("multiplayer", "mp")}
+function {ns}:v{version}/multiplayer/auto_assign_team
 """)
 
+	## Removing someone from a game under way undoes what it did to them first, a preparation's freeze and a perk's health included.
 	write_versioned_function("players/mp_remove", f"""
+execute unless data storage {ns}:multiplayer game{{state:"lobby"}} if score @s {ns}.mp.in_game matches 1 run function {ns}:v{version}/multiplayer/reset_player
 scoreboard players set @s {ns}.mp.team 0
 scoreboard players set @s {ns}.mp.in_game 0
 team leave @s
@@ -149,14 +159,14 @@ tellraw @s [{{"text":"Removed from the game","color":"gray"}}]
 
 	write_versioned_function("players/zb_join", f"""
 {GameLifecycle.other_mode_guard_lines(ns, "zb")}
-execute if score @s {ns}.zb.in_game matches 0 if data storage {ns}:zombies game{{state:"active"}} run function {ns}:v{version}/zombies/join_game
-execute if score @s {ns}.zb.in_game matches 0 if data storage {ns}:zombies game{{state:"preparing"}} run function {ns}:v{version}/zombies/join_game
+{late_join_line("zombies", "zb")}
 scoreboard players set @s {ns}.zb.in_game 1
 team join {ns}.zombies @s
 tellraw @s ["",{{"text":"Joined the ","color":"white"}},{{"text":"Zombies game","color":"dark_green","bold":true}}]
 """)
 
 	write_versioned_function("players/zb_remove", f"""
+execute unless data storage {ns}:zombies game{{state:"lobby"}} if score @s {ns}.zb.in_game matches 1 run function {ns}:v{version}/zombies/reset_player
 scoreboard players set @s {ns}.zb.in_game 0
 team leave @s
 execute if data storage {ns}:zombies game{{state:"active"}} run gamemode spectator @s
@@ -165,8 +175,7 @@ tellraw @s [{{"text":"Removed from the zombies game","color":"gray"}}]
 
 	write_versioned_function("players/mi_join", f"""
 {GameLifecycle.other_mode_guard_lines(ns, "mi")}
-execute if score @s {ns}.mi.in_game matches 0 if data storage {ns}:missions game{{state:"active"}} run function {ns}:v{version}/missions/join_game
-execute if score @s {ns}.mi.in_game matches 0 if data storage {ns}:missions game{{state:"preparing"}} run function {ns}:v{version}/missions/join_game
+{late_join_line("missions", "mi")}
 scoreboard players set @s {ns}.mi.in_game 1
 scoreboard players set @s {ns}.mp.team 1
 team join {ns}.missions @s
@@ -174,6 +183,7 @@ tellraw @s ["",{{"text":"Joined the ","color":"white"}},{{"text":"Mission","colo
 """)
 
 	write_versioned_function("players/mi_remove", f"""
+execute unless data storage {ns}:missions game{{state:"lobby"}} if score @s {ns}.mi.in_game matches 1 run function {ns}:v{version}/missions/reset_player
 scoreboard players set @s {ns}.mi.in_game 0
 scoreboard players set @s {ns}.mp.team 0
 team leave @s

@@ -1,7 +1,11 @@
 """ The gamemode list and the dispatch block that routes a lifecycle script to the active one. """
 # Constants
-GAMEMODES: list[str] = ["ffa", "tdm", "dom", "hp", "snd", "demo"]
-""" Every multiplayer gamemode, the single source of truth for dispatch blocks. """
+GAMEMODE_NAMES: dict[str, str] = {
+	"ffa": "Free For All", "tdm": "Team Deathmatch", "dom": "Domination",
+	"hp": "Hardpoint", "snd": "Search and Destroy", "demo": "Demolition",
+}
+""" Display name of every multiplayer gamemode by its id. """
+GAMEMODES: list[str] = list(GAMEMODE_NAMES)
 
 
 # Functions

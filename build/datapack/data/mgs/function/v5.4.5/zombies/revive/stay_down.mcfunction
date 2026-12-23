@@ -23,7 +23,5 @@ function mgs:v5.4.5/zombies/revive/hide_body
 ride @s dismount
 gamemode spectator @s
 
-execute as @r[scores={mgs.zb.in_game=1,mgs.zb.downed=0},gamemode=!spectator,limit=1] run spectate @s
-# No alive player: stay where the camera was.
-execute unless entity @a[scores={mgs.zb.in_game=1,mgs.zb.downed=0},gamemode=!spectator] run tp @s ~ ~ ~
+spectate @r[scores={mgs.zb.in_game=1,mgs.zb.downed=0},gamemode=!spectator] @s
 

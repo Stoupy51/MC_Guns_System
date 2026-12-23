@@ -5,16 +5,11 @@
 #			mgs:v5.4.5/player/config/process
 #
 
-execute if score @s mgs.player.config matches 510 run data modify storage mgs:temp editor.equip_slot2_camo set value ""
-execute if score @s mgs.player.config matches 510 run data modify storage mgs:temp editor.equip_slot2_camo_name set value "Default"
-execute if score @s mgs.player.config matches 511 run data modify storage mgs:temp editor.equip_slot2_camo set value "_autumn"
-execute if score @s mgs.player.config matches 511 run data modify storage mgs:temp editor.equip_slot2_camo_name set value "Autumn"
-execute if score @s mgs.player.config matches 512 run data modify storage mgs:temp editor.equip_slot2_camo set value "_galaxy"
-execute if score @s mgs.player.config matches 512 run data modify storage mgs:temp editor.equip_slot2_camo_name set value "Galaxy"
-execute if score @s mgs.player.config matches 513 run data modify storage mgs:temp editor.equip_slot2_camo set value "_gold"
-execute if score @s mgs.player.config matches 513 run data modify storage mgs:temp editor.equip_slot2_camo_name set value "Gold"
-execute if score @s mgs.player.config matches 514 run data modify storage mgs:temp editor.equip_slot2_camo set value "_red_polymer_stripes"
-execute if score @s mgs.player.config matches 514 run data modify storage mgs:temp editor.equip_slot2_camo_name set value "Red Polymer"
+execute if score @s mgs.player.config matches 510 run data modify storage mgs:temp editor merge value {equip_slot2_camo:"",equip_slot2_camo_name:"Default"}
+execute if score @s mgs.player.config matches 511 run data modify storage mgs:temp editor merge value {equip_slot2_camo:"_autumn",equip_slot2_camo_name:"Autumn"}
+execute if score @s mgs.player.config matches 512 run data modify storage mgs:temp editor merge value {equip_slot2_camo:"_galaxy",equip_slot2_camo_name:"Galaxy"}
+execute if score @s mgs.player.config matches 513 run data modify storage mgs:temp editor merge value {equip_slot2_camo:"_gold",equip_slot2_camo_name:"Gold"}
+execute if score @s mgs.player.config matches 514 run data modify storage mgs:temp editor merge value {equip_slot2_camo:"_red_polymer_stripes",equip_slot2_camo_name:"Red Polymer"}
 
 function mgs:v5.4.5/multiplayer/editor/hub
 

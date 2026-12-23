@@ -54,7 +54,7 @@ execute as @n[tag=mgs.new_zb_marker,tag=mgs.element.zombie_spawn] run data modif
 execute as @n[tag=mgs.new_zb_marker,tag=mgs.element.player_spawn_zb] run data modify entity @s data.group_id set from storage mgs:temp map_edit.zb_defaults.group_id
 execute as @n[tag=mgs.new_zb_marker,tag=mgs.element.special_spawn] run data modify entity @s data.group_id set from storage mgs:temp map_edit.zb_defaults.group_id
 
-execute store result score #yaw mgs.data run data get entity @p[tag=mgs.map_editor,distance=..6,sort=nearest] Rotation[0]
+execute store result score #yaw mgs.data run data get entity @p[tag=mgs.ed_placer] Rotation[0]
 
 # The power switch sits on a block face, so it snaps to 90°; other objects to 45°.
 # 742 = 720 + 45/2 and 765 = 720 + 90/2 make the value positive for rounding; the 720 is removed after.
@@ -74,7 +74,7 @@ execute as @n[tag=mgs.new_zb_marker] store result entity @s data.yaw float 1 run
 execute as @n[tag=mgs.new_zb_marker] run data modify entity @s Rotation[0] set from entity @s data.yaw
 
 # Doors take their block from the player's offhand (required).
-execute if entity @s[tag=mgs.element.door] as @p[tag=mgs.map_editor,distance=..6,sort=nearest] run data modify storage mgs:temp _zb_offhand_block set from entity @s equipment.offhand.id
+execute if entity @s[tag=mgs.element.door] as @p[tag=mgs.ed_placer] run data modify storage mgs:temp _zb_offhand_block set from entity @s equipment.offhand.id
 execute if entity @s[tag=mgs.element.door] unless data storage mgs:temp _zb_offhand_block run tellraw @a[tag=mgs.map_editor] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"⚠ ","color":"white"},{"translate":"mgs.door_cancelled_hold_a_block_in_offhand","fallback":"Door cancelled! Hold a block in offhand.","color":"red"}]
 execute if entity @s[tag=mgs.element.door] unless data storage mgs:temp _zb_offhand_block run kill @e[tag=mgs.new_zb_marker]
 execute if entity @s[tag=mgs.element.door] unless data storage mgs:temp _zb_offhand_block run return fail
