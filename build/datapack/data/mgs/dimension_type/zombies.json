@@ -3,7 +3,6 @@
   "attributes": {
     "minecraft:gameplay/monsters_burn": false,
     "minecraft:gameplay/sky_light_level": 4.0,
-    "minecraft:visual/sky_color": "#000000",
     "minecraft:visual/fog_color": "#0b0d16",
     "minecraft:visual/cloud_color": "#cc191926",
     "minecraft:visual/sky_light_color": "#2d2d5f",
@@ -23,5 +22,6 @@
   "logical_height": 384,
   "min_y": -64,
   "monster_spawn_block_light_limit": 0,
-  "monster_spawn_light_level": 0
+  "monster_spawn_light_level": 0,
+  "timelines": "mgs:zombies"
 }

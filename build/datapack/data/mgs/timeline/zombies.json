@@ -1,0 +1,13 @@
+{
+  "clock": "mgs:zombies",
+  "tracks": {
+    "minecraft:visual/sky_color": {
+      "keyframes": [
+        {
+          "ticks": 0,
+          "value": "#000000"
+        }
+      ]
+    }
+  }
+}

@@ -4,14 +4,13 @@ A map is placed in it by recording its dimension in the editor; nothing assumes 
 """
 # Imports
 from beet.contrib.worldgen import Dimension, DimensionType
-from beet.library.data_pack import WorldClock
+from beet.library.data_pack import Timeline, WorldClock
 from stewbeet import Mem
 
 # Constants
 MIDNIGHT_ATTRIBUTES: dict[str, object] = {
 	"minecraft:gameplay/monsters_burn": False,
 	"minecraft:gameplay/sky_light_level": 4.0,
-	"minecraft:visual/sky_color": "#000000",
 	"minecraft:visual/fog_color": "#0b0d16",
 	"minecraft:visual/cloud_color": "#cc191926",
 	"minecraft:visual/sky_light_color": "#2d2d5f",
@@ -31,6 +30,12 @@ def generate_zombies_dimension() -> None:
 
 	# Its own clock, so /time and its pause in a zombies run never reach the overworld.
 	Mem.ctx.data[f"{ns}:zombies"] = WorldClock({})
+
+	# A timeline, since the biome's blue sky hides a colour set in the dimension type.
+	Mem.ctx.data[f"{ns}:zombies"] = Timeline({
+		"clock": f"{ns}:zombies",
+		"tracks": {"minecraft:visual/sky_color": {"keyframes": [{"ticks": 0, "value": "#000000"}]}},
+	})
 	Mem.ctx.data[f"{ns}:zombies"] = DimensionType({
 		"ambient_light": 0.0,
 		"attributes": MIDNIGHT_ATTRIBUTES,
@@ -45,6 +50,7 @@ def generate_zombies_dimension() -> None:
 		"min_y": -64,
 		"monster_spawn_block_light_limit": 0,
 		"monster_spawn_light_level": 0,
+		"timelines": f"{ns}:zombies",
 	})
 	Mem.ctx.data[f"{ns}:zombies"] = Dimension({
 		"type": f"{ns}:zombies",
