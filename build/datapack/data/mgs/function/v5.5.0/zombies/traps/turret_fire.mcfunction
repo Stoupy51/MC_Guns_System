@@ -26,8 +26,9 @@ tag @e[tag=mgs._turret_visible] remove mgs._turret_visible
 
 execute if score #turret_has_target mgs.data matches 0 run return 0
 
-# Smoothed by teleport_duration.
+# Smoothed by teleport_duration. The yoke turns with the head and stays upright.
 execute as @e[tag=mgs.trap_head,predicate=mgs:v5.5.0/zombies/traps/turret_id_match] at @s run tp @s ~ ~ ~ facing entity @n[tag=mgs._turret_target] eyes
+execute as @e[tag=mgs.trap_yoke,predicate=mgs:v5.5.0/zombies/traps/turret_id_match] at @s facing entity @n[tag=mgs._turret_target] eyes run tp @s ~ ~ ~ ~ 0
 
 execute as @e[tag=mgs.trap_head,predicate=mgs:v5.5.0/zombies/traps/turret_id_match] at @s facing entity @n[tag=mgs._turret_target] eyes positioned ^ ^ ^1 run function mgs:v5.5.0/zombies/traps/turret_shoot
 

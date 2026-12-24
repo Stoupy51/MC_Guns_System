@@ -5,7 +5,7 @@
 #			string in mgs:v5.5.0/zombies/traps/turret_shoot
 #
 
-particle minecraft:crit ~ ~1 ~ 0.2 0.3 0.2 0.1 8 force @a[distance=..48]
+execute at @s run particle block{block_state:"redstone_wire"} ~ ~1 ~ 0.35 0.5 0.35 0 100 force @a[distance=..128]
 
 # 45% of the zombie's whole health.
 execute if entity @s[tag=mgs.zombie_round] store result storage mgs:temp _trap_dmg.amount int 0.45 run scoreboard players get @s mgs.zb.max_hp

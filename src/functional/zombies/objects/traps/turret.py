@@ -2,6 +2,10 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+# Constants
+RECOIL: float = 0.1
+""" Blocks the head jumps back at each shot. """
+
 
 # Functions
 def write_turret() -> None:
@@ -24,8 +28,9 @@ tag @e[tag={ns}._turret_visible] remove {ns}._turret_visible
 
 execute if score #turret_has_target {ns}.data matches 0 run return 0
 
-# Smoothed by teleport_duration.
+# Smoothed by teleport_duration. The yoke turns with the head and stays upright.
 execute as @e[tag={ns}.trap_head,predicate={ns}:v{version}/zombies/traps/turret_id_match] at @s run tp @s ~ ~ ~ facing entity @n[tag={ns}._turret_target] eyes
+execute as @e[tag={ns}.trap_yoke,predicate={ns}:v{version}/zombies/traps/turret_id_match] at @s facing entity @n[tag={ns}._turret_target] eyes run tp @s ~ ~ ~ ~ 0
 
 execute as @e[tag={ns}.trap_head,predicate={ns}:v{version}/zombies/traps/turret_id_match] at @s facing entity @n[tag={ns}._turret_target] eyes positioned ^ ^ ^1 run function {ns}:v{version}/zombies/traps/turret_shoot
 
@@ -43,9 +48,12 @@ execute if score #turret_vis {ns}.data matches 1 run tag @s add {ns}._turret_vis
 
 	## piercing 0: the ray stops at the first entity.
 	write_versioned_function("zombies/traps/turret_shoot", f"""
-# Run as the trap centre, at the muzzle facing the target. G3A3 report and crack, as for a player.
+# Run as the head, at the muzzle facing the target. G3A3 report and crack, as for a player.
 particle minecraft:crit ~ ~ ~ ^ ^ ^1000000000 0.00000002 0 force @a[distance=..64]
 function {ns}:v{version}/sound/turret_fire
+
+# The flash is in the model: the particle other players see from a gun fills the screen of whoever stands near the turret.
+data merge entity @s {{start_interpolation:0,interpolation_duration:0,transformation:{{translation:[0f,0f,-{RECOIL}f]}},item:{{components:{{"minecraft:item_model":"{ns}:turret_head_fire"}}}}}}
 
 # A player between the turret and the zombies takes the bullet.
 data modify storage {ns}:input with set value {{}}
@@ -59,9 +67,15 @@ data modify storage {ns}:input with.on_targeted_entity set value "function {ns}:
 function #bs.raycast:run with storage {ns}:input
 """)
 
-	## Run as the hit entity, at the hit point.
+	## Run as the trap centre marker: the flash of the last shot goes out and the head comes back.
+	write_versioned_function("zombies/traps/turret_settle", f"""
+scoreboard players operation #turret_tid {ns}.data = @s {ns}.zb.trap.id
+execute as @e[tag={ns}.trap_head,predicate={ns}:v{version}/zombies/traps/turret_id_match] if items entity @s contents *[item_model="{ns}:turret_head_fire"] run data merge entity @s {{start_interpolation:0,interpolation_duration:3,transformation:{{translation:[0f,0f,0f]}},item:{{components:{{"minecraft:item_model":"{ns}:turret_head"}}}}}}
+""")
+
+	## Run as the hit entity, which bleeds as under a player's bullet.
 	write_versioned_function("zombies/traps/turret_hit", f"""
-particle minecraft:crit ~ ~1 ~ 0.2 0.3 0.2 0.1 8 force @a[distance=..48]
+execute at @s run particle block{{block_state:"redstone_wire"}} ~ ~1 ~ 0.35 0.5 0.35 0 100 force @a[distance=..128]
 
 # 45% of the zombie's whole health.
 execute if entity @s[tag={ns}.zombie_round] store result storage {ns}:temp _trap_dmg.amount int 0.45 run scoreboard players get @s {ns}.zb.max_hp

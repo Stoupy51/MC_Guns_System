@@ -95,13 +95,13 @@ execute as @e[tag={ns}._trap_new_bs] run function #bs.interaction:on_right_click
 execute as @e[tag={ns}._trap_new_bs] run function #bs.interaction:on_hover {{run:"function {ns}:v{version}/zombies/traps/on_hover",executor:"source"}}
 tag @e[tag={ns}._trap_new_bs] remove {ns}._trap_new_bs
 
-# Turrets (type 2) get a fixed base and a head that aims; the head carries the trap id for turret_fire.
+# Turrets (type 2) get a fixed base, and a yoke and a head that aim: those two carry the trap id for turret_fire.
 execute store result score #trap_type {ns}.data run data get storage {ns}:temp _trap_iter[0].type
 data modify storage {ns}:temp _trap.yaw set value 0.0f
 execute if data storage {ns}:temp _trap_iter[0].rotation[0] run data modify storage {ns}:temp _trap.yaw set from storage {ns}:temp _trap_iter[0].rotation[0]
 execute if score #trap_type {ns}.data matches 2 run function {ns}:v{version}/zombies/traps/place_turret_at with storage {ns}:temp _trap
-execute if score #trap_type {ns}.data matches 2 run scoreboard players operation @n[tag={ns}._trap_new_head] {ns}.zb.trap.id = #trap_counter {ns}.data
-execute if score #trap_type {ns}.data matches 2 run tag @e[tag={ns}._trap_new_head] remove {ns}._trap_new_head
+execute if score #trap_type {ns}.data matches 2 run scoreboard players operation @e[tag={ns}._trap_new_aim] {ns}.zb.trap.id = #trap_counter {ns}.data
+execute if score #trap_type {ns}.data matches 2 run tag @e[tag={ns}._trap_new_aim] remove {ns}._trap_new_aim
 
 data remove storage {ns}:temp _trap_iter[0]
 execute if data storage {ns}:temp _trap_iter[0] run function {ns}:v{version}/zombies/traps/setup_iter
@@ -114,10 +114,11 @@ $execute positioned $(ix) $(iy) $(iz) run summon minecraft:interaction ~ ~2 ~ {{
 $summon minecraft:marker $(cx) $(cy) $(cz) {{Tags:["{ns}.trap_center","{ns}.zombies_entity","{ns}._trap_new_m"]}}
 """)
 
-	## Both models are built around their origin (the head around its pivot), so they are summoned in place; teleport_duration smooths the re-aim.
-	## The base sits on the floor at the block centre, the head mount 1.625 up in the base's yoke (1.5 to 1.75).
+	## The models are built around their origin (the head around its pivot), so they are summoned in place; teleport_duration smooths the re-aim.
+	## The base sits on the floor at the block centre, the yoke where the base is, and the head 1.625 up between its arms.
 	write_versioned_function("zombies/traps/place_turret_at", f"""
 $execute positioned $(cx) $(cy) $(cz) run summon minecraft:item_display ~ ~.5 ~ {{Rotation:[$(yaw)f,0f],Tags:["{ns}.trap_base","{ns}.zombies_entity"],item_display:"fixed",billboard:"fixed",item:{{id:"minecraft:iron_block",count:1,components:{{"minecraft:item_model":"{ns}:turret_base"}}}},transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2f,2f,2f]}}}}
-$execute positioned $(cx) $(cy) $(cz) positioned ~ ~1.625 ~ run summon minecraft:item_display ~ ~ ~ {{Rotation:[$(yaw)f,0f],Tags:["{ns}.trap_head","{ns}.zombies_entity","{ns}._trap_new_head"],item_display:"fixed",billboard:"fixed",teleport_duration:5,item:{{id:"minecraft:netherite_block",count:1,components:{{"minecraft:item_model":"{ns}:turret_head"}}}},transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,1f,1f]}}}}
+$execute positioned $(cx) $(cy) $(cz) run summon minecraft:item_display ~ ~.5 ~ {{Rotation:[$(yaw)f,0f],Tags:["{ns}.trap_yoke","{ns}.zombies_entity","{ns}._trap_new_aim"],item_display:"fixed",billboard:"fixed",teleport_duration:5,item:{{id:"minecraft:iron_block",count:1,components:{{"minecraft:item_model":"{ns}:turret_yoke"}}}},transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[2f,2f,2f]}}}}
+$execute positioned $(cx) $(cy) $(cz) positioned ~ ~1.625 ~ run summon minecraft:item_display ~ ~ ~ {{Rotation:[$(yaw)f,0f],Tags:["{ns}.trap_head","{ns}.zombies_entity","{ns}._trap_new_aim"],item_display:"fixed",billboard:"fixed",teleport_duration:5,item:{{id:"minecraft:netherite_block",count:1,components:{{"minecraft:item_model":"{ns}:turret_head"}}}},transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,1f,1f]}}}}
 """)
 

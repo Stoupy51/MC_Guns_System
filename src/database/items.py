@@ -123,6 +123,14 @@ def power_switch_on_model() -> JsonDict:
 			element["light_emission"] = 15
 	return model
 
+def turret_head_fire_model() -> JsonDict:
+	""" The gun of the turret as it fires, a flash at the end of its barrel. """
+	model: JsonDict = ItemBuilder.load_model(ItemBuilder.get_model_path("turret_head"))
+	flash: JsonDict = ItemBuilder.load_model(ItemBuilder.get_model_path("turret_flash"))
+	model["textures"]["flash"] = flash["textures"]["flash"]
+	model["elements"] += flash["elements"]
+	return model
+
 def add_casings() -> None:
 	""" Ejected bullet casings, named after their cartridge. """
 	for casing in CASINGS:
@@ -201,8 +209,10 @@ def add_machines_and_props() -> None:
 	Item(id="power_switch", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("power_switch")))
 	Item(id="power_switch_on", override_model=power_switch_on_model())
 
-	# Fixed base and rotating head (centred on [8,8,8], barrels along +Z for a facing-entity display).
+	# Fixed base, yoke that turns, and head that aims (centred on [8,8,8], barrel along +Z for a facing-entity display).
+	Item(id="turret_yoke", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("turret_yoke")))
 	Item(id="turret_base", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("turret_base")))
+	Item(id="turret_head_fire", override_model=turret_head_fire_model())
 	Item(id="turret_head", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("turret_head")))
 
 def add_weapons() -> None:

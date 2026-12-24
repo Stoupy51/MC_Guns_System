@@ -55,13 +55,13 @@ execute as @e[tag=mgs._trap_new_bs] run function #bs.interaction:on_right_click 
 execute as @e[tag=mgs._trap_new_bs] run function #bs.interaction:on_hover {run:"function mgs:v5.5.0/zombies/traps/on_hover",executor:"source"}
 tag @e[tag=mgs._trap_new_bs] remove mgs._trap_new_bs
 
-# Turrets (type 2) get a fixed base and a head that aims; the head carries the trap id for turret_fire.
+# Turrets (type 2) get a fixed base, and a yoke and a head that aim: those two carry the trap id for turret_fire.
 execute store result score #trap_type mgs.data run data get storage mgs:temp _trap_iter[0].type
 data modify storage mgs:temp _trap.yaw set value 0.0f
 execute if data storage mgs:temp _trap_iter[0].rotation[0] run data modify storage mgs:temp _trap.yaw set from storage mgs:temp _trap_iter[0].rotation[0]
 execute if score #trap_type mgs.data matches 2 run function mgs:v5.5.0/zombies/traps/place_turret_at with storage mgs:temp _trap
-execute if score #trap_type mgs.data matches 2 run scoreboard players operation @n[tag=mgs._trap_new_head] mgs.zb.trap.id = #trap_counter mgs.data
-execute if score #trap_type mgs.data matches 2 run tag @e[tag=mgs._trap_new_head] remove mgs._trap_new_head
+execute if score #trap_type mgs.data matches 2 run scoreboard players operation @e[tag=mgs._trap_new_aim] mgs.zb.trap.id = #trap_counter mgs.data
+execute if score #trap_type mgs.data matches 2 run tag @e[tag=mgs._trap_new_aim] remove mgs._trap_new_aim
 
 data remove storage mgs:temp _trap_iter[0]
 execute if data storage mgs:temp _trap_iter[0] run function mgs:v5.5.0/zombies/traps/setup_iter

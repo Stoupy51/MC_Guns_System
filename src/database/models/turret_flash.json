@@ -1,0 +1,39 @@
+{
+	"credit": "MGS turret, its flash",
+	"textures": {
+		"flash": "mgs:item/turret_flash",
+		"particle": "mgs:item/turret_flash"
+	},
+	"elements": [
+		{
+			"name": "flame",
+			"from": [8, 2.8, 21.6],
+			"to": [8, 12.8, 31.6],
+			"light_emission": 15,
+			"faces": {
+				"west": {"uv": [8, 0, 16, 16], "texture": "#flash"},
+				"east": {"uv": [16, 0, 8, 16], "texture": "#flash"}
+			}
+		},
+		{
+			"name": "flame",
+			"from": [3, 7.8, 21.6],
+			"to": [13, 7.8, 31.6],
+			"light_emission": 15,
+			"faces": {
+				"up": {"uv": [8, 0, 16, 16], "rotation": 90, "texture": "#flash"},
+				"down": {"uv": [8, 0, 16, 16], "rotation": 270, "texture": "#flash"}
+			}
+		},
+		{
+			"name": "star",
+			"from": [3, 2.8, 22.6],
+			"to": [13, 12.8, 22.6],
+			"light_emission": 15,
+			"faces": {
+				"north": {"uv": [0, 0, 8, 16], "texture": "#flash"},
+				"south": {"uv": [0, 0, 8, 16], "texture": "#flash"}
+			}
+		}
+	]
+}

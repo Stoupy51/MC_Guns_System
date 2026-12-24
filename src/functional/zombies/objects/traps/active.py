@@ -31,17 +31,18 @@ execute if score @s {ns}.zb.trap.type matches 0 run function {ns}:v{version}/zom
 execute if score @s {ns}.zb.trap.type matches 1 run function {ns}:v{version}/zombies/traps/damage_electric with storage {ns}:temp _trap_tick
 
 # Turret: a shot every 5 ticks.
+execute if score @s {ns}.zb.trap.type matches 2 run function {ns}:v{version}/zombies/traps/turret_settle
 scoreboard players operation #turret_mod {ns}.data = @s {ns}.zb.trap.timer
 scoreboard players operation #turret_mod {ns}.data %= #5 {ns}.data
 execute if score #turret_mod {ns}.data matches 0 if score @s {ns}.zb.trap.type matches 2 run function {ns}:v{version}/zombies/traps/turret_fire with storage {ns}:temp _trap_tick
 
 execute if score @s {ns}.zb.trap.type matches 0 run particle minecraft:flame ~ ~1 ~ 1.5 0.5 1.5 0.05 10
 execute if score @s {ns}.zb.trap.type matches 1 run particle minecraft:electric_spark ~ ~1 ~ 1.5 0.5 1.5 0.1 15
-execute if score @s {ns}.zb.trap.type matches 2 run particle minecraft:smoke ~ ~1 ~ 0.2 0.2 0.2 0.01 2
 
 # Clamped at 0 so the exact-0 checks below still hit.
 scoreboard players operation @s {ns}.zb.trap.timer -= #tick_delta {ns}.data
 execute unless score @s {ns}.zb.trap.timer matches 0.. run scoreboard players set @s {ns}.zb.trap.timer 0
+execute if score @s {ns}.zb.trap.timer matches 0 if score @s {ns}.zb.trap.type matches 2 run function {ns}:v{version}/zombies/traps/turret_settle
 
 # The cooldown is a countdown, not a #real_tick deadline: that stopwatch is recreated on every load.
 execute if score @s {ns}.zb.trap.timer matches 0 run scoreboard players operation @s {ns}.zb.trap.cd = @s {ns}.zb.trap.cd_max

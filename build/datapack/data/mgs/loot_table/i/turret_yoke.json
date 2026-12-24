@@ -1,0 +1,41 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "minecraft:recovery_compass",
+					"modifier": [
+						{
+							"type": "minecraft:set_components",
+							"components": {
+								"minecraft:custom_data": {
+									"mgs": {
+										"turret_yoke": true
+									},
+									"smithed": {
+										"id": "mgs:turret_yoke",
+										"origin": "mgs",
+										"ignore": {"functionality": true,"crafting": true}
+									}
+								},
+								"minecraft:item_model": "mgs:turret_yoke",
+								"minecraft:item_name": {
+									"translate": "mgs.turret_yoke","fallback": "Turret Yoke"
+								},
+								"minecraft:lore": [
+									[
+										"",
+										{"text": "ꀁ","color": "white","italic": false,"font": "mgs:tooltip"},
+										[{"text":"뀁","italic": false,"color": "white","font": "mgs:tooltip"}, {"translate": "mgs.mc_guns_system","fallback": "MC Guns System"}]
+									]
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}
