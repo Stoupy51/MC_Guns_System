@@ -10,6 +10,7 @@ from .shared import (
 	RELEASE_RADIUS_CLOSE,
 	WALK_ARRIVAL,
 	WATCHDOG_GIVE_UP,
+	escort_trader,
 )
 
 
@@ -18,17 +19,18 @@ def write_escort_tick() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	# Escorted zombies are glued to their trader, so the nearest trader is theirs.
-	my_trader: str = f"@n[type=minecraft:wandering_trader,tag={ns}.zb_escort,distance=..8]"
-	my_trader_monkey: str = f"@n[type=minecraft:wandering_trader,tag={ns}.zb_escort,tag={ns}.zb_escort_monkey,distance=..8]"
-	my_trader_walk: str = f"@n[type=minecraft:wandering_trader,tag={ns}.zb_escort,tag={ns}.zb_escort_walk,distance=..8]"
+	my_trader: str = escort_trader(ns, version)
+	my_trader_monkey: str = escort_trader(ns, version, "zb_escort_monkey")
+	my_trader_walk: str = escort_trader(ns, version, "zb_escort_walk")
 
 	# Run as the escorted zombie, at the trader's position from last tick.
 	write_versioned_function("zombies/escort/zombie_tick", f"""
+scoreboard players operation #zb_escort_id {ns}.data = @s {ns}.zb.escort_id
+
 # Trader killed externally: unfreeze, normal stuck detection takes over.
 execute unless entity {my_trader} run return run function {ns}:v{version}/zombies/escort/detach
 
-# Same position and rotation as the trader: always path-valid, and pushOtherTeams stops the overlap from pushing it.
+# Same position and rotation as the trader: always path-valid, and nobody in the horde team pushes, so the overlap does not move it.
 execute at {my_trader} run tp @s ~ ~ ~ ~ ~
 
 # Monkey-bomb lure: once every monkey is gone the escort reverts to a player escort;

@@ -16,6 +16,7 @@ tag @s add mgs.zb_escorted
 team join mgs.horde @s
 data modify entity @s NoAI set value 1b
 scoreboard players add #zb_escort_serial mgs.data 1
+scoreboard players operation @s mgs.zb.escort_id = #zb_escort_serial mgs.data
 scoreboard players operation @s mgs.zb.escort_ttl = #zb_escort_serial mgs.data
 scoreboard players operation @s mgs.zb.escort_ttl %= #20 mgs.data
 scoreboard players add @s mgs.zb.escort_ttl 900
@@ -29,6 +30,7 @@ scoreboard players set @s mgs.zb.stuck_ticks 0
 summon minecraft:wandering_trader ~ ~ ~ {Tags:["mgs.zb_escort","mgs.zombies_entity","mgs.zb_escort_new","global.ignore","global.ignore.kill"],Silent:1b,Invulnerable:1b,PersistenceRequired:1b,DespawnDelay:0,CanPickUpLoot:0b,DeathLootTable:"minecraft:empty",Offers:{Recipes:[]},active_effects:[{id:"minecraft:invisibility",duration:-1,show_particles:0b}]}
 
 team join mgs.horde @n[tag=mgs.zb_escort_new]
+scoreboard players operation @n[tag=mgs.zb_escort_new] mgs.zb.escort_id = #zb_escort_serial mgs.data
 
 # Trader base speed = zombie speed / 0.35 (WanderToPositionGoal modifier). The base, not the effective value:
 # a barricade freeze (-1024) would clamp the taxi to 0, and a just-detached zombie's Speed I would read 20% high.

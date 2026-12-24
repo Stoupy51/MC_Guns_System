@@ -3,7 +3,12 @@
 from stewbeet import Mem, write_versioned_function
 
 from ....helpers.probes import Probe
-from .shared import PATHFINDING_RANGE, PATHFINDING_TIERS, RETARGET_MOVE
+from .shared import (
+	PATHFINDING_RANGE,
+	PATHFINDING_TIERS,
+	RETARGET_MOVE,
+	escort_trader,
+)
 
 
 # Functions
@@ -11,8 +16,6 @@ def write_escort_targeting() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	# Escorted zombies are glued to their trader, so the nearest trader is theirs.
-	my_trader: str = f"@n[type=minecraft:wandering_trader,tag={ns}.zb_escort,distance=..8]"
 	nearest_alive: str = f"@p[scores={{{ns}.zb.in_game=1,{ns}.zb.downed=0}},gamemode=!spectator]"
 	near: str = f"{1 - RETARGET_MOVE}..{RETARGET_MOVE - 1}"
 
@@ -50,7 +53,8 @@ function {ns}:v{version}/zombies/escort/set_wander_target with storage {ns}:temp
 
 	# Run as the escorted zombie; idempotent and reverts on its own.
 	write_versioned_function("zombies/escort/redirect_to_monkey", f"""
-tag {my_trader} add {ns}.zb_escort_monkey
+scoreboard players operation #zb_escort_id {ns}.data = @s {ns}.zb.escort_id
+tag {escort_trader(ns, version)} add {ns}.zb_escort_monkey
 """)
 
 	# Run as the trader. The tier follows the trader's progress, so it is picked even when wander_target is kept.

@@ -5,7 +5,7 @@
 #			mgs:v5.5.0/zombies/escort/zombie_tick
 #			mgs:v5.5.0/zombies/escort/release
 #			mgs:v5.5.0/zombies/escort/give_up
-#			mgs:v5.5.0/zombies/escort/end_at_trader [ as @e[tag=mgs.zb_escorted,distance=..8,limit=1,sort=nearest] ]
+#			mgs:v5.5.0/zombies/escort/end_at_trader [ as @e[tag=mgs.zb_escorted,distance=..8,predicate=mgs:v5.5.0/zombies/escort/id_match] ]
 #
 
 tag @s remove mgs.zb_escorted

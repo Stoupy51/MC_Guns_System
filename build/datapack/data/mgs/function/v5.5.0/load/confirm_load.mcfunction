@@ -368,6 +368,9 @@ execute unless data storage mgs:zombies mystery_box_pool run data modify storage
 scoreboard objectives add mgs.zb.spawn.rmin dummy
 scoreboard objectives add mgs.zb.spawn.rmax dummy
 
+# Links a zombie to its trader.
+scoreboard objectives add mgs.zb.escort_id dummy
+
 # Ticks left before the teleport-rescue fallback.
 scoreboard objectives add mgs.zb.escort_ttl dummy
 
@@ -385,10 +388,11 @@ scoreboard players add #zb_escort_count mgs.data 0
 scoreboard players add #zb_escort_mode mgs.data 0
 
 # Zombies and escort traders are allied, so the trader's AvoidEntityGoal(Zombie) never fires (it would flee at sprint speed)
-# and zombies never attack it. Created at load, so a mid-game /reload cannot lose it. pushOtherTeams: members do not push
-# each other (the zombie overlaps its trader) but still push players and everything else.
+# and zombies never attack it. Created at load, so a mid-game /reload cannot lose it.
 team add mgs.horde
-team modify mgs.horde collisionRule pushOtherTeams
+
+# A zombie overlaps its trader and would push it off its path. Despite its name, pushOtherTeams has teammates push each other.
+team modify mgs.horde collisionRule never
 
 scoreboard objectives add mgs.zb.knife_camo dummy
 

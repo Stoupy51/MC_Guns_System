@@ -8,4 +8,5 @@
 #
 
 $attribute @s minecraft:movement_speed base set $(speed)
+attribute @s minecraft:movement_speed modifier add mgs:escort_haste 0.1143 add_value
 

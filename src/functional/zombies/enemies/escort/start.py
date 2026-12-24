@@ -1,8 +1,15 @@
 """ Escort scoreboards, picking a zombie to escort and spawning the trader that leads it. """
 # Imports
-from stewbeet import Mem, write_load_file, write_versioned_function
+from stewbeet import (
+	JsonDict,
+	Mem,
+	Predicate,
+	set_json_encoder,
+	write_load_file,
+	write_versioned_function,
+)
 
-from .shared import ESCORT_TTL, MAX_ESCORTS
+from .shared import ESCORT_HASTE, ESCORT_TTL, MAX_ESCORTS
 
 
 # Functions
@@ -10,7 +17,18 @@ def write_escort_start() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
+	## Matches the escort being processed (as traps/turret_id_match): traders on one path overlap, so the nearest may be another zombie's.
+	id_ref: JsonDict = {"type": "minecraft:score", "target": {"type": "minecraft:fixed", "name": "#zb_escort_id"}, "score": f"{ns}.data"}
+	Mem.ctx.data[ns].predicates[f"v{version}/zombies/escort/id_match"] = set_json_encoder(Predicate({
+		"type": "minecraft:entity_scores",
+		"entity": "this",
+		"scores": {f"{ns}.zb.escort_id": {"min": id_ref, "max": id_ref}},
+	}), max_level=-1)
+
 	write_load_file(f"""
+# Links a zombie to its trader.
+scoreboard objectives add {ns}.zb.escort_id dummy
+
 # Ticks left before the teleport-rescue fallback.
 scoreboard objectives add {ns}.zb.escort_ttl dummy
 
@@ -28,10 +46,11 @@ scoreboard players add #zb_escort_count {ns}.data 0
 scoreboard players add #zb_escort_mode {ns}.data 0
 
 # Zombies and escort traders are allied, so the trader's AvoidEntityGoal(Zombie) never fires (it would flee at sprint speed)
-# and zombies never attack it. Created at load, so a mid-game /reload cannot lose it. pushOtherTeams: members do not push
-# each other (the zombie overlaps its trader) but still push players and everything else.
+# and zombies never attack it. Created at load, so a mid-game /reload cannot lose it.
 team add {ns}.horde
-team modify {ns}.horde collisionRule pushOtherTeams
+
+# A zombie overlaps its trader and would push it off its path. Despite its name, pushOtherTeams has teammates push each other.
+team modify {ns}.horde collisionRule never
 """)
 
 	# Stuck zombies try an escort before the teleport rescue, except on special rounds, whose packs outrun the trader.
@@ -49,6 +68,7 @@ tag @s add {ns}.zb_escorted
 team join {ns}.horde @s
 data modify entity @s NoAI set value 1b
 scoreboard players add #zb_escort_serial {ns}.data 1
+scoreboard players operation @s {ns}.zb.escort_id = #zb_escort_serial {ns}.data
 scoreboard players operation @s {ns}.zb.escort_ttl = #zb_escort_serial {ns}.data
 scoreboard players operation @s {ns}.zb.escort_ttl %= #20 {ns}.data
 scoreboard players add @s {ns}.zb.escort_ttl {ESCORT_TTL}
@@ -62,6 +82,7 @@ scoreboard players set @s {ns}.zb.stuck_ticks 0
 summon minecraft:wandering_trader ~ ~ ~ {{Tags:["{ns}.zb_escort","{ns}.zombies_entity","{ns}.zb_escort_new","global.ignore","global.ignore.kill"],Silent:1b,Invulnerable:1b,PersistenceRequired:1b,DespawnDelay:0,CanPickUpLoot:0b,DeathLootTable:"minecraft:empty",Offers:{{Recipes:[]}},active_effects:[{{id:"minecraft:invisibility",duration:-1,show_particles:0b}}]}}
 
 team join {ns}.horde @n[tag={ns}.zb_escort_new]
+scoreboard players operation @n[tag={ns}.zb_escort_new] {ns}.zb.escort_id = #zb_escort_serial {ns}.data
 
 # Trader base speed = zombie speed / 0.35 (WanderToPositionGoal modifier). The base, not the effective value:
 # a barricade freeze (-1024) would clamp the taxi to 0, and a just-detached zombie's Speed I would read 20% high.
@@ -82,8 +103,9 @@ tag @n[tag={ns}.zb_escort_new] remove {ns}.zb_escort_new
 scoreboard players add #zb_escort_count {ns}.data 1
 """)
 
-	write_versioned_function("zombies/escort/set_trader_speed", """
+	write_versioned_function("zombies/escort/set_trader_speed", f"""
 $attribute @s minecraft:movement_speed base set $(speed)
+attribute @s minecraft:movement_speed modifier add {ns}:escort_haste {ESCORT_HASTE / 0.35:.4f} add_value
 """)
 
 	# Run as a just-risen zombie: escort it to the spot its spawn names. Over the escort cap it spawns normally,

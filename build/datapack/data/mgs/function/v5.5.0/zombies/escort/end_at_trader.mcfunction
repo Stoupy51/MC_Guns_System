@@ -6,6 +6,7 @@
 #			mgs:v5.5.0/zombies/barricades/freeze_zombies
 #
 
-execute as @e[tag=mgs.zb_escorted,distance=..8,limit=1,sort=nearest] run function mgs:v5.5.0/zombies/escort/detach
+scoreboard players operation #zb_escort_id mgs.data = @s mgs.zb.escort_id
+execute as @e[tag=mgs.zb_escorted,distance=..8,predicate=mgs:v5.5.0/zombies/escort/id_match] run function mgs:v5.5.0/zombies/escort/detach
 function mgs:v5.5.0/zombies/escort/discard_trader
 

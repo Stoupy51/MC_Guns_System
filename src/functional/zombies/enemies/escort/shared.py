@@ -1,4 +1,4 @@
-""" The tuning constants behind the escort: its caps, radii and timeouts. """
+""" The tuning constants behind the escort (caps, radii and timeouts), and the selector of a zombie's own trader. """
 # Constants
 MAX_ESCORTS: int = 16
 """ Max simultaneous escorts; stuck zombies beyond this use the teleport rescue instead. """
@@ -7,6 +7,9 @@ ESCORT_TTL: int = 900
 """ Escort lifetime in ticks before the teleport-rescue fallback. Hard cap only: a trader that is
 itself stuck is caught much earlier by the watchdog.
 Each escort adds its serial mod 20, so the once-a-second work of concurrent escorts falls on different ticks. """
+
+ESCORT_HASTE: float = 0.04
+""" Movement speed an escort has on top of its zombie's own, since a monkey bomb lives about 9 s and the whole horde should come to it. """
 
 WATCHDOG_GIVE_UP: int = 5
 """ Seconds without leaving the current block before the escort gives up early. """
@@ -54,4 +57,10 @@ MONKEY_RELEASE: int = 4
 """ A monkey-escorted zombie stops riding and holds within this many blocks of the thrown monkey.
 Zombies then spread along their approach paths instead of stacking, well inside the 7-block blast.
 """
+
+
+# Functions
+def escort_trader(ns: str, version: str, tag: str = "zb_escort") -> str:
+	""" The selector of the trader whose id is in #zb_escort_id, which a function run as an escorted zombie sets first. """
+	return f"@n[type=minecraft:wandering_trader,tag={ns}.{tag},distance=..8,predicate={ns}:v{version}/zombies/escort/id_match]"
 

@@ -2,15 +2,16 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+from .shared import escort_trader
+
 
 # Functions
 def write_escort_end() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	# Escorted zombies are glued to their trader, so the nearest trader is theirs.
-	my_trader: str = f"@n[type=minecraft:wandering_trader,tag={ns}.zb_escort,distance=..8]"
-	my_trader_monkey: str = f"@n[type=minecraft:wandering_trader,tag={ns}.zb_escort,tag={ns}.zb_escort_monkey,distance=..8]"
+	my_trader: str = escort_trader(ns, version)
+	my_trader_monkey: str = escort_trader(ns, version, "zb_escort_monkey")
 	nearest_alive: str = f"@p[scores={{{ns}.zb.in_game=1,{ns}.zb.downed=0}},gamemode=!spectator]"
 
 	# Restore the zombie's AI; the caller handles the trader.
@@ -62,12 +63,14 @@ execute if entity @s[tag={ns}.zb_escorted] at @s run function {ns}:v{version}/zo
 	write_versioned_function("zombies/escort/on_escorted_killed", f"""
 tag @s remove {ns}.zb_escorted
 scoreboard players remove #zb_escort_count {ns}.data 1
+scoreboard players operation #zb_escort_id {ns}.data = @s {ns}.zb.escort_id
 execute as {my_trader} run function {ns}:v{version}/zombies/escort/discard_trader
 """)
 
 	# From the trader's context, for the reach safeguard and barricades.
 	write_versioned_function("zombies/escort/end_at_trader", f"""
-execute as @e[tag={ns}.zb_escorted,distance=..8,limit=1,sort=nearest] run function {ns}:v{version}/zombies/escort/detach
+scoreboard players operation #zb_escort_id {ns}.data = @s {ns}.zb.escort_id
+execute as @e[tag={ns}.zb_escorted,distance=..8,predicate={ns}:v{version}/zombies/escort/id_match] run function {ns}:v{version}/zombies/escort/detach
 function {ns}:v{version}/zombies/escort/discard_trader
 """)
 
