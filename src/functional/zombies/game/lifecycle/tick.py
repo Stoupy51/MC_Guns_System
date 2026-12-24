@@ -63,6 +63,9 @@ scoreboard players operation #zb_tick_mod5 {ns}.data %= #5 {ns}.data
 execute unless score #zb_tick_mod5 {ns}.data matches 2 as @e[tag={ns}.zombie_round,tag=!{ns}.zb_rising,tag=!{ns}.zb_escorted,limit=1,sort=random] at @s run function {ns}:v{version}/zombies/stuck_zombie_check
 execute if score #zb_tick_mod5 {ns}.data matches 2 as @e[tag={ns}.zombie_round,tag=!{ns}.zb_rising,tag=!{ns}.zb_escorted,limit=2,sort=random] at @s run function {ns}:v{version}/zombies/stuck_zombie_check
 
+# Bookshelf stops looking for hovered machines on a tick that finds none loaded, as after a server restart: the prices would never show again.
+execute if score #zb_tick_mod {ns}.data matches 12 run schedule function bs.interaction:on_event/process 1t
+
 # Every player in the run glows yellow.
 execute if score #zb_tick_mod {ns}.data matches 15 run effect give @a[scores={{{ns}.zb.in_game=1}},gamemode=!spectator] minecraft:glowing 3 0 true
 
@@ -142,7 +145,17 @@ tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Zombies game pause
 execute if score #zb_freeze {ns}.data matches 2 run return run function {ns}:v{version}/zombies/suspended_tick
 scoreboard players add #zb_freeze_msg {ns}.data 1
 execute if score #zb_freeze_msg {ns}.data matches 20.. run scoreboard players set #zb_freeze_msg {ns}.data 0
-execute if score #zb_freeze_msg {ns}.data matches 0 run title @a[scores={{{ns}.zb.in_game=1}}] actionbar [{{"text":"⏸ ","color":"white"}},{{"text":"GAME FROZEN","color":"aqua","bold":true}}]
+execute if score #zb_freeze_msg {ns}.data matches 0 as @a[scores={{{ns}.zb.in_game=1}}] run function {ns}:v{version}/zombies/show_frozen
+""")
+
+	## Run as a player: above the gun, whose bar would take the place back.
+	write_versioned_function("zombies/show_frozen", """
+data modify storage smithed.actionbar:input message set value {json:["⏸  ",{"text":"GAME FROZEN","color":"aqua","bold":true}],priority:"notification",freeze:25}
+function #smithed.actionbar:message
+""")
+	write_versioned_function("zombies/show_paused", f"""
+data modify storage smithed.actionbar:input message set value {{json:["⏸  ",{{"text":"PAUSED","color":"aqua","bold":true}},{{"text":", resuming in ","color":"gray"}},{{"score":{{"name":"#zb_resume_left","objective":"{ns}.data"}},"color":"white"}}],priority:"notification",freeze:2}}
+function #smithed.actionbar:message
 """)
 
 	## Resumes 5 s after a roster player is back; the count restarts if they all leave again.
@@ -152,7 +165,7 @@ scoreboard players add #zb_resume_timer {ns}.data 1
 scoreboard players set #zb_resume_left {ns}.data 119
 scoreboard players operation #zb_resume_left {ns}.data -= #zb_resume_timer {ns}.data
 scoreboard players operation #zb_resume_left {ns}.data /= #20 {ns}.data
-title @a[scores={{{ns}.zb.in_game=1}}] actionbar [{{"text":"⏸ ","color":"white"}},{{"text":"PAUSED","color":"aqua","bold":true}},{{"text":", resuming in ","color":"gray"}},{{"score":{{"name":"#zb_resume_left","objective":"{ns}.data"}},"color":"white"}}]
+execute as @a[scores={{{ns}.zb.in_game=1}}] run function {ns}:v{version}/zombies/show_paused
 execute if score #zb_resume_timer {ns}.data matches 100.. run function {ns}:v{version}/zombies/resume
 """)
 

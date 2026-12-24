@@ -2,6 +2,7 @@
 #> mgs:v5.4.5/shared/drops/give_item
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			mgs:dual_wield/give with storage mgs:temp _give [ at @s ]
 #			mgs:v5.4.5/shared/drops/give_mag with storage mgs:temp _give [ at @s ]
 #
 # @args		Item (unknown)

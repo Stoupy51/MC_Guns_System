@@ -9,6 +9,7 @@ scoreboard players operation #ab_total mgs.data = @s mgs.reload_ticks
 scoreboard players operation #ab_done mgs.data = #ab_total mgs.data
 scoreboard players operation #ab_done mgs.data += #total_tick mgs.data
 scoreboard players operation #ab_done mgs.data -= @s mgs.cooldown
+scoreboard players add #ab_done mgs.data 1
 scoreboard players operation #gauge mgs.data = #ab_done mgs.data
 scoreboard players operation #gauge mgs.data *= #30 mgs.data
 scoreboard players operation #gauge mgs.data /= #ab_total mgs.data

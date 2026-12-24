@@ -1,0 +1,12 @@
+
+#> mgs:v5.4.5/zombies/monkey/start
+#
+# @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/zombies/monkey/tick
+#
+
+tag @s add mgs.monkey_plays
+scoreboard players set @s mgs.data 152
+scoreboard players set @s mgs.monkey_beat 8
+playsound mgs:zombies/monkey_bomb/song ambient @a[distance=..48] ~ ~ ~ 3
+

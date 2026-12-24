@@ -7,21 +7,24 @@
 #			mgs:v5.4.5/weapon/left_click
 #			mgs:v5.4.5/ammo/decrease
 #			mgs:v5.4.5/ammo/single_reload_continue
+#			mgs:v5.4.5/dual_wield/left_trigger
 #
 
-# Already reloading, or full.
-execute if entity @s[tag=mgs.reloading] run return fail
-execute store result score #capacity mgs.data run data get storage mgs:gun all.stats.capacity
-execute if score @s mgs.remaining_bullets >= #capacity mgs.data run return fail
+execute if score #shot_hand mgs.data matches 2 run return run scoreboard players set #left_reload mgs.data 1
 
-# Magazines available, without consuming them.
+
+execute if entity @s[tag=mgs.reloading] run return fail
+function mgs:v5.4.5/ammo/check_reload
+execute if score #can_reload mgs.data matches 0 run return fail
+
 scoreboard players set @s mgs.cooldown 5
 scoreboard players operation @s mgs.cooldown += #total_tick mgs.data
-execute unless data storage mgs:config no_magazine store success score #success mgs.data run function mgs:v5.4.5/ammo/inventory/has_ammo with storage mgs:gun all.stats
-execute unless data storage mgs:config no_magazine if score #success mgs.data matches 0 run return run playsound mgs:common/empty ambient @s
+execute if score #can_reload mgs.data matches 1 run return run playsound mgs:common/empty ambient @s
 
-# Reload duration, with the quick_reload reduction.
+# Reload duration, the longest of a dual wield, with the quick_reload reduction.
 execute store result score @s mgs.cooldown run data get storage mgs:gun all.stats.reload_time
+execute store result score #twin_reload mgs.data run data get storage mgs:gun all.stats.dual_wield.stats.reload_time
+scoreboard players operation @s mgs.cooldown > #twin_reload mgs.data
 
 # quick_reload is a percentage (20 = 20% faster).
 execute if score @s mgs.special.quick_reload matches 1.. run function mgs:v5.4.5/ammo/apply_quick_reload

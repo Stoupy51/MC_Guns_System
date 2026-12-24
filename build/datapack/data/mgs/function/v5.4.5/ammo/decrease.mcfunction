@@ -12,5 +12,7 @@ execute if data storage mgs:gun all.stats{fire_mode:"pump"} run tag @s add mgs.p
 execute if score @s mgs.special.infinite_ammo matches 1.. run return run function mgs:v5.4.5/ammo/infinite_refill
 
 scoreboard players remove @s mgs.remaining_bullets 1
-execute if score @s mgs.remaining_bullets matches ..0 run function mgs:v5.4.5/ammo/reload
+
+# The other gun of a dual wield may still have bullets.
+execute if score @s mgs.remaining_bullets matches ..0 unless score @s mgs.left_bullets matches 1.. run function mgs:v5.4.5/ammo/reload
 

@@ -70,7 +70,7 @@ execute if score @s {ns}.zb.perk.juggernog matches 1.. run attribute @s minecraf
 execute unless score @s {ns}.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 20
 
 # The stamina system owns the hunger bar.
-effect give @s minecraft:instant_health 1 255 true
+effect give @s minecraft:instant_health 1 10 true
 scoreboard players set @s {ns}.stam_seen 0
 
 # Tombstone: revived, so nothing to recover.

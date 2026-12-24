@@ -9,7 +9,7 @@ from stewbeet import (
 )
 
 from .....config.stats.items import ItemBuilder
-from .....config.stats.keys import CAPACITY, FIRE_MODE, REMAINING_BULLETS
+from .....config.stats.keys import CAPACITY, FIRE_MODE, REMAINING_BULLETS, WEAPON_ID
 from .lore import create_lore_functions
 
 
@@ -44,7 +44,9 @@ execute if data storage {ns}:gun all.stats{{{FIRE_MODE}:"pump"}} run tag @s add 
 execute if score @s {ns}.special.infinite_ammo matches 1.. run return run function {ns}:v{version}/ammo/infinite_refill
 
 scoreboard players remove @s {ns}.{REMAINING_BULLETS} 1
-execute if score @s {ns}.{REMAINING_BULLETS} matches ..0 run function {ns}:v{version}/ammo/reload
+
+# The other gun of a dual wield may still have bullets.
+execute if score @s {ns}.{REMAINING_BULLETS} matches ..0 unless score @s {ns}.left_bullets matches 1.. run function {ns}:v{version}/ammo/reload
 """)
 
 	write_versioned_function("ammo/infinite_refill", f"""
@@ -66,7 +68,25 @@ execute store result storage {ns}:temp {REMAINING_BULLETS} int 1 run scoreboard 
 """
 	for slot in ItemBuilder.ALL_SLOTS:
 		content += f"""execute if items entity @s {slot} *[custom_data~{custom_data}] run return run function {ns}:v{version}/ammo/set_count {{slot:"{slot}"}}\n"""
+	content += f"""
+# Gone from the inventory, as into a chest: its count waits for whoever holds it next.
+data modify storage {ns}:temp _away.bullets set from storage {ns}:temp {REMAINING_BULLETS}
+execute store result storage {ns}:temp _away.{WEAPON_ID} int 1 run scoreboard players get @s {ns}.last_selected
+function {ns}:v{version}/ammo/put_away with storage {ns}:temp _away
+"""
 	write_versioned_function("ammo/update_old_weapon", content)
+
+	## The last 64 guns are kept, as most of them are gone for good.
+	away: str = f"storage {ns}:data put_away[{{id:$({WEAPON_ID})}}]"
+	write_versioned_function("ammo/put_away", f"""
+$data remove {away}
+$data modify storage {ns}:data put_away append value {{id:$({WEAPON_ID}),bullets:$(bullets)}}
+execute if data storage {ns}:data put_away[64] run data remove storage {ns}:data put_away[0]
+""")
+	write_versioned_function("ammo/take_back", f"""
+$execute store result score #count {ns}.data run data get {away}.bullets
+$data remove {away}
+""")
 
 	modifier: JsonDict = {
 		"type":"minecraft:copy_custom_data","source":{"type":"minecraft:storage","source":f"{ns}:temp"},
@@ -89,9 +109,9 @@ $function {ns}:v{version}/ammo/modify_lore {{slot:"$(slot)"}}
 """)
 
 	write_versioned_function("ammo/copy_data", f"""
-# Unless it is already -1.
 execute store result score #count {ns}.data run data get storage {ns}:gun all.stats.{REMAINING_BULLETS}
-execute unless score #count {ns}.data matches -1 run scoreboard players operation @s {ns}.{REMAINING_BULLETS} = #count {ns}.data
+execute if score #count {ns}.data matches -1 run function {ns}:v{version}/ammo/take_back with storage {ns}:gun all.stats
+scoreboard players operation @s {ns}.{REMAINING_BULLETS} = #count {ns}.data
 
 data modify storage {ns}:gun all.stats.{REMAINING_BULLETS} set value -1
 item modify entity @s weapon.mainhand {ns}:v{version}/update_stats

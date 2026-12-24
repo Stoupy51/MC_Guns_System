@@ -26,6 +26,8 @@ scoreboard players add #downed_id_next mgs.data 1
 scoreboard players operation @s mgs.zb.downed_id = #downed_id_next mgs.data
 scoreboard players operation @s mgs.zb.ww.id = #downed_id_next mgs.data
 execute store result storage mgs:temp _ww_id.id int 1 run scoreboard players get @s mgs.zb.ww.id
+# The bullets of the held gun live in the scores, which the pistol takes over.
+function mgs:v5.4.5/ammo/update_old_weapon
 function mgs:v5.4.5/zombies/whos_who/snapshot_inv with storage mgs:temp _ww_id
 
 # The same revivable mannequin and HUD as a normal down.

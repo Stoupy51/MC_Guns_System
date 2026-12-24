@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/orange_concrete",
-		"accent2": "minecraft:block/orange_terracotta",
-		"particle": "minecraft:block/orange_terracotta"
+		"machine": "mgs:item/perk_machine_stamin_up",
+		"particle": "mgs:item/perk_machine_stamin_up"
 	}
 }

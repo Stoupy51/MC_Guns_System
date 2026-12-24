@@ -42,12 +42,7 @@ data modify storage mgs:temp expl.expl_radius set from entity @s data.config.exp
 data modify storage mgs:temp expl.base_weapon set from entity @s data.config.proj_model
 data modify storage mgs:temp expl.base_weapon set from entity @s data.config.base_weapon
 
-data modify storage mgs:temp expl.shooter_uuid set from entity @s data.shooter
-
-# Tagged for damage attribution.
-scoreboard players set #found mgs.data 0
-execute as @a run function mgs:v5.4.5/projectile/match_shooter
-execute if score #found mgs.data matches 0 as @e[tag=mgs.armed] run function mgs:v5.4.5/projectile/match_shooter
+function mgs:v5.4.5/projectile/tag_shooter
 
 # Direct hit on the entity tagged in on_collision; the shooter gets ticking so the DPS signal finds them.
 tag @n[tag=mgs.temp_shooter] add mgs.ticking

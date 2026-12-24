@@ -15,5 +15,5 @@ execute store result score #web_r mgs.data run data get entity @s data.config.gr
 execute store result storage mgs:temp _web.radius float 1 run scoreboard players get #web_r mgs.data
 execute at @s run function mgs:v5.4.5/zombies/perks/widows_web_burst with storage mgs:temp _web
 
-function mgs:v5.4.5/grenade/delete
+kill @s
 

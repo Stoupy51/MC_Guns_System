@@ -37,6 +37,9 @@ execute if score #mp_end_tick {ns}.data matches 1.. run return run function {ns}
 execute at @a[scores={{{ns}.mp.in_game=1}},limit=1] run kill @e[type=experience_orb,distance=..200]
 
 {respawn_countdown_tick_lines(ns, "mp", f"{ns}:v{version}/multiplayer/actual_respawn")}
+# Sneaking leaves a camera: those who wait go back to their killer, the nearest living player once they stand where their camera does.
+# The first of their 60 ticks are left out, before that. S&D has its own watch, and a longer wait.
+execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.spectate_timer=1..50}},gamemode=spectator] at @s run spectate @p[scores={{{ns}.mp.in_game=1}},gamemode=!spectator] @s
 
 {WeaponDrop.weapon_drop_tick_lines(ns)}
 

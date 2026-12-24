@@ -29,7 +29,7 @@ def main() -> None:
 	kick_main()
 	casing_main()
 	sound_main()
-	dual_wield_main()                    # Second gun in the off hand; its shot ends before the ammo leaves the magazine
 	ammo_main()
+	dual_wield_main()                    # Second gun in the off hand, after everything it takes part in
 	actionbar_main()                     # Fire mode + ammo display
 

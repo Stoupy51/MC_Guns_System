@@ -175,14 +175,8 @@
 										{"text": " ","color": "#c67933"},
 										{"text": "➤","color": "#c67b34"},
 										{"text": " ","color": "#c77e36"},
-										"10.0 ",
-										{"text": "s","color": "#c77e36","italic": false},
-										{"text": "h","color": "#c67832"},
-										{"text": "o","color": "#c5722f"},
-										{"text": "t","color": "#c56c2b"},
-										{"text": "s","color": "#c46628"},
-										{"text": "/","color": "#c46124"},
-										{"text": "s","color": "#c35b21"}
+										"10.0",
+										{"text": "/s","color": "#c77e36"}
 									],
 									[
 										{"text": "D","color": "#c24a17","italic": false},

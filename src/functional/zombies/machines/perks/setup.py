@@ -128,6 +128,6 @@ $data modify storage {ns}:zombies perk_data."$(id)" set value {{perk_id:"$(perk_
 
 	## Only called when the map set a non-empty name.
 	write_versioned_function("zombies/perks/store_data_name", f"""
-$data modify storage {ns}:zombies perk_data."$(id)".name set value "$(name)"
+$data modify storage {ns}:zombies perk_data."$(id)".name set from storage {ns}:temp _pk_store.name
 """)
 

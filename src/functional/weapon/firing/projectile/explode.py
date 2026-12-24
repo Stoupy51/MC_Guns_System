@@ -87,6 +87,14 @@ execute unless score #projectile_explosion_power {ns}.config matches 1.. run sco
 function realistic_explosion:explode
 """)
 
+	## Run as a projectile or a grenade: tags whoever fired it {ns}.temp_shooter, an armed entity when no player did, as for a turret.
+	write_versioned_function("projectile/tag_shooter", f"""
+data modify storage {ns}:temp expl.shooter_uuid set from entity @s data.shooter
+scoreboard players set #found {ns}.data 0
+execute as @a run function {ns}:v{version}/projectile/match_shooter
+execute if score #found {ns}.data matches 0 as @e[tag={ns}.armed] run function {ns}:v{version}/projectile/match_shooter
+""")
+
 	write_versioned_function("projectile/match_shooter", f"""
 # `data modify ... set` succeeds only when the value changes, so 0 means the same UUID.
 data modify storage {ns}:temp copy_uuid set from entity @s UUID

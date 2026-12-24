@@ -3,6 +3,11 @@
 from stewbeet import Mem, write_versioned_function
 
 from .....config.stats.keys import DECAY, ZOMBIES_DAMAGE, ZOMBIES_HEADSHOT
+from ....helpers.probes import Probe
+
+# Constants
+HEAD_HALF_HEIGHT: int = 150
+""" Thousandths of a block. The head of a zombie spans half a block around its eyes. """
 
 
 # Functions
@@ -177,8 +182,14 @@ scoreboard players operation #entry_x {ns}.data /= #2 {ns}.data
 scoreboard players operation #entry_y {ns}.data /= #2 {ns}.data
 scoreboard players operation #entry_z {ns}.data /= #2 {ns}.data
 
-# Head box, relative to the entity: 0.25 blocks wide, from 1.525 to 1.775 high.
-execute unless score #entry_y {ns}.data matches 1525..1775 at @s run return run function {ns}:v{version}/raycast/apply_damage
+# Head box: 0.25 blocks wide, and {HEAD_HALF_HEIGHT / 1000} above and below the eyes, which follow the size and the pose of the target.
+{Probe.pos()}
+execute store result score #feet_y {ns}.data run data get storage {ns}:temp _probe_pos[1] 1000
+execute at @s anchored eyes positioned ^ ^ ^ summon minecraft:marker run function {ns}:v{version}/shared/probe_pos
+execute store result score #eyes_y {ns}.data run data get storage {ns}:temp _probe_pos[1] 1000
+scoreboard players operation #entry_y {ns}.data += #feet_y {ns}.data
+scoreboard players operation #entry_y {ns}.data -= #eyes_y {ns}.data
+execute unless score #entry_y {ns}.data matches -{HEAD_HALF_HEIGHT}..{HEAD_HALF_HEIGHT} at @s run return run function {ns}:v{version}/raycast/apply_damage
 
 scoreboard players operation #dist_sq {ns}.data = #entry_x {ns}.data
 scoreboard players operation #dist_sq {ns}.data *= #entry_x {ns}.data

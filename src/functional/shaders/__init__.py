@@ -4,7 +4,8 @@ Every effect is a per-player id the datapack applies and removes.
 The server cannot pass a value to a shader, so each discrete state gets its own id with its parameters baked into the JSON.
 Each chain times itself from the activation edge, with `timed_post_effect` of StewBeet.
 
-Nothing here overrides a core shader, so the pack depends neither on the particle pipeline nor on Fabulous graphics.
+One core shader is overridden, `integrate_depth` (see flash): should it stop applying, the muzzle spark draws over the gun instead of behind it.
+The pack depends neither on the particle pipeline nor on Fabulous graphics.
 Iris shaderpacks compose with all of it, since post effects run after the level is finished.
 
 Known limits:

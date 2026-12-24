@@ -35,7 +35,7 @@ function {ns}:v{version}/zombies/revive/respawn_near_player
 
 # The stamina system owns the hunger bar.
 scoreboard players set @s {ns}.stam_seen 0
-effect give @s minecraft:instant_health 1 255 true
+effect give @s minecraft:instant_health 1 10 true
 
 execute if score @s {ns}.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 40
 execute unless score @s {ns}.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 20

@@ -198,8 +198,10 @@ $scoreboard players set #unlock_gid {ns}.data $(gid)
 execute as @e[tag={ns}.spawn_point] if score @s {ns}.zb.spawn.gid = #unlock_gid {ns}.data run tag @s add {ns}.spawn_unlocked
 """)
 
+	## Names are copied, as a quote inside one would break a macro.
 	write_versioned_function("zombies/doors/store_name", f"""
-$data modify storage {ns}:zombies door_names."$(id)" set value {{name:"$(name)",back_name:"$(back_name)"}}
+$data modify storage {ns}:zombies door_names."$(id)".name set from storage {ns}:temp _door_name.name
+$data modify storage {ns}:zombies door_names."$(id)".back_name set from storage {ns}:temp _door_name.back_name
 """)
 
 	write_versioned_function("zombies/doors/get_hover_name", f"""

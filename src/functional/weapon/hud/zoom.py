@@ -4,11 +4,18 @@ from stewbeet import Mem, write_versioned_function
 
 from ....config.stats.keys import DUAL_WIELD, IS_ZOOM, MODELS
 
+# Constants
+AIM_SLOWDOWN: float = 0.45
+""" Share of their speed an aiming player loses, which also narrows their view. """
+
 
 # Functions
 def main() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
+
+	# A modifier of its own, not a slowness effect: another pack's would be lost with it.
+	full_speed: str = f"attribute @s minecraft:movement_speed modifier remove {ns}:aim"
 
 	write_versioned_function("zoom/main", f"""
 # Spectators see no crosshair and no scope: a death while aiming leaves both applied.
@@ -41,7 +48,7 @@ execute unless score @s {ns}.zoom matches 1 unless score @s {ns}.zoom_fx matches
 # The scope and its fade-out are removed at once, with no ramp.
 function {ns}:v{version}/zoom/fx_clear
 scoreboard players reset @s {ns}.zoom
-effect clear @s slowness
+{full_speed}
 """)
 
 	write_versioned_function("zoom/remove", f"""
@@ -56,7 +63,7 @@ item modify entity @s weapon.mainhand {ns}:v{version}/update_stats
 
 playsound {ns}:common/lean_out player
 scoreboard players reset @s {ns}.zoom
-effect clear @s slowness
+{full_speed}
 
 # The scope overlay switches to its fade-out id.
 function {ns}:v{version}/zoom/fx_leave
@@ -78,7 +85,7 @@ function {ns}:v{version}/ammo/modify_lore {{slot:"weapon.mainhand"}}
 item modify entity @s weapon.mainhand {ns}:v{version}/update_stats
 
 playsound {ns}:common/lean_in player @s
-effect give @s slowness infinite 2 true
+attribute @s minecraft:movement_speed modifier add {ns}:aim -{AIM_SLOWDOWN} add_multiplied_total
 scoreboard players set @s {ns}.zoom 1
 
 # Overlay level from the weapon's scope_level.
@@ -95,7 +102,7 @@ function #{ns}:signals/on_zoom
 	write_versioned_function("zoom/clear_state", f"""
 playsound {ns}:common/lean_out player @s
 scoreboard players reset @s {ns}.zoom
-effect clear @s slowness
+{full_speed}
 function {ns}:v{version}/zoom/fx_leave
 """)
 
@@ -107,7 +114,7 @@ function {ns}:v{version}/zoom/crosshair_base
 execute unless score @s {ns}.zoom matches 1 run return fail
 playsound {ns}:common/lean_out player @s
 scoreboard players reset @s {ns}.zoom
-effect clear @s slowness
+{full_speed}
 function {ns}:v{version}/zoom/fx_leave
 """)
 

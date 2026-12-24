@@ -1,7 +1,7 @@
 {
 	"parent": "mgs:item/semtex",
 	"textures": {
-		"0": "mgs:item/semtex_galaxy",
+		"paint": "mgs:item/semtex_galaxy",
 		"particle": "mgs:item/semtex_galaxy"
 	}
 }

@@ -3,7 +3,7 @@
 from stewbeet import Mem, write_function, write_versioned_function
 
 from ....config.stats.items import ItemBuilder
-from ....config.stats.keys import BASE_WEAPON, CAPACITY, REMAINING_BULLETS
+from ....config.stats.keys import BASE_WEAPON, CAPACITY, DUAL_WIELD, REMAINING_BULLETS
 
 
 # Functions
@@ -59,6 +59,7 @@ execute if data storage {ns}:gun all.gun store result score @s {ns}.{REMAINING_B
 tag @s add {ns}.reloading_weapon
 $execute summon item_display run function {ns}:v{version}/zombies/bonus/extract_weapon_capacity {{slot:"$(slot)"}}
 tag @s remove {ns}.reloading_weapon
+$execute if items entity @s $(slot) *[custom_data~{{{ns}:{{stats:{{{DUAL_WIELD}:{{}}}}}}}}] run function {ns}:v{version}/dual_wield/refill {{slot:"$(slot)"}}
 
 # Saved so reloading a slot that is not in hand leaves the HUD of the held weapon alone.
 scoreboard players operation #rws_save {ns}.data = @s {ns}.{REMAINING_BULLETS}

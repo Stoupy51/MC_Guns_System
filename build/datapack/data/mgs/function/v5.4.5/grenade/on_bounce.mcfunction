@@ -8,4 +8,5 @@
 function #bs.move:callback/damped_bounce
 
 playsound minecraft:entity.item.pickup player @a[distance=..32] ~ ~ ~ 0.5 0.5
+execute if entity @s[tag=mgs.monkey_bomb] run function mgs:v5.4.5/zombies/monkey/on_bounce
 

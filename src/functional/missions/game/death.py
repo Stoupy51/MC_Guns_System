@@ -20,7 +20,7 @@ execute if score @s {ns}.mp.spectate_timer matches 1.. run return 0
 execute if entity @s[gamemode=spectator] run return 0
 
 # Healed so the player never really dies.
-effect give @s instant_health 1 100 true
+effect give @s instant_health 1 10 true
 scoreboard players add @s {ns}.mi.deaths 1
 scoreboard players add @s {ns}.st.mi.deaths 1
 

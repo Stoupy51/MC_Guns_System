@@ -7,6 +7,6 @@
 
 playsound mgs:common/lean_out player @s
 scoreboard players reset @s mgs.zoom
-effect clear @s slowness
+attribute @s minecraft:movement_speed modifier remove mgs:aim
 function mgs:v5.4.5/zoom/fx_leave
 

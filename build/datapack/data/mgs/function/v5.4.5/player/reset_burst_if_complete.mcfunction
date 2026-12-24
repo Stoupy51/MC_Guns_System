@@ -1,10 +1,8 @@
 
 #> mgs:v5.4.5/player/reset_burst_if_complete
 #
-# @executed	as @e[type=player,sort=random] & at @s
-#
-# @within	mgs:v5.4.5/player/tick
-#			mgs:v5.4.5/dialog/close_then
+# @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/player/trigger
 #
 
 execute store result score #fire_mode_is_burst mgs.data if data storage mgs:gun all.stats{fire_mode:"burst"}

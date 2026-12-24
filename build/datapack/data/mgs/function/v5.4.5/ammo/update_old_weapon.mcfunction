@@ -3,7 +3,11 @@
 #
 # @within	mgs:v5.4.5/dialog/close_then
 #			mgs:v5.4.5/switch/on_weapon_switch
+#			mgs:v5.4.5/shared/drops/swap
+#			mgs:v5.4.5/zombies/perks/tombstone_on_bleed_out
+#			mgs:v5.4.5/zombies/whos_who/on_down
 #			mgs:v5.4.5/zombies/save/capture_player
+#			mgs:v5.4.5/multiplayer/drop_held_weapon
 #
 
 execute store result storage mgs:temp remaining_bullets int 1 run scoreboard players get @s mgs.remaining_bullets
@@ -50,4 +54,9 @@ execute if items entity @s player.crafting.0 *[custom_data~{mgs:{stats:{remainin
 execute if items entity @s player.crafting.1 *[custom_data~{mgs:{stats:{remaining_bullets:-1}}}] run return run function mgs:v5.4.5/ammo/set_count {slot:"player.crafting.1"}
 execute if items entity @s player.crafting.2 *[custom_data~{mgs:{stats:{remaining_bullets:-1}}}] run return run function mgs:v5.4.5/ammo/set_count {slot:"player.crafting.2"}
 execute if items entity @s player.crafting.3 *[custom_data~{mgs:{stats:{remaining_bullets:-1}}}] run return run function mgs:v5.4.5/ammo/set_count {slot:"player.crafting.3"}
+
+# Gone from the inventory, as into a chest: its count waits for whoever holds it next.
+data modify storage mgs:temp _away.bullets set from storage mgs:temp remaining_bullets
+execute store result storage mgs:temp _away.weapon_id int 1 run scoreboard players get @s mgs.last_selected
+function mgs:v5.4.5/ammo/put_away with storage mgs:temp _away
 

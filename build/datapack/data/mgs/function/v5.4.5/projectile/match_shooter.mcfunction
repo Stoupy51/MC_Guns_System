@@ -2,10 +2,8 @@
 #> mgs:v5.4.5/projectile/match_shooter
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/projectile/explode [ as @a ]
-#			mgs:v5.4.5/projectile/explode [ as @e[tag=mgs.armed] ]
-#			mgs:v5.4.5/grenade/detonate_frag [ as @a ]
-#			mgs:v5.4.5/grenade/detonate_frag [ as @e[tag=mgs.armed] ]
+#			mgs:v5.4.5/projectile/tag_shooter [ as @a ]
+#			mgs:v5.4.5/projectile/tag_shooter [ as @e[tag=mgs.armed] ]
 #
 
 # `data modify ... set` succeeds only when the value changes, so 0 means the same UUID.

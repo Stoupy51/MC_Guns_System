@@ -6,6 +6,7 @@ from .....config.stats.items import ItemBuilder
 from .....config.stats.keys import (
 	BASE_WEAPON,
 	CAPACITY,
+	DUAL_WIELD,
 	REMAINING_BULLETS,
 	SINGLE_RELOAD,
 )
@@ -98,17 +99,26 @@ execute store result storage {ns}:temp {CAPACITY} int 1 run data get entity @s i
 kill @s
 """)
 
-	write_versioned_function("ammo/end_reload", f"""
-# The reload is complete: consume magazines now (single-shell weapons load one bullet per cycle, even with no_magazine).
+	# Single-shell weapons load one bullet per cycle, even with no_magazine.
+	write_versioned_function("ammo/fill_magazine", f"""
 execute if data storage {ns}:config no_magazine unless data storage {ns}:gun all.stats.{SINGLE_RELOAD} store result score @s {ns}.{REMAINING_BULLETS} run data get storage {ns}:gun all.stats.{CAPACITY}
 execute if data storage {ns}:config no_magazine if data storage {ns}:gun all.stats.{SINGLE_RELOAD} run function {ns}:v{version}/ammo/single_reload_add_one
 execute unless data storage {ns}:config no_magazine run function {ns}:v{version}/ammo/inventory/find with storage {ns}:gun all.stats
+""")
+
+	write_versioned_function("ammo/end_reload", f"""
+# The reload is complete: consume magazines now.
+function {ns}:v{version}/ammo/fill_magazine
+execute if data storage {ns}:gun all.stats.{DUAL_WIELD} run function {ns}:v{version}/dual_wield/fill_magazine
 
 execute if data storage {ns}:gun all.gun run function {ns}:v{version}/ammo/modify_lore {{slot:"weapon.mainhand"}}
 
+# The action bar trades the gauge for the bullets at once.
 tag @s remove {ns}.reloading
+scoreboard players set @s {ns}.ab_force 1
 
 # Next shell unless full, out of ammo, or firing.
-execute if data storage {ns}:gun all.stats.{SINGLE_RELOAD} run function {ns}:v{version}/ammo/single_reload_continue
+execute if data storage {ns}:gun all.stats.{SINGLE_RELOAD} run return run function {ns}:v{version}/ammo/single_reload_continue
+execute if data storage {ns}:gun all.stats.{DUAL_WIELD}.stats.{SINGLE_RELOAD} run function {ns}:v{version}/ammo/single_reload_continue
 """)
 

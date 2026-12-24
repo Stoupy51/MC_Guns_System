@@ -2,7 +2,7 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
-from .....config.stats.keys import CAPACITY, REMAINING_BULLETS
+from .....config.stats.keys import CAPACITY, DUAL_WIELD, REMAINING_BULLETS
 
 
 # Functions
@@ -15,10 +15,14 @@ def write_electric_cherry() -> None:
 execute unless score @s {ns}.zb.in_game matches 1.. run return fail
 execute unless score @s {ns}.special.electric_cherry matches 1 run return fail
 
-# Bullets discharged = capacity - remaining.
+# Bullets discharged = capacity - remaining, of both guns for a dual wield.
 execute store result score #ec_cap {ns}.data run data get storage {ns}:signals on_reload.weapon.stats.{CAPACITY}
 execute store result score #ec_rem {ns}.data run scoreboard players get @s {ns}.{REMAINING_BULLETS}
 execute if score #ec_rem {ns}.data matches ..-1 run scoreboard players set #ec_rem {ns}.data 0
+scoreboard players operation #ec_left {ns}.data = #ec_cap {ns}.data
+execute if data storage {ns}:signals on_reload.weapon.stats.{DUAL_WIELD}.stats store result score #ec_left {ns}.data run data get storage {ns}:signals on_reload.weapon.stats.{DUAL_WIELD}.stats.{CAPACITY}
+execute if data storage {ns}:signals on_reload.weapon.stats.{DUAL_WIELD} run scoreboard players operation #ec_cap {ns}.data += #ec_left {ns}.data
+execute if data storage {ns}:signals on_reload.weapon.stats.{DUAL_WIELD} run scoreboard players operation #ec_rem {ns}.data += @s {ns}.left_bullets
 scoreboard players operation #ec_used {ns}.data = #ec_cap {ns}.data
 scoreboard players operation #ec_used {ns}.data -= #ec_rem {ns}.data
 execute if score #ec_used {ns}.data matches ..0 run return fail

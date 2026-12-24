@@ -11,6 +11,7 @@ from .spawning import CoreSpawning
 from .teams import write_teams
 from .teleport import write_shared_teleport_functions
 from .weapon_drop import WeaponDrop
+from .world_rules import write_world_rules
 
 
 # Functions
@@ -26,5 +27,6 @@ def main() -> None:
 	CoreSpawning.write_shared_spawning_functions()
 	CoreSpawning.write_spawn_teleport()
 	WeaponDrop.write_shared_weapon_drop_functions()
+	write_world_rules()
 	write_kill_icon()
 

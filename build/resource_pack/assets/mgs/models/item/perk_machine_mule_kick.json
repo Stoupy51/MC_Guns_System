@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/green_concrete",
-		"accent2": "minecraft:block/green_terracotta",
-		"particle": "minecraft:block/green_terracotta"
+		"machine": "mgs:item/perk_machine_mule_kick",
+		"particle": "mgs:item/perk_machine_mule_kick"
 	}
 }

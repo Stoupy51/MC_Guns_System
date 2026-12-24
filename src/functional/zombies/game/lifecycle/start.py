@@ -59,10 +59,9 @@ tag @e[tag={ns}.zb_frozen_ai] remove {ns}.zb_frozen_ai
 {GameLifecycle.regen_enable_lines(ns, f"@a[scores={{{ns}.zb.in_game=1}}]")}
 
 execute as @a[scores={{{ns}.zb.in_game=1}}] run gamemode spectator @s
-gamerule immediate_respawn true
-gamerule keep_inventory true
 gamerule max_entity_cramming 96
-# The clock of the map's dimension: the overworld's for an overworld map, its own in mgs:zombies.
+# The clock of the map's dimension: the overworld's for an overworld map, its own in mgs:zombies. Its time comes back at the end.
+execute store result storage {ns}:zombies game.world_time int 1 run time query time
 time set 18000
 time pause
 
@@ -77,7 +76,7 @@ execute if data storage {ns}:zombies game.map.boundaries[0] if data storage {ns}
 
 execute if score #zb_has_bounds {ns}.data matches 1 run function {ns}:v{version}/shared/load_bounds {{mode:"zombies"}}
 
-execute if score #zb_has_bounds {ns}.data matches 1 run function {ns}:v{version}/shared/forceload_area
+execute if score #zb_has_bounds {ns}.data matches 1 run function {ns}:v{version}/shared/keep_bounds {{mode:"zombies"}}
 
 # Spectators at the base coordinates while chunks preload.
 execute store result storage {ns}:temp _tp.x int 1 run scoreboard players get #gm_base_x {ns}.data

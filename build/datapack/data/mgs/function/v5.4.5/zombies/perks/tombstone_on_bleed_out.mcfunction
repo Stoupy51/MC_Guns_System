@@ -7,5 +7,7 @@
 
 execute unless entity @e[tag=mgs.tombstone,predicate=mgs:v5.4.5/zombies/revive/downed_id_match] run return 0
 execute store result storage mgs:temp _ts_id.id int 1 run scoreboard players get @s mgs.zb.downed_id
+# The bullets of the held gun live in the scores, which the pistol of the respawn takes over.
+function mgs:v5.4.5/ammo/update_old_weapon
 function mgs:v5.4.5/zombies/perks/tombstone_snapshot_inv with storage mgs:temp _ts_id
 

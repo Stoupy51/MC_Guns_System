@@ -11,7 +11,8 @@ execute unless score #drop_sel mgs.data matches 1..2 run scoreboard players set 
 execute if score #drop_sel mgs.data matches 1 unless items entity @s hotbar.1 *[custom_data~{mgs:{gun:true}}] run return 0
 execute if score #drop_sel mgs.data matches 2 unless items entity @s hotbar.2 *[custom_data~{mgs:{gun:true}}] run return 0
 
-# Without its inventory Slot tag, so it fits an item_display or item entity.
+# Its bullets go back on it from the scores. Without its inventory Slot tag, it fits an item_display or item entity.
+function mgs:v5.4.5/ammo/update_old_weapon
 execute if score #drop_sel mgs.data matches 1 run item replace entity B5-0-0-0-3 contents from entity @s hotbar.1
 execute if score #drop_sel mgs.data matches 2 run item replace entity B5-0-0-0-3 contents from entity @s hotbar.2
 data modify storage mgs:temp _dropw set from entity B5-0-0-0-3 item

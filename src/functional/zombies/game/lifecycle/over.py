@@ -65,16 +65,19 @@ tag @e[tag={ns}.zb_frozen_ai] remove {ns}.zb_frozen_ai
 kill @e[tag={ns}.zombie_round]
 kill @e[tag={ns}.zombies_entity]
 
-execute if score #zb_has_bounds {ns}.data matches 1 run function {ns}:v{version}/shared/remove_forceload
+function {ns}:v{version}/shared/release_chunks {{mode:"zombies"}}
 
 scoreboard objectives setdisplay sidebar.team.yellow
 scoreboard objectives remove {ns}.zb_sidebar
+function {ns}:v{version}/zombies/restore_time with storage {ns}:zombies game
 time resume
 
 {GameLifecycle.regen_disable_lines(ns, f"@a[scores={{{ns}.zb.in_game=1}}]")}
 
 execute as @a[scores={{{ns}.zb.in_game=1}}] run function {ns}:v{version}/zombies/reset_player
 """)
+
+	write_versioned_function("zombies/restore_time", "$time set $(world_time)")
 
 	## Run as a roster player, at stop or when they come back after their run ended. Feature files append their own lines.
 	write_versioned_function("zombies/reset_player", f"""

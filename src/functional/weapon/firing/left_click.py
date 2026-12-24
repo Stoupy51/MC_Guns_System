@@ -44,7 +44,7 @@ def main() -> None:
 execute unless items entity @s weapon.mainhand *[custom_data~{{{ns}:{{gun:true}}}}] run return 0
 
 function {ns}:v{version}/utils/copy_gun_data
-execute if data storage {ns}:gun all.stats.{DUAL_WIELD} run return run scoreboard players set @s {ns}.left_click 1
+execute if data storage {ns}:gun all.stats.{DUAL_WIELD} run return run function {ns}:v{version}/dual_wield/left_click
 
 # Throwables and knives have no {RELOAD_TIME}: ammo/reload would set a garbage cooldown and lock the item.
 execute unless data storage {ns}:gun all.stats.{RELOAD_TIME} run return 0

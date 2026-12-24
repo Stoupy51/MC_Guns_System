@@ -2,6 +2,7 @@
 #> mgs:v5.4.5/progression/zb/award_revive
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/zombies/whos_who/revive_complete [ as @a[tag=mgs.xp_earner] ]
 #			mgs:v5.4.5/zombies/revive/revive_complete [ as @a[tag=mgs.xp_earner] ]
 #
 

@@ -94,7 +94,7 @@ $summon minecraft:item_display $(x) $(y) $(z) {{billboard:"fixed",item_display:"
 """)
 
 	write_versioned_function("zombies/wallbuys/store_data", f"""
-$data modify storage {ns}:zombies wallbuy_data."$(id)" set value {{weapon_id:"$(weapon_id)",name:"$(name)",magazine_id:"$(magazine_id)",kind:$(kind),item_name:$(item_name)}}
+$data modify storage {ns}:zombies wallbuy_data."$(id)" set from storage {ns}:temp _wb_store
 """)
 
 	write_versioned_function("zombies/wallbuys/set_display_item", f"""

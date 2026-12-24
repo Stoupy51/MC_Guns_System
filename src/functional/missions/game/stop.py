@@ -21,8 +21,7 @@ schedule clear {ns}:v{version}/missions/stop
 kill @e[tag={ns}.mission_enemy]
 kill @e[tag={ns}.missions_entity]
 
-execute if score #mi_has_boundary {ns}.data matches 1 run function {ns}:v{version}/shared/remove_forceload
-execute if data storage {ns}:missions game.kept_chunks[0] run function {ns}:v{version}/missions/release_chunks
+function {ns}:v{version}/shared/release_chunks {{mode:"missions"}}
 
 function #{ns}:missions/on_mission_end
 

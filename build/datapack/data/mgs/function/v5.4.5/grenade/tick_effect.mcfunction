@@ -16,5 +16,5 @@ scoreboard players operation #smoke_tick mgs.data = #total_tick mgs.data
 scoreboard players operation #smoke_tick mgs.data %= #20 mgs.data
 execute if score #smoke_tick mgs.data matches 0 run playsound minecraft:block.fire.extinguish player @a[distance=..32] ~ ~ ~ 0.3 0.5
 
-execute if score @s mgs.data matches ..0 run function mgs:v5.4.5/grenade/delete
+execute if score @s mgs.data matches ..0 run kill @s
 

@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/blue_concrete",
-		"accent2": "minecraft:block/blue_terracotta",
-		"particle": "minecraft:block/blue_terracotta"
+		"machine": "mgs:item/perk_machine_electric_cherry",
+		"particle": "mgs:item/perk_machine_electric_cherry"
 	}
 }

@@ -2,7 +2,7 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
-from .....config.stats.keys import PAP_STATS, REMAINING_BULLETS
+from .....config.stats.keys import DUAL_WIELD, PAP_STATS, REMAINING_BULLETS
 from ....core.feedback import ZombiesFeedback
 from ....helpers import MGS_TAG
 from ....progression import Xp
@@ -58,6 +58,7 @@ execute if data storage {ns}:temp _pap_pre_cosm_scope_level run data modify stor
 
 # The held item's ammo is -1 (live in the score): left so, it would take the score of whatever weapon is held when it comes back.
 execute store result storage {ns}:temp _pap_extract.stats.{REMAINING_BULLETS} int 1 run scoreboard players get @s {ns}.{REMAINING_BULLETS}
+execute if data storage {ns}:temp _pap_extract.stats.{DUAL_WIELD} store result storage {ns}:temp _pap_extract.stats.{DUAL_WIELD}.{REMAINING_BULLETS} int 1 run scoreboard players get @s {ns}.left_bullets
 $item modify entity @s $(slot) {ns}:v{version}/zb_pap_apply_stats
 
 tellraw @s [{MGS_TAG},{{"text":"Scope re-rolled! (-{REPAP_SCOPE_PRICE} points)","color":"aqua"}}]
@@ -173,7 +174,9 @@ function {ns}:v{version}/zombies/pap/pap_chat_message
 
 execute if data storage {ns}:temp _pap_lore1_original run data modify storage {ns}:temp _pap_extract.lore[1] set from storage {ns}:temp _pap_lore1_original
 
+# Without a count, the twin of a dual wield comes back full too.
 data modify storage {ns}:temp _pap_extract.stats.{REMAINING_BULLETS} set from storage {ns}:temp _pap_extract.stats.capacity
+data remove storage {ns}:temp _pap_extract.stats.{DUAL_WIELD}.{REMAINING_BULLETS}
 
 # Also upgrades and refills the matching magazines (8x capacity).
 function {ns}:v{version}/zombies/pap/apply_to_slot with storage {ns}:temp _pap

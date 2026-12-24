@@ -2,8 +2,7 @@
 #> mgs:v5.4.5/ammo/inventory/has_ammo
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/ammo/reload with storage mgs:gun all.stats
-#			mgs:v5.4.5/ammo/single_reload_continue with storage mgs:gun all.stats
+#			mgs:v5.4.5/ammo/check_magazine with storage mgs:gun all.stats
 #
 # @args		base_weapon (unknown)
 #

@@ -19,8 +19,7 @@ schedule clear mgs:v5.4.5/missions/stop
 kill @e[tag=mgs.mission_enemy]
 kill @e[tag=mgs.missions_entity]
 
-execute if score #mi_has_boundary mgs.data matches 1 run function mgs:v5.4.5/shared/remove_forceload
-execute if data storage mgs:missions game.kept_chunks[0] run function mgs:v5.4.5/missions/release_chunks
+function mgs:v5.4.5/shared/release_chunks {mode:"missions"}
 
 function #mgs:missions/on_mission_end
 
@@ -28,7 +27,7 @@ scoreboard players set #any_game_active mgs.data 0
 execute if data storage mgs:multiplayer game.state unless data storage mgs:multiplayer game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
 execute if data storage mgs:missions game.state unless data storage mgs:missions game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
 execute if data storage mgs:zombies game.state unless data storage mgs:zombies game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
-execute if score #any_game_active mgs.data matches 0 run gamerule natural_health_regeneration true
+execute if score #any_game_active mgs.data matches 0 run function mgs:v5.4.5/shared/world_rules/restore
 
 # Stop any hunger drain and refill the bar, so nobody is left winded.
 effect clear @a[scores={mgs.mi.in_game=1}] minecraft:hunger

@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/brown_concrete",
-		"accent2": "minecraft:block/brown_terracotta",
-		"particle": "minecraft:block/brown_terracotta"
+		"machine": "mgs:item/perk_machine_tombstone",
+		"particle": "mgs:item/perk_machine_tombstone"
 	}
 }

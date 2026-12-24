@@ -1,11 +1,8 @@
 
 #> mgs:v5.4.5/player/right_click
 #
-# @executed	as @e[type=player,sort=random] & at @s
-#
-# @within	mgs:v5.4.5/player/tick
-#			mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/dual_wield/left_click
+# @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/player/trigger
 #
 
 execute if score @s mgs.mp.in_game matches 1 if data storage mgs:multiplayer game{state:"preparing"} run return run scoreboard players set @s mgs.pending_clicks 0
@@ -23,6 +20,9 @@ execute if score @s mgs.cooldown > #total_tick mgs.data run return fail
 execute if score @s mgs.pending_clicks matches ..-1 run return fail
 
 execute unless data storage mgs:gun all.gun run return fail
+
+# Empty: a reload, unless the button held down also fires the other gun of a dual wield, which still has bullets.
+execute unless score @s mgs.special.infinite_ammo matches 1.. if score @s mgs.remaining_bullets matches ..0 if score @s mgs.held_click matches 1.. if score @s mgs.left_bullets matches 1.. run return fail
 execute unless score @s mgs.special.infinite_ammo matches 1.. if score @s mgs.remaining_bullets matches ..0 run return run function mgs:v5.4.5/ammo/reload
 
 # From the fire mode and the held-click state.
@@ -63,8 +63,6 @@ function mgs:v5.4.5/kicks/main
 execute unless data storage mgs:gun all.stats{fire_mode:"pump"} run function mgs:v5.4.5/casing/main
 
 function mgs:v5.4.5/sound/main
-
-execute if score #shot_hand mgs.data matches 1.. run function mgs:v5.4.5/dual_wield/after_shot
 
 function mgs:v5.4.5/ammo/decrease
 

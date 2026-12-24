@@ -18,7 +18,7 @@ gamemode adventure @s
 function mgs:v5.4.5/zombies/revive/respawn_near_player
 execute if score @s mgs.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 40
 execute unless score @s mgs.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 20
-effect give @s minecraft:instant_health 1 255 true
+effect give @s minecraft:instant_health 1 10 true
 scoreboard players set @s mgs.stam_seen 0
 
 title @s times 5 40 15

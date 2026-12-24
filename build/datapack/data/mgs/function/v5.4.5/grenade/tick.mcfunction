@@ -22,10 +22,10 @@ scoreboard players operation #gr_sv mgs.data = @s bs.vel.z
 execute if score #gr_sv mgs.data matches ..-1 run scoreboard players operation #gr_sv mgs.data *= #minus_one mgs.data
 scoreboard players operation #gr_speed mgs.data += #gr_sv mgs.data
 
-# About 0.44 rad per block/tick of speed, in 1e-4 rad units; no update at rest.
+# About 0.44 rad per block/tick of speed, in 1e-4 rad units; no update at rest, nor for the monkey, which stays on its feet.
 scoreboard players operation #gr_speed mgs.data *= #44 mgs.data
 scoreboard players operation #gr_speed mgs.data /= #10 mgs.data
-execute if score #gr_speed mgs.data matches 1.. run function mgs:v5.4.5/grenade/spin_tick
+execute if score #gr_speed mgs.data matches 1.. unless entity @s[tag=mgs.monkey_bomb] run function mgs:v5.4.5/grenade/spin_tick
 
 execute store result score #proj_gravity mgs.data run data get entity @s data.config.proj_gravity
 scoreboard players operation @s bs.vel.y -= #proj_gravity mgs.data

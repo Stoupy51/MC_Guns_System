@@ -12,6 +12,7 @@ from ..sites import SITE_RANGE, BombSites
 from .bomb import DEFUSE_TICKS, PLANT_TICKS, SndBomb
 from .carry import PICKUP_RANGE, SndCarry
 from .rounds import ROUND_TICKS, WIN_ROUNDS, SndRounds
+from .watch import SndWatch
 
 
 # Classes
@@ -64,6 +65,7 @@ function {ns}:v{version}/multiplayer/gamemodes/snd/start_round
 		BombSites.write_summoning(self)
 		SndRounds.write(self)
 		SndCarry.write(self)
+		SndWatch.write(self)
 
 		self.sub("tick", f"""
 # Rebuilt once a second: the attacking side and the bomb state are text, which no score component can show.
@@ -72,10 +74,7 @@ execute store result score #snd_sb_tick {ns}.data run scoreboard players get #to
 scoreboard players operation #snd_sb_tick {ns}.data %= #20 {ns}.data
 execute if score #snd_sb_tick {ns}.data matches 0 run function {ns}:v{version}/multiplayer/gamemodes/snd/sidebar
 
-# The dead watch a living teammate, and fly free only once none is left to inform. Put back every tick, since sneaking leaves a camera:
-# they stand where the one they watch does, who is thus the nearest, and `spectate` ignores the camera a player already has.
-execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}},gamemode=spectator] at @s run spectate @p[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}},gamemode=!spectator] @s
-execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}},gamemode=spectator] at @s run spectate @p[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}},gamemode=!spectator] @s
+execute as @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1..2}},gamemode=spectator] at @s run function {ns}:v{version}/multiplayer/gamemodes/snd/watch
 
 # Nothing to judge between rounds: next_round clears snd_alive, so every side would read as wiped.
 execute unless score #snd_round_active {ns}.data matches 1 run return 0

@@ -15,7 +15,7 @@ function mgs:v5.4.5/ammo/modify_lore {slot:"weapon.mainhand"}
 item modify entity @s weapon.mainhand mgs:v5.4.5/update_stats
 
 playsound mgs:common/lean_in player @s
-effect give @s slowness infinite 2 true
+attribute @s minecraft:movement_speed modifier add mgs:aim -0.45 add_multiplied_total
 scoreboard players set @s mgs.zoom 1
 
 # Overlay level from the weapon's scope_level.

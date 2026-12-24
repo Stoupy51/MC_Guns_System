@@ -3,7 +3,7 @@
 from stewbeet import Mem, write_versioned_function
 
 from .....config.stats.items import ItemBuilder
-from .....config.stats.keys import BASE_WEAPON, CAPACITY, RELOAD_TIME, REMAINING_BULLETS
+from .....config.stats.keys import BASE_WEAPON, CAPACITY, DUAL_WIELD, RELOAD_TIME, REMAINING_BULLETS
 
 
 # Functions
@@ -20,21 +20,34 @@ def write_reload() -> None:
 return fail
 """)
 
+	# Returns 0 for a full gun, 1 when the inventory holds no bullet for it, 2 when it can be reloaded.
+	write_versioned_function("ammo/check_magazine", f"""
+execute store result score #capacity {ns}.data run data get storage {ns}:gun all.stats.{CAPACITY}
+execute if score @s {ns}.{REMAINING_BULLETS} >= #capacity {ns}.data run return 0
+
+execute if data storage {ns}:config no_magazine run return 2
+execute store success score #success {ns}.data run function {ns}:v{version}/ammo/inventory/has_ammo with storage {ns}:gun all.stats
+execute if score #success {ns}.data matches 0 run return 1
+return 2
+""")
+	write_versioned_function("ammo/check_reload", f"""
+execute store result score #can_reload {ns}.data run function {ns}:v{version}/ammo/check_magazine
+""")
+
 	# Deferred: magazines are consumed when the reload ends.
 	write_versioned_function("ammo/reload", f"""
-# Already reloading, or full.
 execute if entity @s[tag={ns}.reloading] run return fail
-execute store result score #capacity {ns}.data run data get storage {ns}:gun all.stats.{CAPACITY}
-execute if score @s {ns}.{REMAINING_BULLETS} >= #capacity {ns}.data run return fail
+function {ns}:v{version}/ammo/check_reload
+execute if score #can_reload {ns}.data matches 0 run return fail
 
-# Magazines available, without consuming them.
 scoreboard players set @s {ns}.cooldown 5
 scoreboard players operation @s {ns}.cooldown += #total_tick {ns}.data
-execute unless data storage {ns}:config no_magazine store success score #success {ns}.data run function {ns}:v{version}/ammo/inventory/has_ammo with storage {ns}:gun all.stats
-execute unless data storage {ns}:config no_magazine if score #success {ns}.data matches 0 run return run playsound {ns}:common/empty ambient @s
+execute if score #can_reload {ns}.data matches 1 run return run playsound {ns}:common/empty ambient @s
 
-# Reload duration, with the quick_reload reduction.
+# Reload duration, the longest of a dual wield, with the quick_reload reduction.
 execute store result score @s {ns}.cooldown run data get storage {ns}:gun all.stats.{RELOAD_TIME}
+execute store result score #twin_reload {ns}.data run data get storage {ns}:gun all.stats.{DUAL_WIELD}.stats.{RELOAD_TIME}
+scoreboard players operation @s {ns}.cooldown > #twin_reload {ns}.data
 
 # quick_reload is a percentage (20 = 20% faster).
 execute if score @s {ns}.special.quick_reload matches 1.. run function {ns}:v{version}/ammo/apply_quick_reload

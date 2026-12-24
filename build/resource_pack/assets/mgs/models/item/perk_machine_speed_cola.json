@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/lime_concrete",
-		"accent2": "minecraft:block/lime_terracotta",
-		"particle": "minecraft:block/lime_terracotta"
+		"machine": "mgs:item/perk_machine_speed_cola",
+		"particle": "mgs:item/perk_machine_speed_cola"
 	}
 }

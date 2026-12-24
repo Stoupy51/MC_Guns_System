@@ -36,11 +36,15 @@ data modify storage mgs:signals on_switch set value {}
 data modify storage mgs:signals on_switch.weapon set from storage mgs:gun all
 function #mgs:signals/on_switch
 
-scoreboard players operation @s mgs.left_cooldown = @s mgs.cooldown
-
 # Unequipping: the previous weapon (remaining bullets -1) gets the player's ammo count back into its stats.
 execute if score @s mgs.last_selected matches 1.. run function mgs:v5.4.5/ammo/update_old_weapon
 
 # Equipping: its ammo count goes to the player's score, and the item is marked -1 (live in the score).
 execute if score #current_id mgs.data matches 1.. run function mgs:v5.4.5/ammo/copy_data
+
+# The next gun may be a dual wield too, with another twin.
+execute if items entity @s weapon.offhand *[custom_data~{mgs:{twin:true}}] run item replace entity @s weapon.offhand with minecraft:air
+scoreboard players operation @s mgs.left_cooldown = @s mgs.cooldown
+scoreboard players set @s mgs.left_pending -1
+scoreboard players set @s mgs.left_burst 0
 

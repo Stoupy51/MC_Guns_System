@@ -4,7 +4,7 @@ import json
 
 from stewbeet import Item, ItemModifier, JsonDict, Mem, set_json_encoder, write_load_file, write_versioned_function
 
-from ....config.stats.keys import BASE_WEAPON, FIRE_MODE, FIRE_MODES, SWITCH, WEAPON_ID
+from ....config.stats.keys import BASE_WEAPON, FIRE_MODE, FIRE_MODES, GRENADE_TYPE, SWITCH, WEAPON_ID
 
 
 # Functions
@@ -139,20 +139,38 @@ execute if score @s {ns}.dropped matches 1.. run function {ns}:v{version}/switch
 scoreboard players reset @s {ns}.dropped
 """)
 
+	dropped_guns: str = f'@e[type=item,distance=..3,sort=nearest,nbt={{Item:{{components:{{"minecraft:custom_data":{{{ns}:{{gun:true}}}}}}}}}}]'
 	write_versioned_function("switch/fire_mode_on_dropped_weapon", f"""
-# Something else was dropped, from the inventory screen: the hand still holds its gun.
-execute if items entity @s weapon.mainhand * run return 0
-
-# The nearest dropped gun. A single-mode weapon has nothing to cycle.
+scoreboard players set #weapon_back {ns}.data 0
 tag @s add {ns}.to_pickup
-execute as @n[type=item,distance=..3,nbt={{Item:{{components:{{"minecraft:custom_data":{{{ns}:{{gun:true}}}}}}}}}}] run function {ns}:v{version}/switch/weapon_back_to_mainhand
-tag @s remove {ns}.to_pickup
+execute store success score #hand_full {ns}.data if items entity @s weapon.mainhand *
+execute if score #hand_full {ns}.data matches 0 as {dropped_guns} run function {ns}:v{version}/switch/weapon_back_to_mainhand
 function {ns}:v{version}/utils/copy_gun_data
+execute if score #hand_full {ns}.data matches 1 if data storage {ns}:gun all.stats.{GRENADE_TYPE} as {dropped_guns} run function {ns}:v{version}/switch/grenade_back_on_stack
+tag @s remove {ns}.to_pickup
+
+# A single-mode weapon has nothing to cycle. A hand still full dropped something else, from the inventory screen.
+execute if score #hand_full {ns}.data matches 1 run return 0
 execute unless data storage {ns}:gun all.stats.{FIRE_MODES}[1] run return 0
 function {ns}:v{version}/switch/do_toggle_fire_mode
 """)
+	# Run as a gun on the ground, nearest first: only one this player dropped comes back, and only once.
 	write_versioned_function("switch/weapon_back_to_mainhand", f"""
+execute if score #weapon_back {ns}.data matches 1 run return 0
+execute on origin if entity @s[tag={ns}.to_pickup] run scoreboard players set #weapon_back {ns}.data 1
+execute if score #weapon_back {ns}.data matches 0 run return 0
 item replace entity @p[tag={ns}.to_pickup] weapon.mainhand from entity @s contents
+kill @s
+""")
+	write_versioned_function("switch/grenade_back_on_stack", f"""
+execute if score #weapon_back {ns}.data matches 1 run return 0
+data modify storage {ns}:temp dropped_model set from storage {ns}:gun SelectedItem.components."minecraft:item_model"
+execute store success score #other_grenade {ns}.data run data modify storage {ns}:temp dropped_model set from entity @s Item.components."minecraft:item_model"
+execute if score #other_grenade {ns}.data matches 1 run return 0
+
+execute on origin if entity @s[tag={ns}.to_pickup] run scoreboard players set #weapon_back {ns}.data 1
+execute if score #weapon_back {ns}.data matches 0 run return 0
+item modify entity @p[tag={ns}.to_pickup] weapon.mainhand {{type:"minecraft:set_count",count:1,add:true}}
 kill @s
 """)
 

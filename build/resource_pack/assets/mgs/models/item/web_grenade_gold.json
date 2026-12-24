@@ -1,7 +1,7 @@
 {
 	"parent": "mgs:item/web_grenade",
 	"textures": {
-		"0": "mgs:item/cobweb_gold",
-		"particle": "mgs:item/cobweb_gold"
+		"paint": "mgs:item/web_grenade_gold",
+		"particle": "mgs:item/web_grenade_gold"
 	}
 }

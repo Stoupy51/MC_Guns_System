@@ -15,6 +15,7 @@ from ...core.feedback import ZombiesFeedback
 from ...helpers import MGS_TAG
 from ...helpers.text import Text
 from ...helpers.titles import TitleTimes
+from ...progression import Xp
 from ..machines.perks.definitions import PERK_DEFINITIONS
 from .revive.shared import BLEED_OUT_TICKS, revive_body_detect, revive_body_progress
 
@@ -60,6 +61,8 @@ scoreboard players add #downed_id_next {ns}.data 1
 scoreboard players operation @s {ns}.zb.downed_id = #downed_id_next {ns}.data
 scoreboard players operation @s {ns}.zb.ww.id = #downed_id_next {ns}.data
 execute store result storage {ns}:temp _ww_id.id int 1 run scoreboard players get @s {ns}.zb.ww.id
+# The bullets of the held gun live in the scores, which the pistol takes over.
+function {ns}:v{version}/ammo/update_old_weapon
 function {ns}:v{version}/zombies/whos_who/snapshot_inv with storage {ns}:temp _ww_id
 
 # The same revivable mannequin and HUD as a normal down.
@@ -134,7 +137,7 @@ execute store result storage {ns}:temp _ww_id.id int 1 run scoreboard players ge
 function {ns}:v{version}/zombies/whos_who/load_snapshot with storage {ns}:temp _ww_id
 function {ns}:v{version}/zombies/inventory/restore_inventory
 function {ns}:v{version}/zombies/inventory/refresh_perk_items
-effect give @s minecraft:instant_health 1 255 true
+effect give @s minecraft:instant_health 1 10 true
 
 scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.ww.id
 function {ns}:v{version}/zombies/revive/hide_body
@@ -147,7 +150,10 @@ scoreboard players set @s {ns}.zb.revive_p 0
 {TitleTimes.EVENT.cmd()}
 title @s title ["❤"]
 title @s subtitle [{{"text":"Body revived: you are whole again!","color":"green"}}]
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="green")},{{"text":"'s body was revived: they are whole again!","color":"gray"}}]
+
+# Paid like any revive, but not to an owner bringing their own body back.
+tag @s remove {ns}.zb_reviver
+{Xp.announce("zb", "revive", f'{MGS_TAG},{Text.player(ns, "@s", side="zb", color="green")},{{"text":"\'s body was revived: they are whole again!","color":"gray"}}', earner=f"@a[tag={ns}.zb_reviver]")}
 {ZombiesFeedback.zb_sound('success')}
 """)
 

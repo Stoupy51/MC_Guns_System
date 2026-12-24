@@ -21,8 +21,14 @@ scoreboard players operation #entry_x mgs.data /= #2 mgs.data
 scoreboard players operation #entry_y mgs.data /= #2 mgs.data
 scoreboard players operation #entry_z mgs.data /= #2 mgs.data
 
-# Head box, relative to the entity: 0.25 blocks wide, from 1.525 to 1.775 high.
-execute unless score #entry_y mgs.data matches 1525..1775 at @s run return run function mgs:v5.4.5/raycast/apply_damage
+# Head box: 0.25 blocks wide, and 0.15 above and below the eyes, which follow the size and the pose of the target.
+execute at @s summon minecraft:marker run function mgs:v5.4.5/shared/probe_pos
+execute store result score #feet_y mgs.data run data get storage mgs:temp _probe_pos[1] 1000
+execute at @s anchored eyes positioned ^ ^ ^ summon minecraft:marker run function mgs:v5.4.5/shared/probe_pos
+execute store result score #eyes_y mgs.data run data get storage mgs:temp _probe_pos[1] 1000
+scoreboard players operation #entry_y mgs.data += #feet_y mgs.data
+scoreboard players operation #entry_y mgs.data -= #eyes_y mgs.data
+execute unless score #entry_y mgs.data matches -150..150 at @s run return run function mgs:v5.4.5/raycast/apply_damage
 
 scoreboard players operation #dist_sq mgs.data = #entry_x mgs.data
 scoreboard players operation #dist_sq mgs.data *= #entry_x mgs.data

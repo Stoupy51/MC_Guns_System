@@ -49,6 +49,9 @@ scoreboard players operation #zb_tick_mod5 mgs.data %= #5 mgs.data
 execute unless score #zb_tick_mod5 mgs.data matches 2 as @e[tag=mgs.zombie_round,tag=!mgs.zb_rising,tag=!mgs.zb_escorted,limit=1,sort=random] at @s run function mgs:v5.4.5/zombies/stuck_zombie_check
 execute if score #zb_tick_mod5 mgs.data matches 2 as @e[tag=mgs.zombie_round,tag=!mgs.zb_rising,tag=!mgs.zb_escorted,limit=2,sort=random] at @s run function mgs:v5.4.5/zombies/stuck_zombie_check
 
+# Bookshelf stops looking for hovered machines on a tick that finds none loaded, as after a server restart: the prices would never show again.
+execute if score #zb_tick_mod mgs.data matches 12 run schedule function bs.interaction:on_event/process 1t
+
 # Every player in the run glows yellow.
 execute if score #zb_tick_mod mgs.data matches 15 run effect give @a[scores={mgs.zb.in_game=1},gamemode=!spectator] minecraft:glowing 3 0 true
 
@@ -148,11 +151,6 @@ execute if score #pu_active mgs.data matches 1.. as @e[type=minecraft:item,tag=m
 
 # A text_display whose item burned or exploded is never removed by expire or pickup.
 execute if score #pu_active mgs.data matches 1.. as @e[type=minecraft:text_display,tag=mgs.pu_text] at @s unless entity @e[type=minecraft:item,tag=mgs.pu_item,distance=..4] run kill @s
-
-# Insta Kill also works with the knife through a huge melee damage modifier (guns insta-kill in the raycast).
-# The ik_melee tag marks who carries it, so the attribute commands only run on transitions.
-execute as @a[tag=!mgs.ik_melee,scores={mgs.special.instant_kill=1..}] run function mgs:v5.4.5/zombies/powerups/insta_kill_melee_on
-execute as @a[tag=mgs.ik_melee,scores={mgs.special.instant_kill=..0}] run function mgs:v5.4.5/zombies/powerups/insta_kill_melee_off
 
 # Toggles every 4 ticks, BO2's 0.4 s blink cycle.
 scoreboard players add #zb_blink_counter mgs.data 1

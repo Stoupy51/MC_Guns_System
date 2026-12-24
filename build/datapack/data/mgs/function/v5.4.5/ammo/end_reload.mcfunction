@@ -7,15 +7,17 @@
 #			mgs:v5.4.5/dialog/close_then
 #
 
-# The reload is complete: consume magazines now (single-shell weapons load one bullet per cycle, even with no_magazine).
-execute if data storage mgs:config no_magazine unless data storage mgs:gun all.stats.single_reload store result score @s mgs.remaining_bullets run data get storage mgs:gun all.stats.capacity
-execute if data storage mgs:config no_magazine if data storage mgs:gun all.stats.single_reload run function mgs:v5.4.5/ammo/single_reload_add_one
-execute unless data storage mgs:config no_magazine run function mgs:v5.4.5/ammo/inventory/find with storage mgs:gun all.stats
+# The reload is complete: consume magazines now.
+function mgs:v5.4.5/ammo/fill_magazine
+execute if data storage mgs:gun all.stats.dual_wield run function mgs:v5.4.5/dual_wield/fill_magazine
 
 execute if data storage mgs:gun all.gun run function mgs:v5.4.5/ammo/modify_lore {slot:"weapon.mainhand"}
 
+# The action bar trades the gauge for the bullets at once.
 tag @s remove mgs.reloading
+scoreboard players set @s mgs.ab_force 1
 
 # Next shell unless full, out of ammo, or firing.
-execute if data storage mgs:gun all.stats.single_reload run function mgs:v5.4.5/ammo/single_reload_continue
+execute if data storage mgs:gun all.stats.single_reload run return run function mgs:v5.4.5/ammo/single_reload_continue
+execute if data storage mgs:gun all.stats.dual_wield.stats.single_reload run function mgs:v5.4.5/ammo/single_reload_continue
 

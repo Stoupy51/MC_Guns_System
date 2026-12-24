@@ -207,7 +207,7 @@ def active_override(base_weapon: str, material: str) -> CamoOverride:
 	return override if override and material in override.apply_to else CamoOverride()
 
 def blend_texture(weapon_texture_path: str, material_texture_path: str, out_path: str, base_weapon: str, material: str) -> None:
-	""" Blend with cache: skips redundant work when variants share a base texture. """
+	""" Keeps a blend already on disk: delete those of a texture you redraw, and the build makes them again. """
 	if os.path.exists(out_path):
 		return
 	func: BlendFunc = active_override(base_weapon, material).func or MATERIALS[material]
@@ -230,10 +230,9 @@ def main() -> None:
 	stp.multiprocessing(blend_texture, [astuple(job) for job in stp.unique_list(queue)], use_starmap=True, desc="Blending camo textures", max_workers=1)
 
 def is_camo_eligible(ns: str, item: Item) -> bool:
-	""" Every gun but monkey_bomb, plus the melee weapons flagged `camo_eligible` in MELEE_WEAPONS.
+	""" Every gun but monkey_bomb, which swaps its models once thrown, plus the melee weapons flagged `camo_eligible` in MELEE_WEAPONS.
 
 	Smoke and flash keep their camos for multiplayer loadouts even though they are tacticals.
-	The monkey_bomb model uses vanilla block textures absent from the folder the blender reads.
 	"""
 	if item.id in CAMO_MELEE:
 		return True

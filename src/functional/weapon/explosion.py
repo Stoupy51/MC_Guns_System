@@ -20,7 +20,6 @@ class Explosion:
 
 		`@s` is the exploding entity. The centre lands in #ctr_x/y/z as blocks x1000, the config in
 		`{ns}:temp expl`, and whoever fired it ends up tagged `{ns}.temp_shooter`.
-		The shooter lookup falls back to armed entities because a turret has no player behind it.
 
 		Returns:
 			str: The commands, one per line, ready to embed in a function body.
@@ -40,12 +39,7 @@ data modify storage {ns}:temp expl.{EXPLOSION_RADIUS} set from entity @s data.co
 data modify storage {ns}:temp expl.{BASE_WEAPON} set from entity @s data.config.{PROJECTILE_MODEL}
 data modify storage {ns}:temp expl.{BASE_WEAPON} set from entity @s data.config.{BASE_WEAPON}
 
-data modify storage {ns}:temp expl.shooter_uuid set from entity @s data.shooter
-
-# Tagged for damage attribution.
-scoreboard players set #found {ns}.data 0
-execute as @a run function {ns}:v{version}/projectile/match_shooter
-execute if score #found {ns}.data matches 0 as @e[tag={ns}.armed] run function {ns}:v{version}/projectile/match_shooter"""
+function {ns}:v{version}/projectile/tag_shooter"""
 
 	@staticmethod
 	def area_damage_lines(ns: str, version: str) -> str:

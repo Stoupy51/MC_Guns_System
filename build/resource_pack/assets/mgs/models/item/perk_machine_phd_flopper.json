@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/purple_concrete",
-		"accent2": "minecraft:block/purple_terracotta",
-		"particle": "minecraft:block/purple_terracotta"
+		"machine": "mgs:item/perk_machine_phd_flopper",
+		"particle": "mgs:item/perk_machine_phd_flopper"
 	}
 }

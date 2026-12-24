@@ -5,7 +5,9 @@
 #			mgs:v5.4.5/player/right_click
 #
 
-execute if data storage mgs:gun all.stats.dual_wield run function mgs:v5.4.5/dual_wield/shoot
+execute unless score #shot_hand mgs.data matches 2 store success score #shot_hand mgs.data if data storage mgs:gun all.stats.dual_wield
+execute if score #shot_hand mgs.data matches 1 run function mgs:v5.4.5/dual_wield/right_shot
+execute if score #shot_hand mgs.data matches 2 run item modify entity @s weapon.offhand {type:"minecraft:set_components",components:{"minecraft:repair_cost":2}}
 
 
 # Shader: muzzle flash, skipped for grenades. The post effect lights the scene from its viewer's camera,

@@ -26,6 +26,9 @@ execute as @a[scores={mgs.mp.in_game=1,mgs.mp.spectate_timer=1..20},gamemode=spe
 # The countdown subtitle is cleared: Minecraft keeps the last subtitle, so a later `title` would show "Respawning in 1 second..." under it.
 execute as @a[scores={mgs.mp.in_game=1,mgs.mp.spectate_timer=..0},gamemode=spectator] run title @s subtitle {"text":""}
 execute as @a[scores={mgs.mp.in_game=1,mgs.mp.spectate_timer=..0},gamemode=spectator] at @s run function mgs:v5.4.5/multiplayer/actual_respawn
+# Sneaking leaves a camera: those who wait go back to their killer, the nearest living player once they stand where their camera does.
+# The first of their 60 ticks are left out, before that. S&D has its own watch, and a longer wait.
+execute as @a[scores={mgs.mp.in_game=1,mgs.mp.spectate_timer=1..50},gamemode=spectator] at @s run spectate @p[scores={mgs.mp.in_game=1},gamemode=!spectator] @s
 
 # Drops count down in real time and expire.
 execute as @e[type=minecraft:item_display,tag=mgs.dropped_gun] run scoreboard players operation @s mgs.drop_timer -= #tick_delta mgs.data

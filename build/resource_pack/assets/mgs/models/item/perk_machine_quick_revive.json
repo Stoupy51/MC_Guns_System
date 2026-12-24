@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/light_blue_concrete",
-		"accent2": "minecraft:block/light_blue_terracotta",
-		"particle": "minecraft:block/light_blue_terracotta"
+		"machine": "mgs:item/perk_machine_quick_revive",
+		"particle": "mgs:item/perk_machine_quick_revive"
 	}
 }

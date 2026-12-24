@@ -2,7 +2,7 @@
 #> mgs:v5.4.5/ammo/single_reload_add_one
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/ammo/end_reload
+#			mgs:v5.4.5/ammo/fill_magazine
 #
 
 execute store result score #capacity mgs.data run data get storage mgs:gun all.stats.capacity

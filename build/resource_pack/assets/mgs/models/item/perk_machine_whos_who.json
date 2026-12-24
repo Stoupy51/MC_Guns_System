@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/cyan_concrete",
-		"accent2": "minecraft:block/cyan_terracotta",
-		"particle": "minecraft:block/cyan_terracotta"
+		"machine": "mgs:item/perk_machine_whos_who",
+		"particle": "mgs:item/perk_machine_whos_who"
 	}
 }

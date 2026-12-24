@@ -8,10 +8,14 @@
 execute unless score @s mgs.zb.in_game matches 1.. run return fail
 execute unless score @s mgs.special.electric_cherry matches 1 run return fail
 
-# Bullets discharged = capacity - remaining.
+# Bullets discharged = capacity - remaining, of both guns for a dual wield.
 execute store result score #ec_cap mgs.data run data get storage mgs:signals on_reload.weapon.stats.capacity
 execute store result score #ec_rem mgs.data run scoreboard players get @s mgs.remaining_bullets
 execute if score #ec_rem mgs.data matches ..-1 run scoreboard players set #ec_rem mgs.data 0
+scoreboard players operation #ec_left mgs.data = #ec_cap mgs.data
+execute if data storage mgs:signals on_reload.weapon.stats.dual_wield.stats store result score #ec_left mgs.data run data get storage mgs:signals on_reload.weapon.stats.dual_wield.stats.capacity
+execute if data storage mgs:signals on_reload.weapon.stats.dual_wield run scoreboard players operation #ec_cap mgs.data += #ec_left mgs.data
+execute if data storage mgs:signals on_reload.weapon.stats.dual_wield run scoreboard players operation #ec_rem mgs.data += @s mgs.left_bullets
 scoreboard players operation #ec_used mgs.data = #ec_cap mgs.data
 scoreboard players operation #ec_used mgs.data -= #ec_rem mgs.data
 execute if score #ec_used mgs.data matches ..0 run return fail

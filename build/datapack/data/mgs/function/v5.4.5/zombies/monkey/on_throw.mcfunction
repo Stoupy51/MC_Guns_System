@@ -8,6 +8,11 @@
 # Read by the attraction hook (grenade/tick) and by cleanup.
 tag @s add mgs.monkey_bomb
 
-# TODO: placeholder until the real toy-jingle .ogg exists.
-playsound minecraft:block.note_block.chime ambient @a[distance=..24] ~ ~ ~ 0.8 1.6
+# On its feet, its back to the thrower.
+data modify entity @s transformation.translation set value [0f,0.35f,0f]
+data modify entity @s transformation.scale set value [0.7f,0.7f,0.7f]
+rotate @s ~ 0
+
+playsound mgs:zombies/monkey_bomb/ratchet ambient @a[distance=..16] ~ ~ ~
+playsound mgs:zombies/monkey_bomb/throw ambient @a[distance=..16] ~ ~ ~
 

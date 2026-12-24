@@ -22,7 +22,7 @@ scoreboard players operation #smoke_tick {ns}.data = #total_tick {ns}.data
 scoreboard players operation #smoke_tick {ns}.data %= #20 {ns}.data
 execute if score #smoke_tick {ns}.data matches 0 run playsound minecraft:block.fire.extinguish player @a[distance=..32] ~ ~ ~ 0.3 0.5
 
-execute if score @s {ns}.data matches ..0 run function {ns}:v{version}/grenade/delete
+execute if score @s {ns}.data matches ..0 run kill @s
 """)
 
 	write_versioned_function("grenade/smoke_particles",
@@ -32,20 +32,8 @@ $particle campfire_cosy_smoke ~ ~1 ~ $(spread) 1 $(spread) 0.02 20 force @a[dist
 $particle campfire_cosy_smoke ~ ~0.3 ~ $(spread) 0.5 $(spread) 0.005 10 force @a[distance=..128]
 """)
 
-	write_versioned_function("grenade/delete", f"""
-execute if entity @s[tag={ns}.stuck_to_entity] run function {ns}:v{version}/grenade/cleanup_stuck_entity
-
-kill @s
-""")
-
-	write_versioned_function("grenade/cleanup_stuck_entity", f"""
-scoreboard players operation #my_stuck {ns}.data = @s {ns}.stuck_id
-
-execute as @e[scores={{{ns}.stuck_id=1..}}] if score @s {ns}.stuck_id = #my_stuck {ns}.data unless entity @s[tag={ns}.grenade] run scoreboard players reset @s {ns}.stuck_id
-""")
-
 	write_tick_file(f"""
-# Not gated on a counter: a desync (a grenade removed outside grenade/delete, a double detonation) could stop every grenade ticking.
+# Not gated on a counter: a desync (a grenade removed by a command, a double detonation) could stop every grenade ticking.
 # Selecting by tag each tick is cheap and self-correcting.
 execute as @e[type=minecraft:item_display,tag={ns}.grenade] at @s run function {ns}:v{version}/grenade/tick
 """)

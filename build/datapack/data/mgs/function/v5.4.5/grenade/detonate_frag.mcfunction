@@ -3,6 +3,7 @@
 #
 # @within	mgs:v5.4.5/dialog/close_then
 #			mgs:v5.4.5/grenade/detonate
+#			mgs:v5.4.5/zombies/monkey/burst
 #
 
 particle explosion ~ ~ ~ 0 0 0 0 1 force @a[distance=..128]
@@ -29,12 +30,7 @@ data modify storage mgs:temp expl.expl_radius set from entity @s data.config.exp
 data modify storage mgs:temp expl.base_weapon set from entity @s data.config.proj_model
 data modify storage mgs:temp expl.base_weapon set from entity @s data.config.base_weapon
 
-data modify storage mgs:temp expl.shooter_uuid set from entity @s data.shooter
-
-# Tagged for damage attribution.
-scoreboard players set #found mgs.data 0
-execute as @a run function mgs:v5.4.5/projectile/match_shooter
-execute if score #found mgs.data matches 0 as @e[tag=mgs.armed] run function mgs:v5.4.5/projectile/match_shooter
+function mgs:v5.4.5/projectile/tag_shooter
 
 # Macro, for the configurable radius.
 execute store result storage mgs:temp expl.radius_float float 1 run data get entity @s data.config.expl_radius
@@ -48,5 +44,5 @@ function #mgs:signals/on_explosion
 
 tag @e[tag=mgs.temp_shooter] remove mgs.temp_shooter
 
-function mgs:v5.4.5/grenade/delete
+kill @s
 

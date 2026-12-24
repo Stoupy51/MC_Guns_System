@@ -64,7 +64,10 @@ scoreboard players set @a[scores={mgs.zb.in_game=1}] mgs.mp.spectate_timer 0
 scoreboard players set #zb_freeze mgs.data 0
 tag @e[tag=mgs.zb_frozen_ai] remove mgs.zb_frozen_ai
 
+execute unless score #any_game_active mgs.data matches 1 run function mgs:v5.4.5/shared/world_rules/save
 gamerule natural_health_regeneration false
+gamerule immediate_respawn true
+gamerule keep_inventory true
 scoreboard players set #any_game_active mgs.data 1
 
 # hp_prev comes from the `health` criterion; a player whose score is unset syncs on their first health change.
@@ -79,10 +82,9 @@ scoreboard players set @a[scores={mgs.zb.in_game=1}] mgs.stam_seen 0
 execute as @a[scores={mgs.zb.in_game=1}] run function mgs:v5.4.5/player/fx_reset
 
 execute as @a[scores={mgs.zb.in_game=1}] run gamemode spectator @s
-gamerule immediate_respawn true
-gamerule keep_inventory true
 gamerule max_entity_cramming 96
-# The clock of the map's dimension: the overworld's for an overworld map, its own in mgs:zombies.
+# The clock of the map's dimension: the overworld's for an overworld map, its own in mgs:zombies. Its time comes back at the end.
+execute store result storage mgs:zombies game.world_time int 1 run time query time
 time set 18000
 time pause
 
@@ -97,7 +99,7 @@ execute if data storage mgs:zombies game.map.boundaries[0] if data storage mgs:z
 
 execute if score #zb_has_bounds mgs.data matches 1 run function mgs:v5.4.5/shared/load_bounds {mode:"zombies"}
 
-execute if score #zb_has_bounds mgs.data matches 1 run function mgs:v5.4.5/shared/forceload_area
+execute if score #zb_has_bounds mgs.data matches 1 run function mgs:v5.4.5/shared/keep_bounds {mode:"zombies"}
 
 # Spectators at the base coordinates while chunks preload.
 execute store result storage mgs:temp _tp.x int 1 run scoreboard players get #gm_base_x mgs.data

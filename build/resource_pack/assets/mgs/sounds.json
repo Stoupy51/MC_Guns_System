@@ -919,6 +919,34 @@
 		"subtitle": "zombies/game_over",
 		"sounds": [{"name": "mgs:zombies/game_over","stream": true}]
 	},
+	"zombies/monkey_bomb/cymbals": {
+		"subtitle": "zombies/monkey_bomb/cymbals",
+		"sounds": ["mgs:zombies/monkey_bomb/cymbals"]
+	},
+	"zombies/monkey_bomb/explode": {
+		"subtitle": "zombies/monkey_bomb/explode",
+		"sounds": ["mgs:zombies/monkey_bomb/explode1","mgs:zombies/monkey_bomb/explode10","mgs:zombies/monkey_bomb/explode11","mgs:zombies/monkey_bomb/explode12","mgs:zombies/monkey_bomb/explode2","mgs:zombies/monkey_bomb/explode3","mgs:zombies/monkey_bomb/explode4","mgs:zombies/monkey_bomb/explode5","mgs:zombies/monkey_bomb/explode6","mgs:zombies/monkey_bomb/explode7","mgs:zombies/monkey_bomb/explode8","mgs:zombies/monkey_bomb/explode9"]
+	},
+	"zombies/monkey_bomb/land": {
+		"subtitle": "zombies/monkey_bomb/land",
+		"sounds": ["mgs:zombies/monkey_bomb/land1","mgs:zombies/monkey_bomb/land2","mgs:zombies/monkey_bomb/land3","mgs:zombies/monkey_bomb/land4"]
+	},
+	"zombies/monkey_bomb/raise": {
+		"subtitle": "zombies/monkey_bomb/raise",
+		"sounds": ["mgs:zombies/monkey_bomb/raise1","mgs:zombies/monkey_bomb/raise10","mgs:zombies/monkey_bomb/raise11","mgs:zombies/monkey_bomb/raise12","mgs:zombies/monkey_bomb/raise2","mgs:zombies/monkey_bomb/raise3","mgs:zombies/monkey_bomb/raise4","mgs:zombies/monkey_bomb/raise5","mgs:zombies/monkey_bomb/raise6","mgs:zombies/monkey_bomb/raise7","mgs:zombies/monkey_bomb/raise8","mgs:zombies/monkey_bomb/raise9"]
+	},
+	"zombies/monkey_bomb/ratchet": {
+		"subtitle": "zombies/monkey_bomb/ratchet",
+		"sounds": ["mgs:zombies/monkey_bomb/ratchet"]
+	},
+	"zombies/monkey_bomb/song": {
+		"subtitle": "zombies/monkey_bomb/song",
+		"sounds": ["mgs:zombies/monkey_bomb/song1","mgs:zombies/monkey_bomb/song2","mgs:zombies/monkey_bomb/song3"]
+	},
+	"zombies/monkey_bomb/throw": {
+		"subtitle": "zombies/monkey_bomb/throw",
+		"sounds": ["mgs:zombies/monkey_bomb/throw1","mgs:zombies/monkey_bomb/throw2","mgs:zombies/monkey_bomb/throw3","mgs:zombies/monkey_bomb/throw4"]
+	},
 	"zombies/music/115_song": {
 		"subtitle": "zombies/music/115_song",
 		"sounds": [{"name": "mgs:zombies/music/115_song","stream": true}]

@@ -1,6 +1,6 @@
 """ Bossbar upkeep for the timed power-ups and the game hooks that drive it. """
 # Imports
-from stewbeet import Mem, write_versioned_function
+from stewbeet import Advancement, Mem, set_json_encoder, write_versioned_function
 
 from .types import TIMED_POWERUPS, pu_snd
 
@@ -32,16 +32,25 @@ execute if score #pu_max_duration {ns}.data matches 1.. store result bossbar {ns
 {end_sound_line}scoreboard players operation #pu_prev_{pu_id} {ns}.data = #pu_max_duration {ns}.data
 """)
 
-	## Run on state transitions only (tag-gated from game_tick).
-	write_versioned_function("zombies/powerups/insta_kill_melee_on", f"""
-# Remove then add, so a stale modifier left by a crash cannot stack.
-attribute @s minecraft:attack_damage modifier remove {ns}:insta_kill
-attribute @s minecraft:attack_damage modifier add {ns}:insta_kill 100000 add_value
+	## Insta Kill with the knife (guns insta-kill in the raycast): a blow is followed by a deadly one. Attack damage alone stops at 2048, under the health of late zombies.
+	Mem.ctx.data[ns].advancements[f"v{version}/insta_kill_melee"] = set_json_encoder(Advancement({
+		"criteria": {"requirement": {
+			"trigger": "minecraft:player_hurt_entity",
+			"conditions": {
+				"player": {"type": "minecraft:entity_scores", "entity": "this", "scores": {f"{ns}.special.instant_kill": {"min": 1}}},
+				"damage": {"type": {"tags": [{"id": "#minecraft:is_player_attack", "expected": True}]}},
+			},
+		}},
+		"rewards": {"function": f"{ns}:v{version}/zombies/powerups/insta_kill_melee"},
+	}), max_level=-1)
+	write_versioned_function("zombies/powerups/insta_kill_melee", f"""
+# HurtTime 10: hurt this very tick.
 tag @s add {ns}.ik_melee
-""")
-	write_versioned_function("zombies/powerups/insta_kill_melee_off", f"""
-attribute @s minecraft:attack_damage modifier remove {ns}:insta_kill
+execute as @e[tag={ns}.zombie_round,tag=!{ns}.no_instant_kill,distance=..8,nbt={{HurtTime:10s}}] run damage @s 100000 minecraft:player_attack by @p[tag={ns}.ik_melee]
 tag @s remove {ns}.ik_melee
+
+# Last, or the deadly blow would call this again.
+advancement revoke @s only {ns}:v{version}/insta_kill_melee
 """)
 
 	bb_update_calls: str = "\n".join(
@@ -66,11 +75,6 @@ execute if score #pu_active {ns}.data matches 1.. as @e[type=minecraft:item,tag=
 
 # A text_display whose item burned or exploded is never removed by expire or pickup.
 execute if score #pu_active {ns}.data matches 1.. as @e[type=minecraft:text_display,tag={ns}.pu_text] at @s unless entity @e[type=minecraft:item,tag={ns}.pu_item,distance=..4] run kill @s
-
-# Insta Kill also works with the knife through a huge melee damage modifier (guns insta-kill in the raycast).
-# The ik_melee tag marks who carries it, so the attribute commands only run on transitions.
-execute as @a[tag=!{ns}.ik_melee,scores={{{ns}.special.instant_kill=1..}}] run function {ns}:v{version}/zombies/powerups/insta_kill_melee_on
-execute as @a[tag={ns}.ik_melee,scores={{{ns}.special.instant_kill=..0}}] run function {ns}:v{version}/zombies/powerups/insta_kill_melee_off
 
 # Toggles every 4 ticks, BO2's 0.4 s blink cycle.
 scoreboard players add #zb_blink_counter {ns}.data 1

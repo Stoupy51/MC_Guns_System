@@ -2,6 +2,10 @@
 #> mgs:v5.4.5/shared/probe_pos
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/raycast/headshot_and_damage [ at @s ]
+#			mgs:v5.4.5/raycast/headshot_and_damage [ at @s & anchored eyes & positioned ^ ^ ^ ]
+#			mgs:v5.4.5/grenade/stick_to_entity [ at @s ]
+#			mgs:v5.4.5/grenade/pair_with_grenade [ at @s ]
 #			mgs:v5.4.5/shared/check_bounds [ at @s ]
 #			mgs:v5.4.5/zombies/stuck_player_bucket [ at @s ]
 #			mgs:v5.4.5/zombies/check_bounds_player [ at @s ]

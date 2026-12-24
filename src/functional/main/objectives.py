@@ -69,13 +69,13 @@ scoreboard objectives add {ns}.ab_force dummy
 
 scoreboard players add #slow_bullet_count {ns}.data 0
 
-# Semtex pairing: a unique id objective and a global counter.
+# Semtex pairing: a target keeps the id it got, so the counter outlives a reload.
 scoreboard objectives add {ns}.grenade_launch dummy
 scoreboard objectives add {ns}.stuck_id dummy
+scoreboard players add #semtex_id {ns}.data 0
 
 # Accumulated tumble angle (1e-4 rad units).
 scoreboard objectives add {ns}.grenade_spin dummy
-scoreboard players set #semtex_id {ns}.data 0
 
 # Defaults, only when unset.
 execute unless score #projectile_explosion_power {ns}.config matches -2147483648.. run scoreboard players set #projectile_explosion_power {ns}.config 0

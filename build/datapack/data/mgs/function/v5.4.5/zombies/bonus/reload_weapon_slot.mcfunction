@@ -54,6 +54,7 @@
 tag @s add mgs.reloading_weapon
 $execute summon item_display run function mgs:v5.4.5/zombies/bonus/extract_weapon_capacity {slot:"$(slot)"}
 tag @s remove mgs.reloading_weapon
+$execute if items entity @s $(slot) *[custom_data~{mgs:{stats:{dual_wield:{}}}}] run function mgs:v5.4.5/dual_wield/refill {slot:"$(slot)"}
 
 # Saved so reloading a slot that is not in hand leaves the HUD of the held weapon alone.
 scoreboard players operation #rws_save mgs.data = @s mgs.remaining_bullets

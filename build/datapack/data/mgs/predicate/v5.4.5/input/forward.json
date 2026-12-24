@@ -2,6 +2,10 @@
 	"type": "minecraft:entity_properties",
 	"entity": "this",
 	"predicate": {
-		"minecraft:type_specific/player": {"input": {"forward": true}}
+		"minecraft:type_specific/player": {
+			"input": {
+				"forward": true
+			}
+		}
 	}
 }

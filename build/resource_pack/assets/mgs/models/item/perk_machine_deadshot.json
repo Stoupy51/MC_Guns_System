@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/green_terracotta",
-		"accent2": "minecraft:block/dark_prismarine",
-		"particle": "minecraft:block/dark_prismarine"
+		"machine": "mgs:item/perk_machine_deadshot",
+		"particle": "mgs:item/perk_machine_deadshot"
 	}
 }

@@ -11,5 +11,5 @@ execute unless score @s mgs.zoom matches 1 unless score @s mgs.zoom_fx matches .
 # The scope and its fade-out are removed at once, with no ramp.
 function mgs:v5.4.5/zoom/fx_clear
 scoreboard players reset @s mgs.zoom
-effect clear @s slowness
+attribute @s minecraft:movement_speed modifier remove mgs:aim
 

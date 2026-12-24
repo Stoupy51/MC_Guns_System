@@ -61,12 +61,13 @@ tag @a[scores={mgs.mp.in_game=1}] add mgs.give_class_menu
 
 execute as @a[scores={mgs.mp.in_game=1}] run gamemode adventure @s
 execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.4.5/multiplayer/gamemodes/zones/receive_waypoints
-gamerule immediate_respawn true
-gamerule keep_inventory true
 
 scoreboard players set @a[scores={mgs.mp.in_game=1}] mgs.mp.spectate_timer 0
 
+execute unless score #any_game_active mgs.data matches 1 run function mgs:v5.4.5/shared/world_rules/save
 gamerule natural_health_regeneration false
+gamerule immediate_respawn true
+gamerule keep_inventory true
 scoreboard players set #any_game_active mgs.data 1
 
 # hp_prev comes from the `health` criterion; a player whose score is unset syncs on their first health change.

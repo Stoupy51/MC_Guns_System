@@ -15,7 +15,7 @@ function mgs:v5.4.5/zombies/revive/respawn_near_player
 
 # The stamina system owns the hunger bar.
 scoreboard players set @s mgs.stam_seen 0
-effect give @s minecraft:instant_health 1 255 true
+effect give @s minecraft:instant_health 1 10 true
 
 execute if score @s mgs.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 40
 execute unless score @s mgs.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 20

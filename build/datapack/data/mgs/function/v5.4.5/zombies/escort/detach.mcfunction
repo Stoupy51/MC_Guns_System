@@ -12,9 +12,7 @@ tag @s remove mgs.zb_escorted
 data modify entity @s NoAI set value 0b
 scoreboard players remove #zb_escort_count mgs.data 1
 
-# A zombie fresh off NoAI stands still for up to 0.5 s before re-scanning for a target. Clearing NoActionTime
-# (high after the frozen ride) makes the goals re-evaluate at once, and a brief speed nudge makes it lunge.
-data modify entity @s NoActionTime set value 0
+# A zombie fresh off NoAI stands still for up to 0.5 s before re-scanning for a target: turned to its prey, a brief speed nudge makes it lunge.
 execute at @s facing entity @p[scores={mgs.zb.in_game=1,mgs.zb.downed=0},gamemode=!spectator] eyes run tp @s ~ ~ ~ ~ ~
 effect give @s minecraft:speed 2 0 true
 

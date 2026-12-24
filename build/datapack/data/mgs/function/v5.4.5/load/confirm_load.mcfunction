@@ -116,13 +116,13 @@ scoreboard objectives add mgs.ab_force dummy
 
 scoreboard players add #slow_bullet_count mgs.data 0
 
-# Semtex pairing: a unique id objective and a global counter.
+# Semtex pairing: a target keeps the id it got, so the counter outlives a reload.
 scoreboard objectives add mgs.grenade_launch dummy
 scoreboard objectives add mgs.stuck_id dummy
+scoreboard players add #semtex_id mgs.data 0
 
 # Accumulated tumble angle (1e-4 rad units).
 scoreboard objectives add mgs.grenade_spin dummy
-scoreboard players set #semtex_id mgs.data 0
 
 # Defaults, only when unset.
 execute unless score #projectile_explosion_power mgs.config matches -2147483648.. run scoreboard players set #projectile_explosion_power mgs.config 0
@@ -177,9 +177,12 @@ data modify storage mgs:data fire_modes set value {"rpg7":[{"name":"semi"}],"ak4
 scoreboard objectives add mgs.kick dummy
 scoreboard objectives add mgs.kick_dir dummy
 
-scoreboard objectives add mgs.left_click dummy
+scoreboard objectives add mgs.left_bullets dummy
+scoreboard objectives add mgs.left_reserve dummy
 scoreboard objectives add mgs.left_cooldown dummy
-scoreboard objectives add mgs.left_next dummy
+scoreboard objectives add mgs.left_pending dummy
+scoreboard objectives add mgs.left_held dummy
+scoreboard objectives add mgs.left_burst dummy
 
 # Black Ops style stamina, per player.
 scoreboard objectives add mgs.stam dummy
@@ -258,6 +261,9 @@ team modify mgs.downed prefix ""
 
 # Ticks before a dropped gun despawns.
 scoreboard objectives add mgs.drop_timer dummy
+
+# A game under way whose world was never read: players heal by themselves again after it.
+execute if score #any_game_active mgs.data matches 1 unless data storage mgs:data world_rules run data modify storage mgs:data world_rules.natural_health_regeneration set value 1
 
 # xp_total is authoritative; xp_level and xp_prog are caches derived from it.
 scoreboard objectives add mgs.mp.xp_total dummy
@@ -407,6 +413,8 @@ function mgs:v5.4.5/zombies/mystery_box/ensure_random_block
 
 # Quarter turns of a box about its front axis, on its interaction and every display of it.
 scoreboard objectives add mgs.mb.roll dummy
+
+scoreboard objectives add mgs.monkey_beat dummy
 
 scoreboard objectives add mgs.zb.pap.id dummy
 scoreboard objectives add mgs.zb.pap.price dummy

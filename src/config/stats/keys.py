@@ -86,7 +86,7 @@ Uses the attribute operation `add_multiplied_base` on movement_speed.
 Negative values slow the player (e.g. -0.08 = -8% base speed). """
 DUAL_WIELD: str = "dual_wield"
 """ Optional second gun, held in the off hand (weapon/dual_wield.py): its `name`, a text component, then its own `model`, `stats` and `sounds`
-when they are not those of the first gun. The function `mgs:dual_wield/pair` writes it from the two guns a player holds. """
+when they are not those of the first gun, and its `remaining_bullets` once it has shot. The function `mgs:dual_wield/pair` writes it from the two guns a player holds. """
 
 # Projectiles (slow bullets: RPG rockets, grenades)
 PROJECTILE_SPEED: str = "proj_speed"

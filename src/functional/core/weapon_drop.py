@@ -235,12 +235,11 @@ $summon minecraft:item ~ ~0.2 ~ {Item:$(Item),Owner:$(Owner),PickupDelay:0s}
 
 		## The old gun becomes the new drop, with a fresh timer.
 		write_versioned_function("shared/drops/swap", f"""
+# The bullets of the held gun live in the scores, so they go back on the item first.
+function {ns}:v{version}/ammo/update_old_weapon
 {Probe.item("hotbar.1")}
 execute if score #pick_sel {ns}.data matches 2 run {Probe.item("hotbar.2")}
 data modify storage {ns}:temp _swapw set from entity {Probe.ITEM_DISPLAY} item
-
-# Held guns store remaining_bullets -1 (the live count is the score), so it is synced in.
-execute store result storage {ns}:temp _swapw.components."minecraft:custom_data".{ns}.stats.{REMAINING_BULLETS} int 1 run scoreboard players get @s {ns}.{REMAINING_BULLETS}
 
 execute if score #pick_sel {ns}.data matches 1 run item replace entity @s hotbar.1 from entity @n[type=minecraft:item_display,tag={ns}.dropped_gun,distance=..3] contents
 execute if score #pick_sel {ns}.data matches 2 run item replace entity @s hotbar.2 from entity @n[type=minecraft:item_display,tag={ns}.dropped_gun,distance=..3] contents

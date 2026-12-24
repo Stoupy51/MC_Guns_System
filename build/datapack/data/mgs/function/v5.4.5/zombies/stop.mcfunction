@@ -26,17 +26,18 @@ tag @e[tag=mgs.zb_frozen_ai] remove mgs.zb_frozen_ai
 kill @e[tag=mgs.zombie_round]
 kill @e[tag=mgs.zombies_entity]
 
-execute if score #zb_has_bounds mgs.data matches 1 run function mgs:v5.4.5/shared/remove_forceload
+function mgs:v5.4.5/shared/release_chunks {mode:"zombies"}
 
 scoreboard objectives setdisplay sidebar.team.yellow
 scoreboard objectives remove mgs.zb_sidebar
+function mgs:v5.4.5/zombies/restore_time with storage mgs:zombies game
 time resume
 
 scoreboard players set #any_game_active mgs.data 0
 execute if data storage mgs:multiplayer game.state unless data storage mgs:multiplayer game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
 execute if data storage mgs:missions game.state unless data storage mgs:missions game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
 execute if data storage mgs:zombies game.state unless data storage mgs:zombies game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
-execute if score #any_game_active mgs.data matches 0 run gamerule natural_health_regeneration true
+execute if score #any_game_active mgs.data matches 0 run function mgs:v5.4.5/shared/world_rules/restore
 
 # Stop any hunger drain and refill the bar, so nobody is left winded.
 effect clear @a[scores={mgs.zb.in_game=1}] minecraft:hunger

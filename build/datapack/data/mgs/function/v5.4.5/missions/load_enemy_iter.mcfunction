@@ -10,7 +10,7 @@ execute store result score #ex mgs.data run data get storage mgs:temp _enemy_ite
 execute store result score #ez mgs.data run data get storage mgs:temp _enemy_iter[0].pos[2]
 execute store result storage mgs:temp _chunk.x int 1 run scoreboard players operation #ex mgs.data += #gm_base_x mgs.data
 execute store result storage mgs:temp _chunk.z int 1 run scoreboard players operation #ez mgs.data += #gm_base_z mgs.data
-function mgs:v5.4.5/missions/keep_chunk with storage mgs:temp _chunk
+function mgs:v5.4.5/shared/keep_chunk with storage mgs:temp _chunk
 
 data remove storage mgs:temp _enemy_iter[0]
 execute if data storage mgs:temp _enemy_iter[0] run function mgs:v5.4.5/missions/load_enemy_iter

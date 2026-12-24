@@ -145,15 +145,11 @@ execute if score @s {ns}.cooldown > #total_tick {ns}.data if entity @s[tag={ns}.
 execute unless score @s {ns}.cooldown > #total_tick {ns}.data if entity @s[tag={ns}.reloading] run function {ns}:v{version}/ammo/end_reload
 
 execute if score @s {ns}.class_menu matches 1.. if data storage {ns}:gun all.stats.{DUAL_WIELD} run function {ns}:v{version}/dual_wield/right_click
-execute if score @s {ns}.pending_clicks matches -100.. run function {ns}:v{version}/player/right_click
-
-# pending_clicks goes negative once the button is released.
-execute if score @s {ns}.pending_clicks matches ..-1 run scoreboard players set @s {ns}.held_click 0
-
-# Only once a burst is complete or the player switched weapons.
-execute if score @s {ns}.pending_clicks matches ..-1 if score @s {ns}.burst_count matches 1.. run function {ns}:v{version}/player/reset_burst_if_complete
+execute if score @s {ns}.pending_clicks matches -100.. run function {ns}:v{version}/player/trigger
+execute if score @s {ns}.left_pending matches 0.. run function {ns}:v{version}/dual_wield/left_trigger
 
 execute if data storage {ns}:gun all.gun unless entity @s[gamemode=spectator] run function {ns}:v{version}/actionbar/show
+execute if score @s smithed.actionbar.freeze matches 1 if score @s smithed.actionbar.priority matches 3 run function {ns}:v{version}/actionbar/free
 
 # Every 20 ticks mgs.dps is snapshotted into mgs.previous_dps and reset.
 scoreboard players add @s {ns}.dps_timer 1
@@ -169,6 +165,16 @@ tag @s remove {ns}.ticking
 execute store result score @s {ns}.previous_selected run data get storage {ns}:gun SelectedItem.id
 """)
 
+	write_versioned_function("player/trigger", f"""
+function {ns}:v{version}/player/right_click
+
+# pending_clicks goes negative once the button is released.
+execute if score @s {ns}.pending_clicks matches ..-1 run scoreboard players set @s {ns}.held_click 0
+
+# Only once a burst is complete or the player switched weapons.
+execute if score @s {ns}.pending_clicks matches ..-1 if score @s {ns}.burst_count matches 1.. run function {ns}:v{version}/player/reset_burst_if_complete
+""")
+
 	write_versioned_function("player/right_click", f"""
 scoreboard players remove @s {ns}.pending_clicks 1
 
@@ -179,6 +185,9 @@ execute if score @s {ns}.cooldown > #total_tick {ns}.data run return fail
 execute if score @s {ns}.pending_clicks matches ..-1 run return fail
 
 execute unless data storage {ns}:gun all.gun run return fail
+
+# Empty: a reload, unless the button held down also fires the other gun of a dual wield, which still has bullets.
+execute unless score @s {ns}.special.infinite_ammo matches 1.. if score @s {ns}.{REMAINING_BULLETS} matches ..0 if score @s {ns}.held_click matches 1.. if score @s {ns}.left_bullets matches 1.. run return fail
 execute unless score @s {ns}.special.infinite_ammo matches 1.. if score @s {ns}.{REMAINING_BULLETS} matches ..0 run return run function {ns}:v{version}/ammo/reload
 """)
 
@@ -189,6 +198,10 @@ execute unless score @s {ns}.special.infinite_ammo matches 1.. if score @s {ns}.
 	Mem.ctx.data[ns].predicates[f"v{version}/is_sneaking"] = json_enc(Predicate({"type":"minecraft:entity_properties","entity":"this","predicate":{"flags":{"is_sneaking":True}}}))
 	Mem.ctx.data[ns].predicates[f"v{version}/is_swimming"] = json_enc(Predicate({"type":"minecraft:entity_properties","entity":"this","predicate":{"flags":{"is_swimming":True}}}))
 	Mem.ctx.data[ns].predicates[f"v{version}/is_moving"] = json_enc(Predicate({"type":"minecraft:entity_properties","entity":"this","predicate":{"movement":{"horizontal_speed":{"min":0.1}}}}))
+
+	# The keys held by a player, the only thing a spectator does: a downed one crawls with them, and a dead one changes who they watch.
+	for key in ("forward", "backward", "left", "right", "sneak"):
+		Mem.ctx.data[ns].predicates[f"v{version}/input/{key}"] = json_enc(Predicate({"type":"minecraft:entity_properties","entity":"this","predicate":{"minecraft:type_specific/player":{"input":{key:True}}}}))
 
 	modifier: JsonDict = {"type":"minecraft:copy_custom_data","source":{"type":"minecraft:storage","source":f"{ns}:gun"},"ops":[{"source":"all.stats","target":f"{ns}.stats","op":"replace"}]}
 	Mem.ctx.data[ns].item_modifiers[f"v{version}/update_stats"] = json_enc(ItemModifier(modifier))

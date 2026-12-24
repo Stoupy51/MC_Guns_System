@@ -1,7 +1,7 @@
 {
 	"parent": "mgs:item/web_grenade",
 	"textures": {
-		"0": "mgs:item/cobweb_red_polymer_stripes",
-		"particle": "mgs:item/cobweb_red_polymer_stripes"
+		"paint": "mgs:item/web_grenade_red_polymer_stripes",
+		"particle": "mgs:item/web_grenade_red_polymer_stripes"
 	}
 }

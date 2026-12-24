@@ -16,7 +16,7 @@ item modify entity @s weapon.mainhand mgs:v5.4.5/update_stats
 
 playsound mgs:common/lean_out player
 scoreboard players reset @s mgs.zoom
-effect clear @s slowness
+attribute @s minecraft:movement_speed modifier remove mgs:aim
 
 # The scope overlay switches to its fade-out id.
 function mgs:v5.4.5/zoom/fx_leave

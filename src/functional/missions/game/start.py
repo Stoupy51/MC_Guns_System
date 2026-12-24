@@ -40,8 +40,6 @@ tag @a[scores={{{ns}.mi.in_game=1}}] add {ns}.give_class_menu
 execute as @a[scores={{{ns}.mi.in_game=1}}] run scoreboard players operation @s {ns}.mi.kill_base = @s {ns}.mi.kill_total
 
 execute as @a[scores={{{ns}.mi.in_game=1}}] run gamemode spectator @s
-gamerule immediate_respawn true
-gamerule keep_inventory true
 
 {GameLifecycle.regen_enable_lines(ns, f"@a[scores={{{ns}.mi.in_game=1}}]")}
 
@@ -52,10 +50,10 @@ execute if data storage {ns}:missions game.map.boundaries[0] if data storage {ns
 
 execute if score #mi_has_boundary {ns}.data matches 1 run function {ns}:v{version}/shared/load_bounds {{mode:"missions"}}
 
-execute if score #mi_has_boundary {ns}.data matches 1 run function {ns}:v{version}/shared/forceload_area
+execute if score #mi_has_boundary {ns}.data matches 1 run function {ns}:v{version}/shared/keep_bounds {{mode:"missions"}}
 
 # An enemy left in an unloaded chunk would be missing from the count, and stay there after the mission.
-data modify storage {ns}:missions game.kept_chunks set value []
+data modify storage {ns}:temp _chunk.mode set value "missions"
 data modify storage {ns}:temp _enemy_iter set from storage {ns}:missions game.map.enemies
 execute if data storage {ns}:temp _enemy_iter[0] run function {ns}:v{version}/missions/load_enemy_iter
 
@@ -70,27 +68,16 @@ execute as @a[scores={{{ns}.mi.in_game=1}}] run function {ns}:v{version}/shared/
 tellraw @a[scores={{{ns}.mi.in_game=1}}] ["",{{"text":"","color":"aqua","bold":true}},"🎯 ",{{"text":"Loading mission area...","color":"yellow"}}]
 """)
 
-	## Only the chunks this mission loads are released at its end: the server may keep others of its own.
 	write_versioned_function("missions/load_enemy_iter", f"""
 execute store result score #ex {ns}.data run data get storage {ns}:temp _enemy_iter[0].pos[0]
 execute store result score #ez {ns}.data run data get storage {ns}:temp _enemy_iter[0].pos[2]
 execute store result storage {ns}:temp _chunk.x int 1 run scoreboard players operation #ex {ns}.data += #gm_base_x {ns}.data
 execute store result storage {ns}:temp _chunk.z int 1 run scoreboard players operation #ez {ns}.data += #gm_base_z {ns}.data
-function {ns}:v{version}/missions/keep_chunk with storage {ns}:temp _chunk
+function {ns}:v{version}/shared/keep_chunk with storage {ns}:temp _chunk
 
 data remove storage {ns}:temp _enemy_iter[0]
 execute if data storage {ns}:temp _enemy_iter[0] run function {ns}:v{version}/missions/load_enemy_iter
 """)
-	write_versioned_function("missions/keep_chunk", f"""
-$execute store success score #chunk_added {ns}.data run forceload add $(x) $(z)
-execute if score #chunk_added {ns}.data matches 1 run data modify storage {ns}:missions game.kept_chunks append from storage {ns}:temp _chunk
-""")
-	write_versioned_function("missions/release_chunks", f"""
-function {ns}:v{version}/missions/release_chunk with storage {ns}:missions game.kept_chunks[0]
-data remove storage {ns}:missions game.kept_chunks[0]
-execute if data storage {ns}:missions game.kept_chunks[0] run function {ns}:v{version}/missions/release_chunks
-""")
-	write_versioned_function("missions/release_chunk", "$forceload remove $(x) $(z)")
 
 	write_versioned_function("missions/preload_complete", f"""
 execute unless data storage {ns}:missions game{{state:"preparing"}} run return fail

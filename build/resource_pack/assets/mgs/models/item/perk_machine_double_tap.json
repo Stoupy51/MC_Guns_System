@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/yellow_concrete",
-		"accent2": "minecraft:block/yellow_terracotta",
-		"particle": "minecraft:block/yellow_terracotta"
+		"machine": "mgs:item/perk_machine_double_tap",
+		"particle": "mgs:item/perk_machine_double_tap"
 	}
 }

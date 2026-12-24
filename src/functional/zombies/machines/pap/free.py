@@ -89,6 +89,8 @@ function {ns}:v{version}/zombies/pap/apply_to_slot with storage {ns}:temp _pap
 # 8x the weapon capacity.
 function {ns}:v{version}/zombies/pap/pap_upgrade_magazines with storage {ns}:temp _pap_extract.stats
 
+# The gun may have just got its twin.
+function {ns}:v{version}/utils/copy_gun_data
 function {ns}:v{version}/ammo/compute_reserve
 """)
 

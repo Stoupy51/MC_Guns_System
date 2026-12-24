@@ -52,10 +52,11 @@ tag @a[scores={mgs.mi.in_game=1}] add mgs.give_class_menu
 execute as @a[scores={mgs.mi.in_game=1}] run scoreboard players operation @s mgs.mi.kill_base = @s mgs.mi.kill_total
 
 execute as @a[scores={mgs.mi.in_game=1}] run gamemode spectator @s
+
+execute unless score #any_game_active mgs.data matches 1 run function mgs:v5.4.5/shared/world_rules/save
+gamerule natural_health_regeneration false
 gamerule immediate_respawn true
 gamerule keep_inventory true
-
-gamerule natural_health_regeneration false
 scoreboard players set #any_game_active mgs.data 1
 
 # hp_prev comes from the `health` criterion; a player whose score is unset syncs on their first health change.
@@ -76,10 +77,10 @@ execute if data storage mgs:missions game.map.boundaries[0] if data storage mgs:
 
 execute if score #mi_has_boundary mgs.data matches 1 run function mgs:v5.4.5/shared/load_bounds {mode:"missions"}
 
-execute if score #mi_has_boundary mgs.data matches 1 run function mgs:v5.4.5/shared/forceload_area
+execute if score #mi_has_boundary mgs.data matches 1 run function mgs:v5.4.5/shared/keep_bounds {mode:"missions"}
 
 # An enemy left in an unloaded chunk would be missing from the count, and stay there after the mission.
-data modify storage mgs:missions game.kept_chunks set value []
+data modify storage mgs:temp _chunk.mode set value "missions"
 data modify storage mgs:temp _enemy_iter set from storage mgs:missions game.map.enemies
 execute if data storage mgs:temp _enemy_iter[0] run function mgs:v5.4.5/missions/load_enemy_iter
 

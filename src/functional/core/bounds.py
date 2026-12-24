@@ -57,27 +57,53 @@ data remove storage {ns}:temp _bnd_corners[0]
 execute if data storage {ns}:temp _bnd_corners[0] run function {ns}:v{version}/shared/fold_bounds
 """)
 
-		write_versioned_function("shared/forceload_area", f"""
-execute store result storage {ns}:temp _fl.x1 int 1 run scoreboard players get #bound_x1 {ns}.data
-execute store result storage {ns}:temp _fl.z1 int 1 run scoreboard players get #bound_z1 {ns}.data
-execute store result storage {ns}:temp _fl.x2 int 1 run scoreboard players get #bound_x2 {ns}.data
-execute store result storage {ns}:temp _fl.z2 int 1 run scoreboard players get #bound_z2 {ns}.data
-function {ns}:v{version}/shared/forceload_add with storage {ns}:temp _fl
+		## Loads the bounds of a game's map up to 256 chunks, one by one: only those it loads itself are released at its end, the server may keep others of its own.
+		write_versioned_function("shared/keep_bounds", f"""
+scoreboard players operation #chunk_x {ns}.data = #bound_x2 {ns}.data
+scoreboard players operation #chunk_z {ns}.data = #bound_z2 {ns}.data
+scoreboard players operation #chunk_x {ns}.data -= #bound_x1 {ns}.data
+scoreboard players operation #chunk_z {ns}.data -= #bound_z1 {ns}.data
+execute if score #chunk_x {ns}.data matches 4096.. run return fail
+execute if score #chunk_z {ns}.data matches 4096.. run return fail
+scoreboard players operation #chunk_x {ns}.data *= #chunk_z {ns}.data
+execute if score #chunk_x {ns}.data matches 65536.. run return fail
+
+$data modify storage {ns}:temp _chunk.mode set value "$(mode)"
+scoreboard players operation #chunk_x {ns}.data = #bound_x1 {ns}.data
+function {ns}:v{version}/shared/keep_columns
+""")
+		write_versioned_function("shared/keep_columns", f"""
+scoreboard players operation #chunk_z {ns}.data = #bound_z1 {ns}.data
+function {ns}:v{version}/shared/keep_rows
+execute if score #chunk_x {ns}.data = #bound_x2 {ns}.data run return 1
+
+# A step of one chunk, the last one shorter to end on the bound.
+scoreboard players add #chunk_x {ns}.data 16
+scoreboard players operation #chunk_x {ns}.data < #bound_x2 {ns}.data
+function {ns}:v{version}/shared/keep_columns
+""")
+		write_versioned_function("shared/keep_rows", f"""
+execute store result storage {ns}:temp _chunk.x int 1 run scoreboard players get #chunk_x {ns}.data
+execute store result storage {ns}:temp _chunk.z int 1 run scoreboard players get #chunk_z {ns}.data
+function {ns}:v{version}/shared/keep_chunk with storage {ns}:temp _chunk
+execute if score #chunk_z {ns}.data = #bound_z2 {ns}.data run return 1
+
+scoreboard players add #chunk_z {ns}.data 16
+scoreboard players operation #chunk_z {ns}.data < #bound_z2 {ns}.data
+function {ns}:v{version}/shared/keep_rows
+""")
+		write_versioned_function("shared/keep_chunk", f"""
+$execute store success score #chunk_added {ns}.data run forceload add $(x) $(z)
+$execute if score #chunk_added {ns}.data matches 1 run data modify storage {ns}:$(mode) game.kept_chunks append value {{x:$(x),z:$(z)}}
 """)
 
-		write_versioned_function("shared/forceload_add", """
-$forceload add $(x1) $(z1) $(x2) $(z2)
+		write_versioned_function("shared/release_chunks", f"""
+$execute unless data storage {ns}:$(mode) game.kept_chunks[0] run return 0
+$function {ns}:v{version}/shared/release_chunk with storage {ns}:$(mode) game.kept_chunks[0]
+$data remove storage {ns}:$(mode) game.kept_chunks[0]
+$function {ns}:v{version}/shared/release_chunks {{mode:"$(mode)"}}
 """)
-
-		write_versioned_function("shared/remove_forceload", f"""
-execute store result storage {ns}:temp _fl.x1 int 1 run scoreboard players get #bound_x1 {ns}.data
-execute store result storage {ns}:temp _fl.z1 int 1 run scoreboard players get #bound_z1 {ns}.data
-execute store result storage {ns}:temp _fl.x2 int 1 run scoreboard players get #bound_x2 {ns}.data
-execute store result storage {ns}:temp _fl.z2 int 1 run scoreboard players get #bound_z2 {ns}.data
-function {ns}:v{version}/shared/forceload_remove with storage {ns}:temp _fl
-""")
-
-		write_versioned_function("shared/forceload_remove", "$forceload remove $(x1) $(z1) $(x2) $(z2)")
+		write_versioned_function("shared/release_chunk", "$forceload remove $(x) $(z)")
 
 		# Run as an entity at its position; missions and zombies use it, multiplayer uses bounds_kill for kill tracking.
 		write_versioned_function("shared/check_bounds", f"""

@@ -25,7 +25,7 @@ execute if score @s {ns}.mp.spectate_timer matches 1.. run return 0
 execute if entity @s[gamemode=spectator] run return 0
 
 # Healed so the player never really dies.
-effect give @s instant_health 1 100 true
+effect give @s instant_health 1 10 true
 scoreboard players add @s {ns}.mp.deaths 1
 scoreboard players add @s {ns}.st.mp.deaths 1
 
@@ -123,7 +123,8 @@ execute unless score #drop_sel {ns}.data matches 1..2 run scoreboard players set
 execute if score #drop_sel {ns}.data matches 1 unless items entity @s hotbar.1 *[custom_data~{{{ns}:{{gun:true}}}}] run return 0
 execute if score #drop_sel {ns}.data matches 2 unless items entity @s hotbar.2 *[custom_data~{{{ns}:{{gun:true}}}}] run return 0
 
-# Without its inventory Slot tag, so it fits an item_display or item entity.
+# Its bullets go back on it from the scores. Without its inventory Slot tag, it fits an item_display or item entity.
+function {ns}:v{version}/ammo/update_old_weapon
 execute if score #drop_sel {ns}.data matches 1 run {Probe.item("hotbar.1")}
 execute if score #drop_sel {ns}.data matches 2 run {Probe.item("hotbar.2")}
 data modify storage {ns}:temp _dropw set from entity {Probe.ITEM_DISPLAY} item

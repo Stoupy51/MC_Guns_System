@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/black_concrete",
-		"accent2": "minecraft:block/red_terracotta",
-		"particle": "minecraft:block/red_terracotta"
+		"machine": "mgs:item/perk_machine_widows_wine",
+		"particle": "mgs:item/perk_machine_widows_wine"
 	}
 }

@@ -2,7 +2,7 @@
 #> mgs:v5.4.5/actionbar/add_icon_ammo
 #
 # @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/actionbar/show
+#			mgs:v5.4.5/actionbar/add_magazine
 #
 
 scoreboard players set #i mgs.data 0

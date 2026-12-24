@@ -5,6 +5,7 @@
 #			mgs:v5.4.5/grenade/tick
 #
 
+execute if entity @s[tag=mgs.stuck_to_entity] unless score @s mgs.stuck_id matches 1.. run function mgs:v5.4.5/grenade/stick_to_entity
 execute if entity @s[tag=mgs.stuck_to_entity] run function mgs:v5.4.5/grenade/follow_entity
 
 scoreboard players operation @s mgs.data -= #tick_delta mgs.data

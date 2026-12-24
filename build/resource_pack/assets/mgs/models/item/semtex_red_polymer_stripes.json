@@ -1,7 +1,7 @@
 {
 	"parent": "mgs:item/semtex",
 	"textures": {
-		"0": "mgs:item/semtex_red_polymer_stripes",
+		"paint": "mgs:item/semtex_red_polymer_stripes",
 		"particle": "mgs:item/semtex_red_polymer_stripes"
 	}
 }

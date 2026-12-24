@@ -58,8 +58,6 @@ tag @a[scores={{{ns}.mp.in_game=1}}] add {ns}.give_class_menu
 
 execute as @a[scores={{{ns}.mp.in_game=1}}] run gamemode adventure @s
 execute as @a[scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/multiplayer/gamemodes/zones/receive_waypoints
-gamerule immediate_respawn true
-gamerule keep_inventory true
 
 scoreboard players set @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.spectate_timer 0
 

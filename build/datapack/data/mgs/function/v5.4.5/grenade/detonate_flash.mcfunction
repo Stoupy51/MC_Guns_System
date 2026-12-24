@@ -24,5 +24,5 @@ data modify storage mgs:signals on_explosion.position set from entity @s Pos
 data modify storage mgs:signals on_explosion.grenade set value true
 function #mgs:signals/on_explosion
 
-function mgs:v5.4.5/grenade/delete
+kill @s
 

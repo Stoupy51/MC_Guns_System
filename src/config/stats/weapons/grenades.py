@@ -66,13 +66,12 @@ FLASH_GRENADE: JsonDict = {
 }
 
 # Widow's Wine web grenade (zombies perk only, hotbar.7): webbing that roots and lightly damages nearby zombies.
-# TODO: it reuses the frag art until a web-grenade texture exists.
 WEB_GRENADE: JsonDict = {
 	"stats": {
 		GRENADE_TYPE: "web", **FireMode.stats(SEMI),
 		BASE_WEAPON: "web_grenade",
 		CAPACITY: 1, REMAINING_BULLETS: 1, COOLDOWN: 20,
-		PROJECTILE_SPEED: 1500, PROJECTILE_GRAVITY: 60, PROJECTILE_MODEL: "frag_grenade",  # 1.5x throw motion
+		PROJECTILE_SPEED: 1500, PROJECTILE_GRAVITY: 60, PROJECTILE_MODEL: "web_grenade",  # 1.5x throw motion
 		GRENADE_FUSE: 40,  # 2 seconds
 		GRENADE_EFFECT_RADIUS: 5,
 	}
@@ -87,7 +86,7 @@ MONKEY_BOMB: JsonDict = {
 		BASE_WEAPON: "monkey_bomb",
 		CAPACITY: 1, REMAINING_BULLETS: 1, COOLDOWN: 20,
 		PROJECTILE_SPEED: 800, PROJECTILE_GRAVITY: 60, PROJECTILE_MODEL: "monkey_bomb",
-		GRENADE_FUSE: 180,  # 9 seconds (BO timing: lands, attracts ~7s, then detonates)
+		GRENADE_FUSE: 180,  # 9 seconds, cut to the length of its tune once it lands
 		EXPLOSION_RADIUS: 7, EXPLOSION_DAMAGE: 130, EXPLOSION_DECAY: 0.8,
 	}
 }

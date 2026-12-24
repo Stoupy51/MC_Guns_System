@@ -30,7 +30,7 @@ scoreboard players operation #fx_sweep mgs.data %= #fx_sweep_period mgs.data
 
 execute if score #slow_bullet_count mgs.data matches 1.. as @e[type=minecraft:item_display,tag=mgs.slow_bullet] at @s run function mgs:v5.4.5/projectile/tick
 
-# Not gated on a counter: a desync (a grenade removed outside grenade/delete, a double detonation) could stop every grenade ticking.
+# Not gated on a counter: a desync (a grenade removed by a command, a double detonation) could stop every grenade ticking.
 # Selecting by tag each tick is cheap and self-correcting.
 execute as @e[type=minecraft:item_display,tag=mgs.grenade] at @s run function mgs:v5.4.5/grenade/tick
 

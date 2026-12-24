@@ -2,6 +2,7 @@
 #> mgs:v5.4.5/zombies/wallbuys/give_to_slot
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/dual_wield/give_zombies with storage mgs:temp pair_slot
 #			mgs:v5.4.5/zombies/wallbuys/process_purchase {slot:1,weapon_id:"$(weapon_id)",magazine_id:"$(magazine_id)"}
 #			mgs:v5.4.5/zombies/wallbuys/process_purchase {slot:2,weapon_id:"$(weapon_id)",magazine_id:"$(magazine_id)"}
 #			mgs:v5.4.5/zombies/wallbuys/process_purchase {slot:3,weapon_id:"$(weapon_id)",magazine_id:"$(magazine_id)"}

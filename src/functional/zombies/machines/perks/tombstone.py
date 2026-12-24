@@ -71,6 +71,8 @@ kill @e[tag={ns}.tombstone,predicate={ns}:v{version}/zombies/revive/downed_id_ma
 	write_versioned_function("zombies/perks/tombstone_on_bleed_out", f"""
 execute unless entity @e[tag={ns}.tombstone,predicate={ns}:v{version}/zombies/revive/downed_id_match] run return 0
 execute store result storage {ns}:temp _ts_id.id int 1 run scoreboard players get @s {ns}.zb.downed_id
+# The bullets of the held gun live in the scores, which the pistol of the respawn takes over.
+function {ns}:v{version}/ammo/update_old_weapon
 function {ns}:v{version}/zombies/perks/tombstone_snapshot_inv with storage {ns}:temp _ts_id
 """)
 

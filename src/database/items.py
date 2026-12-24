@@ -58,6 +58,7 @@ from ..config.stats.weapons.shotguns import M500, M590, SPAS12
 from ..config.stats.weapons.smgs import MAC10, MP5, MP7, PPSH41, STEN
 from ..config.stats.weapons.snipers import M24, M82, MOSIN, SVD
 from ..config.stats.weapons.special import M249, RPG7, RPK
+from .perk_machines import add_perk_machines
 
 # Constants
 WEAPON_STATS: dict[str, JsonDict] = {
@@ -102,53 +103,24 @@ CASINGS: tuple[str, ...] = (
 	CASING_762X54MM,
 )
 
-# Perk machines in registration order: a dye name recolors both accent slots, a pair sets them explicitly.
-PERK_MACHINES: dict[str, str | tuple[str, str]] = {
-	"juggernog": "red",
-	"speed_cola": "lime",
-	"double_tap": "yellow",
-	"quick_revive": "light_blue",
-	"mule_kick": "green",
-	"stamin_up": "orange",
-	"phd_flopper": "purple",
-	"deadshot": ("minecraft:block/green_terracotta", "minecraft:block/dark_prismarine"),
-	"timeslip": "magenta",
-	"electric_cherry": "blue",
-	"widows_wine": ("minecraft:block/black_concrete", "minecraft:block/red_terracotta"),
-	"dying_wish": ("minecraft:block/blue_concrete", "minecraft:block/white_terracotta"),
-	"tombstone": "brown",
-	"whos_who": "cyan",
-}
-
 # Functions
-def perk_machine_model(accent: str | tuple[str, str]) -> JsonDict:
-	""" Perk-machine child model overriding the two accent texture slots. """
-	first, second = accent if isinstance(accent, tuple) else (f"minecraft:block/{accent}_concrete", f"minecraft:block/{accent}_terracotta")
-	return {
-		"parent": "mgs:item/perk_machine",
-		"textures": {"accent": first, "accent2": second, "particle": second},
-	}
-
-def recolored_model(model_name: str, gray_map: JsonDict, default: str | None = None) -> JsonDict:
-	""" Load a model and remap its textures through `gray_map`; `default` replaces unmapped ones (None keeps them). """
+def unlit_model(model_name: str) -> JsonDict:
+	""" A machine with its lights out, in the gray `_disabled` version of its textures. """
 	model: JsonDict = ItemBuilder.load_model(ItemBuilder.get_model_path(model_name))
-	for key, tex in model["textures"].items():
-		model["textures"][key] = gray_map.get(tex, default if default is not None else tex)
+	model["textures"] = {slot: f"{texture}_disabled" for slot, texture in model["textures"].items()}
+	for element in model["elements"]:
+		element.pop("light_emission", None)
 	return model
 
 def power_switch_on_model() -> JsonDict:
-	""" "On" breaker: lever flipped down, handle/light lit green. Mirrored about pivot y=7 and tilted
-	forward-down rather than rotated 180°, because Minecraft caps element rotations at ±45°. """
+	""" The breaker once thrown: its lever down and its lamp lit. """
 	model: JsonDict = ItemBuilder.load_model(ItemBuilder.get_model_path("power_switch"))
-	model["textures"]["handle"] = "minecraft:block/lime_terracotta"
-	model["textures"]["light"] = "minecraft:block/sea_lantern"
-	pivot_y = 7
-	for el in model["elements"]:
-		if el["name"] in ("lever handle", "lever knob"):
-			y_from, y_to = el["from"][1], el["to"][1]
-			el["from"][1] = 2 * pivot_y - y_to
-			el["to"][1] = 2 * pivot_y - y_from
-			el["rotation"]["angle"] = 45  # tilt forward-down (off is -45, forward-up)
+	model["textures"] = {slot: f"{texture}_on" for slot, texture in model["textures"].items()}
+	for element in model["elements"]:
+		if element["name"].startswith("lever"):
+			element["rotation"]["x"] -= 110
+		elif element["name"] == "lamp":
+			element["light_emission"] = 15
 	return model
 
 def add_casings() -> None:
@@ -217,27 +189,14 @@ def add_machines_and_props() -> None:
 	# Base and lid, so the lid can open.
 	Item(id="mystery_box_base", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("mystery_box_base")))
 	Item(id="mystery_box_lid", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("mystery_box_lid")))
-	# Grayed crate (base only, muted textures) at the inactive roam spots.
-	Item(id="mystery_box_disabled", override_model=recolored_model("mystery_box_base", {
-		"minecraft:block/oak_planks": "minecraft:block/gray_concrete",
-		"minecraft:block/stripped_dark_oak_log": "minecraft:block/deepslate",
-		"minecraft:block/gold_block": "minecraft:block/iron_block",
-		"minecraft:block/sea_lantern": "minecraft:block/light_gray_concrete",
-		"minecraft:block/hay_block_top": "minecraft:block/light_gray_concrete",
-	}, default="minecraft:block/gray_concrete"))
+	# The crate without its lid at the inactive roam spots.
+	Item(id="mystery_box_disabled", override_model=unlit_model("mystery_box_base"))
 
-	# A new perk needs an entry in PERK_MACHINES.
-	Item(id="perk_machine", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("perk_machine")))
-	for perk_id, accent in PERK_MACHINES.items():
-		Item(id=f"perk_machine_{perk_id}", override_model=perk_machine_model(accent))
+	add_perk_machines()
 
-	# Its own model, not a recolor: the middle alcove is open so the perk bottle can float in it.
+	# Its middle alcove is open, so the perk bottle can float in it.
 	Item(id="der_wunderfizz", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("der_wunderfizz")))
-	Item(id="der_wunderfizz_disabled", override_model=recolored_model("der_wunderfizz", {
-		"minecraft:block/gold_block": "minecraft:block/iron_block",
-		"minecraft:block/purple_concrete": "minecraft:block/gray_concrete",
-		"minecraft:block/sea_lantern": "minecraft:block/light_gray_concrete",
-	}))
+	Item(id="der_wunderfizz_disabled", override_model=unlit_model("der_wunderfizz"))
 
 	Item(id="power_switch", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("power_switch")))
 	Item(id="power_switch_on", override_model=power_switch_on_model())
@@ -261,21 +220,15 @@ def add_weapons() -> None:
 
 def add_grenades() -> None:
 	""" Throwables, including the two that are never in a multiplayer loadout. """
-	ns: str = Mem.ctx.project_id
 	for grenade_id, stats in (
 		("frag_grenade", FRAG_GRENADE), ("semtex", SEMTEX),
-		("smoke_grenade", SMOKE_GRENADE), ("flash_grenade", FLASH_GRENADE),
+		("smoke_grenade", SMOKE_GRENADE), ("flash_grenade", FLASH_GRENADE), ("web_grenade", WEB_GRENADE),
 	):
 		ItemBuilder.add_item(grenade_id, stats=stats, model_path="auto", max_stack_size=4)
 
-	# Widow's Wine web grenade (perk only): frag geometry, cobweb texture.
-	web = ItemBuilder.add_item("web_grenade", stats=WEB_GRENADE, model_path=ItemBuilder.get_model_path("frag_grenade"), max_stack_size=4)
-	if web.override_model:
-		for k in web.override_model["textures"]:
-			web.override_model["textures"][k] = f"{ns}:item/cobweb"
-
-	# Zombies-only tactical (mystery box, wallbuys), capped at 3 by the give and refill functions.
+	# Zombies-only tactical (mystery box, wallbuys), capped at 3 by the give and refill functions. Once thrown, it claps its cymbals.
 	ItemBuilder.add_item("monkey_bomb", stats=MONKEY_BOMB, model_path="auto", max_stack_size=3)
+	Item(id="monkey_bomb_clap", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("monkey_bomb_clap")))
 
 def main() -> None:
 	""" Register every item, in the order that defines Mem.definitions ordering. """

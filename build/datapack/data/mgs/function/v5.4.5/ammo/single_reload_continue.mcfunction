@@ -7,13 +7,11 @@
 
 # Lets the player fire mid-reload.
 execute if score @s mgs.pending_clicks matches 0.. run return fail
+execute if score @s mgs.left_pending matches 0.. run return fail
 
-execute store result score #capacity mgs.data run data get storage mgs:gun all.stats.capacity
-execute if score @s mgs.remaining_bullets >= #capacity mgs.data run return fail
-
-# No matching ammo left: stop silently.
-execute unless data storage mgs:config no_magazine store success score #success mgs.data run function mgs:v5.4.5/ammo/inventory/has_ammo with storage mgs:gun all.stats
-execute unless data storage mgs:config no_magazine if score #success mgs.data matches 0 run return fail
+# Full, or no matching ammo left: stop silently.
+function mgs:v5.4.5/ammo/check_reload
+execute unless score #can_reload mgs.data matches 2 run return fail
 
 # Plays the reload sound and sets a fresh per-shell cooldown.
 function mgs:v5.4.5/ammo/reload

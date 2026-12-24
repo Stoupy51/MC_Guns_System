@@ -29,13 +29,14 @@ A player who comes back after more than 10 minutes away starts in the lobby, and
 
 ## Commands
 
-| Command                            | For       | What it does                                                                                           |
-|------------------------------------|-----------|--------------------------------------------------------------------------------------------------------|
-| `/function mgs:config`             | operators | Admin menu: start a game, open the map editor, server options                                          |
-| `/function mgs:_give_all`          | operators | Gives every item of the pack                                                                           |
-| `/loot give @s loot mgs:i/<item>`  | operators | Gives one item, for example `mgs:i/ak47`                                                               |
-| `/trigger mgs.player.config set 1` | everyone  | Player options, stats, leaderboards and Zombies knife camos. The Quick Actions key opens the same menu |
-| `/function mgs:zombies/recover`    | operators | Unsticks a Zombies round that stopped progressing                                                      |
+| Command                                                    | For       | What it does                                                                                           |
+|------------------------------------------------------------|-----------|--------------------------------------------------------------------------------------------------------|
+| `/function mgs:config`                                     | operators | Admin menu: start a game, open the map editor, server options                                          |
+| `/function mgs:_give_all`                                  | operators | Gives every item of the pack                                                                           |
+| `/loot give @s loot mgs:i/<item>`                          | operators | Gives one item, for example `mgs:i/ak47`                                                               |
+| `/function mgs:dual_wield/give {right:"ak47",left:"mp5"}`  | operators | Gives a dual wield of any two guns                                                                     |
+| `/trigger mgs.player.config set 1`                         | everyone  | Player options, stats, leaderboards and Zombies knife camos. The Quick Actions key opens the same menu |
+| `/function mgs:zombies/recover`                            | operators | Unsticks a Zombies round that stopped progressing                                                      |
 
 ## Weapons
 
@@ -45,7 +46,7 @@ About thirty guns, [listed here](https://github.com/Stoupy51/MC_Guns_System/blob
 - Each gun keeps its original fire modes (auto, semi, burst, pump). Drop the gun (`Q`) to switch.
 - Magazines and reserve ammo, quick swap and quick reload, recoil, ejected casings, an ammo HUD in the actionbar.
 - Shaders for the scope zoom, the muzzle flash, crosshair spread and low health.
-- Every gun has Pack-a-Punch stats for Zombies. The M1911 comes back as Mustang & Sally, one in each hand: the right click fires Mustang, the left click Sally, and `F` reloads them.
+- Every gun has Pack-a-Punch stats for Zombies. The M1911 comes back as Mustang & Sally, one in each hand with its own magazine: the right click fires Mustang, the left click Sally, and `F` reloads them.
 
 https://github.com/user-attachments/assets/a8094f23-320a-4708-8b7c-132a2f3dc7c4
 
@@ -56,6 +57,8 @@ Six game modes: Free For All, Team Deathmatch, Domination, Hardpoint, Search and
 Players pick a class before each life. A few balanced classes ship with the pack, and a pick-10 editor builds custom ones with perks. Custom classes can be made public, browsed, filtered, liked and set as default. Missions use the same classes.
 
 Kills and wins give XP towards a Multiplayer level, and challenges unlock as advancements.
+
+In Search and Destroy, a dead player watches their teammates until the next round. Sneaking goes to the next one.
 
 When a player kill ends a Free For All, Team Deathmatch or Search and Destroy match, a kill cam replays the final killer's streak from their eyes to every player before the summary.
 
@@ -82,6 +85,7 @@ The server difficulty is never forced and scales what hits players: a zombie hit
 https://github.com/user-attachments/assets/69d14336-9af0-47ef-a5da-538b0f668787
 
 One Multiplayer match, one Missions run and one Zombies run can play on the same server at the same time without seeing each other. Two games of the same mode cannot.
+The game rules and the time of day a game changes go back to what they were once it ends.
 
 ## Leaderboards in the world
 
@@ -145,7 +149,7 @@ Another datapack can ship maps the same way, from its own function in `#mgs:maps
 A map runs its own commands from the function tags `#mgs:maps/<script>_script`, where `<script>` is `start`, `tick`, `join`, `leave`, `respawn` or `power` (Zombies, when the power turns on). They run at the map's base coordinates.
 Every map adds to the same tags, so each script first checks that its game is running on its own map. `maps/multiplayer/hijacked/calls/` and `maps/zombies/kino_der_toten/calls/` show how.
 
-A script can hand out a dual wield of any two guns: in one function run as the player, put a gun in each hand with `loot replace`, then run `function mgs:dual_wield/pair`.
+A script can hand out a dual wield of any two guns with `mgs:dual_wield/give`, run as the player. To choose the hand, put a gun in each with `loot replace`, then run `function mgs:dual_wield/pair` in the same function.
 
 ## Build from source
 

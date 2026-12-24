@@ -131,7 +131,7 @@ $summon minecraft:interaction $(x) $(y) $(z) {{width:1.69f,height:-2.0f,response
 """)
 
 	write_versioned_function("zombies/pap/store_data", f"""
-$data modify storage {ns}:zombies pap_data."$(id)" set value {{name:"$(name)",display_tag:"$(display_tag)",display_item_id:"$(display_item_id)",display_item_model:"$(display_item_model)",display_yaw:$(display_yaw)}}
+$data modify storage {ns}:zombies pap_data."$(id)" set from storage {ns}:temp _pap_store
 """)
 
 	write_versioned_function("zombies/pap/lookup_machine", f"""

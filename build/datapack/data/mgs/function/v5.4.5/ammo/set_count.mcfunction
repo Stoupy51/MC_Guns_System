@@ -48,6 +48,10 @@
 # @args		slot (string)
 #
 
+execute store result storage mgs:temp left_bullets int 1 run scoreboard players get @s mgs.left_bullets
+$execute if items entity @s $(slot) *[custom_data~{mgs:{stats:{dual_wield:{}}}}] run item modify entity @s $(slot) mgs:v5.4.5/update_left_ammo
+
+
 $item modify entity @s $(slot) mgs:v5.4.5/update_ammo
 
 $function mgs:v5.4.5/ammo/modify_lore {slot:"$(slot)"}

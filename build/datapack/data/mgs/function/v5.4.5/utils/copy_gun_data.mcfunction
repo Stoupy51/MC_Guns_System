@@ -9,9 +9,9 @@
 #			mgs:v5.4.5/player/swap_and_reload
 #			mgs:v5.4.5/weapon/left_click
 #			mgs:v5.4.5/switch/fire_mode_on_dropped_weapon
-#			mgs:v5.4.5/dual_wield/after_shot
-#			mgs:dual_wield/pair
+#			mgs:v5.4.5/dual_wield/add_twin
 #			mgs:zombies/bonus/max_ammo
+#			mgs:v5.4.5/zombies/pap/upgrade_core
 #			mgs:v5.4.5/zombies/wallbuys/on_right_click
 #
 

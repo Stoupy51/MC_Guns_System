@@ -72,5 +72,7 @@ function mgs:v5.4.5/zombies/pap/apply_to_slot with storage mgs:temp _pap
 # 8x the weapon capacity.
 function mgs:v5.4.5/zombies/pap/pap_upgrade_magazines with storage mgs:temp _pap_extract.stats
 
+# The gun may have just got its twin.
+function mgs:v5.4.5/utils/copy_gun_data
 function mgs:v5.4.5/ammo/compute_reserve
 

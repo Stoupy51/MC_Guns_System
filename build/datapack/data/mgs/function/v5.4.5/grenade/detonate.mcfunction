@@ -10,7 +10,7 @@
 
 execute if data entity @s data.config{grenade_type:"frag"} run return run function mgs:v5.4.5/grenade/detonate_frag
 execute if data entity @s data.config{grenade_type:"semtex"} run return run function mgs:v5.4.5/grenade/detonate_frag
-execute if data entity @s data.config{grenade_type:"monkey_bomb"} run return run function mgs:v5.4.5/grenade/detonate_frag
+execute if data entity @s data.config{grenade_type:"monkey_bomb"} run return run function mgs:v5.4.5/zombies/monkey/burst
 execute if data entity @s data.config{grenade_type:"smoke"} run return run function mgs:v5.4.5/grenade/detonate_smoke
 execute if data entity @s data.config{grenade_type:"flash"} run return run function mgs:v5.4.5/grenade/detonate_flash
 execute if data entity @s data.config{grenade_type:"web"} run return run function mgs:v5.4.5/grenade/detonate_web

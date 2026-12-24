@@ -3,6 +3,7 @@
 #
 # @within	mgs:v5.4.5/dialog/close_then
 #			mgs:v5.4.5/ammo/compute_reserve with storage mgs:gun all.stats
+#			mgs:v5.4.5/dual_wield/compute_reserve with storage mgs:gun all.stats
 #
 # @args		base_weapon (unknown)
 #

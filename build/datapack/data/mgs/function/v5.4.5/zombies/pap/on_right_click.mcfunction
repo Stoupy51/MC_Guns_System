@@ -103,7 +103,9 @@ function mgs:v5.4.5/zombies/pap/pap_chat_message
 
 execute if data storage mgs:temp _pap_lore1_original run data modify storage mgs:temp _pap_extract.lore[1] set from storage mgs:temp _pap_lore1_original
 
+# Without a count, the twin of a dual wield comes back full too.
 data modify storage mgs:temp _pap_extract.stats.remaining_bullets set from storage mgs:temp _pap_extract.stats.capacity
+data remove storage mgs:temp _pap_extract.stats.dual_wield.remaining_bullets
 
 # Also upgrades and refills the matching magazines (8x capacity).
 function mgs:v5.4.5/zombies/pap/apply_to_slot with storage mgs:temp _pap

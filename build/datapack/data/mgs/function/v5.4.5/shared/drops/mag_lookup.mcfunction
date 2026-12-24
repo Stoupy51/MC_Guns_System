@@ -2,6 +2,7 @@
 #> mgs:v5.4.5/shared/drops/mag_lookup
 #
 # @within	mgs:v5.4.5/dialog/close_then
+#			mgs:v5.4.5/dual_wield/give_zombies
 #			mgs:v5.4.5/shared/drops/drop
 #
 

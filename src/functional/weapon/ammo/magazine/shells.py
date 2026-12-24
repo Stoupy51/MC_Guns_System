@@ -22,13 +22,11 @@ execute if score @s {ns}.{REMAINING_BULLETS} > #capacity {ns}.data run scoreboar
 	write_versioned_function("ammo/single_reload_continue", f"""
 # Lets the player fire mid-reload.
 execute if score @s {ns}.pending_clicks matches 0.. run return fail
+execute if score @s {ns}.left_pending matches 0.. run return fail
 
-execute store result score #capacity {ns}.data run data get storage {ns}:gun all.stats.{CAPACITY}
-execute if score @s {ns}.{REMAINING_BULLETS} >= #capacity {ns}.data run return fail
-
-# No matching ammo left: stop silently.
-execute unless data storage {ns}:config no_magazine store success score #success {ns}.data run function {ns}:v{version}/ammo/inventory/has_ammo with storage {ns}:gun all.stats
-execute unless data storage {ns}:config no_magazine if score #success {ns}.data matches 0 run return fail
+# Full, or no matching ammo left: stop silently.
+function {ns}:v{version}/ammo/check_reload
+execute unless score #can_reload {ns}.data matches 2 run return fail
 
 # Plays the reload sound and sets a fresh per-shell cooldown.
 function {ns}:v{version}/ammo/reload
@@ -53,7 +51,6 @@ scoreboard players set @s {ns}.reserve_ammo 0
 
 # Run as the ticking player.
 function {ns}:v{version}/ammo/reserve/scan with storage {ns}:gun all.stats
-return 0
 """)
 
 	write_versioned_function("ammo/reserve/scan", f"""

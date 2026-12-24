@@ -3,7 +3,7 @@
 from stewbeet import Mem, write_versioned_function
 
 from ....config.stats.colors import END_HEX, START_HEX
-from ....config.stats.keys import CAPACITY, FIRE_MODE, FIRE_MODES, REMAINING_BULLETS, SINGLE_RELOAD
+from ....config.stats.keys import CAPACITY, DUAL_WIELD, FIRE_MODE, FIRE_MODES, REMAINING_BULLETS, SINGLE_RELOAD
 from ...helpers.gauges import Gauge
 
 
@@ -29,23 +29,15 @@ function {ns}:v{version}/actionbar/build_fire_mode_indicator
 
 function {ns}:v{version}/actionbar/add_cooldown_indicator
 
-execute store result score #capacity {ns}.data run data get storage {ns}:gun all.stats.{CAPACITY}
-execute store result score #remaining {ns}.data run scoreboard players get @s {ns}.{REMAINING_BULLETS}
-
 data modify storage {ns}:temp actionbar.list append value " "
 
-# Above 15 bullets, numbers; otherwise icons. Shells loaded one by one already show how far their reload is.
+# Shells loaded one by one already show how far their reload is.
 scoreboard players set #ab_reload {ns}.data 0
 execute if entity @s[tag={ns}.reloading] unless data storage {ns}:gun all.stats.{SINGLE_RELOAD} run scoreboard players set #ab_reload {ns}.data 1
 execute if score #ab_reload {ns}.data matches 1 run function {ns}:v{version}/actionbar/add_reload
-execute if score #ab_reload {ns}.data matches 0 if score #capacity {ns}.data matches 16.. run function {ns}:v{version}/actionbar/add_numeric_ammo
-execute if score #ab_reload {ns}.data matches 0 if score #capacity {ns}.data matches ..15 run function {ns}:v{version}/actionbar/add_icon_ammo
-
-data modify storage {ns}:temp actionbar.list append value {{"text":" | ","color":"#{END_HEX}"}}
-execute store result score #reserve {ns}.data run scoreboard players get @s {ns}.reserve_ammo
-data modify storage {ns}:temp actionbar.list append value {{"score":{{"name":"#reserve","objective":"{ns}.data"}}}}
-data modify storage {ns}:temp actionbar.list append value {{"text":"x "}}
-data modify storage {ns}:temp actionbar.list append value {{"text":"A","font":"{ns}:icons","shadow_color":[0,0,0,0],"color":"gray"}}
+execute if score #ab_reload {ns}.data matches 0 if data storage {ns}:gun all.stats.{DUAL_WIELD} run function {ns}:v{version}/actionbar/add_left_magazine
+execute if score #ab_reload {ns}.data matches 0 run function {ns}:v{version}/actionbar/add_magazine
+function {ns}:v{version}/actionbar/add_reserve
 
 function {ns}:v{version}/actionbar/add_dps
 
@@ -75,10 +67,37 @@ scoreboard players set #ab_modes {ns}.data 0
 data modify storage {ns}:temp actionbar.list append value {{"text":" ] ","color":"#{END_HEX}"}}
 """)
 
+	# On the left of the other one. Its reserve only shows when it has magazines of its own.
+	write_versioned_function("actionbar/add_left_magazine", f"""
+function {ns}:v{version}/dual_wield/take_left
+function {ns}:v{version}/actionbar/add_magazine
+execute if score @s {ns}.reserve_ammo matches 0.. run function {ns}:v{version}/actionbar/add_reserve
+function {ns}:v{version}/dual_wield/take_right
+data modify storage {ns}:temp actionbar.list append value "    "
+""")
+
+	# Above 15 bullets, numbers; otherwise icons.
+	write_versioned_function("actionbar/add_magazine", f"""
+execute store result score #capacity {ns}.data run data get storage {ns}:gun all.stats.{CAPACITY}
+scoreboard players operation #remaining {ns}.data = @s {ns}.{REMAINING_BULLETS}
+execute if score #capacity {ns}.data matches 16.. run return run function {ns}:v{version}/actionbar/add_numeric_ammo
+function {ns}:v{version}/actionbar/add_icon_ammo
+""")
+
+	# Written as text: a score would show its last value for both guns of a dual wield.
 	write_versioned_function("actionbar/add_numeric_ammo", f"""
-data modify storage {ns}:temp actionbar.list append value {{"score":{{"name":"#remaining","objective":"{ns}.data"}}}}
+execute store result storage {ns}:temp actionbar.count int 1 run scoreboard players get #remaining {ns}.data
+data modify storage {ns}:temp actionbar.list append string storage {ns}:temp actionbar.count
 data modify storage {ns}:temp actionbar.list append value {{"text":"x "}}
 data modify storage {ns}:temp actionbar.list append value {{"text":"A","font":"{ns}:icons","shadow_color":[0,0,0,0],"color":"white"}}
+""")
+
+	write_versioned_function("actionbar/add_reserve", f"""
+data modify storage {ns}:temp actionbar.list append value {{"text":" | ","color":"#{END_HEX}"}}
+execute store result storage {ns}:temp actionbar.count int 1 run scoreboard players get @s {ns}.reserve_ammo
+data modify storage {ns}:temp actionbar.list append string storage {ns}:temp actionbar.count
+data modify storage {ns}:temp actionbar.list append value {{"text":"x "}}
+data modify storage {ns}:temp actionbar.list append value {{"text":"A","font":"{ns}:icons","shadow_color":[0,0,0,0],"color":"gray"}}
 """)
 
 	write_versioned_function("actionbar/add_icon_ammo", f"""
@@ -98,11 +117,13 @@ scoreboard players add #i {ns}.data 1
 execute if score #i {ns}.data < #capacity {ns}.data run function {ns}:v{version}/actionbar/build_icon_loop
 """)
 
+	# This tick counts as done, so the gauge is full on the last one.
 	write_versioned_function("actionbar/add_reload", f"""
 scoreboard players operation #ab_total {ns}.data = @s {ns}.reload_ticks
 scoreboard players operation #ab_done {ns}.data = #ab_total {ns}.data
 scoreboard players operation #ab_done {ns}.data += #total_tick {ns}.data
 scoreboard players operation #ab_done {ns}.data -= @s {ns}.cooldown
+scoreboard players add #ab_done {ns}.data 1
 {Gauge.fill("#ab_done", "#ab_total")}
 data modify storage {ns}:temp actionbar.list append value {Gauge.component(f"#{END_HEX}")}
 """)
@@ -117,6 +138,13 @@ execute if score @s {ns}.cooldown > #total_tick {ns}.data run data modify storag
 	write_versioned_function("actionbar/display", """
 $data modify storage smithed.actionbar:input message set value {json:$(list),priority:'persistent',freeze:1}
 function #smithed.actionbar:message
+""")
+
+	# Run on the last tick of a message about what the player looks at or does, such as a price: they turned away.
+	# The gun takes the bar back, and without one the bar is cleared, as the game leaves a message there for 3 seconds.
+	write_versioned_function("actionbar/free", f"""
+scoreboard players set @s {ns}.ab_force 1
+execute unless data storage {ns}:gun all.gun run title @s actionbar ""
 """)
 
 	# previous_dps: damage x10 per second, snapshotted every 20 ticks.

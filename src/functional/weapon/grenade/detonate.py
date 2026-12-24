@@ -15,7 +15,7 @@ def write_grenade_detonation() -> None:
 	write_versioned_function("grenade/detonate", f"""
 execute if data entity @s data.config{{{GRENADE_TYPE}:"frag"}} run return run function {ns}:v{version}/grenade/detonate_frag
 execute if data entity @s data.config{{{GRENADE_TYPE}:"semtex"}} run return run function {ns}:v{version}/grenade/detonate_frag
-execute if data entity @s data.config{{{GRENADE_TYPE}:"monkey_bomb"}} run return run function {ns}:v{version}/grenade/detonate_frag
+execute if data entity @s data.config{{{GRENADE_TYPE}:"monkey_bomb"}} run return run function {ns}:v{version}/zombies/monkey/burst
 execute if data entity @s data.config{{{GRENADE_TYPE}:"smoke"}} run return run function {ns}:v{version}/grenade/detonate_smoke
 execute if data entity @s data.config{{{GRENADE_TYPE}:"flash"}} run return run function {ns}:v{version}/grenade/detonate_flash
 execute if data entity @s data.config{{{GRENADE_TYPE}:"web"}} run return run function {ns}:v{version}/grenade/detonate_web
@@ -33,7 +33,7 @@ execute store result score #web_r {ns}.data run data get entity @s data.config.{
 execute store result storage {ns}:temp _web.radius float 1 run scoreboard players get #web_r {ns}.data
 execute at @s run function {ns}:v{version}/zombies/perks/widows_web_burst with storage {ns}:temp _web
 
-function {ns}:v{version}/grenade/delete
+kill @s
 """)
 
 	## Frag and Semtex: explosion with area damage (the projectile explosion logic).
@@ -63,7 +63,7 @@ function #{ns}:signals/on_explosion
 
 tag @e[tag={ns}.temp_shooter] remove {ns}.temp_shooter
 
-function {ns}:v{version}/grenade/delete
+kill @s
 """)
 
 	write_versioned_function("grenade/realistic_explosion", f"""
@@ -110,7 +110,7 @@ data modify storage {ns}:signals on_explosion.position set from entity @s Pos
 data modify storage {ns}:signals on_explosion.grenade set value true
 function #{ns}:signals/on_explosion
 
-function {ns}:v{version}/grenade/delete
+kill @s
 """)
 
 	## Macro, for the configurable radius.

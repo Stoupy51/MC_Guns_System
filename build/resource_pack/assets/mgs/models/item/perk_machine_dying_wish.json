@@ -1,8 +1,7 @@
 {
 	"parent": "mgs:item/perk_machine",
 	"textures": {
-		"accent": "minecraft:block/blue_concrete",
-		"accent2": "minecraft:block/white_terracotta",
-		"particle": "minecraft:block/white_terracotta"
+		"machine": "mgs:item/perk_machine_dying_wish",
+		"particle": "mgs:item/perk_machine_dying_wish"
 	}
 }
