@@ -7,6 +7,8 @@
 
 Guns, Call of Duty style game modes and a Zombies mode for Minecraft 26.4, as a datapack and a resource pack. No mods.
 
+https://github.com/user-attachments/assets/fb178eb4-48fd-4bed-ab5f-77cf08e2506c
+
 It is a rewrite of [MGS 4.2 by TheBradqq](https://www.youtube.com/watch?v=Ia5Mlkn6ipM), whose models, textures and sounds it mostly reuses. The rest is new.
 
 ![Admin menu](https://raw.githubusercontent.com/Stoupy51/MC_Guns_System/refs/heads/main/assets/img/config_menu.png)
@@ -48,7 +50,7 @@ About thirty guns, [listed here](https://github.com/Stoupy51/MC_Guns_System/blob
 - Shaders for the scope zoom, the muzzle flash, crosshair spread and low health.
 - Every gun has Pack-a-Punch stats for Zombies. The M1911 comes back as Mustang & Sally, one in each hand with its own magazine: the right click fires Mustang, the left click Sally, and `F` reloads them.
 
-https://github.com/user-attachments/assets/a8094f23-320a-4708-8b7c-132a2f3dc7c4
+https://github.com/user-attachments/assets/b30ee4fe-8828-4b8d-83b1-40c8a959b121
 
 ## Multiplayer
 
@@ -56,17 +58,21 @@ Six game modes: Free For All, Team Deathmatch, Domination, Hardpoint, Search and
 
 Players pick a class before each life. A few balanced classes ship with the pack, and a pick-10 editor builds custom ones with perks. Custom classes can be made public, browsed, filtered, liked and set as default. Missions use the same classes.
 
+https://github.com/user-attachments/assets/56e45cc1-5215-4afa-ba0d-36302c4a55a0
+
 Kills and wins give XP towards a Multiplayer level, and challenges unlock as advancements.
 
 In Search and Destroy, a dead player watches their teammates until the next round. Sneaking goes to the next one.
 
 When a player kill ends a Free For All, Team Deathmatch or Search and Destroy match, a kill cam replays the final killer's streak from their eyes to every player before the summary.
 
-https://github.com/user-attachments/assets/e6f96ed9-383e-48d2-8c2b-bb47300bba42
+https://github.com/user-attachments/assets/e1188c39-b39e-4aed-bfe0-6bb5f83ecac4
 
 ## Missions
 
 Co-op PvE. Every enemy placed on the map spawns at the start, a compass points at the remaining ones, and the mission ends when none is left. Leaderboards keep the best time per map.
+
+https://github.com/user-attachments/assets/ffccfa5a-fe5b-4f88-8270-3fb2c231ef6d
 
 ## Zombies
 
@@ -83,7 +89,7 @@ The server difficulty is never forced and scales what hits players: a zombie hit
 - A run survives players disconnecting and a server restart, and resumes when they come back.
 - Leaderboards keep the best round per map and player count. The Zombies level unlocks knife camos.
 
-https://github.com/user-attachments/assets/69d14336-9af0-47ef-a5da-538b0f668787
+https://github.com/user-attachments/assets/7bdca44e-4564-4448-9c7d-66539a34e2b8
 
 One Multiplayer match, one Missions run and one Zombies run can play on the same server at the same time without seeing each other. Two games of the same mode cannot.
 The game rules and the time of day a game changes go back to what they were once it ends.
