@@ -1,6 +1,8 @@
 """ Upload the built zips to GitHub, Modrinth and Smithed, using the credentials in ~/stewbeet/credentials.yml. """
 
 # Imports
+import re
+
 from beet import ProjectConfig
 from stewbeet import JsonDict
 from stewbeet.continuous_delivery import (
@@ -14,6 +16,8 @@ from stouputils.io import read_file
 
 # Constants
 SUMMARY: str = "Guns, Call of Duty style game modes and a Zombies mode, as a datapack and a resource pack."
+VIDEO: str = '<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/Hj5GnZl2ncI" allowfullscreen></iframe>'
+""" The presentation on YouTube, which Modrinth plays. """
 
 # Get credentials and the beet configuration
 credentials: dict[str, str] = load_credentials("~/stewbeet/credentials.yml")
@@ -38,13 +42,17 @@ github_config: JsonDict = {
 }
 changelog: str = upload_to_github(credentials, github_config)
 
+# Modrinth shows the videos of the README, hosted by GitHub, as bare links: the presentation stands in for them
+before, *after = re.split(r"https://github\.com/user-attachments/assets/\S+\n+", read_file(f"{cfg.directory}/README.md"))
+description: str = f"{before}{VIDEO}\n\n{''.join(after)}"
+
 # Upload to Modrinth
 modrinth_config: JsonDict = {
 	"slug": "mc_guns_system",
 	"project_name": cfg.name,
 	"version": cfg.version,
 	"summary": SUMMARY,
-	"description_markdown": read_file(f"{cfg.directory}/README.md"),
+	"description_markdown": description,
 	"version_type": "release",
 	"build_folder": output_folder,
 }
