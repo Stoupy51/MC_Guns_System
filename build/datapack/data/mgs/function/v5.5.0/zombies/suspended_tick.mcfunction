@@ -1,0 +1,15 @@
+
+#> mgs:v5.5.0/zombies/suspended_tick
+#
+# @within	mgs:v5.5.0/dialog/close_then
+#			mgs:v5.5.0/zombies/freeze_tick
+#
+
+execute unless entity @a[scores={mgs.zb.in_game=1}] run return run scoreboard players set #zb_resume_timer mgs.data 0
+scoreboard players add #zb_resume_timer mgs.data 1
+scoreboard players set #zb_resume_left mgs.data 119
+scoreboard players operation #zb_resume_left mgs.data -= #zb_resume_timer mgs.data
+scoreboard players operation #zb_resume_left mgs.data /= #20 mgs.data
+execute as @a[scores={mgs.zb.in_game=1}] run function mgs:v5.5.0/zombies/show_paused
+execute if score #zb_resume_timer mgs.data matches 100.. run function mgs:v5.5.0/zombies/resume
+

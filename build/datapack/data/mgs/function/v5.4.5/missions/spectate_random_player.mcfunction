@@ -1,9 +1,0 @@
-
-#> mgs:v5.4.5/missions/spectate_random_player
-#
-# @within	mgs:v5.4.5/dialog/close_then
-#			mgs:v5.4.5/missions/enter_death_spectate
-#
-
-spectate @r[scores={mgs.mi.in_game=1},gamemode=!spectator] @s
-

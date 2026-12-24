@@ -1,0 +1,31 @@
+{
+	"criteria": {
+		"requirement": {
+			"trigger": "minecraft:player_hurt_entity",
+			"conditions": {
+				"player": {
+					"type": "minecraft:entity_scores",
+					"entity": "this",
+					"scores": {
+						"mgs.special.instant_kill": {
+							"min": 1
+						}
+					}
+				},
+				"damage": {
+					"type": {
+						"tags": [
+							{
+								"id": "#minecraft:is_player_attack",
+								"expected": true
+							}
+						]
+					}
+				}
+			}
+		}
+	},
+	"rewards": {
+		"function": "mgs:v5.5.0/zombies/powerups/insta_kill_melee"
+	}
+}

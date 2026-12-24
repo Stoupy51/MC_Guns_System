@@ -1,6 +1,6 @@
 {
 	"values": [
 		"#mgs:dependencies",
-		"mgs:v5.4.5/load/enumerate"
+		"mgs:v5.5.0/load/enumerate"
 	]
 }

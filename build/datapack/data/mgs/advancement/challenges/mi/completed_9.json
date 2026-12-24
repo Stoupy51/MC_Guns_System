@@ -23,6 +23,6 @@
 		}
 	},
 	"rewards": {
-		"function": "mgs:v5.4.5/progression/adv/mi/completed/reward_9"
+		"function": "mgs:v5.5.0/progression/adv/mi/completed/reward_9"
 	}
 }

@@ -1,0 +1,22 @@
+
+#> mgs:v5.5.0/multiplayer/custom/card_own_buttons
+#
+# @within	mgs:v5.5.0/dialog/close_then
+#			mgs:v5.5.0/multiplayer/custom/card with storage mgs:temp _card
+#
+# @args		main_gun (string)
+#			name (string)
+#			id4 (unknown)
+#
+
+data modify storage mgs:temp dialog.exit_action.action.command set value "/trigger mgs.player.config set 102"
+$data modify storage mgs:temp dialog.actions append value {label:["","▶ ",{translate:"mgs.use_this_loadout",fallback:"Use this loadout",color:"green",bold:true}],tooltip:{translate:"mgs.given_at_your_next_spawn",fallback:"Given at your next spawn"},action:{type:"run_command",command:"/trigger mgs.player.config set 1$(id4)"}}
+$data modify storage mgs:temp dialog.actions append value {label:["","✏ ",{translate:"mgs.edit",fallback:"Edit",color:"yellow"}],tooltip:{translate:"mgs.opens_the_editor_and_saving_overwrites_this_loadout",fallback:"Opens the editor, and saving overwrites this loadout"},action:{type:"run_command",command:"/trigger mgs.player.config set 7$(id4)"}}
+$execute if data storage mgs:temp _card{public:1b} run data modify storage mgs:temp dialog.actions append value {label:["","🌍 ",{translate:"mgs.public",fallback:"Public",color:"green"}],tooltip:{translate:"mgs.everyone_can_use_it_click_to_make_it_private",fallback:"Everyone can use it. Click to make it private"},action:{type:"run_command",command:"/trigger mgs.player.config set 5$(id4)"}}
+$execute unless data storage mgs:temp _card{public:1b} run data modify storage mgs:temp dialog.actions append value {label:["","🔒 ",{translate:"mgs.private",fallback:"Private",color:"yellow"}],tooltip:{translate:"mgs.only_you_can_use_it_click_to_make_it_public",fallback:"Only you can use it. Click to make it public"},action:{type:"run_command",command:"/trigger mgs.player.config set 5$(id4)"}}
+$execute if score @s mgs.mp.default = #loadout_id mgs.data run data modify storage mgs:temp dialog.actions append value {label:["","✅ ",{translate:"mgs.default_loadout",fallback:"Default loadout",color:"gold"}],tooltip:{translate:"mgs.given_when_a_game_starts_and_you_picked_no_class_click_to_stop",fallback:"Given when a game starts and you picked no class. Click to stop"},action:{type:"run_command",command:"/trigger mgs.player.config set 6$(id4)"}}
+$execute unless score @s mgs.mp.default = #loadout_id mgs.data run data modify storage mgs:temp dialog.actions append value {label:{translate:"mgs.set_as_default",fallback:"Set as default"},tooltip:{translate:"mgs.given_when_a_game_starts_and_you_picked_no_class",fallback:"Given when a game starts and you picked no class"},action:{type:"run_command",command:"/trigger mgs.player.config set 6$(id4)"}}
+$execute if score #is_fav mgs.data matches 1 run data modify storage mgs:temp dialog.actions append value {label:["","⭐ ",{translate:"mgs.favorite",fallback:"Favorite",color:"gold"}],tooltip:{translate:"mgs.click_to_take_it_out_of_your_favorites",fallback:"Click to take it out of your favorites"},action:{type:"run_command",command:"/trigger mgs.player.config set 2$(id4)"}}
+$execute if score #is_fav mgs.data matches 0 run data modify storage mgs:temp dialog.actions append value {label:{translate:"mgs.add_to_favorites",fallback:"Add to favorites"},tooltip:{translate:"mgs.your_favorites_come_first_in_the_lists",fallback:"Your favorites come first in the lists"},action:{type:"run_command",command:"/trigger mgs.player.config set 2$(id4)"}}
+$data modify storage mgs:temp dialog.actions append value {label:["","🗑 ",{translate:"mgs.delete",fallback:"Delete",color:"red"}],tooltip:{translate:"mgs.asks_you_first",fallback:"Asks you first"},action:{type:"minecraft:show_dialog",dialog:{type:"minecraft:confirmation",title:{translate:"mgs.delete_this_loadout",fallback:"Delete this loadout?",color:"red",bold:true},body:{type:"minecraft:plain_message",contents:["",{"translate":"mgs.picture.$(main_gun)","fallback":"","font":"mgs:pictures","color":"white","shadow_color":[0,0,0,0]},{text:"  $(name)"}]},pause:false,after_action:"none",yes:{label:{translate:"mgs.delete",fallback:"Delete",color:"red"},tooltip:{translate:"mgs.this_cannot_be_undone_2",fallback:"This cannot be undone"},action:{type:"run_command",command:"/trigger mgs.player.config set 4$(id4)"}},no:{label:{translate:"mgs.keep_it",fallback:"Keep it"},tooltip:{translate:"mgs.back_to_the_loadout",fallback:"Back to the loadout"},action:{type:"run_command",command:"/trigger mgs.player.config set 8$(id4)"}}}}}
+
