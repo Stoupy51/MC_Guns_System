@@ -44,6 +44,7 @@
 #			mgs:v5.4.5/zombies/bonus/max_ammo_reload_weapons {slot:"player.crafting.1"}
 #			mgs:v5.4.5/zombies/bonus/max_ammo_reload_weapons {slot:"player.crafting.2"}
 #			mgs:v5.4.5/zombies/bonus/max_ammo_reload_weapons {slot:"player.crafting.3"}
+#			mgs:v5.4.5/zombies/mystery_box/pair_slot {slot:"hotbar.$(slot)"}
 #			mgs:v5.4.5/zombies/pap/apply_to_slot {slot:"$(slot)"}
 #			mgs:v5.4.5/zombies/wallbuys/give_to_slot {slot:"hotbar.$(slot)"}
 #			mgs:v5.4.5/zombies/wallbuys/refill_owned {slot:"hotbar.$(slot)"}

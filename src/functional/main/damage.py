@@ -92,6 +92,7 @@ def write_damage_and_signals() -> None:
 	lethal_hit: str = f"if score #incoming_dmg {ns}.data >= #victim_hp {ns}.data run return run function {ns}:v{version}"
 	lethal_handoff: str = f"""
 # Missions needs the state check: mi.in_game is an opt-in flag already set in the lobby.
+# The damage before armor, on purpose: the guns are tuned for a last hit that armor does not stop.
 execute store result score #incoming_dmg {ns}.data run data get storage {ns}:input with.amount 10
 execute store result score #victim_hp {ns}.data run data get entity @s Health 10
 # Nobody is hurt once a multiplayer match is decided, while its players cool down before the replay.

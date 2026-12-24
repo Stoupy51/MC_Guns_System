@@ -9,7 +9,8 @@ from stewbeet import (
 )
 
 from .....config.stats.items import ItemBuilder
-from .....config.stats.keys import CAPACITY, REMAINING_BULLETS
+from .....config.stats.keys import CAPACITY, DUAL_WIELD, REMAINING_BULLETS, ZOMBIES_RESERVE
+from ....helpers.probes import Probe
 
 
 # Functions
@@ -67,17 +68,14 @@ $data modify storage {ns}:temp zb_slot.$(group) set value $(index)
 $item modify entity @s $(slot) {ns}:v{version}/zb_slot_tag
 """)
 
-	write_versioned_function("zombies/inventory/read_capacity", f"""
-$item replace entity @s contents from entity @p[tag={ns}.zb_scaling_mag] $(slot)
-$execute store result score #zb_cap {ns}.data run data get entity @s item.components."minecraft:custom_data".{ns}.stats.{CAPACITY} $(multiplier)
-kill @s
-""")
-
 	write_versioned_function("zombies/inventory/scale_magazine_slot", f"""
 # inventory.N always pairs with hotbar.N.
-tag @s add {ns}.zb_scaling_mag
-$execute summon item_display run function {ns}:v{version}/zombies/inventory/read_capacity {{slot:"hotbar.$(index)",multiplier:6}}
-tag @s remove {ns}.zb_scaling_mag
+${Probe.item("hotbar.$(index)")}
+data modify storage {ns}:temp zb_gun set from entity {Probe.ITEM_DISPLAY} item.components."minecraft:custom_data".{ns}.stats
+execute store result score #zb_cap {ns}.data run data get storage {ns}:temp zb_gun.{CAPACITY} 6
+execute if data storage {ns}:temp zb_gun.{ZOMBIES_RESERVE} store result score #zb_cap {ns}.data run data get storage {ns}:temp zb_gun.{ZOMBIES_RESERVE}
+execute store result score #zb_guns {ns}.data run data get storage {ns}:temp zb_gun.{DUAL_WIELD}.reserve
+execute if score #zb_guns {ns}.data matches 1.. run scoreboard players operation #zb_cap {ns}.data *= #zb_guns {ns}.data
 
 execute store result storage {ns}:temp zb_item_stats.{CAPACITY} int 1 run scoreboard players get #zb_cap {ns}.data
 $execute store result storage {ns}:temp zb_item_stats.{REMAINING_BULLETS} int $(remaining_multiplier) run scoreboard players get #zb_cap {ns}.data

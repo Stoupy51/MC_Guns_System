@@ -1,10 +1,15 @@
 """ The per-display spin: item cycling, the landing and the result baked onto the display. """
 # Imports
-from stewbeet import Mem, write_versioned_function
+from stewbeet import ItemModel, JsonDict, Mem, set_json_encoder, write_versioned_function
 
+from .....config.stats.keys import DUAL_WIELD
 from ....helpers import MGS_TAG
 from ...common import ZombiesCommon
-from .shared import PULL_DROP, box_transformation, per_roll
+from .shared import PAIRS, PULL_DROP, box_transformation, per_roll
+
+# Constants
+TWIN_OFFSET: tuple[float, float, float] = (0.3, -0.4, 0.3)
+""" From a gun to its twin above the box, in blocks at the scale of the display. """
 
 
 # Functions
@@ -96,6 +101,7 @@ execute if score #mb_owned {ns}.data matches 1 run return run function {ns}:v{ve
 # The result is baked onto the display for the collect.
 execute if data storage {ns}:zombies mystery_box.result.weapon_id run function {ns}:v{version}/zombies/mystery_box/show_result_weapon_one with storage {ns}:zombies mystery_box.result
 execute unless data storage {ns}:zombies mystery_box.result.weapon_id run data modify entity @s item set from storage {ns}:zombies mystery_box.result.display_item
+execute if data storage {ns}:zombies mystery_box.result.{DUAL_WIELD} run function {ns}:v{version}/zombies/mystery_box/show_pair with storage {ns}:zombies mystery_box.result
 data modify entity @s item.components."minecraft:custom_data".{ns}.mb_result set from storage {ns}:zombies mystery_box.result
 
 # Sinks back into the box over 7.5 s (150 ticks).
@@ -126,6 +132,13 @@ execute as @a[scores={{{ns}.zb.in_game=1}}] if score @s {ns}.mb.pid = #this_buye
 	write_versioned_function("zombies/mystery_box/show_result_weapon_one", f"""
 $loot replace entity @s contents loot {ns}:i/$(weapon_id)
 """)
+	write_versioned_function("zombies/mystery_box/show_pair", f"""
+$data modify entity @s item.components."minecraft:item_model" set value "{ns}:pair/$(weapon_id)"
+data modify entity @s item.components."minecraft:custom_data".{ns}.stats.{DUAL_WIELD} set from storage {ns}:zombies mystery_box.result.{DUAL_WIELD}
+function {ns}:v{version}/dual_wield/add_suffix {{slot:"contents"}}
+""")
+	for gun in PAIRS:
+		Mem.ctx.assets[ns].item_models[f"pair/{gun}"] = set_json_encoder(ItemModel({"model": pair_model(gun)}), max_level=3)
 
 	# Heights along the box's own up, from inside it (see display_rest).
 	write_versioned_function("zombies/mystery_box/display_float", per_roll(lambda roll: (
@@ -137,4 +150,14 @@ $loot replace entity @s contents loot {ns}:i/$(weapon_id)
 			f"data merge entity @s {{interpolation_duration:150,transformation:{box_transformation(roll, (0.0, -PULL_DROP, 0.0), scale=0.4)},start_interpolation:0}}"
 		)),
 	)))
+
+
+def pair_model(gun: str) -> JsonDict:
+	""" Item model of a gun and its twin, TWIN_OFFSET apart whatever the scale the gun is displayed at. """
+	path: str = f"{Mem.ctx.project_id}:item/{gun}"
+	scale: float = abs(Mem.ctx.assets.models[path].data["display"]["fixed"]["scale"][0])
+	return {"type": "minecraft:composite", "models": [{"type": "minecraft:model", "model": path, "transformation": {
+		"translation": [round(side * offset / scale, 3) for offset in TWIN_OFFSET],
+		"left_rotation": [0, 0, 0, 1], "scale": [1, 1, 1], "right_rotation": [0, 0, 0, 1],
+	}} for side in (-0.5, 0.5)]}
 

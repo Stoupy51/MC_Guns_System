@@ -2,7 +2,8 @@
 
 Weighted weapon pool, visual animation with item cycling, random selection.
 
-The pool is `[{weapon_id, weight}]` in `mgs:config zombies.mystery_box_pool`, or in a map's `mystery_box_pool`, which replaces it for that map.
+The pool is `[{weapon_id, weight}]`: the default one, or the one an operator saved in `mgs:config zombies.mystery_box_pool`, without the guns the walls of the map sell.
+A map's `mystery_box_pool` replaces it for that map, as it is.
 `#mgs:zombies/register_mystery_box_item` runs after the game's pool is built and may append a catalog-shaped entry to `mgs:zombies mystery_box_pool` and its weight to `mystery_box_weights`.
 Price: 950 points (`#zb_mystery_box_price` config). Uses Bookshelf interaction module for click/hover detection.
 Positions use compound format: {pos:[x,y,z], rotation:[yaw,0.0f], group_id:N, can_start_on:1b} """

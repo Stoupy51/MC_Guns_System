@@ -22,7 +22,7 @@ $item replace entity @s contents from entity @p[tag={ns}.pap_extracting] $(slot)
 data modify storage {ns}:temp _pap_extract set value {{}}
 data modify storage {ns}:temp _pap_extract.weapon set from entity @s item.components."minecraft:custom_data".{ns}.weapon
 data modify storage {ns}:temp _pap_extract.stats set from entity @s item.components."minecraft:custom_data".{ns}.stats
-execute if data entity @s item.components."minecraft:item_name"[0].text run data modify storage {ns}:temp _pap_extract.current_name set from entity @s item.components."minecraft:item_name"[0].text
+data modify storage {ns}:temp _pap_extract.current_name set from entity @s item.components."minecraft:item_name".text
 execute if data entity @s item.components."minecraft:lore"[0] run data modify storage {ns}:temp _pap_extract.lore set from entity @s item.components."minecraft:lore"
 kill @s
 """)

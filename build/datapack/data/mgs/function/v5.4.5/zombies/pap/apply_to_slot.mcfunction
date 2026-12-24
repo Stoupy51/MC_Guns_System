@@ -12,6 +12,7 @@
 $item modify entity @s $(slot) mgs:v5.4.5/zb_pap_apply_stats
 $data modify storage mgs:temp _pap_name_data.slot set value "$(slot)"
 function mgs:v5.4.5/zombies/pap/set_item_name_with_level with storage mgs:temp _pap_name_data
+$execute if data storage mgs:temp _pap_extract.stats.dual_wield.suffix run function mgs:v5.4.5/dual_wield/add_suffix {slot:"$(slot)"}
 $execute if data storage mgs:temp _pap_extract.lore[0] run data modify storage mgs:temp _pap_apply_lore.slot set value "$(slot)"
 execute if data storage mgs:temp _pap_extract.lore[0] run data modify storage mgs:temp _pap_apply_lore.lore set from storage mgs:temp _pap_extract.lore
 execute if data storage mgs:temp _pap_extract.lore[0] run function mgs:v5.4.5/zombies/pap/set_item_lore with storage mgs:temp _pap_apply_lore

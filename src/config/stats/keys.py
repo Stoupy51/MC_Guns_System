@@ -37,6 +37,8 @@ ZOMBIES_DAMAGE: str = "zombies_damage"
 """ Damage multiplier while the shooter is in a Zombies run, 1 when absent. Zombie health scales with the round, so slow guns need it to stay useful. """
 ZOMBIES_HEADSHOT: str = "zombies_headshot"
 """ Headshot multiplier while the shooter is in a Zombies run, replacing the default 2 at the centre of the head. """
+ZOMBIES_RESERVE: str = "zombies_reserve"
+""" Rounds in reserve when a Zombies run gives the gun, six of its magazines when absent. """
 ACCURACY_BASE: str = "acc_base"
 """ Base accuracy of the weapon when standing still.
 Lower values indicate better accuracy (smaller spread of bullets). """
@@ -79,14 +81,15 @@ Determines which weapon model and animations to use as a foundation.
 Used for weapons that share the same base model but have different stats or attachments. """
 WEIGHT: str = "weight"
 """ Mystery box weight relative to the other weapons, 0 to keep it out of the box.
-Every weapon is 1, so each is as likely as the others, as in Black Ops. """
+Every weapon is 1, and the box halves the chance of those it gives in pairs. """
 SPEED_MULTIPLY_BASE: str = "speed_multiply_base"
 """ Optional movement speed multiplier applied while the weapon is held.
 Uses the attribute operation `add_multiplied_base` on movement_speed.
 Negative values slow the player (e.g. -0.08 = -8% base speed). """
 DUAL_WIELD: str = "dual_wield"
 """ Optional second gun, held in the off hand (weapon/dual_wield.py): its `name`, a text component, then its own `model`, `stats` and `sounds`
-when they are not those of the first gun, and its `remaining_bullets` once it has shot. The function `mgs:dual_wield/pair` writes it from the two guns a player holds. """
+when they are not those of the first gun, and its `remaining_bullets` once it has shot. The function `mgs:dual_wield/pair` writes it from the two guns a player holds.
+Two guns of the same kind may add a `suffix`, a text component, to their name, and a `reserve` multiplying the magazine they share in Zombies. """
 
 # Projectiles (slow bullets: RPG rockets, grenades)
 PROJECTILE_SPEED: str = "proj_speed"

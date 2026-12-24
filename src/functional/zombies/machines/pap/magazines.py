@@ -3,7 +3,7 @@
 from stewbeet import Mem, write_versioned_function
 
 from .....config.stats.items import ItemBuilder
-from .....config.stats.keys import BASE_WEAPON, CAPACITY, REMAINING_BULLETS
+from .....config.stats.keys import BASE_WEAPON, CAPACITY, DUAL_WIELD, REMAINING_BULLETS
 
 
 # Functions
@@ -19,6 +19,8 @@ def write_pap_magazines() -> None:
 	write_versioned_function("zombies/pap/pap_upgrade_magazines", f"""
 # Upgrade and refill matching {BASE_WEAPON} magazines to 8x weapon capacity
 execute store result score #pap_mag_cap {ns}.data run data get storage {ns}:temp _pap_extract.stats.capacity 8
+execute store result score #zb_guns {ns}.data run data get storage {ns}:temp _pap_extract.stats.{DUAL_WIELD}.reserve
+execute if score #zb_guns {ns}.data matches 1.. run scoreboard players operation #pap_mag_cap {ns}.data *= #zb_guns {ns}.data
 {slot_lines}
 """)
 

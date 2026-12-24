@@ -10,6 +10,8 @@
 
 # Upgrade and refill matching base_weapon magazines to 8x weapon capacity
 execute store result score #pap_mag_cap mgs.data run data get storage mgs:temp _pap_extract.stats.capacity 8
+execute store result score #zb_guns mgs.data run data get storage mgs:temp _pap_extract.stats.dual_wield.reserve
+execute if score #zb_guns mgs.data matches 1.. run scoreboard players operation #pap_mag_cap mgs.data *= #zb_guns mgs.data
 $execute if items entity @s hotbar.0 *[custom_data~{mgs:{magazine:true,weapon:"$(base_weapon)"}}] run function mgs:v5.4.5/zombies/pap/upgrade_magazine_slot {slot:"hotbar.0"}
 $execute if items entity @s hotbar.1 *[custom_data~{mgs:{magazine:true,weapon:"$(base_weapon)"}}] run function mgs:v5.4.5/zombies/pap/upgrade_magazine_slot {slot:"hotbar.1"}
 $execute if items entity @s hotbar.2 *[custom_data~{mgs:{magazine:true,weapon:"$(base_weapon)"}}] run function mgs:v5.4.5/zombies/pap/upgrade_magazine_slot {slot:"hotbar.2"}

@@ -207,7 +207,7 @@ data remove storage {ns}:temp _sv_player
 	)
 	pap_look: str = "\n".join(
 		f'data modify storage {ns}:temp _sv_fresh.components."minecraft:{component}" set from storage {ns}:temp _sv_item.components."minecraft:{component}"'
-		for component in ("item_name", "lore", "item_model")
+		for component in ("lore", "item_model")
 	)
 
 	## Run as a player, at them: _sv_player.inventory into _sv_items, guns rebuilt.
@@ -236,13 +236,14 @@ $loot replace entity @n[type=minecraft:item_display,tag={ns}.sv_rebuild] content
 execute unless data entity @n[type=minecraft:item_display,tag={ns}.sv_rebuild] item run return 0
 data modify storage {ns}:temp _sv_fresh set from entity @n[type=minecraft:item_display,tag={ns}.sv_rebuild] item
 data modify storage {ns}:temp _sv_fresh.Slot set from storage {ns}:temp _sv_item.Slot
+data modify storage {ns}:temp _sv_fresh.components."minecraft:item_name" set from storage {ns}:temp _sv_item.components."minecraft:item_name"
 
 execute if data {gun}.stats.pap_level run function {ns}:v{version}/zombies/save/rebuild_pap
 {carried_stats}
 data modify storage {ns}:temp _sv_item set from storage {ns}:temp _sv_fresh
 """)
 
-	## The overrides of zombies/pap/purchase for the saved level, on the fresh stats. The look is the saved one: name, lore and camo model.
+	## The overrides of zombies/pap/purchase for the saved level, on the fresh stats. The look is the saved one: lore and camo model.
 	write_versioned_function("zombies/save/rebuild_pap", f"""
 data modify storage {ns}:temp _pap_extract set value {{}}
 data modify storage {ns}:temp _pap_extract.stats set from {fresh}.stats

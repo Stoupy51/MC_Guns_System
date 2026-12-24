@@ -289,6 +289,20 @@ item modify entity @s weapon.mainhand {ns}:v{version}/update_stats
 execute if data storage {ns}:gun all.stats{{{REMAINING_BULLETS}:-1}} run function {ns}:v{version}/dual_wield/load_magazine
 """)
 
+	# Run as whoever holds the pair. The suffix goes after the name of the gun, before its Pack-a-Punch level.
+	write_versioned_function("dual_wield/add_suffix", f"""
+${Probe.item("$(slot)")}
+data modify storage {ns}:temp pair_name set value {{}}
+$data modify storage {ns}:temp pair_name.slot set value "$(slot)"
+data modify storage {ns}:temp pair_name.name set from entity {Probe.ITEM_DISPLAY} item.components."minecraft:item_name"
+execute unless data {item}.stats.pap_level run data modify storage {ns}:temp pair_name.name.extra append from {item}.stats.{DUAL_WIELD}.suffix
+execute if data {item}.stats.pap_level run data modify storage {ns}:temp pair_name.name.extra insert -2 from {item}.stats.{DUAL_WIELD}.suffix
+function {ns}:v{version}/dual_wield/set_name with storage {ns}:temp pair_name
+""")
+	write_versioned_function("dual_wield/set_name", """
+$item modify entity @s $(slot) {type:"minecraft:set_components",components:{"minecraft:item_name":$(name)}}
+""")
+
 	write_function(f"{ns}:dual_wield/pair", f"""
 # Run as a player holding a gun in each hand: the one of the off hand becomes the twin of the other.
 execute unless items entity @s weapon.mainhand {gun} run return fail

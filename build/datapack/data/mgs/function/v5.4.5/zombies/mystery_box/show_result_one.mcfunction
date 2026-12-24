@@ -21,6 +21,7 @@ execute if score #mb_owned mgs.data matches 1 run return run function mgs:v5.4.5
 # The result is baked onto the display for the collect.
 execute if data storage mgs:zombies mystery_box.result.weapon_id run function mgs:v5.4.5/zombies/mystery_box/show_result_weapon_one with storage mgs:zombies mystery_box.result
 execute unless data storage mgs:zombies mystery_box.result.weapon_id run data modify entity @s item set from storage mgs:zombies mystery_box.result.display_item
+execute if data storage mgs:zombies mystery_box.result.dual_wield run function mgs:v5.4.5/zombies/mystery_box/show_pair with storage mgs:zombies mystery_box.result
 data modify entity @s item.components."minecraft:custom_data".mgs.mb_result set from storage mgs:zombies mystery_box.result
 
 # Sinks back into the box over 7.5 s (150 ticks).

@@ -3,6 +3,7 @@
 #
 # @within	mgs:v5.4.5/dialog/close_then
 #			mgs:v5.4.5/zombies/inventory/give_starting_loadout {slot:"inventory.1",index:1,remaining_multiplier:0.5}
+#			mgs:v5.4.5/zombies/mystery_box/pair_slot {slot:"inventory.$(slot)",index:$(slot),remaining_multiplier:1}
 #			mgs:v5.4.5/zombies/wallbuys/give_to_slot {slot:"inventory.$(slot)",index:$(slot),remaining_multiplier:1}
 #			mgs:v5.4.5/zombies/wallbuys/give_missing_mag {slot:"inventory.$(slot)",index:$(slot),remaining_multiplier:1}
 #
@@ -12,9 +13,12 @@
 #
 
 # inventory.N always pairs with hotbar.N.
-tag @s add mgs.zb_scaling_mag
-$execute summon item_display run function mgs:v5.4.5/zombies/inventory/read_capacity {slot:"hotbar.$(index)",multiplier:6}
-tag @s remove mgs.zb_scaling_mag
+$item replace entity B5-0-0-0-3 contents from entity @s hotbar.$(index)
+data modify storage mgs:temp zb_gun set from entity B5-0-0-0-3 item.components."minecraft:custom_data".mgs.stats
+execute store result score #zb_cap mgs.data run data get storage mgs:temp zb_gun.capacity 6
+execute if data storage mgs:temp zb_gun.zombies_reserve store result score #zb_cap mgs.data run data get storage mgs:temp zb_gun.zombies_reserve
+execute store result score #zb_guns mgs.data run data get storage mgs:temp zb_gun.dual_wield.reserve
+execute if score #zb_guns mgs.data matches 1.. run scoreboard players operation #zb_cap mgs.data *= #zb_guns mgs.data
 
 execute store result storage mgs:temp zb_item_stats.capacity int 1 run scoreboard players get #zb_cap mgs.data
 $execute store result storage mgs:temp zb_item_stats.remaining_bullets int $(remaining_multiplier) run scoreboard players get #zb_cap mgs.data

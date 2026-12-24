@@ -7,5 +7,5 @@
 # @args		map_id (unknown)
 #
 
-$data modify storage mgs:temp _mb_cur set from storage mgs:maps zombies[{id:"$(map_id)"}].mystery_box_pool
+$data modify storage mgs:temp _mb_map set from storage mgs:maps zombies[{id:"$(map_id)"}]
 

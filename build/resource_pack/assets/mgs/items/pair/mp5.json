@@ -1,0 +1,9 @@
+{
+	"model": {
+		"type": "minecraft:composite",
+		"models": [
+			{"type": "minecraft:model","model": "mgs:item/mp5","transformation": {"translation": [-0.125,0.167,-0.125],"left_rotation": [0,0,0,1],"scale": [1,1,1],"right_rotation": [0,0,0,1]}},
+			{"type": "minecraft:model","model": "mgs:item/mp5","transformation": {"translation": [0.125,-0.167,0.125],"left_rotation": [0,0,0,1],"scale": [1,1,1],"right_rotation": [0,0,0,1]}}
+		]
+	}
+}

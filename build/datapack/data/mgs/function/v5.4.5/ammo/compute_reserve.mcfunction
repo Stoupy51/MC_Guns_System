@@ -6,6 +6,7 @@
 #			mgs:v5.4.5/ammo/inventory/find
 #			mgs:v5.4.5/dual_wield/take_right
 #			mgs:zombies/bonus/max_ammo
+#			mgs:v5.4.5/zombies/mystery_box/give_result
 #			mgs:v5.4.5/zombies/pap/on_right_click
 #			mgs:v5.4.5/zombies/pap/anim/collect_give [ as @p[tag=mgs.pap_owner] ]
 #			mgs:v5.4.5/zombies/pap/upgrade_core

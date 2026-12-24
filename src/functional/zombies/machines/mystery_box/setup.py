@@ -3,9 +3,10 @@
 from stewbeet import Mem, write_load_file, write_versioned_function
 
 from .....config.catalogs import PRIMARY_WEAPONS, SECONDARY_WEAPONS
-from .....config.stats.keys import WEIGHT
-from .....database.items import CONSUMABLE_MAGAZINES, WEAPON_STATS
-from .shared import MONKEY_BOMB_WEIGHT, RAY_GUN_DRY_PULLS
+from .....config.stats.keys import DUAL_WIELD, WEIGHT
+from .....database.items import WEAPON_STATS
+from ...objects.wallbuys.give import GUN_SLOTS
+from .shared import MONKEY_BOMB_WEIGHT, PAIRS, RAY_GUN_DRY_PULLS, owned_gun_macro_cd
 
 
 # Functions
@@ -33,20 +34,29 @@ scoreboard objectives add {ns}.mb.hover dummy
 
 	# The move animation uses the shared teddy bear loot table (mgs:zombies/roaming_bear, see roaming).
 
-	## The catalog is the pack's own data, rewritten at each load; a pool names weapons from it by id.
+	## The catalog and the default pool are the pack's own data, rewritten at each load; a pool names weapons of the catalog by id.
 	catalog: list[str] = []
-	default_pool: list[str] = []
+	weights: dict[str, int] = {}
 	for weapon in (*PRIMARY_WEAPONS, *SECONDARY_WEAPONS):
-		weight: int = WEAPON_STATS.get(weapon.item_id, {}).get("stats", {}).get(WEIGHT, 1)
-		consumable: str = "1b" if weapon.magazine_id in CONSUMABLE_MAGAZINES else "0b"
-		catalog.append(f'{weapon.item_id}:{{weapon_id:"{weapon.item_id}",magazine_id:"{weapon.magazine_id}",mag_count:{weapon.default_mag_count},consumable:{consumable}}}')
-		if weight:
-			default_pool.append(f'{{weapon_id:"{weapon.item_id}",weight:{weight}}}')
+		pair: str = (
+			f',{DUAL_WIELD}:{{name:{{text:"{weapon.display_name}",color:"gold"}},suffix:{{text:" Dual Wield"}},reserve:2}}'
+			if weapon.item_id in PAIRS else ""
+		)
+		catalog.append(f'{weapon.item_id}:{{weapon_id:"{weapon.item_id}",magazine_id:"{weapon.magazine_id}"{pair}}}')
+		weights[weapon.item_id] = WEAPON_STATS.get(weapon.item_id, {}).get("stats", {}).get(WEIGHT, 1) * (1 if pair else 2)
 	catalog.append('monkey_bomb:{weapon_id:"monkey_bomb"}')
-	default_pool.append(f'{{weapon_id:"monkey_bomb",weight:{MONKEY_BOMB_WEIGHT}}}')
+	weights["monkey_bomb"] = MONKEY_BOMB_WEIGHT
+	default_pool: str = ",".join(f'{{weapon_id:"{weapon_id}",weight:{weight}}}' for weapon_id, weight in weights.items() if weight)
+	even_pool: str = ",".join(f'{{weapon_id:"{weapon_id}",weight:1}}' for weapon_id, weight in weights.items() if weight)
 	write_load_file(f"""
 data modify storage {ns}:zombies mystery_box_catalog set value {{{",".join(catalog)}}}
-execute unless data storage {ns}:config zombies.mystery_box_pool run data modify storage {ns}:config zombies.mystery_box_pool set value [{",".join(default_pool)}]
+data modify storage {ns}:zombies mystery_box_default_pool set value [{default_pool}]
+
+# A world may hold a pool nobody edited, every weapon at 1: it takes the default one.
+data modify storage {ns}:temp _mb_even_pool set value [{even_pool}]
+execute store success score #mb_edited {ns}.data run data modify storage {ns}:temp _mb_even_pool set from storage {ns}:config zombies.mystery_box_pool
+execute if score #mb_edited {ns}.data matches 0 run data remove storage {ns}:config zombies.mystery_box_pool
+
 function {ns}:v{version}/zombies/mystery_box/ensure_random_block
 """)
 
@@ -58,17 +68,57 @@ execute if data storage {ns}:zombies mystery_box.result{{weapon_id:"monkey_bomb"
 data modify storage {ns}:temp _wb_weapon set from storage {ns}:zombies mystery_box.result
 data modify storage {ns}:temp _wb_weapon.name set from storage {ns}:zombies mystery_box.result.weapon_id
 function {ns}:v{version}/zombies/wallbuys/process_purchase with storage {ns}:temp _wb_weapon
+execute if data storage {ns}:zombies mystery_box.result.{DUAL_WIELD} run function {ns}:v{version}/zombies/mystery_box/give_pair with storage {ns}:zombies mystery_box.result
+
+# The gun may be in hand already, and the actionbar reads the reserve of the last switch or reload.
+function {ns}:v{version}/utils/copy_gun_data
+function {ns}:v{version}/ammo/compute_reserve
 """)
 
-	## Built once per game, before `#mgs:zombies/register_mystery_box_item` appends to it: the map's own pool when it has one, the global one otherwise.
-	## Weight 0 and ids missing from the catalog are left out.
+	## Whoever takes a shared pair may already own one, just refilled, or the gun alone, which gets its twin.
+	slots: str = "\n".join(
+		f"$execute if items entity @s hotbar.{slot} *[custom_data~{owned_gun_macro_cd(ns)}] run return run function {ns}:v{version}/zombies/mystery_box/pair_slot {{slot:{slot}}}"
+		for slot in GUN_SLOTS
+	)
+	write_versioned_function("zombies/mystery_box/give_pair", f"""
+$execute if items entity @s hotbar.* *[custom_data~{{{ns}:{{stats:{{base_weapon:"$(weapon_id)",{DUAL_WIELD}:{{}}}}}}}}] run return 0
+{slots}
+""")
+	write_versioned_function("zombies/mystery_box/pair_slot", f"""
+$item modify entity @s hotbar.$(slot) {{type:"minecraft:copy_custom_data",source:{{type:"minecraft:storage",source:"{ns}:zombies"}},ops:[{{source:"mystery_box.result.{DUAL_WIELD}",target:"{ns}.stats.{DUAL_WIELD}",op:"replace"}}]}}
+$function {ns}:v{version}/dual_wield/add_suffix {{slot:"hotbar.$(slot)"}}
+$function {ns}:v{version}/zombies/inventory/scale_magazine_slot {{slot:"inventory.$(slot)",index:$(slot),remaining_multiplier:1}}
+$function {ns}:v{version}/zombies/bonus/reload_weapon_slot {{slot:"hotbar.$(slot)"}}
+""")
+
+	## The weights a map gives its weapons, from `_mb_map` into `_mb_src`: its own pool, else the one of the operators, else the default one.
+	write_versioned_function("zombies/mystery_box/read_pool", f"""
+data modify storage {ns}:temp _mb_src set from storage {ns}:zombies mystery_box_default_pool
+data modify storage {ns}:temp _mb_src set from storage {ns}:config zombies.mystery_box_pool
+function {ns}:v{version}/zombies/mystery_box/leave_out_walls
+data modify storage {ns}:temp _mb_src set from storage {ns}:temp _mb_map.mystery_box_pool
+data remove storage {ns}:temp _mb_map
+""")
+	write_versioned_function("zombies/mystery_box/leave_out_walls", f"""
+execute unless data storage {ns}:temp _mb_map.wallbuys[0] run return 0
+
+function {ns}:v{version}/zombies/mystery_box/leave_out_gun with storage {ns}:temp _mb_map.wallbuys[0]
+data remove storage {ns}:temp _mb_map.wallbuys[0]
+function {ns}:v{version}/zombies/mystery_box/leave_out_walls
+""")
+	## A gun sold on a wall is no surprise, two of them are.
+	write_versioned_function("zombies/mystery_box/leave_out_gun", f"""
+$execute unless data storage {ns}:zombies mystery_box_catalog.$(weapon_id).{DUAL_WIELD} run data modify storage {ns}:temp _mb_src[{{weapon_id:"$(weapon_id)"}}].weight set value 0
+""")
+
+	## Built once per game, before `#mgs:zombies/register_mystery_box_item` appends to it. Weight 0 and ids missing from the catalog are left out.
 	write_versioned_function("zombies/mystery_box/build_pool", f"""
 function {ns}:v{version}/zombies/mystery_box/ensure_random_block
 data modify storage {ns}:zombies mystery_box_pool set value []
 data modify storage {ns}:zombies mystery_box_weights set value []
 scoreboard players set #mb_ray_index {ns}.data -1
-data modify storage {ns}:temp _mb_src set from storage {ns}:config zombies.mystery_box_pool
-execute if data storage {ns}:zombies game.map.mystery_box_pool run data modify storage {ns}:temp _mb_src set from storage {ns}:zombies game.map.mystery_box_pool
+data modify storage {ns}:temp _mb_map set from storage {ns}:zombies game.map
+function {ns}:v{version}/zombies/mystery_box/read_pool
 function {ns}:v{version}/zombies/mystery_box/build_pool_next
 """)
 	write_versioned_function("zombies/mystery_box/build_pool_next", f"""

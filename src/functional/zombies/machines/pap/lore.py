@@ -2,6 +2,8 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+from .....config.stats.keys import DUAL_WIELD
+
 
 # Functions
 def write_pap_lore() -> None:
@@ -158,6 +160,7 @@ $item modify entity @s $(slot) {"type":"minecraft:set_components","components":{
 $item modify entity @s $(slot) {ns}:v{version}/zb_pap_apply_stats
 $data modify storage {ns}:temp _pap_name_data.slot set value "$(slot)"
 function {ns}:v{version}/zombies/pap/set_item_name_with_level with storage {ns}:temp _pap_name_data
+$execute if data storage {ns}:temp _pap_extract.stats.{DUAL_WIELD}.suffix run function {ns}:v{version}/dual_wield/add_suffix {{slot:"$(slot)"}}
 $execute if data storage {ns}:temp _pap_extract.lore[0] run data modify storage {ns}:temp _pap_apply_lore.slot set value "$(slot)"
 execute if data storage {ns}:temp _pap_extract.lore[0] run data modify storage {ns}:temp _pap_apply_lore.lore set from storage {ns}:temp _pap_extract.lore
 execute if data storage {ns}:temp _pap_extract.lore[0] run function {ns}:v{version}/zombies/pap/set_item_lore with storage {ns}:temp _pap_apply_lore

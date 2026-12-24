@@ -5,6 +5,7 @@
 #			string in mgs:v5.4.5/zombies/show_setup
 #
 
-data modify storage mgs:temp _mb_cur set from storage mgs:config zombies.mystery_box_pool
+data remove storage mgs:temp _mb_map
+function mgs:v5.4.5/zombies/mystery_box/read_pool
 function mgs:v5.4.5/zombies/mystery_box/pool/dialog_global
 

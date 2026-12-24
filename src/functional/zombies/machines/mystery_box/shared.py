@@ -17,8 +17,11 @@ MOVE_DESCEND_TICKS: int = 70
 MOVE_TOTAL_TICKS: int = MOVE_BEAR_TICKS + MOVE_ASCEND_TICKS + MOVE_WAIT_TICKS + MOVE_DESCEND_TICKS
 """ 280. """
 
-MONKEY_BOMB_WEIGHT: int = 1
-""" The monkey is not in the weapon catalog, so its box weight is set here, equal to every weapon's. """
+PAIRS: tuple[str, ...] = ("makarov", "m9", "glock17", "deagle", "glock18", "vz61", "mp5", "sten")
+""" Guns too weak to be worth a pull alone: the box gives two of them, half as often as another gun. """
+
+MONKEY_BOMB_WEIGHT: int = 2
+""" The monkey is not in the weapon catalog, so its box weight is set here, equal to that of a gun. """
 
 RAY_GUN_DRY_PULLS: int = 5
 """ Pulls without a Ray Gun after which it counts double, until round 25 (BO1 `default_ray_gun_weighting_func`). """
