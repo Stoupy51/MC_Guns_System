@@ -96,9 +96,9 @@ execute at @a[scores={{{ns}.zb.in_game=1}}] run kill @e[type=experience_orb,dist
 scoreboard players set #zb_freeze {ns}.data 1
 function {ns}:v{version}/zombies/freeze_world
 
-{TitleTimes.FREEZE.cmd(f'@a[scores={{{ns}.zb.in_game=1}}]')}
-title @a[scores={{{ns}.zb.in_game=1}}] title [{{"text":"⏸","color":"white"}}]
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"An operator froze the game.","color":"aqua"}}]
+{TitleTimes.FREEZE.cmd(f'@a[scores={{{ns}.zb.in_game=1..}}]')}
+title @a[scores={{{ns}.zb.in_game=1..}}] title [{{"text":"⏸","color":"white"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"An operator froze the game.","color":"aqua"}}]
 """)
 
 	write_versioned_function("zombies/freeze_world", f"""
@@ -119,7 +119,7 @@ data merge entity @s {{NoAI:1b}}
 
 	write_versioned_function("zombies/freeze_off", f"""
 function {ns}:v{version}/zombies/unfreeze_world
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"An operator unfroze the game.","color":"aqua"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"An operator unfroze the game.","color":"aqua"}}]
 """)
 
 	write_versioned_function("zombies/unfreeze_world", f"""
@@ -137,7 +137,7 @@ execute as @a[scores={{{ns}.zb.in_game=1}}] run attribute @s minecraft:jump_stre
 	write_versioned_function("zombies/suspend", f"""
 scoreboard players set #zb_freeze {ns}.data 2
 function {ns}:v{version}/zombies/freeze_world
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Zombies game paused: nobody in it is online.","color":"aqua"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"Zombies game paused: nobody in it is online.","color":"aqua"}}]
 """)
 
 	## Every timer is paused; remind players why.
@@ -171,7 +171,7 @@ execute if score #zb_resume_timer {ns}.data matches 100.. run function {ns}:v{ve
 
 	write_versioned_function("zombies/resume", f"""
 function {ns}:v{version}/zombies/unfreeze_world
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"The game resumes!","color":"green"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"The game resumes!","color":"green"}}]
 """)
 
 	## Run as a roster player back in the run they left, which kept the rest of their state.
@@ -180,7 +180,7 @@ tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"The game resumes!"
 attribute @s minecraft:movement_speed base reset
 attribute @s minecraft:jump_strength base reset
 execute if score #zb_freeze {ns}.data matches 1.. run function {ns}:v{version}/zombies/freeze_player
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"selector":"@s"}},{{"text":" is back in the game.","color":"green"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"selector":"@s"}},{{"text":" is back in the game.","color":"green"}}]
 
 # A body is removed while its owner is away (revive/orphan_check). A downed player then comes back as at a round end, a doppelganger without a body forfeits it.
 scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.downed_id
@@ -200,10 +200,10 @@ function {ns}:v{version}/zombies/revive/on_down
 
 	write_versioned_function("player/tick", f"""
 execute if score @s {ns}.zb.rejoins matches 1.. run function {ns}:v{version}/zombies/on_rejoin
-execute if data storage {ns}:zombies game{{state:"active"}} if score @s {ns}.zb.in_game matches 1.. if score @s {ns}.mp.death_count matches 1.. run function {ns}:v{version}/zombies/on_respawn
+execute if data storage {ns}:zombies game{{state:"active"}} if score @s {ns}.zb.in_game matches 1 if score @s {ns}.mp.death_count matches 1.. run function {ns}:v{version}/zombies/on_respawn
 
 # Dying Wish: escalating cooldown and berserk timer.
-execute if data storage {ns}:zombies game{{state:"active"}} unless score #zb_freeze {ns}.data matches 1.. if score @s {ns}.zb.in_game matches 1.. if score @s {ns}.zb.dw_cd matches 1.. run scoreboard players remove @s {ns}.zb.dw_cd 1
-execute if data storage {ns}:zombies game{{state:"active"}} unless score #zb_freeze {ns}.data matches 1.. if score @s {ns}.zb.in_game matches 1.. if score @s {ns}.zb.dw_timer matches 1.. run function {ns}:v{version}/zombies/perks/dying_wish_tick
+execute if data storage {ns}:zombies game{{state:"active"}} unless score #zb_freeze {ns}.data matches 1.. if score @s {ns}.zb.in_game matches 1 if score @s {ns}.zb.dw_cd matches 1.. run scoreboard players remove @s {ns}.zb.dw_cd 1
+execute if data storage {ns}:zombies game{{state:"active"}} unless score #zb_freeze {ns}.data matches 1.. if score @s {ns}.zb.in_game matches 1 if score @s {ns}.zb.dw_timer matches 1.. run function {ns}:v{version}/zombies/perks/dying_wish_tick
 """)
 

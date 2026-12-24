@@ -21,3 +21,5 @@ function mgs:v5.5.0/zombies/start_round
 # The state is now active and chunks had time to load.
 function mgs:v5.5.0/shared/maps/call_script_at_base {mode:"zombies",script:"start"}
 
+execute as @a run function mgs:v5.5.0/lobby/watch/zombies/invite
+

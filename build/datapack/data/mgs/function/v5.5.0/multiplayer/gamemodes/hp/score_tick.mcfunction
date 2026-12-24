@@ -5,7 +5,7 @@
 #			mgs:v5.5.0/multiplayer/gamemodes/hp/tick
 #
 
-execute at @e[type=minecraft:marker,tag=mgs.hp_marker] run playsound minecraft:block.note_block.bell player @a[scores={mgs.mp.in_game=1}] ~ ~ ~ 1 1.2
+execute at @e[type=minecraft:marker,tag=mgs.hp_marker] run playsound minecraft:block.note_block.bell player @a[scores={mgs.mp.in_game=1..}] ~ ~ ~ 1 1.2
 execute if score #zone_holder mgs.data matches 1 run scoreboard players add #red mgs.mp.team 1
 execute if score #zone_holder mgs.data matches 2 run scoreboard players add #blue mgs.mp.team 1
 

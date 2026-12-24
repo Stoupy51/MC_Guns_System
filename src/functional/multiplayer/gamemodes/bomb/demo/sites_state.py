@@ -124,7 +124,7 @@ tag {planters} add {ns}.{EARNER_TAG}
 
 {BombVisuals.announce_site(ns, "BOMB PLANTED AT", "!", xp_key="bomb_plant")}
 tag @a remove {ns}.{EARNER_TAG}
-playsound minecraft:block.note_block.pling player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 0.5
+playsound minecraft:block.note_block.pling player @a[scores={{{ns}.mp.in_game=1..}}] ~ ~ ~ 1 0.5
 """)
 
 		## Run as a planted site, at it. Keyed on demo_owner, so each site says who may defuse it and the two stay independent.
@@ -165,7 +165,7 @@ kill @e[tag={ns}.demo_bomb_hud,distance=..2]
 
 {BombVisuals.announce_site(ns, "BOMB DEFUSED AT", "!", xp_key="bomb_defuse", color="aqua")}
 tag @a remove {ns}.{EARNER_TAG}
-playsound minecraft:block.note_block.bit player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 1.5
+playsound minecraft:block.note_block.bit player @a[scores={{{ns}.mp.in_game=1..}}] ~ ~ ~ 1 1.5
 """)
 
 		## Run as a planted site, at it.
@@ -199,9 +199,9 @@ tag @a[tag={ns}.demo_atk,gamemode=!spectator] add {ns}.{EARNER_TAG}
 {Xp.give("mp", "site_destroyed", f"@a[tag={ns}.{EARNER_TAG}]")}
 
 particle minecraft:explosion_emitter ~ ~1 ~ 2 2 2 0 5
-playsound minecraft:entity.generic.explode player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 2 0.8
-execute as @a[distance=..{BLAST_RANGE},gamemode=!creative,gamemode=!spectator,scores={{{ns}.mp.in_game=1..}}] run data modify storage {ns}:input with set value {{}}
-execute as @a[distance=..{BLAST_RANGE},gamemode=!creative,gamemode=!spectator,scores={{{ns}.mp.in_game=1..}}] run function {ns}:v{version}/multiplayer/simulate_death
+playsound minecraft:entity.generic.explode player @a[scores={{{ns}.mp.in_game=1..}}] ~ ~ ~ 2 0.8
+execute as @a[distance=..{BLAST_RANGE},gamemode=!creative,gamemode=!spectator,scores={{{ns}.mp.in_game=1}}] run data modify storage {ns}:input with set value {{}}
+execute as @a[distance=..{BLAST_RANGE},gamemode=!creative,gamemode=!spectator,scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/multiplayer/simulate_death
 
 # No chest to plant on: rubble and a dead badge.
 kill @e[tag={ns}.demo_bomb,distance=..2]
@@ -217,7 +217,7 @@ tag @a remove {ns}.{EARNER_TAG}
 
 # Time to reach the other site.
 scoreboard players add #demo_timer {ns}.data {TIME_BONUS}
-tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"⏱ ","color":"white"}},{{"text":"+{TIME_BONUS // 20}s on the clock","color":"gold"}}]
+tellraw @a[scores={{{ns}.mp.in_game=1..}}] [{MGS_TAG},{{"text":"⏱ ","color":"white"}},{{"text":"+{TIME_BONUS // 20}s on the clock","color":"gold"}}]
 
 # Attackers win once nothing is left standing, in the decider too.
 execute unless entity @e[tag={ns}.demo_obj,scores={{{ns}.demo_state=..1}}] run function {ns}:v{version}/multiplayer/gamemodes/demo/attackers_win

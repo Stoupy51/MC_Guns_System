@@ -19,7 +19,7 @@ scoreboard players operation #wf_b {ns}.data = @s {ns}.zb.wf.buyer
 scoreboard players operation #wf_refund {ns}.data = @s {ns}.zb.wf.paid
 execute as @a[scores={{{ns}.zb.in_game=1}}] if score @s {ns}.zb.wf_pid = #wf_b {ns}.data run scoreboard players operation @s {ns}.zb.points += #wf_refund {ns}.data
 
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Der Wunderfizz is moving!","color":"yellow","bold":true}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"Der Wunderfizz is moving!","color":"yellow","bold":true}}]
 {ZombiesFeedback.zb_sound('box_bye_bye')}
 
 execute as @n[tag={ns}.wf_active] at @s run function {ns}:v{version}/zombies/wunderfizz/move_start
@@ -61,13 +61,13 @@ function {ns}:v{version}/zombies/wunderfizz/sync_displays
 function {ns}:v{version}/zombies/wunderfizz/sync_visibility
 
 execute as @n[tag={ns}.wf_active] at @s run particle minecraft:end_rod ~ ~-1 ~ 0.3 1.5 0.3 0.05 25 force @a[distance=..64]
-execute as @n[tag={ns}.wf_active] at @s run playsound minecraft:entity.lightning_bolt.impact ambient @a[scores={{{ns}.zb.in_game=1}}] ~ ~ ~ 0.6 1.6
+execute as @n[tag={ns}.wf_active] at @s run playsound minecraft:entity.lightning_bolt.impact ambient @a[scores={{{ns}.zb.in_game=1..}}] ~ ~ ~ 0.6 1.6
 """)
 
 	write_versioned_function("zombies/wunderfizz/move_land", f"""
 scoreboard players set #wf_move_timer {ns}.data 0
 kill @e[tag={ns}.wf_bear]
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Der Wunderfizz has arrived at a new location!","color":"yellow"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"Der Wunderfizz has arrived at a new location!","color":"yellow"}}]
 execute as @n[tag={ns}.wf_active] at @s run {ZombiesFeedback.zb_sound('announce')}
 """)
 

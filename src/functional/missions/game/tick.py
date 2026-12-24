@@ -105,11 +105,11 @@ scoreboard players operation #mi_ones {ns}.data = #mi_tens {ns}.data
 scoreboard players operation #mi_tens {ns}.data /= #10 {ns}.data
 scoreboard players operation #mi_ones {ns}.data %= #10 {ns}.data
 
-{TitleTimes.BANNER.cmd(f'@a[scores={{{ns}.mi.in_game=1}}]')}
-title @a[scores={{{ns}.mi.in_game=1}}] title {{"text":"MISSION COMPLETE","color":"gold","bold":true}}
-title @a[scores={{{ns}.mi.in_game=1}}] subtitle {{"text":"All enemies eliminated!","color":"green"}}
+{TitleTimes.BANNER.cmd(f'@a[scores={{{ns}.mi.in_game=1..}}]')}
+title @a[scores={{{ns}.mi.in_game=1..}}] title {{"text":"MISSION COMPLETE","color":"gold","bold":true}}
+title @a[scores={{{ns}.mi.in_game=1..}}] subtitle {{"text":"All enemies eliminated!","color":"green"}}
 
-tellraw @a[scores={{{ns}.mi.in_game=1}}] ["","\\n  🎯  ",{{"text":"MISSION COMPLETE","color":"gold","bold":true}},"     ⏱ ",[{{"score":{{"name":"#mi_minutes","objective":"{ns}.data"}},"color":"yellow"}},":",{time}],"     💀 ",{{"score":{{"name":"#mi_total_enemies","objective":"{ns}.data"}},"color":"red"}}]
+tellraw @a[scores={{{ns}.mi.in_game=1..}}] ["","\\n  🎯  ",{{"text":"MISSION COMPLETE","color":"gold","bold":true}},"     ⏱ ",[{{"score":{{"name":"#mi_minutes","objective":"{ns}.data"}},"color":"yellow"}},":",{time}],"     💀 ",{{"score":{{"name":"#mi_total_enemies","objective":"{ns}.data"}},"color":"red"}}]
 {ranking}
 
 # 15 s on the stats; only an "active" state ticks the game, so nothing runs meanwhile.

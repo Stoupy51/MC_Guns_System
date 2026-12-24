@@ -53,5 +53,5 @@ function mgs:v5.5.0/multiplayer/respawn_tp
 function mgs:v5.5.0/shared/maps/call_script_at_base {mode:"multiplayer",script:"join"}
 
 # Announce
-tellraw @a[scores={mgs.mp.in_game=1}] ["",["",{"text":"[","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.mp.xp_level"},"color":"gold"},{"text":"] ","color":"dark_gray"},{"selector":"@s","color":"yellow"}],[{"text":" ","color":"yellow"}, {"translate":"mgs.joined_the_game","fallback":"joined the game!"}]]
+tellraw @a[scores={mgs.mp.in_game=1..}] ["",["",{"text":"[","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.mp.xp_level"},"color":"gold"},{"text":"] ","color":"dark_gray"},{"selector":"@s","color":"yellow"}],[{"text":" ","color":"yellow"}, {"translate":"mgs.joined_the_game","fallback":"joined the game!"}]]
 

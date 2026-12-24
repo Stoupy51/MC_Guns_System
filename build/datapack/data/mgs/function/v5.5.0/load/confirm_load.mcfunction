@@ -810,3 +810,6 @@ team modify mgs.queue_mi color gold
 team modify mgs.queue_mi friendlyFire false
 team modify mgs.queue_mi prefix {"translate":"mgs.mission_queue","fallback":"[Mission queue] ","color":"gray"}
 
+scoreboard objectives add mgs.watch.id dummy
+scoreboard objectives add mgs.watch.follows dummy
+

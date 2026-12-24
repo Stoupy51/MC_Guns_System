@@ -122,6 +122,6 @@ schedule function {ns}:v{version}/multiplayer/end_prep 200t
 scoreboard players set #mp_prep {ns}.data 10
 function {ns}:v{version}/multiplayer/countdown
 
-tellraw @a[scores={{{ns}.mp.in_game=1}}] ["","⚔ ",[{{"text":"","color":"gold","bold":true}},{{"text":"Preparing"}},"! "],{{"text":"Choose your class! Game starts in 10 seconds!","color":"yellow"}}]
+tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["","⚔ ",[{{"text":"","color":"gold","bold":true}},{{"text":"Preparing"}},"! "],{{"text":"Choose your class! Game starts in 10 seconds!","color":"yellow"}}]
 """)
 

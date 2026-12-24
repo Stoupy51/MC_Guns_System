@@ -42,7 +42,7 @@ scoreboard players set @n[tag=mgs.wf_orb_new] mgs.zb.wf.timeslip 0
 execute if score @s mgs.special.timeslip matches 1.. run scoreboard players set @n[tag=mgs.wf_orb_new] mgs.zb.wf.timeslip 1
 tag @e[tag=mgs.wf_orb_new] remove mgs.wf_orb_new
 
-playsound minecraft:block.conduit.activate ambient @a[scores={mgs.zb.in_game=1}] ~ ~ ~ 1.0 1.2
-playsound minecraft:block.beacon.activate ambient @a[scores={mgs.zb.in_game=1}] ~ ~ ~ 0.6 1.6
+playsound minecraft:block.conduit.activate ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 1.0 1.2
+playsound minecraft:block.beacon.activate ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 0.6 1.6
 tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.der_wunderfizz_spinning","fallback":"Der Wunderfizz spinning...","color":"gold"}]
 

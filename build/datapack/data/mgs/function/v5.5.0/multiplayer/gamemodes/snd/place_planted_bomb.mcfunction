@@ -11,6 +11,6 @@ summon minecraft:text_display ~ ~ ~ {Tags:["mgs.snd_bomb_hud","mgs.multiplayer_e
 function mgs:v5.5.0/multiplayer/gamemodes/zones/paint {color:"FF3B3B"}
 
 # The site name tells defenders where to rotate; the same line pays the planter.
-tellraw @a[scores={mgs.mp.in_game=1},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_planted_at","fallback":"BOMB PLANTED AT ","color":"red","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},{"text":"!"}]}]
+tellraw @a[scores={mgs.mp.in_game=1..},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_planted_at","fallback":"BOMB PLANTED AT ","color":"red","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},{"text":"!"}]}]
 tellraw @a[tag=mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_planted_at","fallback":"BOMB PLANTED AT ","color":"red","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},{"text":"!"}]},[" ",{"text":"+20 XP","color":"gold"}]]
 

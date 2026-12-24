@@ -75,7 +75,7 @@ scoreboard objectives setdisplay sidebar.team.gold {ns}.sidebar
 data modify storage {ns}:temp sidebar set value {{title:{{text:"Free For All",color:"gold",bold:true}},rows:[{timer}," ",{first_to}," "]}}
 
 scoreboard players set @a {ns}.mp.ffa_rank 0
-tag @a[scores={{{ns}.mp.in_game=1..}}] add {ns}.ffa_candidate
+tag @a[scores={{{ns}.mp.in_game=1}}] add {ns}.ffa_candidate
 """
 	for i in range(1, 11):
 		ffa += f"""

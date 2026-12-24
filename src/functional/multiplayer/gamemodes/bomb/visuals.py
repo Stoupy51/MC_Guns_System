@@ -57,6 +57,6 @@ summon minecraft:text_display ~ ~ ~ {{Tags:["{ns}.{hud_tag}","{ns}.multiplayer_e
 			xp_key: Row key in MP_AWARDS.
 		"""
 		line: str = f'{MGS_TAG},{{"text":"💣 ","color":"white"}},{{"text":"{before} ","color":"{color}","bold":true,"extra":[{LABEL},{{"text":"{after}"}}]}}'
-		return f"""tellraw @a[scores={{{ns}.mp.in_game=1}},tag=!{ns}.{EARNER_TAG}] [{line}]
+		return f"""tellraw @a[scores={{{ns}.mp.in_game=1..}},tag=!{ns}.{EARNER_TAG}] [{line}]
 tellraw @a[tag={ns}.{EARNER_TAG}] [{line},{Xp.suffix("mp", xp_key)}]"""
 

@@ -38,9 +38,9 @@ execute if data storage mgs:zombies_saves loading.map.wunderfizz run function mg
 
 execute as @a[scores={mgs.zb.in_game=1}] at @s run function mgs:v5.5.0/zombies/save/restore_player
 
-execute if data storage mgs:temp _sv_missing[0] run tellraw @a[scores={mgs.zb.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.map_elements_of_the_save_missing_from_this_map_skipped","fallback":"Map elements of the save missing from this map, skipped: ","color":"gold"},{"storage":"mgs:temp","nbt":"_sv_missing[]","color":"yellow"}]
+execute if data storage mgs:temp _sv_missing[0] run tellraw @a[scores={mgs.zb.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.map_elements_of_the_save_missing_from_this_map_skipped","fallback":"Map elements of the save missing from this map, skipped: ","color":"gold"},{"storage":"mgs:temp","nbt":"_sv_missing[]","color":"yellow"}]
 data remove storage mgs:temp _sv_missing
 data remove storage mgs:temp _sv_iter
-tellraw @a[scores={mgs.zb.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.save_2","fallback":"Save ","color":"green"},{"storage":"mgs:zombies_saves","nbt":"loading.name","color":"gold"},[{"text":" ","color":"green"}, {"translate":"mgs.loaded_round","fallback":"loaded. Round "}],{"score":{"name":"#zb_round","objective":"mgs.data"},"color":"gold"},{"translate":"mgs.is_over_the_next_one_starts_in_10_seconds","fallback":" is over, the next one starts in 10 seconds!","color":"green"}]
+tellraw @a[scores={mgs.zb.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.save_2","fallback":"Save ","color":"green"},{"storage":"mgs:zombies_saves","nbt":"loading.name","color":"gold"},[{"text":" ","color":"green"}, {"translate":"mgs.loaded_round","fallback":"loaded. Round "}],{"score":{"name":"#zb_round","objective":"mgs.data"},"color":"gold"},{"translate":"mgs.is_over_the_next_one_starts_in_10_seconds","fallback":" is over, the next one starts in 10 seconds!","color":"green"}]
 data remove storage mgs:zombies_saves loading
 

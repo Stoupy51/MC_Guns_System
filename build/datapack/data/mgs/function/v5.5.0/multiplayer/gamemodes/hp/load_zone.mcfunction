@@ -35,6 +35,6 @@ function mgs:v5.5.0/multiplayer/gamemodes/hp/summon_marker with storage mgs:temp
 scoreboard players set @e[type=minecraft:marker,tag=mgs.hp_marker] mgs.mp.zone_holder 0
 scoreboard players set #zone_holder mgs.data 0
 function mgs:v5.5.0/multiplayer/gamemodes/hp/sidebar
-tellraw @a[scores={mgs.mp.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"⚡ ","color":"white"},{"translate":"mgs.hardpoint_2","fallback":"Hardpoint ","color":"light_purple"},{"storage":"mgs:temp","nbt":"_hp_pos.label","color":"yellow","interpret":true},[{"text":" ","color":"light_purple"}, {"translate":"mgs.active","fallback":"active!"}]]
-playsound minecraft:block.note_block.chime player @a[scores={mgs.mp.in_game=1}] ~ ~ ~ 1 1.0
+tellraw @a[scores={mgs.mp.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"⚡ ","color":"white"},{"translate":"mgs.hardpoint_2","fallback":"Hardpoint ","color":"light_purple"},{"storage":"mgs:temp","nbt":"_hp_pos.label","color":"yellow","interpret":true},[{"text":" ","color":"light_purple"}, {"translate":"mgs.active","fallback":"active!"}]]
+playsound minecraft:block.note_block.chime player @a[scores={mgs.mp.in_game=1..}] ~ ~ ~ 1 1.0
 

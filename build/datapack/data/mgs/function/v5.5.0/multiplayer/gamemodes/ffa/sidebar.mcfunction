@@ -10,7 +10,7 @@
 data modify storage mgs:temp sidebar set value {title:{translate:"mgs.free_for_all",fallback:"Free For All",color:"gold",bold:true},rows:[[" ⏱ ",[{score:{name:"#timer_min",objective:"mgs.data"},"color":"yellow"},{text:":"},{score:{name:"#timer_tens",objective:"mgs.data"}},{score:{name:"#timer_ones",objective:"mgs.data"}}]]," ",[[{text:" ",color:"gray"}, {translate:"mgs.first_to",fallback:"First to "}],{score:{name:"#score_limit",objective:"mgs.data"},color:"white"}]," "]}
 
 scoreboard players set @a mgs.mp.ffa_rank 0
-tag @a[scores={mgs.mp.in_game=1..}] add mgs.ffa_candidate
+tag @a[scores={mgs.mp.in_game=1}] add mgs.ffa_candidate
 
 execute unless entity @a[tag=mgs.ffa_candidate] run return run function mgs:v5.5.0/multiplayer/build_sidebar with storage mgs:temp sidebar
 scoreboard players set #ffa_max mgs.data -1

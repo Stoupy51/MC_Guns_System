@@ -7,7 +7,8 @@
 
 execute unless data storage mgs:zombies game{state:"lobby"} if score @s mgs.zb.in_game matches 1 run function mgs:v5.5.0/zombies/reset_player
 scoreboard players set @s mgs.zb.in_game 0
+scoreboard players set @s mgs.lobby.queue 0
 team leave @s
-execute if data storage mgs:zombies game{state:"active"} run gamemode spectator @s
+execute if data storage mgs:zombies game{state:"active"} run function mgs:v5.5.0/lobby/watch/zombies/join
 tellraw @s [{"translate":"mgs.removed_from_the_zombies_game","fallback":"Removed from the zombies game","color":"gray"}]
 

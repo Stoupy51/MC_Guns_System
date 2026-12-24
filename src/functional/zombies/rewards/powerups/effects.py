@@ -69,7 +69,7 @@ execute if score #pool_chosen {ns}.data matches ..-1 run return run tellraw @p[t
 
 execute as @p[tag={ns}.pu_collecting] run function {ns}:v{version}/zombies/perks/apply with storage {ns}:temp _pool
 
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{icon("random_perk")},{{"text":" Random Perk dropped for ","color":"light_purple"}},{Text.player(ns, f"@p[tag={ns}.pu_collecting]", side="zb", color="light_purple", bold="true")},{{"text":"!","color":"light_purple"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{icon("random_perk")},{{"text":" Random Perk dropped for ","color":"light_purple"}},{Text.player(ns, f"@p[tag={ns}.pu_collecting]", side="zb", color="light_purple", bold="true")},{{"text":"!","color":"light_purple"}}]
 {pu_snd(ns, "random_perk")}
 """)
 
@@ -88,7 +88,7 @@ execute if score @p[tag={ns}.pu_collecting] {ns}.special.double_points matches 1
 
 execute as @a[scores={{{ns}.zb.in_game=1}}] run scoreboard players operation @s {ns}.zb.points += #pu_cash {ns}.data
 
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{icon("cash_drop")},{{"text":" Cash Drop! ","color":"green","bold":true}},{{"text":"+","color":"gold"}},{{"score":{{"name":"#pu_cash","objective":"{ns}.data"}},"color":"gold","bold":true}},{{"text":" points each!","color":"gold"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{icon("cash_drop")},{{"text":" Cash Drop! ","color":"green","bold":true}},{{"text":"+","color":"gold"}},{{"score":{{"name":"#pu_cash","objective":"{ns}.data"}},"color":"gold","bold":true}},{{"text":" points each!","color":"gold"}}]
 {pu_snd(ns, "bonus_points")}
 """)
 
@@ -106,7 +106,7 @@ scoreboard players set #zb_mystery_box_price {ns}.config 10
 scoreboard players operation #zb_fire_sale_timer {ns}.data = #pu_duration {ns}.data
 
 execute if score #fs_was_active {ns}.data matches 0 run {pu_snd(ns, "fire_sale")}
-execute if score #fs_was_active {ns}.data matches 0 as @a[scores={{{ns}.zb.in_game=1}}] run playsound {ns}:zombies/powerups/fire_sale_song ambient @s ~ ~ ~ 0.3 1.0
+execute if score #fs_was_active {ns}.data matches 0 as @a[scores={{{ns}.zb.in_game=1..}}] run playsound {ns}:zombies/powerups/fire_sale_song ambient @s ~ ~ ~ 0.3 1.0
 execute if score #fs_was_active {ns}.data matches 0 run function {ns}:v{version}/zombies/mystery_box/fire_sale_start
 """)
 
@@ -116,7 +116,7 @@ scoreboard players operation #zb_fire_sale_timer {ns}.data -= #tick_delta {ns}.d
 # Expired: restore the price, remove the bossbar, stop the song, remove the temporary boxes.
 execute if score #zb_fire_sale_timer {ns}.data matches ..0 run scoreboard players operation #zb_mystery_box_price {ns}.config = #zb_fire_sale_saved {ns}.data
 execute if score #zb_fire_sale_timer {ns}.data matches ..0 run bossbar remove {ns}:pu_fire_sale
-execute if score #zb_fire_sale_timer {ns}.data matches ..0 run stopsound @a[scores={{{ns}.zb.in_game=1}}] ambient {ns}:zombies/powerups/fire_sale_song
+execute if score #zb_fire_sale_timer {ns}.data matches ..0 run stopsound @a[scores={{{ns}.zb.in_game=1..}}] ambient {ns}:zombies/powerups/fire_sale_song
 execute if score #zb_fire_sale_timer {ns}.data matches ..0 run function {ns}:v{version}/zombies/mystery_box/fire_sale_end
 
 execute if score #zb_fire_sale_timer {ns}.data matches 1.. store result bossbar {ns}:pu_fire_sale value run scoreboard players get #zb_fire_sale_timer {ns}.data
@@ -141,7 +141,7 @@ def start_lines(pu_id: str) -> str:
 	ns: str = Mem.ctx.project_id
 	data: PowerupType = POWERUP_TYPES[pu_id]
 	bar: str = f"{ns}:{data.bossbar_id}"
-	players: str = f"@a[scores={{{ns}.zb.in_game=1}}]"
+	players: str = f"@a[scores={{{ns}.zb.in_game=1..}}]"
 	return f"""
 scoreboard players set #pu_duration {ns}.data {data.duration}
 execute if entity @a[scores={{{ns}.zb.in_game=1,{ns}.zb.passive=2}}] run scoreboard players set #pu_duration {ns}.data {data.duration * 3 // 2}

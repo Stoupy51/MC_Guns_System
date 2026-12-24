@@ -138,7 +138,7 @@ kill @e[tag={ns}.tombstone,predicate={ns}:v{version}/zombies/revive/downed_id_ma
 title @s title ["🪦"]
 title @s subtitle [{{"text":"Gear recovered!","color":"green"}}]
 playsound minecraft:block.respawn_anchor.charge player @a[distance=..24] ~ ~ ~ 1 1.2
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="green")},{{"text":" recovered their gear from a tombstone!","color":"gray"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="green")},{{"text":" recovered their gear from a tombstone!","color":"gray"}}]
 """)
 
 	write_versioned_function("zombies/perks/tombstone_load_snapshot", f"""

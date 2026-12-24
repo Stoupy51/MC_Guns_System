@@ -96,6 +96,13 @@ execute if score @s mgs.player.config matches 1651 run function mgs:v5.5.0/lobby
 execute if score @s mgs.player.config matches 1652 run function mgs:v5.5.0/lobby/zombies/join
 execute if score @s mgs.player.config matches 1653 run function mgs:v5.5.0/lobby/missions/join
 
+# Watching a game.
+execute if score @s mgs.player.config matches 1660 run function mgs:v5.5.0/lobby/watch/leave
+execute if score @s mgs.player.config matches 1664 run function mgs:v5.5.0/lobby/watch/switch_camera
+execute if score @s mgs.player.config matches 1661 run function mgs:v5.5.0/lobby/watch/multiplayer/join
+execute if score @s mgs.player.config matches 1662 run function mgs:v5.5.0/lobby/watch/zombies/join
+execute if score @s mgs.player.config matches 1663 run function mgs:v5.5.0/lobby/watch/missions/join
+
 function mgs:v5.5.0/multiplayer/editor/save_state with storage mgs:temp
 
 # Menus stay open after a click, so a click that opened no other menu was its flow's last one.

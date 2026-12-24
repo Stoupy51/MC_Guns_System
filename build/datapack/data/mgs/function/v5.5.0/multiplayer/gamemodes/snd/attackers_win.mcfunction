@@ -20,7 +20,7 @@ execute if score #snd_attackers mgs.data matches 2 run tellraw @a[scores={mgs.mp
 execute if score #snd_attackers mgs.data matches 2 run tellraw @a[scores={mgs.mp.team=1,mgs.mp.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.blue","fallback":"Blue","color":"blue"},[{"text":" ","color":"yellow"}, {"translate":"mgs.attackers_win_the_round","fallback":"(Attackers) win the round!"}],[" ",{"text":"+5 XP","color":"gray"}]]
 execute if score #snd_attackers mgs.data matches 2 as @a[scores={mgs.mp.team=2,mgs.mp.in_game=1}] run function mgs:v5.5.0/progression/mp/award_round_win
 execute if score #snd_attackers mgs.data matches 2 as @a[scores={mgs.mp.team=1,mgs.mp.in_game=1}] run function mgs:v5.5.0/progression/mp/award_round_loss
-playsound minecraft:entity.player.levelup player @a[scores={mgs.mp.in_game=1}] ~ ~ ~ 1 1.0
+playsound minecraft:entity.player.levelup player @a[scores={mgs.mp.in_game=1..}] ~ ~ ~ 1 1.0
 
 function mgs:v5.5.0/multiplayer/gamemodes/snd/next_round
 

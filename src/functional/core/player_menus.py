@@ -152,8 +152,9 @@ function {ns}:v{version}/multiplayer/auto_assign_team
 execute unless data storage {ns}:multiplayer game{{state:"lobby"}} if score @s {ns}.mp.in_game matches 1 run function {ns}:v{version}/multiplayer/reset_player
 scoreboard players set @s {ns}.mp.team 0
 scoreboard players set @s {ns}.mp.in_game 0
+scoreboard players set @s {ns}.lobby.queue 0
 team leave @s
-execute if data storage {ns}:multiplayer game{{state:"active"}} run gamemode spectator @s
+execute if data storage {ns}:multiplayer game{{state:"active"}} run function {ns}:v{version}/lobby/watch/multiplayer/join
 tellraw @s [{{"text":"Removed from the game","color":"gray"}}]
 """)
 
@@ -168,8 +169,9 @@ tellraw @s ["",{{"text":"Joined the ","color":"white"}},{{"text":"Zombies game",
 	write_versioned_function("players/zb_remove", f"""
 execute unless data storage {ns}:zombies game{{state:"lobby"}} if score @s {ns}.zb.in_game matches 1 run function {ns}:v{version}/zombies/reset_player
 scoreboard players set @s {ns}.zb.in_game 0
+scoreboard players set @s {ns}.lobby.queue 0
 team leave @s
-execute if data storage {ns}:zombies game{{state:"active"}} run gamemode spectator @s
+execute if data storage {ns}:zombies game{{state:"active"}} run function {ns}:v{version}/lobby/watch/zombies/join
 tellraw @s [{{"text":"Removed from the zombies game","color":"gray"}}]
 """)
 
@@ -186,8 +188,9 @@ tellraw @s ["",{{"text":"Joined the ","color":"white"}},{{"text":"Mission","colo
 execute unless data storage {ns}:missions game{{state:"lobby"}} if score @s {ns}.mi.in_game matches 1 run function {ns}:v{version}/missions/reset_player
 scoreboard players set @s {ns}.mi.in_game 0
 scoreboard players set @s {ns}.mp.team 0
+scoreboard players set @s {ns}.lobby.queue 0
 team leave @s
-execute if data storage {ns}:missions game{{state:"active"}} run gamemode spectator @s
+execute if data storage {ns}:missions game{{state:"active"}} run function {ns}:v{version}/lobby/watch/missions/join
 tellraw @s [{{"text":"Removed from the mission","color":"gray"}}]
 """)
 

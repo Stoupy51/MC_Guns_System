@@ -21,7 +21,7 @@ scoreboard players operation #pu_type_pickup mgs.data = @s mgs.zb.pu.type
 # First, while the position is still valid.
 kill @n[type=minecraft:text_display,tag=mgs.pu_text,distance=..3]
 
-execute as @a[scores={mgs.zb.in_game=1}] at @s run playsound mgs:zombies/powerups/item/grab ambient @s ~ ~ ~ 0.4 1.0
+execute as @a[scores={mgs.zb.in_game=1..}] at @s run playsound mgs:zombies/powerups/item/grab ambient @s ~ ~ ~ 0.4 1.0
 
 # The collector tag is still set here.
 function mgs:v5.5.0/zombies/powerups/dispatch_activate

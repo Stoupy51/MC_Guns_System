@@ -56,7 +56,7 @@ class Rewards:
 scoreboard players operation {SAVED_GAIN} {ns}.data = #xp_gain {ns}.data
 $scoreboard players set #xp_gain {ns}.data $(xp)
 tag @s add {unlocker}
-$tellraw @a[scores={{{ns}.$(branch).in_game=1}},tag=!{unlocker}] {message(Text.player(ns, "@s", side=side, color="yellow"), '{"text":" unlocked challenge: ","color":"gray"}', "$(title)")}
+$tellraw @a[scores={{{ns}.$(branch).in_game=1..}},tag=!{unlocker}] {message(Text.player(ns, "@s", side=side, color="yellow"), '{"text":" unlocked challenge: ","color":"gray"}', "$(title)")}
 tag @s remove {unlocker}
 $tellraw @s {message('{"text":"Challenge unlocked: ","color":"gray"}', "$(title)", Xp.suffix(side, AWARD_KEY))}
 {Xp.give(side, AWARD_KEY)}

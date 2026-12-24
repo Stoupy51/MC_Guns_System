@@ -23,10 +23,10 @@ execute store result bossbar mgs:pu_fire_sale max run scoreboard players get #pu
 execute store result bossbar mgs:pu_fire_sale value run scoreboard players get #pu_duration mgs.data
 bossbar set mgs:pu_fire_sale color pink
 bossbar set mgs:pu_fire_sale style progress
-bossbar set mgs:pu_fire_sale players @a[scores={mgs.zb.in_game=1}]
+bossbar set mgs:pu_fire_sale players @a[scores={mgs.zb.in_game=1..}]
 scoreboard players operation #zb_fire_sale_timer mgs.data = #pu_duration mgs.data
 
-execute if score #fs_was_active mgs.data matches 0 run execute as @a[scores={mgs.zb.in_game=1}] at @s run playsound mgs:zombies/powerups/fire_sale ambient @s ~ ~ ~ 0.7 1.0
-execute if score #fs_was_active mgs.data matches 0 as @a[scores={mgs.zb.in_game=1}] run playsound mgs:zombies/powerups/fire_sale_song ambient @s ~ ~ ~ 0.3 1.0
+execute if score #fs_was_active mgs.data matches 0 run execute as @a[scores={mgs.zb.in_game=1..}] at @s run playsound mgs:zombies/powerups/fire_sale ambient @s ~ ~ ~ 0.7 1.0
+execute if score #fs_was_active mgs.data matches 0 as @a[scores={mgs.zb.in_game=1..}] run playsound mgs:zombies/powerups/fire_sale_song ambient @s ~ ~ ~ 0.3 1.0
 execute if score #fs_was_active mgs.data matches 0 run function mgs:v5.5.0/zombies/mystery_box/fire_sale_start
 

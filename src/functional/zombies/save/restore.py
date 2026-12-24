@@ -106,10 +106,10 @@ execute if data {loading}.map.wunderfizz run function {ns}:v{version}/zombies/sa
 
 execute as @a[scores={{{ns}.zb.in_game=1}}] at @s run function {ns}:v{version}/zombies/save/restore_player
 
-execute if data storage {ns}:temp _sv_missing[0] run tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Map elements of the save missing from this map, skipped: ","color":"gold"}},{{"storage":"{ns}:temp","nbt":"_sv_missing[]","color":"yellow"}}]
+execute if data storage {ns}:temp _sv_missing[0] run tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"Map elements of the save missing from this map, skipped: ","color":"gold"}},{{"storage":"{ns}:temp","nbt":"_sv_missing[]","color":"yellow"}}]
 data remove storage {ns}:temp _sv_missing
 data remove storage {ns}:temp _sv_iter
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Save ","color":"green"}},{{"storage":"{ns}:zombies_saves","nbt":"loading.name","color":"gold"}},{{"text":" loaded. Round ","color":"green"}},{{"score":{{"name":"#zb_round","objective":"{ns}.data"}},"color":"gold"}},{{"text":" is over, the next one starts in 10 seconds!","color":"green"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"Save ","color":"green"}},{{"storage":"{ns}:zombies_saves","nbt":"loading.name","color":"gold"}},{{"text":" loaded. Round ","color":"green"}},{{"score":{{"name":"#zb_round","objective":"{ns}.data"}},"color":"gold"}},{{"text":" is over, the next one starts in 10 seconds!","color":"green"}}]
 data remove {loading}
 """)
 

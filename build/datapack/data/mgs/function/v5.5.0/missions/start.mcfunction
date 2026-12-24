@@ -92,5 +92,5 @@ execute as @a[scores={mgs.mi.in_game=1}] run function mgs:v5.5.0/shared/tp_to_po
 
 schedule function mgs:v5.5.0/missions/preload_complete 20t
 
-tellraw @a[scores={mgs.mi.in_game=1}] ["",{"text":"","color":"aqua","bold":true},"🎯 ",{"translate":"mgs.loading_mission_area","fallback":"Loading mission area...","color":"yellow"}]
+tellraw @a[scores={mgs.mi.in_game=1..}] ["",{"text":"","color":"aqua","bold":true},"🎯 ",{"translate":"mgs.loading_mission_area","fallback":"Loading mission area...","color":"yellow"}]
 

@@ -13,7 +13,7 @@ def write_missions_stop() -> None:
 
 	write_versioned_function("missions/stop", f"""
 {GameLifecycle.game_stop_guard(ns, "missions")}
-execute unless data storage {ns}:missions game{{state:"ended"}} run tellraw @a[scores={{{ns}.mi.in_game=1}}] [{MGS_TAG},{{"text":"Mission ended.","color":"red"}}]
+execute unless data storage {ns}:missions game{{state:"ended"}} run tellraw @a[scores={{{ns}.mi.in_game=1..}}] [{MGS_TAG},{{"text":"Mission ended.","color":"red"}}]
 data modify storage {ns}:missions game.state set value "lobby"
 schedule clear {ns}:v{version}/missions/end_prep
 schedule clear {ns}:v{version}/missions/stop

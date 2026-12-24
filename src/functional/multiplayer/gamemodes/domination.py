@@ -44,7 +44,7 @@ class Domination(GameModeVariant):
 		version: str = self.version
 
 		self.sub("setup", f"""
-tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"Domination! Capture and hold zones to earn points!","color":"yellow"}}]
+tellraw @a[scores={{{ns}.mp.in_game=1..}}] [{MGS_TAG},{{"text":"Domination! Capture and hold zones to earn points!","color":"yellow"}}]
 
 function {ns}:v{version}/shared/load_base_coordinates {{mode:"multiplayer"}}
 
@@ -125,14 +125,14 @@ function {ns}:v{version}/multiplayer/gamemodes/dom/show_progress
 			self.sub(f"neutralize_{side.color}", f"""
 scoreboard players set @s {ns}.mp.dom_owner 0
 {Xp.announce("mp", "dom_neutralize", neutralized, self.standing(side.team))}
-playsound minecraft:block.note_block.bass player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 0.5
+playsound minecraft:block.note_block.bass player @a[scores={{{ns}.mp.in_game=1..}}] ~ ~ ~ 1 0.5
 """)
 
 			taken: str = f'{MGS_TAG},{{"text":"{side.name}","color":"{side.color}"}},{{"text":" captured point ","color":"yellow"}},{LABEL},{{"text":"!","color":"yellow"}}'
 			self.sub(f"take_{side.color}", f"""
 scoreboard players set @s {ns}.mp.dom_owner {side.team}
 {Xp.announce("mp", "dom_capture", taken, self.standing(side.team))}
-playsound minecraft:block.note_block.bell player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 {side.pitch}
+playsound minecraft:block.note_block.bell player @a[scores={{{ns}.mp.in_game=1..}}] ~ ~ ~ 1 {side.pitch}
 """)
 
 		## The disc fills the ring with the progress, in the color of the team it leans to. A negative scale only turns it half a circle.

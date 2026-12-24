@@ -68,7 +68,7 @@ function {ns}:v{version}/missions/enter_death_spectate
 	write_versioned_function("missions/tag_attacker", f"$tag $(attacker) add {ns}.temp_killer")
 
 	## The killer is an enemy, or a teammate whose lethal shot skipped friendly fire.
-	players: str = f"@a[scores={{{ns}.mi.in_game=1}}]"
+	players: str = f"@a[scores={{{ns}.mi.in_game=1..}}]"
 	write_death_messages("missions", players, [
 		KillCopy(audience=players, killer=Text.player(ns, f"@a[tag={ns}.temp_killer]"), condition=f" if entity @a[tag={ns}.temp_killer]"),
 		KillCopy(audience=players, killer=f'{{"selector":"@e[tag={ns}.temp_killer,limit=1]"}}', condition=f" unless entity @a[tag={ns}.temp_killer]"),

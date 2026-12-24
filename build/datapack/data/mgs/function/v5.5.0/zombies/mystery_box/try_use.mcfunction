@@ -39,11 +39,11 @@ tag @n[tag=mgs.mb_display_new] remove mgs.mb_display_new
 
 # Lid, open and spin sounds, and a private announce to the buyer.
 function mgs:v5.5.0/zombies/mystery_box/open_lid
-playsound mgs:zombies/mystery_box/open ambient @a[scores={mgs.zb.in_game=1}] ~ ~ ~ 1.0 1.0
+playsound mgs:zombies/mystery_box/open ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 1.0 1.0
 # Timeslip owners hear the sped-up tune.
-execute unless score @s mgs.special.timeslip matches 1.. run playsound mgs:zombies/mystery_box/box_spin ambient @a[scores={mgs.zb.in_game=1}] ~ ~ ~ 0.1 1.0
-execute unless score @s mgs.special.timeslip matches 1.. run playsound mgs:zombies/mystery_box/music_box ambient @a[scores={mgs.zb.in_game=1}] ~ ~ ~ 1.0 1.0
-execute if score @s mgs.special.timeslip matches 1.. run playsound mgs:zombies/mystery_box/box_spin ambient @a[scores={mgs.zb.in_game=1}] ~ ~ ~ 0.1 1.0
-execute if score @s mgs.special.timeslip matches 1.. run playsound mgs:zombies/mystery_box/music_box_short ambient @a[scores={mgs.zb.in_game=1}] ~ ~ ~ 1.0 1.0
+execute unless score @s mgs.special.timeslip matches 1.. run playsound mgs:zombies/mystery_box/box_spin ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 0.1 1.0
+execute unless score @s mgs.special.timeslip matches 1.. run playsound mgs:zombies/mystery_box/music_box ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 1.0 1.0
+execute if score @s mgs.special.timeslip matches 1.. run playsound mgs:zombies/mystery_box/box_spin ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 0.1 1.0
+execute if score @s mgs.special.timeslip matches 1.. run playsound mgs:zombies/mystery_box/music_box_short ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 1.0 1.0
 tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.mystery_box_spinning","fallback":"Mystery Box spinning...","color":"light_purple"}]
 

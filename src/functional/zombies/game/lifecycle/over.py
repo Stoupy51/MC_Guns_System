@@ -28,30 +28,30 @@ data modify storage {ns}:zombies game.state set value "ended"
 tag @a remove {ns}.zb_last_roster
 tag @a[scores={{{ns}.zb.in_game=1}}] add {ns}.zb_last_roster
 
-{TitleTimes.BANNER.cmd(f'@a[scores={{{ns}.zb.in_game=1}}]')}
+{TitleTimes.BANNER.cmd(f'@a[scores={{{ns}.zb.in_game=1..}}]')}
 execute store result score #final_round {ns}.data run data get storage {ns}:zombies game.round
-title @a[scores={{{ns}.zb.in_game=1}}] subtitle [{{"text":"Round ","color":"gray"}},{{"score":{{"name":"#final_round","objective":"{ns}.data"}},"color":"white","bold":true}}]
-title @a[scores={{{ns}.zb.in_game=1}}] title {{"text":"GAME OVER","color":"red","bold":true}}
+title @a[scores={{{ns}.zb.in_game=1..}}] subtitle [{{"text":"Round ","color":"gray"}},{{"score":{{"name":"#final_round","objective":"{ns}.data"}},"color":"white","bold":true}}]
+title @a[scores={{{ns}.zb.in_game=1..}}] title {{"text":"GAME OVER","color":"red","bold":true}}
 
 # Paid here so the line below can show the amount.
 function {ns}:v{version}/zombies/xp/on_game_over
-tellraw @a[scores={{{ns}.zb.in_game=1}}] ["","\\n  🧟  ",{{"text":"GAME OVER","color":"red","bold":true}},"     ",{{"text":"Round ","color":"gray"}},{{"score":{{"name":"#final_round","objective":"{ns}.data"}},"color":"white","bold":true}},"   ",{Xp.suffix("zb", "game_over")}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] ["","\\n  🧟  ",{{"text":"GAME OVER","color":"red","bold":true}},"     ",{{"text":"Round ","color":"gray"}},{{"score":{{"name":"#final_round","objective":"{ns}.data"}},"color":"white","bold":true}},"   ",{Xp.suffix("zb", "game_over")}]
 {ranking}
 
 function #{ns}:zombies/on_game_end
 
-stopsound @a[scores={{{ns}.zb.in_game=1}}]
-execute as @a[scores={{{ns}.zb.in_game=1}}] at @s run playsound {ns}:zombies/game_over ambient @s ~ ~ ~ 0.3 1.0
+stopsound @a[scores={{{ns}.zb.in_game=1..}}]
+execute as @a[scores={{{ns}.zb.in_game=1..}}] at @s run playsound {ns}:zombies/game_over ambient @s ~ ~ ~ 0.3 1.0
 
 # suggest_command only runs at permission level 2, so the restart is operator-only.
-tellraw @a[scores={{{ns}.zb.in_game=1}}] ["",{MGS_TAG}," ",{Dialogs.btn("⟲ Fast Restart", f"/function {ns}:v{version}/zombies/restart", "green", "Restart with the same map, variant and players (operators only)")}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] ["",{MGS_TAG}," ",{Dialogs.btn("⟲ Fast Restart", f"/function {ns}:v{version}/zombies/restart", "green", "Restart with the same map, variant and players (operators only)")}]
 
 schedule function {ns}:v{version}/zombies/stop 300t
 """)
 
 	write_versioned_function("zombies/stop", f"""
 {GameLifecycle.game_stop_guard(ns, "zombies")}
-execute unless data storage {ns}:zombies game{{state:"ended"}} run tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Zombies game ended.","color":"red"}}]
+execute unless data storage {ns}:zombies game{{state:"ended"}} run tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"Zombies game ended.","color":"red"}}]
 data modify storage {ns}:zombies game.state set value "lobby"
 schedule clear {ns}:v{version}/zombies/end_prep
 schedule clear {ns}:v{version}/zombies/stop
@@ -137,7 +137,7 @@ execute if data storage {ns}:zombies game{{map_id:""}} run return run function {
 execute unless data storage {ns}:zombies game{{state:"lobby"}} run function {ns}:v{version}/zombies/stop
 scoreboard players set @a[tag={ns}.zb_restart] {ns}.zb.in_game 1
 tag @a[tag={ns}.zb_restart] remove {ns}.zb_restart
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"An operator restarted the game.","color":"yellow"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"An operator restarted the game.","color":"yellow"}}]
 function {ns}:v{version}/zombies/start
 """)
 

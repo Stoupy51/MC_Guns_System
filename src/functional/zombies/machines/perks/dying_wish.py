@@ -54,7 +54,7 @@ title @s title ["⚔"]
 title @s subtitle [{{"text":"DYING WISH: Berserk!","color":"dark_red"}}]
 execute at @s run particle minecraft:totem_of_undying ~ ~1 ~ 0.5 1 0.5 0.3 80 force @a[distance=..32]
 execute at @s run playsound minecraft:item.totem.use player @a[distance=..32] ~ ~ ~ 1 0.8
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="blue")},{{"text":" refuses to die!","color":"gray"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="blue")},{{"text":" refuses to die!","color":"gray"}}]
 """)
 
 	## Run as the player from player/tick while dw_timer >= 1.

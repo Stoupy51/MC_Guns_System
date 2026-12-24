@@ -15,7 +15,7 @@ execute store result bossbar mgs:pu_bonfire_sale max run scoreboard players get 
 execute store result bossbar mgs:pu_bonfire_sale value run scoreboard players get #pu_duration mgs.data
 bossbar set mgs:pu_bonfire_sale color yellow
 bossbar set mgs:pu_bonfire_sale style progress
-bossbar set mgs:pu_bonfire_sale players @a[scores={mgs.zb.in_game=1}]
+bossbar set mgs:pu_bonfire_sale players @a[scores={mgs.zb.in_game=1..}]
 scoreboard players operation #zb_bonfire_sale_timer mgs.data = #pu_duration mgs.data
-execute as @a[scores={mgs.zb.in_game=1}] at @s run playsound mgs:zombies/powerups/bonfire_sale ambient @s ~ ~ ~ 0.7 1.0
+execute as @a[scores={mgs.zb.in_game=1..}] at @s run playsound mgs:zombies/powerups/bonfire_sale ambient @s ~ ~ ~ 0.7 1.0
 

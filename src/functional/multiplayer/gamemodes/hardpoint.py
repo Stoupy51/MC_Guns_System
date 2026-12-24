@@ -26,7 +26,7 @@ class Hardpoint(GameModeVariant):
 		version: str = self.version
 
 		self.sub("setup", f"""
-tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"Hardpoint! Control the zone to score!","color":"yellow"}}]
+tellraw @a[scores={{{ns}.mp.in_game=1..}}] [{MGS_TAG},{{"text":"Hardpoint! Control the zone to score!","color":"yellow"}}]
 
 function {ns}:v{version}/shared/load_base_coordinates {{mode:"multiplayer"}}
 
@@ -77,8 +77,8 @@ function {ns}:v{version}/multiplayer/gamemodes/hp/summon_marker with storage {ns
 scoreboard players set @e[type=minecraft:marker,tag={ns}.hp_marker] {ns}.mp.zone_holder 0
 scoreboard players set #zone_holder {ns}.data 0
 function {ns}:v{version}/multiplayer/gamemodes/hp/sidebar
-tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"⚡ ","color":"white"}},{{"text":"Hardpoint ","color":"light_purple"}},{{"storage":"{ns}:temp","nbt":"_hp_pos.label","color":"yellow","interpret":true}},{{"text":" active!","color":"light_purple"}}]
-playsound minecraft:block.note_block.chime player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 1.0
+tellraw @a[scores={{{ns}.mp.in_game=1..}}] [{MGS_TAG},{{"text":"⚡ ","color":"white"}},{{"text":"Hardpoint ","color":"light_purple"}},{{"storage":"{ns}:temp","nbt":"_hp_pos.label","color":"yellow","interpret":true}},{{"text":" active!","color":"light_purple"}}]
+playsound minecraft:block.note_block.chime player @a[scores={{{ns}.mp.in_game=1..}}] ~ ~ ~ 1 1.0
 """)
 
 		self.sub("summon_marker", f"""
@@ -113,7 +113,7 @@ execute if score #hp_score_timer {ns}.data matches ..0 run scoreboard players se
 		## The capture bonus is paid once per hill (#hp_xp_captured, cleared by load_zone) to the first side to hold it.
 		inside: str = f"@a[tag={ns}.in_hp_zone]"
 		self.sub("score_tick", f"""
-execute at @e[type=minecraft:marker,tag={ns}.hp_marker] run playsound minecraft:block.note_block.bell player @a[scores={{{ns}.mp.in_game=1}}] ~ ~ ~ 1 1.2
+execute at @e[type=minecraft:marker,tag={ns}.hp_marker] run playsound minecraft:block.note_block.bell player @a[scores={{{ns}.mp.in_game=1..}}] ~ ~ ~ 1 1.2
 execute if score #zone_holder {ns}.data matches 1 run scoreboard players add #red {ns}.mp.team 1
 execute if score #zone_holder {ns}.data matches 2 run scoreboard players add #blue {ns}.mp.team 1
 

@@ -218,7 +218,7 @@ execute if score #kino_tp_state {ns}.data matches 5 if score #kino_tp_timer {ns}
 # State 6: cooldown, then idle.
 execute if score #kino_tp_state {ns}.data matches 6 run scoreboard players operation #kino_prev_t {ns}.data = #kino_tp_cd {ns}.data
 execute if score #kino_tp_state {ns}.data matches 6 run scoreboard players operation #kino_tp_cd {ns}.data -= #tick_delta {ns}.data
-execute if score #kino_tp_state {ns}.data matches 6 if score #kino_prev_t {ns}.data matches 2.. if score #kino_tp_cd {ns}.data matches ..1 run tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"The teleporter is ready to use again.","color":"green"}}]
+execute if score #kino_tp_state {ns}.data matches 6 if score #kino_prev_t {ns}.data matches 2.. if score #kino_tp_cd {ns}.data matches ..1 run tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"The teleporter is ready to use again.","color":"green"}}]
 execute if score #kino_tp_state {ns}.data matches 6 if score #kino_tp_cd {ns}.data matches ..0 run scoreboard players set #kino_tp_state {ns}.data 0
 """)
 
@@ -272,7 +272,7 @@ execute if score #kino_met_count {ns}.data matches 3 run function {ns}:v{version
 
 	# meteorite/play_song
 	write_versioned_function("maps/zombies/kino_der_toten/meteorite/play_song", f"""
-execute as @a[scores={{{ns}.zb.in_game=1}}] at @s run playsound {ns}:zombies/music/115_song record @s ~ ~ ~ 0.2 1
+execute as @a[scores={{{ns}.zb.in_game=1..}}] at @s run playsound {ns}:zombies/music/115_song record @s ~ ~ ~ 0.2 1
 
 # Reset so the song can be replayed.
 tag @e[tag={ns}.kino.met_active] remove {ns}.kino.met_active

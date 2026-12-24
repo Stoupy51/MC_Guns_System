@@ -12,7 +12,7 @@
 execute unless score #in_zombies_map mgs.data matches 1 run return run function mgs:v5.5.0/shared/enter_map {mode:"zombies",fn:"mgs:v5.5.0/zombies/stop"}
 
 execute if data storage mgs:zombies game{state:"lobby"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.no_game_to_stop","fallback":"No game to stop!","color":"red"}]
-execute unless data storage mgs:zombies game{state:"ended"} run tellraw @a[scores={mgs.zb.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.zombies_game_ended","fallback":"Zombies game ended.","color":"red"}]
+execute unless data storage mgs:zombies game{state:"ended"} run tellraw @a[scores={mgs.zb.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.zombies_game_ended","fallback":"Zombies game ended.","color":"red"}]
 data modify storage mgs:zombies game.state set value "lobby"
 schedule clear mgs:v5.5.0/zombies/end_prep
 schedule clear mgs:v5.5.0/zombies/stop

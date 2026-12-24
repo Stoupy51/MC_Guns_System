@@ -155,7 +155,7 @@ function {base}/insert with storage {ns}:temp _lb
 """)
 
 	## Macro {value, players, rank}: to the players of the game.
-	write_versioned_function("stats/board/zb_game_announce", f'$tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"New record! ","color":"gold","bold":true}},{{"text":"Round $(value), rank #$(rank) of the $(players)P games on this map","color":"yellow"}}]')
+	write_versioned_function("stats/board/zb_game_announce", f'$tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"New record! ","color":"gold","bold":true}},{{"text":"Round $(value), rank #$(rank) of the $(players)P games on this map","color":"yellow"}}]')
 
 
 def write_render(ns: str, version: str) -> None:

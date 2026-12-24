@@ -114,7 +114,7 @@ function #mgs:zombies/register_mystery_box_item
 
 schedule function mgs:v5.5.0/zombies/preload_complete 20t
 
-tellraw @a[scores={mgs.zb.in_game=1}] ["",{"text":"","color":"dark_green","bold":true},"🧟 ",{"translate":"mgs.loading_zombies_map","fallback":"Loading zombies map...","color":"yellow"}]
+tellraw @a[scores={mgs.zb.in_game=1..}] ["",{"text":"","color":"dark_green","bold":true},"🧟 ",{"translate":"mgs.loading_zombies_map","fallback":"Loading zombies map...","color":"yellow"}]
 
 tag @a remove mgs.zb_in_pap_room
 

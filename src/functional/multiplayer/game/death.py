@@ -171,10 +171,11 @@ execute if score #blue {ns}.mp.team >= #score_limit {ns}.data if score #blue {ns
 		for reader, title in ((team, VICTORY), (3 - team, DEFEAT))
 	)
 	write_versioned_function("multiplayer/team_wins", f"""
-$tellraw @a[scores={{{ns}.mp.in_game=1}}] ["","🏆 ",{{"text":"$(team) Team Wins!","color":"gold","bold":true}}]
-{TitleTimes.BANNER.cmd(f"@a[scores={{{ns}.mp.in_game=1}}]")}
-title @a[scores={{{ns}.mp.in_game=1}}] subtitle {team_score_text()}
+$tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["","🏆 ",{{"text":"$(team) Team Wins!","color":"gold","bold":true}}]
+{TitleTimes.BANNER.cmd(f"@a[scores={{{ns}.mp.in_game=1..}}]")}
+title @a[scores={{{ns}.mp.in_game=1..}}] subtitle {team_score_text()}
 {results}
+$title @a[scores={{{ns}.mp.in_game=2}}] title {{"text":"$(team) Team Wins!","color":"gold","bold":true}}
 
 function {ns}:v{version}/multiplayer/request_end
 """)

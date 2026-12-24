@@ -32,7 +32,7 @@ execute if score #lv_{p}_round {ns}.data matches 1.. run function {path}/message
 	## Run as a player of this mode's game. The last one out ends it, so the queue can vote again.
 	write_versioned_function(f"lobby/{mode}/leave", f"""
 {queue.leave_lines.strip()}
-tellraw @a[scores={{{queue.in_game}=1}}] [{MGS_TAG},{{"selector":"@s"}},{{"text":" went back to the lobby.","color":"gray"}}]
+tellraw @a[scores={{{queue.in_game}=1..}}] [{MGS_TAG},{{"selector":"@s"}},{{"text":" went back to the lobby.","color":"gray"}}]
 execute unless entity @a[scores={{{queue.in_game}=1}}] {running} run function {ns}:v{version}/{mode}/stop
 """)
 
@@ -53,12 +53,12 @@ execute store result score #lv_{p}_count {ns}.data if entity {members}
 {late_joins}
 
 execute as @a[team={team}] unless score @s {ns}.lobby.queue matches {q} run team leave @s
-execute as {members} unless score @s {queue.in_game} matches 1 run team join {team} @s
+execute as {queue.idle_members} unless score @s {queue.in_game} matches 1 run team join {team} @s
 
 execute if score #lv_{p}_round {ns}.data matches 1.. unless score #lv_{p}_count {ns}.data matches {queue.min_players}.. run function {path}/cancel_vote
 execute unless score #lv_{p}_round {ns}.data matches 1.. if score #lv_{p}_count {ns}.data matches {queue.min_players}.. if data storage {ns}:{mode} game{{state:"lobby"}} run function {path}/open_vote
 execute if score #lv_{p}_round {ns}.data matches 1.. run function {path}/vote_second
-execute unless score #lv_{p}_round {ns}.data matches 1.. unless score #lv_{p}_count {ns}.data matches {queue.min_players}.. if data storage {ns}:{mode} game{{state:"lobby"}} run title {members} actionbar [{{"text":"Waiting for players: ","color":"aqua"}},{{"score":{{"name":"#lv_{p}_count","objective":"{ns}.data"}},"color":"yellow"}},{{"text":"/{queue.min_players}","color":"yellow"}}]
+execute unless score #lv_{p}_round {ns}.data matches 1.. unless score #lv_{p}_count {ns}.data matches {queue.min_players}.. if data storage {ns}:{mode} game{{state:"lobby"}} run title {queue.idle_members} actionbar [{{"text":"Waiting for players: ","color":"aqua"}},{{"score":{{"name":"#lv_{p}_count","objective":"{ns}.data"}},"color":"yellow"}},{{"text":"/{queue.min_players}","color":"yellow"}}]
 
 # A game nobody is online in waits {AWAY_SECONDS // 60} minutes for them, then frees the mode.
 execute unless entity @a[scores={{{queue.in_game}=1}}] {running} run scoreboard players add #lv_{p}_empty {ns}.data 1
@@ -108,6 +108,7 @@ execute if score #lv_playing {ns}.data matches 1 if score #lv_away {ns}.data mat
 
 # Away too long: out of the queue too. Back from a game that ended while away: still queued.
 execute if score #lv_away {ns}.data matches {AWAY_SECONDS + 1}.. run scoreboard players set @s {ns}.lobby.queue 0
+function {path}/watch/leave
 function {path}/leave_games
 execute if score #lv_in_game {ns}.data matches 0 run function {path}/return
 """)
@@ -125,6 +126,7 @@ scoreboard players set @s {ns}.lobby.choice 0
 	write_versioned_function("lobby/send_home", f"""
 execute unless score #public_lobby {ns}.config matches 1 run return fail
 scoreboard players set @s {ns}.lobby.queue 0
+function {path}/watch/leave
 function {path}/leave_games
 execute if score #lv_in_game {ns}.data matches 0 run function {path}/return
 """)

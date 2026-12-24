@@ -30,7 +30,7 @@ function {ns}:v{version}/zombies/save/capture_map
 $data modify storage {ns}:zombies_saves slots[$(slot)] set from {slot}
 data remove {slot}
 
-$tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Game saved as ","color":"green"}},{{"text":"$(name)","color":"gold"}},{{"text":".","color":"green"}}]
+$tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"Game saved as ","color":"green"}},{{"text":"$(name)","color":"gold"}},{{"text":".","color":"green"}}]
 function {ns}:v{version}/zombies/stop
 """)
 

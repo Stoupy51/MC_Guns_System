@@ -12,5 +12,5 @@ execute if entity @s[tag=mgs.zombie_round] store result storage mgs:temp _trap_d
 execute if entity @s[tag=mgs.zombie_round] run data modify storage mgs:temp _trap_dmg.type set value "mgs:bullet"
 execute if entity @s[tag=mgs.zombie_round] run return run function mgs:v5.5.0/zombies/traps/apply_trap_damage with storage mgs:temp _trap_dmg
 
-execute if entity @s[type=player,gamemode=!creative,gamemode=!spectator] if score @s mgs.zb.in_game matches 1.. run damage @s 2 mgs:bullet
+execute if entity @s[type=player,gamemode=!creative,gamemode=!spectator] if score @s mgs.zb.in_game matches 1 run damage @s 2 mgs:bullet
 

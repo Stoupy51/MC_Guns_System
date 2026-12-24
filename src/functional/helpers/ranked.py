@@ -74,15 +74,15 @@ execute store result storage {ns}:temp _rank.place int 1 run scoreboard players 
 function {ns}:v{version}/{path}_say with storage {ns}:temp _rank
 """)
 	write_versioned_function(f"{path}_say", f"""
-$tellraw @a[scores={{{ns}.{mode}.in_game=1}}] ["",{at_right('{text:"#$(place)",color:"gold"}', PLACE_WIDTH)},{numbers},"   ",{Text.player(ns, "@s", side=side)}]
+$tellraw @a[scores={{{ns}.{mode}.in_game=1..}}] ["",{at_right('{text:"#$(place)",color:"gold"}', PLACE_WIDTH)},{numbers},"   ",{Text.player(ns, "@s", side=side)}]
 """)
 
 	return f"""
-tellraw @a[scores={{{ns}.{mode}.in_game=1}}] ["",{blank(PLACE_WIDTH)},{titles}]
+tellraw @a[scores={{{ns}.{mode}.in_game=1..}}] ["",{blank(PLACE_WIDTH)},{titles}]
 scoreboard players set #stat_rank {ns}.data 0
 tag @a[scores={{{ns}.{mode}.in_game=1}}] add {ns}.stat_cand
 function {ns}:v{version}/{path}_iter
 tag @a remove {ns}.stat_cand
-tellraw @a[scores={{{ns}.{mode}.in_game=1}}] ""
+tellraw @a[scores={{{ns}.{mode}.in_game=1..}}] ""
 """.strip()
 

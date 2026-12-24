@@ -15,7 +15,7 @@ execute store result bossbar mgs:pu_insta_kill max run scoreboard players get #p
 execute store result bossbar mgs:pu_insta_kill value run scoreboard players get #pu_duration mgs.data
 bossbar set mgs:pu_insta_kill color red
 bossbar set mgs:pu_insta_kill style progress
-bossbar set mgs:pu_insta_kill players @a[scores={mgs.zb.in_game=1}]
+bossbar set mgs:pu_insta_kill players @a[scores={mgs.zb.in_game=1..}]
 scoreboard players operation @a[scores={mgs.zb.in_game=1}] mgs.special.instant_kill = #pu_duration mgs.data
-execute as @a[scores={mgs.zb.in_game=1}] at @s run playsound mgs:zombies/powerups/insta_kill ambient @s ~ ~ ~ 1.0 1.0
+execute as @a[scores={mgs.zb.in_game=1..}] at @s run playsound mgs:zombies/powerups/insta_kill ambient @s ~ ~ ~ 1.0 1.0
 

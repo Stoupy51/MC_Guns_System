@@ -63,14 +63,14 @@ function #mgs:zombies/on_round_start
 
 function mgs:v5.5.0/zombies/refresh_sidebar
 
-title @a[scores={mgs.zb.in_game=1}] times 15 40 25
-title @a[scores={mgs.zb.in_game=1}] subtitle ""
-execute if score #zb_special_round mgs.data matches 1 run title @a[scores={mgs.zb.in_game=1}] subtitle {"translate":"mgs.special_round","fallback":"Special round","color":"gold"}
-title @a[scores={mgs.zb.in_game=1}] title ["",{"translate":"mgs.round_2","fallback":"Round ","color":"red"},{"score":{"name":"#zb_round","objective":"mgs.data"},"color":"red","bold":true}]
-execute if score #zb_special_round mgs.data matches 0 as @a[scores={mgs.zb.in_game=1}] at @s run playsound mgs:zombies/round_start_generic ambient @s ~ ~ ~ 0.3 1.0
+title @a[scores={mgs.zb.in_game=1..}] times 15 40 25
+title @a[scores={mgs.zb.in_game=1..}] subtitle ""
+execute if score #zb_special_round mgs.data matches 1 run title @a[scores={mgs.zb.in_game=1..}] subtitle {"translate":"mgs.special_round","fallback":"Special round","color":"gold"}
+title @a[scores={mgs.zb.in_game=1..}] title ["",{"translate":"mgs.round_2","fallback":"Round ","color":"red"},{"score":{"name":"#zb_round","objective":"mgs.data"},"color":"red","bold":true}]
+execute if score #zb_special_round mgs.data matches 0 as @a[scores={mgs.zb.in_game=1..}] at @s run playsound mgs:zombies/round_start_generic ambient @s ~ ~ ~ 0.3 1.0
 
 # Special rounds have their own howl instead of the round jingle; what comes depends on the map's special spawns.
-execute if score #zb_special_round mgs.data matches 1 as @a[scores={mgs.zb.in_game=1}] at @s run playsound minecraft:entity.wolf.howl ambient @s ~ ~ ~ 1.0 0.6
+execute if score #zb_special_round mgs.data matches 1 as @a[scores={mgs.zb.in_game=1..}] at @s run playsound minecraft:entity.wolf.howl ambient @s ~ ~ ~ 1.0 0.6
 
 # +2, capped at 4.
 execute as @a[scores={mgs.zb.in_game=1},gamemode=!spectator] run function mgs:v5.5.0/zombies/inventory/replenish_grenades

@@ -18,8 +18,8 @@ kill @e[tag=mgs.demo_bomb_vis,distance=..2]
 kill @e[tag=mgs.demo_bomb_hud,distance=..2]
 function mgs:v5.5.0/multiplayer/gamemodes/zones/paint {color:"FFAA00"}
 
-tellraw @a[scores={mgs.mp.in_game=1},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_defused_at","fallback":"BOMB DEFUSED AT ","color":"aqua","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},{"text":"!"}]}]
+tellraw @a[scores={mgs.mp.in_game=1..},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_defused_at","fallback":"BOMB DEFUSED AT ","color":"aqua","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},{"text":"!"}]}]
 tellraw @a[tag=mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_defused_at","fallback":"BOMB DEFUSED AT ","color":"aqua","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},{"text":"!"}]},[" ",{"text":"+25 XP","color":"gold"}]]
 tag @a remove mgs.xp_earner
-playsound minecraft:block.note_block.bit player @a[scores={mgs.mp.in_game=1}] ~ ~ ~ 1 1.5
+playsound minecraft:block.note_block.bit player @a[scores={mgs.mp.in_game=1..}] ~ ~ ~ 1 1.5
 

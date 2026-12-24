@@ -17,7 +17,7 @@ class ZombiesFeedback:
 	@cache
 	def sound_table(ns: str) -> dict[str, str]:
 		""" Build the cue -> command table for a namespace (cached; ns is fixed within a build). """
-		ingame: str = f"@a[scores={{{ns}.zb.in_game=1}}]"
+		ingame: str = f"@a[scores={{{ns}.zb.in_game=1..}}]"
 		return {
 			"success": "playsound minecraft:entity.experience_orb.pickup ambient @s ~ ~ ~ 0.8 1.25",
 			"refill": "playsound minecraft:block.note_block.pling ambient @s ~ ~ ~ 0.8 1.45",

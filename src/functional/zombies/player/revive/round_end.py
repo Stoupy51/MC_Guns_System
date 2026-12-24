@@ -50,7 +50,7 @@ function {ns}:v{version}/zombies/perks/tombstone_on_respawn
 # Run as the respawning player.
 function {ns}:v{version}/shared/maps/call_script_at_base {{mode:"zombies",script:"respawn"}}
 
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="green")},{{"text":" has respawned!","color":"gray"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="green")},{{"text":" has respawned!","color":"gray"}}]
 """)
 
 	## Tear down the downed mannequin, HUD and camera of @s (by downed_id) and dismount.

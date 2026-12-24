@@ -14,9 +14,9 @@ tag @a[tag=mgs.demo_atk,gamemode=!spectator] add mgs.xp_earner
 execute as @a[tag=mgs.xp_earner] run function mgs:v5.5.0/progression/mp/award_site_destroyed
 
 particle minecraft:explosion_emitter ~ ~1 ~ 2 2 2 0 5
-playsound minecraft:entity.generic.explode player @a[scores={mgs.mp.in_game=1}] ~ ~ ~ 2 0.8
-execute as @a[distance=..8.0,gamemode=!creative,gamemode=!spectator,scores={mgs.mp.in_game=1..}] run data modify storage mgs:input with set value {}
-execute as @a[distance=..8.0,gamemode=!creative,gamemode=!spectator,scores={mgs.mp.in_game=1..}] run function mgs:v5.5.0/multiplayer/simulate_death
+playsound minecraft:entity.generic.explode player @a[scores={mgs.mp.in_game=1..}] ~ ~ ~ 2 0.8
+execute as @a[distance=..8.0,gamemode=!creative,gamemode=!spectator,scores={mgs.mp.in_game=1}] run data modify storage mgs:input with set value {}
+execute as @a[distance=..8.0,gamemode=!creative,gamemode=!spectator,scores={mgs.mp.in_game=1}] run function mgs:v5.5.0/multiplayer/simulate_death
 
 # No chest to plant on: rubble and a dead badge.
 kill @e[tag=mgs.demo_bomb,distance=..2]
@@ -27,13 +27,13 @@ summon minecraft:block_display ~ ~ ~ {Tags:["mgs.demo_rubble","mgs.multiplayer_e
 summon minecraft:text_display ~ ~ ~ {Tags:["mgs.demo_wreck","mgs.multiplayer_entity"],billboard:"vertical",background:0,text:[{"text":"💥 ","color":"white"},{"translate":"mgs.destroyed_3","fallback":"DESTROYED","color":"gray"}],transformation:{translation:[0.0f,1.4f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.5f,1.5f,1.5f],right_rotation:[0.0f,0.0f,0.0f,1.0f]},shadow:true,see_through:true}
 function mgs:v5.5.0/multiplayer/gamemodes/zones/paint {color:"555555"}
 
-tellraw @a[scores={mgs.mp.in_game=1},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_site","fallback":"BOMB SITE ","color":"red","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},[{"text":" "}, {"translate":"mgs.destroyed_2","fallback":"DESTROYED!"}]]}]
+tellraw @a[scores={mgs.mp.in_game=1..},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_site","fallback":"BOMB SITE ","color":"red","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},[{"text":" "}, {"translate":"mgs.destroyed_2","fallback":"DESTROYED!"}]]}]
 tellraw @a[tag=mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_site","fallback":"BOMB SITE ","color":"red","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},[{"text":" "}, {"translate":"mgs.destroyed_2","fallback":"DESTROYED!"}]]},[" ",{"text":"+20 XP","color":"gold"}]]
 tag @a remove mgs.xp_earner
 
 # Time to reach the other site.
 scoreboard players add #demo_timer mgs.data 1200
-tellraw @a[scores={mgs.mp.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"⏱ ","color":"white"},[{"text":"+60","color":"gold"}, {"translate":"mgs.s_on_the_clock","fallback":"s on the clock"}]]
+tellraw @a[scores={mgs.mp.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"⏱ ","color":"white"},[{"text":"+60","color":"gold"}, {"translate":"mgs.s_on_the_clock","fallback":"s on the clock"}]]
 
 # Attackers win once nothing is left standing, in the decider too.
 execute unless entity @e[tag=mgs.demo_obj,scores={mgs.demo_state=..1}] run function mgs:v5.5.0/multiplayer/gamemodes/demo/attackers_win

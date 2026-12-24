@@ -10,7 +10,7 @@
 # Revoked first, so it can trigger again.
 advancement revoke @s only mgs:v5.5.0/zombies/hurt_player
 execute unless data storage mgs:zombies game{state:"active"} run return fail
-execute unless score @s mgs.zb.in_game matches 1.. run return fail
+execute unless score @s mgs.zb.in_game matches 1 run return fail
 
 # Counters the small upward knockback.
 function mgs:v5.5.0/zombies/hurt_player/launch_downward

@@ -57,7 +57,7 @@ execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.5.0/player/fx_reset
 
 # The names keep their team's color until reset_player below.
 execute if score #mp_played mgs.data matches 1 run function mgs:v5.5.0/multiplayer/announce_stats
-execute if score #mp_played mgs.data matches 0 run tellraw @a[scores={mgs.mp.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.match_cancelled","fallback":"Match cancelled.","color":"red"}]
+execute if score #mp_played mgs.data matches 0 run tellraw @a[scores={mgs.mp.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.match_cancelled","fallback":"Match cancelled.","color":"red"}]
 
 scoreboard objectives setdisplay sidebar.team.red
 scoreboard objectives setdisplay sidebar.team.blue

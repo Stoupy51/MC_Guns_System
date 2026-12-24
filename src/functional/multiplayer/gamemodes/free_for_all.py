@@ -23,7 +23,7 @@ class FreeForAll(GameModeVariant):
 team leave @a[team={ns}.red]
 team leave @a[team={ns}.blue]
 scoreboard players set @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.team 0
-tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"Free-For-All! Everyone for themselves!","color":"yellow"}}]
+tellraw @a[scores={{{ns}.mp.in_game=1..}}] [{MGS_TAG},{{"text":"Free-For-All! Everyone for themselves!","color":"yellow"}}]
 """)
 
 		self.sub("tick", "# FFA scoring handled by kill signal")
@@ -32,9 +32,10 @@ tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"Free-For-All! Ever
 # FFA has no team score for multiplayer/xp/on_game_end, so the winner is marked here.
 tag @s add {ns}.{WINNER_TAG}
 
-tellraw @a[scores={{{ns}.mp.in_game=1}}] ["","🏆 ",{Text.player(ns, "@s", color="gold", bold="true")}," ",{{"text":"wins!","color":"gold","bold":true}}]
-{TitleTimes.BANNER.cmd(f"@a[scores={{{ns}.mp.in_game=1}}]")}
-title @a[scores={{{ns}.mp.in_game=1}}] subtitle ["",{Text.player(ns, "@s", color="gold")},"   ",{{"score":{{"name":"@s","objective":"{ns}.mp.kills"}},"color":"green"}},{{"text":" kills","color":"gray"}}]
+tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["","🏆 ",{Text.player(ns, "@s", color="gold", bold="true")}," ",{{"text":"wins!","color":"gold","bold":true}}]
+{TitleTimes.BANNER.cmd(f"@a[scores={{{ns}.mp.in_game=1..}}]")}
+title @a[scores={{{ns}.mp.in_game=2}}] title "🏆"
+title @a[scores={{{ns}.mp.in_game=1..}}] subtitle ["",{Text.player(ns, "@s", color="gold")},"   ",{{"score":{{"name":"@s","objective":"{ns}.mp.kills"}},"color":"green"}},{{"text":" kills","color":"gray"}}]
 title @a[scores={{{ns}.mp.in_game=1}},tag=!{ns}.{WINNER_TAG}] title {DEFEAT}
 title @s title {VICTORY}
 

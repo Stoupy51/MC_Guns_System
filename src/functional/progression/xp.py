@@ -57,7 +57,7 @@ class Xp:
 		tag: str = f"{ns}.{EARNER_TAG}"
 		return f"""tag @a remove {tag}
 tag {earner} add {tag}
-tellraw @a[scores={{{ns}.{side}.in_game=1}},tag=!{tag}] [{body}]
+tellraw @a[scores={{{ns}.{side}.in_game=1..}},tag=!{tag}] [{body}]
 tellraw @a[tag={tag}] [{body},{Xp.suffix(side, key)}]
 {Xp.give(side, key, f"@a[tag={tag}]")}
 tag @a remove {tag}"""

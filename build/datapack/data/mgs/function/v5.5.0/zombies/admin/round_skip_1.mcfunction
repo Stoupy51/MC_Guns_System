@@ -10,5 +10,5 @@ execute store result score #zb_round mgs.data run data get storage mgs:zombies g
 scoreboard players add #zb_round mgs.data 0
 execute store result storage mgs:zombies game.round int 1 run scoreboard players get #zb_round mgs.data
 function mgs:v5.5.0/zombies/admin/force_round_end
-tellraw @a[scores={mgs.zb.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.an_operator_skipped_ahead_1_rounds","fallback":"An operator skipped ahead 1 round(s).","color":"yellow"}]
+tellraw @a[scores={mgs.zb.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.an_operator_skipped_ahead_1_rounds","fallback":"An operator skipped ahead 1 round(s).","color":"yellow"}]
 

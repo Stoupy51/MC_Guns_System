@@ -19,8 +19,8 @@ summon minecraft:block_display ~ ~ ~ {Tags:["mgs.demo_bomb_vis","mgs.multiplayer
 summon minecraft:text_display ~ ~ ~ {Tags:["mgs.demo_bomb_hud","mgs.multiplayer_entity"],billboard:"vertical",background:0,text:[{"text":"💣 ","color":"white"},{"translate":"mgs.planted","fallback":"PLANTED","color":"red","bold":true}],transformation:{translation:[0.0f,1.4f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.5f,1.5f,1.5f],right_rotation:[0.0f,0.0f,0.0f,1.0f]},shadow:true,see_through:true}
 function mgs:v5.5.0/multiplayer/gamemodes/zones/paint {color:"FF3B3B"}
 
-tellraw @a[scores={mgs.mp.in_game=1},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_planted_at","fallback":"BOMB PLANTED AT ","color":"red","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},{"text":"!"}]}]
+tellraw @a[scores={mgs.mp.in_game=1..},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_planted_at","fallback":"BOMB PLANTED AT ","color":"red","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},{"text":"!"}]}]
 tellraw @a[tag=mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"💣 ","color":"white"},{"translate":"mgs.bomb_planted_at","fallback":"BOMB PLANTED AT ","color":"red","bold":true,"extra":[{"entity":"@s","nbt":"data.label","interpret":true},{"text":"!"}]},[" ",{"text":"+20 XP","color":"gold"}]]
 tag @a remove mgs.xp_earner
-playsound minecraft:block.note_block.pling player @a[scores={mgs.mp.in_game=1}] ~ ~ ~ 1 0.5
+playsound minecraft:block.note_block.pling player @a[scores={mgs.mp.in_game=1..}] ~ ~ ~ 1 0.5
 

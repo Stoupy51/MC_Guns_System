@@ -11,7 +11,7 @@
 execute unless score #in_missions_map mgs.data matches 1 run return run function mgs:v5.5.0/shared/enter_map {mode:"missions",fn:"mgs:v5.5.0/missions/stop"}
 
 execute if data storage mgs:missions game{state:"lobby"} run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.no_game_to_stop","fallback":"No game to stop!","color":"red"}]
-execute unless data storage mgs:missions game{state:"ended"} run tellraw @a[scores={mgs.mi.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.mission_ended","fallback":"Mission ended.","color":"red"}]
+execute unless data storage mgs:missions game{state:"ended"} run tellraw @a[scores={mgs.mi.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.mission_ended","fallback":"Mission ended.","color":"red"}]
 data modify storage mgs:missions game.state set value "lobby"
 schedule clear mgs:v5.5.0/missions/end_prep
 schedule clear mgs:v5.5.0/missions/stop

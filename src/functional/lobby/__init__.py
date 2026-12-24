@@ -9,6 +9,7 @@ from .admin import write_lobby_admin
 from .players import write_lobby_players, write_queue_players
 from .queues import queues
 from .vote import write_queue_vote, write_vote_helpers
+from .watch import write_watching
 
 
 # Functions
@@ -31,4 +32,5 @@ scoreboard objectives add {ns}.lobby.seen dummy
 		write_queue_players(queue)
 	write_lobby_players()
 	write_lobby_admin()
+	write_watching()
 

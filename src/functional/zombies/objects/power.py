@@ -65,12 +65,12 @@ tag @e[tag=_pw_new] remove _pw_new
 execute if score #zb_power {ns}.data matches 1 run return run {deny_already_on}
 
 execute as @e[tag={ns}.power_switch] at @s run particle minecraft:electric_spark ~ ~1 ~ 0.5 0.5 0.5 0.1 20
-execute as @e[tag={ns}.power_switch] at @s run playsound minecraft:entity.firework_rocket.twinkle_far ambient @a[scores={{{ns}.zb.in_game=1}}] ~ ~ ~ 2 1
+execute as @e[tag={ns}.power_switch] at @s run playsound minecraft:entity.firework_rocket.twinkle_far ambient @a[scores={{{ns}.zb.in_game=1..}}] ~ ~ ~ 2 1
 
 function {ns}:v{version}/zombies/power/turn_on
 
 # The whole roster earns it, so no earner split.
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{{"text":"Power is ON!","color":"green","bold":true}},{Xp.suffix("zb", "power")}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"Power is ON!","color":"green","bold":true}},{Xp.suffix("zb", "power")}]
 {Xp.give("zb", "power", f"@a[scores={{{ns}.zb.in_game=1}}]")}
 {ZombiesFeedback.zb_sound('power_on')}
 """)

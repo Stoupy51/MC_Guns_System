@@ -15,6 +15,7 @@ execute store result storage mgs:temp _levels.mp int 1 run scoreboard players ge
 execute store result storage mgs:temp _levels.zb int 1 run scoreboard players get @s mgs.zb.xp_level
 function mgs:v5.5.0/player/config/show_levels with storage mgs:temp _levels
 execute if score #public_lobby mgs.config matches 1 run function mgs:v5.5.0/lobby/menu_buttons
+function mgs:v5.5.0/lobby/watch/menu_buttons
 
 execute unless score @s mgs.player.hitmarker matches 0 run data modify storage mgs:temp dialog.actions append value {label:["",{translate:"mgs.hitmarker_sound",fallback:"Hitmarker Sound: "},{text:"ON ✔",color:"green"}],tooltip:{translate:"mgs.toggle_hitmarker_sound_on_entity_hit",fallback:"Toggle hitmarker sound on entity hit"},action:{type:"run_command",command:"/trigger mgs.player.config set 2"}}
 execute if score @s mgs.player.hitmarker matches 0 run data modify storage mgs:temp dialog.actions append value {label:["",{translate:"mgs.hitmarker_sound",fallback:"Hitmarker Sound: "},[{translate:"mgs.off",fallback:"OFF",color:"red"}, " ✘"]],tooltip:{translate:"mgs.toggle_hitmarker_sound_on_entity_hit",fallback:"Toggle hitmarker sound on entity hit"},action:{type:"run_command",command:"/trigger mgs.player.config set 2"}}

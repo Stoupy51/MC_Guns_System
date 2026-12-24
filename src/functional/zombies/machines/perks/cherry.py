@@ -12,7 +12,7 @@ def write_electric_cherry() -> None:
 
 	# on_reload handler, run as the reloading player.
 	write_versioned_function("zombies/perks/electric_cherry_on_reload", f"""
-execute unless score @s {ns}.zb.in_game matches 1.. run return fail
+execute unless score @s {ns}.zb.in_game matches 1 run return fail
 execute unless score @s {ns}.special.electric_cherry matches 1 run return fail
 
 # Bullets discharged = capacity - remaining, of both guns for a dual wield.

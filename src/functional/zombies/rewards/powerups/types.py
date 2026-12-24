@@ -58,12 +58,12 @@ def pu_snd(ns: str, name: str, vol: float = 0.7, pitch: float = 1.0, at_s: bool 
 	Power-ups affect everyone, so every player hears the cue at full volume, however far from the drop.
 	`at_s` returns a bare fragment for use after the caller's own `execute if ...`.
 	"""
-	body = f"as @a[scores={{{ns}.zb.in_game=1}}] at @s run playsound {ns}:zombies/powerups/{name} ambient @s ~ ~ ~ {vol} {pitch}"
+	body = f"as @a[scores={{{ns}.zb.in_game=1..}}] at @s run playsound {ns}:zombies/powerups/{name} ambient @s ~ ~ ~ {vol} {pitch}"
 	return body if at_s else f"execute {body}"
 
 def pu_activate_sound(ns: str, v: PowerupType, vol: float = 1.0) -> str:
 	""" The activation cue for a power-up, including its "additional" layer when it has one. """
 	if not v.sound:
-		return f"playsound minecraft:entity.player.levelup ambient @a[scores={{{ns}.zb.in_game=1}}] ~ ~ ~ 1.0 1.0"
+		return f"playsound minecraft:entity.player.levelup ambient @a[scores={{{ns}.zb.in_game=1..}}] ~ ~ ~ 1.0 1.0"
 	return pu_snd(ns, v.sound, vol) + (f"\n{pu_snd(ns, v.additional, vol)}" if v.additional else "")
 

@@ -15,7 +15,7 @@ execute store result bossbar mgs:pu_unlimited_ammo max run scoreboard players ge
 execute store result bossbar mgs:pu_unlimited_ammo value run scoreboard players get #pu_duration mgs.data
 bossbar set mgs:pu_unlimited_ammo color green
 bossbar set mgs:pu_unlimited_ammo style progress
-bossbar set mgs:pu_unlimited_ammo players @a[scores={mgs.zb.in_game=1}]
+bossbar set mgs:pu_unlimited_ammo players @a[scores={mgs.zb.in_game=1..}]
 scoreboard players operation @a[scores={mgs.zb.in_game=1}] mgs.special.infinite_ammo = #pu_duration mgs.data
-playsound minecraft:entity.player.levelup ambient @a[scores={mgs.zb.in_game=1}] ~ ~ ~ 1.0 1.0
+playsound minecraft:entity.player.levelup ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 1.0 1.0
 

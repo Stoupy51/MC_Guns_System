@@ -42,7 +42,7 @@ gamemode spectator @s
 {TitleTimes.BAD_NEWS.cmd()}
 title @s title ["☠"]
 title @s subtitle [{{"text":"You fell out of the world!","color":"gray"}}]
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="dark_red")},{{"text":" fell out of the world.","color":"gray"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="dark_red")},{{"text":" fell out of the world.","color":"gray"}}]
 """)
 
 	## Run as the falling player, perks intact: respawn at a safe spawn first, then the normal Who's Who down with the body there.
@@ -76,6 +76,6 @@ scoreboard players set @s {ns}.stam_seen 0
 {TitleTimes.EVENT.cmd()}
 title @s title ["⚡"]
 title @s subtitle [{{"text":"Quick Revive pulled you back from the void!","color":"aqua"}}]
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="aqua")},{{"text":" fell out, but Quick Revive pulled them back!","color":"gray"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="aqua")},{{"text":" fell out, but Quick Revive pulled them back!","color":"gray"}}]
 """)
 

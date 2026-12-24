@@ -8,7 +8,7 @@
 scoreboard players set #hp_xp_captured mgs.data 1
 tag @a remove mgs.xp_earner
 tag @a[tag=mgs.in_hp_zone] add mgs.xp_earner
-tellraw @a[scores={mgs.mp.in_game=1},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"🎯 ","color":"white"},{"translate":"mgs.red","fallback":"Red","color":"red"},[{"text":" ","color":"gold"}, {"translate":"mgs.captured_the_hardpoint","fallback":"captured the Hardpoint!"}]]
+tellraw @a[scores={mgs.mp.in_game=1..},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"🎯 ","color":"white"},{"translate":"mgs.red","fallback":"Red","color":"red"},[{"text":" ","color":"gold"}, {"translate":"mgs.captured_the_hardpoint","fallback":"captured the Hardpoint!"}]]
 tellraw @a[tag=mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"🎯 ","color":"white"},{"translate":"mgs.red","fallback":"Red","color":"red"},[{"text":" ","color":"gold"}, {"translate":"mgs.captured_the_hardpoint","fallback":"captured the Hardpoint!"}],[" ",{"text":"+20 XP","color":"gold"}]]
 execute as @a[tag=mgs.xp_earner] run function mgs:v5.5.0/progression/mp/award_hp_capture
 tag @a remove mgs.xp_earner

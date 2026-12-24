@@ -30,8 +30,8 @@ scoreboard players add #snd_round mgs.data 1
 # 1 becomes 2 and 2 becomes 1.
 execute if score #snd_round mgs.data matches 4 store result score #snd_attackers mgs.data if score #snd_attackers mgs.data matches 1
 execute if score #snd_round mgs.data matches 4 run scoreboard players add #snd_attackers mgs.data 1
-execute if score #snd_round mgs.data matches 4 run tellraw @a[scores={mgs.mp.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"⚔ ","color":"white"},{"translate":"mgs.sides_swapped","fallback":"Sides swapped!","color":"gold"}]
-execute if score #snd_round mgs.data matches 4 run playsound minecraft:block.note_block.xylophone player @a[scores={mgs.mp.in_game=1}] ~ ~ ~ 1 1.0
+execute if score #snd_round mgs.data matches 4 run tellraw @a[scores={mgs.mp.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"text":"⚔ ","color":"white"},{"translate":"mgs.sides_swapped","fallback":"Sides swapped!","color":"gold"}]
+execute if score #snd_round mgs.data matches 4 run playsound minecraft:block.note_block.xylophone player @a[scores={mgs.mp.in_game=1..}] ~ ~ ~ 1 1.0
 # 3 s later.
 schedule function mgs:v5.5.0/multiplayer/gamemodes/snd/start_round 60t
 

@@ -5,7 +5,7 @@
 #			mgs:v5.5.0/dialog/close_then
 #
 
-execute unless score @s mgs.zb.in_game matches 1.. run return fail
+execute unless score @s mgs.zb.in_game matches 1 run return fail
 execute unless score @s mgs.special.electric_cherry matches 1 run return fail
 
 # Bullets discharged = capacity - remaining, of both guns for a dual wield.

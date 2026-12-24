@@ -23,7 +23,7 @@ def generate_hurt_player() -> None:
 # Revoked first, so it can trigger again.
 advancement revoke @s only {ns}:v{version}/zombies/hurt_player
 execute unless data storage {ns}:zombies game{{state:"active"}} run return fail
-execute unless score @s {ns}.zb.in_game matches 1.. run return fail
+execute unless score @s {ns}.zb.in_game matches 1 run return fail
 
 # Counters the small upward knockback.
 function {ns}:v{version}/zombies/hurt_player/launch_downward

@@ -31,9 +31,9 @@ execute if score @s mgs.special.timeslip matches 1.. as @e[type=minecraft:marker
 
 tag @a remove mgs.xp_earner
 tag @s add mgs.xp_earner
-tellraw @a[scores={mgs.zb.in_game=1},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.trap_activated_for","fallback":"Trap activated for ","color":"gold"},{"score":{"name":"#trap_price","objective":"mgs.data"},"color":"yellow"},[{"text":" ","color":"gold"}, {"translate":"mgs.points_3","fallback":"points."}]]
+tellraw @a[scores={mgs.zb.in_game=1..},tag=!mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.trap_activated_for","fallback":"Trap activated for ","color":"gold"},{"score":{"name":"#trap_price","objective":"mgs.data"},"color":"yellow"},[{"text":" ","color":"gold"}, {"translate":"mgs.points_3","fallback":"points."}]]
 tellraw @a[tag=mgs.xp_earner] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.trap_activated_for","fallback":"Trap activated for ","color":"gold"},{"score":{"name":"#trap_price","objective":"mgs.data"},"color":"yellow"},[{"text":" ","color":"gold"}, {"translate":"mgs.points_3","fallback":"points."}],[" ",{"text":"+2 XP","color":"gold"}]]
 execute as @a[tag=mgs.xp_earner] run function mgs:v5.5.0/progression/zb/award_trap
 tag @a remove mgs.xp_earner
-playsound minecraft:block.note_block.bit ambient @a[scores={mgs.zb.in_game=1}] ~ ~ ~ 0.6 0.9
+playsound minecraft:block.note_block.bit ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 0.6 0.9
 

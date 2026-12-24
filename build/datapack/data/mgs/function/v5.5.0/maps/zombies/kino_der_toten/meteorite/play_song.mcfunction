@@ -5,7 +5,7 @@
 #			mgs:v5.5.0/maps/zombies/kino_der_toten/meteorite/on_click
 #
 
-execute as @a[scores={mgs.zb.in_game=1}] at @s run playsound mgs:zombies/music/115_song record @s ~ ~ ~ 0.2 1
+execute as @a[scores={mgs.zb.in_game=1..}] at @s run playsound mgs:zombies/music/115_song record @s ~ ~ ~ 0.2 1
 
 # Reset so the song can be replayed.
 tag @e[tag=mgs.kino.met_active] remove mgs.kino.met_active

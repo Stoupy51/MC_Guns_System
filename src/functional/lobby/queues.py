@@ -74,6 +74,11 @@ class Queue:
 		""" Selector of the online players of this queue, in its game or waiting in the lobby. """
 		return f"@a[scores={{{Mem.ctx.project_id}.lobby.queue={self.queue_id}}}]"
 
+	@property
+	def idle_members(self) -> str:
+		""" `members` without those who pass the time watching a game, which owns their action bar and their team. """
+		return f"@a[scores={{{Mem.ctx.project_id}.lobby.queue={self.queue_id}}},tag=!{Mem.ctx.project_id}.watching]"
+
 
 PRESETS: list[Preset] = [
 	Preset(gamemode="ffa", label="Free For All", color="green", description="First to 30 kills, 10 minutes", score_limit=30, time_limit=12000, min_players=2, map_field="spawning_points.general"),

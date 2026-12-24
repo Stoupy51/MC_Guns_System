@@ -17,6 +17,6 @@ execute if data storage mgs:zombies game{map_id:""} run return run function mgs:
 execute unless data storage mgs:zombies game{state:"lobby"} run function mgs:v5.5.0/zombies/stop
 scoreboard players set @a[tag=mgs.zb_restart] mgs.zb.in_game 1
 tag @a[tag=mgs.zb_restart] remove mgs.zb_restart
-tellraw @a[scores={mgs.zb.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.an_operator_restarted_the_game","fallback":"An operator restarted the game.","color":"yellow"}]
+tellraw @a[scores={mgs.zb.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.an_operator_restarted_the_game","fallback":"An operator restarted the game.","color":"yellow"}]
 function mgs:v5.5.0/zombies/start
 

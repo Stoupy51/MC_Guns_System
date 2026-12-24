@@ -15,7 +15,7 @@ execute store result bossbar mgs:pu_double_points max run scoreboard players get
 execute store result bossbar mgs:pu_double_points value run scoreboard players get #pu_duration mgs.data
 bossbar set mgs:pu_double_points color yellow
 bossbar set mgs:pu_double_points style progress
-bossbar set mgs:pu_double_points players @a[scores={mgs.zb.in_game=1}]
+bossbar set mgs:pu_double_points players @a[scores={mgs.zb.in_game=1..}]
 scoreboard players operation @a[scores={mgs.zb.in_game=1}] mgs.special.double_points = #pu_duration mgs.data
-execute as @a[scores={mgs.zb.in_game=1}] at @s run playsound mgs:zombies/powerups/double_points ambient @s ~ ~ ~ 1.0 1.0
+execute as @a[scores={mgs.zb.in_game=1..}] at @s run playsound mgs:zombies/powerups/double_points ambient @s ~ ~ ~ 1.0 1.0
 

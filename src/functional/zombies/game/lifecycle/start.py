@@ -91,7 +91,7 @@ function #{ns}:zombies/register_mystery_box_item
 
 {GameLifecycle.schedule_preload_complete_line(ns, "zombies")}
 
-tellraw @a[scores={{{ns}.zb.in_game=1}}] ["",{{"text":"","color":"dark_green","bold":true}},"🧟 ",{{"text":"Loading zombies map...","color":"yellow"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] ["",{{"text":"","color":"dark_green","bold":true}},"🧟 ",{{"text":"Loading zombies map...","color":"yellow"}}]
 """)
 
 	write_versioned_function("zombies/preload_complete", f"""
@@ -127,8 +127,8 @@ function {ns}:v{version}/zombies/countdown
 function {ns}:v{version}/zombies/create_sidebar
 
 # A loaded save announces its own round, and holds the picks of its players.
-execute unless data storage {ns}:zombies_saves loading run tellraw @a[scores={{{ns}.zb.in_game=1}}] ["","🧟 ",{{"text":"Preparing! Round 1 starts in 10 seconds!","color":"yellow"}}]
-execute unless data storage {ns}:zombies_saves loading if data storage {ns}:zombies game{{variant:"zonweeb"}} run tellraw @a[scores={{{ns}.zb.in_game=1}}] [{{"text":"","hover_event":{{"action":"show_text","value":"Open the menu"}},"click_event":{{"action":"run_command","command":"/trigger {ns}.player.config set 5"}}}},"🧬 ",{{"text":"Pick your passive and your ability","color":"green","underlined":true}}]
+execute unless data storage {ns}:zombies_saves loading run tellraw @a[scores={{{ns}.zb.in_game=1..}}] ["","🧟 ",{{"text":"Preparing! Round 1 starts in 10 seconds!","color":"yellow"}}]
+execute unless data storage {ns}:zombies_saves loading if data storage {ns}:zombies game{{variant:"zonweeb"}} run tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{{"text":"","hover_event":{{"action":"show_text","value":"Open the menu"}},"click_event":{{"action":"run_command","command":"/trigger {ns}.player.config set 5"}}}},"🧬 ",{{"text":"Pick your passive and your ability","color":"green","underlined":true}}]
 """)
 
 	GameLifecycle.write_countdown("zombies", "zb", goal='{"text":"Get ready"}')

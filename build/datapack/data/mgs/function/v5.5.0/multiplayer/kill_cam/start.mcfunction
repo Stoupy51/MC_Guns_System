@@ -29,7 +29,7 @@ execute unless data storage mgs:kill_cam frames[0] run return fail
 execute store result score #kc_oldest mgs.data run data get storage mgs:kill_cam frames[0].t
 execute if data storage mgs:kill_cam deaths[0] run function mgs:v5.5.0/multiplayer/kill_cam/trim_deaths
 
-tag @a[scores={mgs.mp.in_game=1}] add mgs.kc_viewer
+tag @a[scores={mgs.mp.in_game=1..}] add mgs.kc_viewer
 execute as @a[tag=mgs.kc_viewer] if score @s bs.id = #kc_killer mgs.data run tag @s add mgs.kc_killer
 execute unless entity 006d6773-0000-0000-0000-000000006b63 at @r[tag=mgs.kc_viewer] run function mgs:v5.5.0/multiplayer/kill_cam/summon_probe
 function mgs:v5.5.0/multiplayer/kill_cam/place_camera with storage mgs:temp _kc

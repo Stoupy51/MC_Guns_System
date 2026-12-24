@@ -96,9 +96,9 @@ def write_damage_and_signals() -> None:
 execute store result score #incoming_dmg {ns}.data run data get storage {ns}:input with.amount 10
 execute store result score #victim_hp {ns}.data run data get entity @s Health 10
 # Nobody is hurt once a multiplayer match is decided, while its players cool down before the replay.
-execute if score #mp_end_tick {ns}.data matches 1.. if entity @s[type=player,scores={{{ns}.mp.in_game=1..}}] run return fail
-execute if entity @s[type=player,scores={{{ns}.mp.in_game=1..}}] {lethal_hit}/multiplayer/simulate_death
-execute if data storage {ns}:missions game{{state:"active"}} if entity @s[type=player,scores={{{ns}.mi.in_game=1..}}] {lethal_hit}/missions/simulate_death
+execute if score #mp_end_tick {ns}.data matches 1.. if entity @s[type=player,scores={{{ns}.mp.in_game=1}}] run return fail
+execute if entity @s[type=player,scores={{{ns}.mp.in_game=1}}] {lethal_hit}/multiplayer/simulate_death
+execute if data storage {ns}:missions game{{state:"active"}} if entity @s[type=player,scores={{{ns}.mi.in_game=1}}] {lethal_hit}/missions/simulate_death
 """.strip()
 
 	write_versioned_function("utils/signal_and_damage", f"""

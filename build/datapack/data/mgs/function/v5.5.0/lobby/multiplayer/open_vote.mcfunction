@@ -14,7 +14,7 @@ execute if score #lv_mp_count mgs.data matches 2.. if data storage mgs:maps mult
 execute if score #lv_mp_count mgs.data matches 2.. if data storage mgs:maps multiplayer[].search_and_destroy[0] run data modify storage mgs:lobby multiplayer.options append value {label:{translate:"mgs.demolition",fallback:"Demolition",color:"red"},hover:{translate:"mgs.destroy_both_sites_one_attack_per_team",fallback:"Destroy both sites, one attack per team"},gamemode:"demo",score_limit:30,time_limit:12000,mode:"multiplayer",field:"search_and_destroy"}
 
 function mgs:v5.5.0/lobby/vote/finish_options {mode:"multiplayer"}
-execute if score #lv_slots mgs.data matches 0 run return run title @a[scores={mgs.lobby.queue=1}] actionbar {"translate":"mgs.no_multiplayer_map_is_ready_to_play","fallback":"No Multiplayer map is ready to play.","color":"red"}
+execute if score #lv_slots mgs.data matches 0 run return run title @a[scores={mgs.lobby.queue=1},tag=!mgs.watching] actionbar {"translate":"mgs.no_multiplayer_map_is_ready_to_play","fallback":"No Multiplayer map is ready to play.","color":"red"}
 
 scoreboard players operation #lv_mp_slots mgs.data = #lv_slots mgs.data
 scoreboard players set #lv_mp_round mgs.data 1

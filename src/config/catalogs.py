@@ -271,6 +271,10 @@ TRIG_CLOSE                    = 1640
 """ Runs nothing, so the dialog it was clicked from closes, as after any trigger that shows no dialog. """
 TRIG_LOBBY_LEAVE              = 1650
 """ Public lobby: leave the queue and any game, back to the lobby. + queue id (1 to 3) joins that mode's queue. """
+TRIG_WATCH_BASE               = 1660
+""" Stop watching a game. + queue id (1 to 3) watches that mode's game. """
+TRIG_WATCH_CAMERA             = 1664
+""" A watcher's switch between a player's eyes and a free camera. """
 TRIG_SETUP_BASE               = 1700
 """ + 0 Multiplayer, + 1 Zombies, + 2 Missions: that mode's setup menu, for whoever ran the configuration command. """
 TRIG_LB_MI_MAP_BASE           = 2000

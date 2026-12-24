@@ -60,6 +60,8 @@ from ..config.catalogs import (
 	TRIG_SET_DEFAULT_BASE,
 	TRIG_SETUP_BASE,
 	TRIG_TOGGLE_VIS_BASE,
+	TRIG_WATCH_BASE,
+	TRIG_WATCH_CAMERA,
 	TRIG_ZB_KNIFE_CAMO_BASE,
 	TRIG_ZB_KNIFE_MENU,
 )
@@ -195,7 +197,10 @@ execute if score @s {ns}.player.config matches {TRIG_MY_LOADOUTS_FAV_ONLY} run f
 {"".join(f"execute if score @s {ns}.player.config matches {TRIG_SETUP_BASE + index} if entity @s[tag={ns}.config_access] run function {ns}:v{version}/{mode}/setup{chr(10)}" for index, mode in enumerate(SETUP_MODES))}
 execute if score @s {ns}.player.config matches {TRIG_LOBBY_LEAVE} run function {ns}:v{version}/lobby/send_home
 {"".join(f'execute if score @s {ns}.player.config matches {TRIG_LOBBY_LEAVE + queue.queue_id} run function {ns}:v{version}/lobby/{queue.mode}/join{chr(10)}' for queue in queues())}
-
+# Watching a game.
+execute if score @s {ns}.player.config matches {TRIG_WATCH_BASE} run function {ns}:v{version}/lobby/watch/leave
+execute if score @s {ns}.player.config matches {TRIG_WATCH_CAMERA} run function {ns}:v{version}/lobby/watch/switch_camera
+{"".join(f'execute if score @s {ns}.player.config matches {TRIG_WATCH_BASE + queue.queue_id} run function {ns}:v{version}/lobby/watch/{queue.mode}/join{chr(10)}' for queue in queues())}
 function {ns}:v{version}/multiplayer/editor/save_state with storage {ns}:temp
 
 # Menus stay open after a click, so a click that opened no other menu was its flow's last one.
@@ -227,6 +232,7 @@ execute store result storage {ns}:temp _levels.mp int 1 run scoreboard players g
 execute store result storage {ns}:temp _levels.zb int 1 run scoreboard players get @s {ns}.zb.xp_level
 function {ns}:v{version}/player/config/show_levels with storage {ns}:temp _levels
 execute if score #public_lobby {ns}.config matches 1 run function {ns}:v{version}/lobby/menu_buttons
+function {ns}:v{version}/lobby/watch/menu_buttons
 
 execute unless score @s {ns}.player.hitmarker matches 0 run data modify storage {ns}:temp dialog.actions append value {{label:["",{{text:"Hitmarker Sound: "}},{{text:"ON ✔",color:"green"}}],tooltip:{{text:"Toggle hitmarker sound on entity hit"}},action:{{type:"run_command",command:"/trigger {ns}.player.config set 2"}}}}
 execute if score @s {ns}.player.hitmarker matches 0 run data modify storage {ns}:temp dialog.actions append value {{label:["",{{text:"Hitmarker Sound: "}},{{text:"OFF ✘",color:"red"}}],tooltip:{{text:"Toggle hitmarker sound on entity hit"}},action:{{type:"run_command",command:"/trigger {ns}.player.config set 2"}}}}

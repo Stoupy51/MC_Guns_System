@@ -56,7 +56,7 @@ execute unless data storage {ns}:kill_cam frames[0] run return fail
 execute store result score #kc_oldest {ns}.data run data get storage {ns}:kill_cam frames[0].t
 execute if data storage {ns}:kill_cam deaths[0] run function {kc}/trim_deaths
 
-tag @a[scores={{{ns}.mp.in_game=1}}] add {ns}.kc_viewer
+tag @a[scores={{{ns}.mp.in_game=1..}}] add {ns}.kc_viewer
 execute as {viewers} if score @s bs.id = #kc_killer {ns}.data run tag @s add {ns}.kc_killer
 execute unless entity {PROBE_UUID} at @r[tag={ns}.kc_viewer] run function {kc}/summon_probe
 function {kc}/place_camera with storage {ns}:temp _kc

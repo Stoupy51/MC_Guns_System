@@ -15,7 +15,7 @@ execute if score @s mgs.zb.pu.timer matches 1..199 run function mgs:v5.5.0/zombi
 # loop_2s every 40 ticks.
 scoreboard players operation #pu_loop_phase mgs.data = @s mgs.zb.pu.timer
 scoreboard players operation #pu_loop_phase mgs.data %= #40 mgs.data
-execute if score #pu_loop_phase mgs.data matches 0 run playsound mgs:zombies/powerups/item/loop_2s ambient @a[scores={mgs.zb.in_game=1},distance=..24] ~ ~ ~ 0.5 1.0
+execute if score #pu_loop_phase mgs.data matches 0 run playsound mgs:zombies/powerups/item/loop_2s ambient @a[scores={mgs.zb.in_game=1..},distance=..24] ~ ~ ~ 0.5 1.0
 
 # do_pickup kills @s, so this stays last.
 execute if entity @a[scores={mgs.zb.in_game=1},gamemode=!spectator,distance=..1.5,tag=!mgs.pu_collecting] run function mgs:v5.5.0/zombies/powerups/do_pickup

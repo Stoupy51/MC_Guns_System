@@ -102,7 +102,7 @@ def write_queue_vote(queue: Queue) -> None:
 	write_versioned_function(f"lobby/{mode}/open_vote", f"""
 {options}
 function {ns}:v{version}/lobby/vote/finish_options {{mode:"{mode}"}}
-execute if score #lv_slots {ns}.data matches 0 run return run title {members} actionbar {{"text":"No {queue.label} map is ready to play.","color":"red"}}
+execute if score #lv_slots {ns}.data matches 0 run return run title {queue.idle_members} actionbar {{"text":"No {queue.label} map is ready to play.","color":"red"}}
 
 scoreboard players operation #lv_{p}_slots {ns}.data = #lv_slots {ns}.data
 scoreboard players set #lv_{p}_round {ns}.data 1
@@ -189,8 +189,8 @@ scoreboard players set #lv_{p}_dirty {ns}.data 0
 scoreboard players operation #lv_sec {ns}.data = #lv_{p}_timer {ns}.data
 scoreboard players operation #lv_sec {ns}.data /= #20 {ns}.data
 scoreboard players add #lv_sec {ns}.data 1
-execute if score #lv_{p}_round {ns}.data matches 1 if score #lv_{p}_voters {ns}.data matches 0 run return run title {members} actionbar {{"text":"The countdown starts at the first vote.","color":"aqua"}}
-title {members} actionbar [{{"text":"Vote ends in ","color":"aqua"}},{{"score":{{"name":"#lv_sec","objective":"{ns}.data"}},"color":"yellow"}},{{"text":" s","color":"aqua"}}]
+execute if score #lv_{p}_round {ns}.data matches 1 if score #lv_{p}_voters {ns}.data matches 0 run return run title {queue.idle_members} actionbar {{"text":"The countdown starts at the first vote.","color":"aqua"}}
+title {queue.idle_members} actionbar [{{"text":"Vote ends in ","color":"aqua"}},{{"score":{{"name":"#lv_sec","objective":"{ns}.data"}},"color":"yellow"}},{{"text":" s","color":"aqua"}}]
 """)
 
 	weighing: str = "\n".join(

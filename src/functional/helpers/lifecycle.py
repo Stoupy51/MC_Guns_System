@@ -82,7 +82,7 @@ execute as {selector} run attribute @s minecraft:jump_strength base set 0
 		"""
 		ns: str = Mem.ctx.project_id
 		function: str = f"{ns}:v{Mem.ctx.project_version}/{mode}/countdown"
-		players: str = f"@a[scores={{{ns}.{score_prefix}.in_game=1}}]"
+		players: str = f"@a[scores={{{ns}.{score_prefix}.in_game=1..}}]"
 		seconds: str = f"#{score_prefix}_prep {ns}.data"
 		write_versioned_function(f"{mode}/countdown", f"""
 execute unless data storage {ns}:{mode} game{{state:"preparing"}} run return 0
@@ -177,7 +177,7 @@ execute if score @s {in_game} matches 1 if data storage {ns}:{storage} game{{sta
 		parts.extend([
 			f'# Teleport to spawn\nfunction {respawn_function}',
 			f'# Call map join script (executed as the joining player)\nfunction {ns}:v{version}/shared/maps/call_script_at_base {{mode:"{storage}",script:"join"}}',
-			f'# Announce\ntellraw @a[scores={{{in_game_objective}=1}}] ["",{Text.player(ns, "@s", side=xp_side, color=announce_color)},{{"text":" {announce_text}","color":"{announce_color}"}}]',
+			f'# Announce\ntellraw @a[scores={{{in_game_objective}=1..}}] ["",{Text.player(ns, "@s", side=xp_side, color=announce_color)},{{"text":" {announce_text}","color":"{announce_color}"}}]',
 		])
 		return "\n\n".join(parts)
 

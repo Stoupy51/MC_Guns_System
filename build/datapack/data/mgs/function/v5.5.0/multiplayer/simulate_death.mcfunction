@@ -5,8 +5,8 @@
 #			mgs:v5.5.0/utils/signal_and_damage_plain
 #			mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/multiplayer/bounds_kill
-#			mgs:v5.5.0/multiplayer/gamemodes/snd/bomb_explodes [ at @e[tag=mgs.snd_bomb] & as @a[distance=..10,gamemode=!creative,scores={mgs.mp.in_game=1..}] ]
-#			mgs:v5.5.0/multiplayer/gamemodes/demo/site_destroyed [ as @a[distance=..8.0,gamemode=!creative,scores={mgs.mp.in_game=1..}] ]
+#			mgs:v5.5.0/multiplayer/gamemodes/snd/bomb_explodes [ at @e[tag=mgs.snd_bomb] & as @a[distance=..10,gamemode=!creative,scores={mgs.mp.in_game=1}] ]
+#			mgs:v5.5.0/multiplayer/gamemodes/demo/site_destroyed [ as @a[distance=..8.0,gamemode=!creative,scores={mgs.mp.in_game=1}] ]
 #
 
 # A second bullet, OOB or vanilla death in the same tick.

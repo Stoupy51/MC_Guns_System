@@ -73,7 +73,7 @@ function #{ns}:multiplayer/on_game_end
 
 # The names keep their team's color until reset_player below.
 execute if score #mp_played {ns}.data matches 1 run function {ns}:v{version}/multiplayer/announce_stats
-execute if score #mp_played {ns}.data matches 0 run tellraw @a[scores={{{ns}.mp.in_game=1}}] [{MGS_TAG},{{"text":"Match cancelled.","color":"red"}}]
+execute if score #mp_played {ns}.data matches 0 run tellraw @a[scores={{{ns}.mp.in_game=1..}}] [{MGS_TAG},{{"text":"Match cancelled.","color":"red"}}]
 
 scoreboard objectives setdisplay sidebar.team.red
 scoreboard objectives setdisplay sidebar.team.blue
@@ -87,8 +87,8 @@ function {ns}:v{version}/multiplayer/release
 
 	# Team scores mean nothing in FFA.
 	write_versioned_function("multiplayer/announce_stats", f"""
-execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} run tellraw @a[scores={{{ns}.mp.in_game=1}}] ["",{game_over}]
-execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} run tellraw @a[scores={{{ns}.mp.in_game=1}}] ["",{game_over},"     ",{team_score_text()}]
+execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{game_over}]
+execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} run tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["",{game_over},"     ",{team_score_text()}]
 {ranking}
 """)
 

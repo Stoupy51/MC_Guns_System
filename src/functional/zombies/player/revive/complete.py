@@ -88,7 +88,7 @@ function {ns}:v{version}/zombies/revive/stay_down
 {TitleTimes.BAD_NEWS.cmd()}
 title @s title ["☠"]
 title @s subtitle [{{"text":"You bled out. Respawning next round...","color":"gray"}}]
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="dark_red")},{{"text":" has bled out.","color":"gray"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="dark_red")},{{"text":" has bled out.","color":"gray"}}]
 """)
 
 	# Run as the downed spectator whose body left the map bounds or fell into the void.
@@ -97,7 +97,7 @@ function {ns}:v{version}/zombies/revive/stay_down
 {TitleTimes.BAD_NEWS.cmd()}
 title @s title ["☠"]
 title @s subtitle [{{"text":"Your body left the map. Respawning next round...","color":"gray"}}]
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="dark_red")},{{"text":"'s body left the map.","color":"gray"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="dark_red")},{{"text":"'s body left the map.","color":"gray"}}]
 """)
 
 	## The end of a down without a revive, the message left to the caller.

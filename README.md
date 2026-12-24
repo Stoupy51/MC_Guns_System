@@ -31,6 +31,8 @@ Players then join Multiplayer, Zombies or Missions from the Quick Actions menu o
 Each mode has its own queue and vote, and the three run at the same time.
 A player who comes back after more than 10 minutes away starts in the lobby, and a game nobody is online in stops after 10 minutes.
 
+Anyone can watch a game in progress, public lobby or not, from the Quick Actions menu or the chat message sent when it starts: through a player's eyes with their points, gun and ammo, or from a free camera. Sneak to go to the next player.
+
 ## Commands
 
 | Command                                                    | For       | What it does                                                                                           |

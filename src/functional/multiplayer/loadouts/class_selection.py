@@ -306,9 +306,9 @@ function {ns}:v{version}/shared/maps/call_script_at_base {{mode:"multiplayer",sc
 
 	write_versioned_function("player/tick", f"""
 # death_count comes from the deathCount criterion.
-execute if data storage {ns}:multiplayer game{{state:"active"}} if score @s {ns}.mp.in_game matches 1.. if score @s {ns}.mp.death_count matches 1.. run function {ns}:v{version}/multiplayer/on_respawn
+execute if data storage {ns}:multiplayer game{{state:"active"}} if score @s {ns}.mp.in_game matches 1 if score @s {ns}.mp.death_count matches 1.. run function {ns}:v{version}/multiplayer/on_respawn
 
-execute if data storage {ns}:missions game{{state:"active"}} if score @s {ns}.mi.in_game matches 1.. if score @s {ns}.mp.death_count matches 1.. run function {ns}:v{version}/missions/on_respawn
+execute if data storage {ns}:missions game{{state:"active"}} if score @s {ns}.mi.in_game matches 1 if score @s {ns}.mp.death_count matches 1.. run function {ns}:v{version}/missions/on_respawn
 """)
 
 

@@ -20,6 +20,7 @@ execute if score #lv_playing mgs.data matches 1 if score #lv_away mgs.data match
 
 # Away too long: out of the queue too. Back from a game that ended while away: still queued.
 execute if score #lv_away mgs.data matches 601.. run scoreboard players set @s mgs.lobby.queue 0
+function mgs:v5.5.0/lobby/watch/leave
 function mgs:v5.5.0/lobby/leave_games
 execute if score #lv_in_game mgs.data matches 0 run function mgs:v5.5.0/lobby/return
 

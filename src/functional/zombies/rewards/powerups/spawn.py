@@ -62,7 +62,7 @@ execute if score @s {ns}.zb.pu.timer matches 1..{POWERUP_BLINK_START - 1} run fu
 # loop_2s every 40 ticks.
 scoreboard players operation #pu_loop_phase {ns}.data = @s {ns}.zb.pu.timer
 scoreboard players operation #pu_loop_phase {ns}.data %= #40 {ns}.data
-execute if score #pu_loop_phase {ns}.data matches 0 run playsound {ns}:zombies/powerups/item/loop_2s ambient @a[scores={{{ns}.zb.in_game=1}},distance=..24] ~ ~ ~ 0.5 1.0
+execute if score #pu_loop_phase {ns}.data matches 0 run playsound {ns}:zombies/powerups/item/loop_2s ambient @a[scores={{{ns}.zb.in_game=1..}},distance=..24] ~ ~ ~ 0.5 1.0
 
 # do_pickup kills @s, so this stays last.
 execute if entity @a[scores={{{ns}.zb.in_game=1}},gamemode=!spectator,distance=..1.5,tag=!{ns}.pu_collecting] run function {ns}:v{version}/zombies/powerups/do_pickup

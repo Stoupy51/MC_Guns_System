@@ -25,6 +25,6 @@ function mgs:v5.5.0/zombies/save/capture_map
 $data modify storage mgs:zombies_saves slots[$(slot)] set from storage mgs:zombies_saves _slot
 data remove storage mgs:zombies_saves _slot
 
-$tellraw @a[scores={mgs.zb.in_game=1}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.game_saved_as","fallback":"Game saved as ","color":"green"},{"text":"$(name)","color":"gold"},{"text":".","color":"green"}]
+$tellraw @a[scores={mgs.zb.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.game_saved_as","fallback":"Game saved as ","color":"green"},{"text":"$(name)","color":"gold"},{"text":".","color":"green"}]
 function mgs:v5.5.0/zombies/stop
 

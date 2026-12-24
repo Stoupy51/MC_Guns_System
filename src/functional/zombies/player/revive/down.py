@@ -75,7 +75,7 @@ tag @e[tag={ns}.downed_mine_temp] remove {ns}.downed_mine_temp
 {TitleTimes.BAD_NEWS.cmd()}
 title @s title ["☠"]
 title @s subtitle [{{"text":"You are down! A teammate can revive you.","color":"gray"}}]
-tellraw @a[scores={{{ns}.zb.in_game=1}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="red")},{{"text":" is down!","color":"gray"}}]
+tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="red")},{{"text":" is down!","color":"gray"}}]
 """)
 
 	## Spawn the revivable body of @s (mannequin with armor and skin, name HUD), for a normal down and Who's Who; needs a fresh downed_id, leaves the position in temp rv_x, rv_y, rv_z.

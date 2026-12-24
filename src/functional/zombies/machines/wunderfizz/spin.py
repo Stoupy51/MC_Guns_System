@@ -94,8 +94,8 @@ scoreboard players set @n[tag={ns}.wf_orb_new] {ns}.zb.wf.timeslip 0
 execute if score @s {ns}.special.timeslip matches 1.. run scoreboard players set @n[tag={ns}.wf_orb_new] {ns}.zb.wf.timeslip 1
 tag @e[tag={ns}.wf_orb_new] remove {ns}.wf_orb_new
 
-playsound minecraft:block.conduit.activate ambient @a[scores={{{ns}.zb.in_game=1}}] ~ ~ ~ 1.0 1.2
-playsound minecraft:block.beacon.activate ambient @a[scores={{{ns}.zb.in_game=1}}] ~ ~ ~ 0.6 1.6
+playsound minecraft:block.conduit.activate ambient @a[scores={{{ns}.zb.in_game=1..}}] ~ ~ ~ 1.0 1.2
+playsound minecraft:block.beacon.activate ambient @a[scores={{{ns}.zb.in_game=1..}}] ~ ~ ~ 0.6 1.6
 tellraw @s [{MGS_TAG},{{"text":"Der Wunderfizz spinning...","color":"gold"}}]
 """)
 
@@ -135,7 +135,7 @@ execute unless score #wf_mod {ns}.data matches 0 run return 0
 execute store result score #wf_roll {ns}.data run random value 0..{NUM_PERKS - 1}
 {roll_dispatch}
 particle minecraft:electric_spark ~ ~ ~ 0.25 0.3 0.25 0.05 3 force @a[distance=..32]
-playsound minecraft:block.conduit.ambient.short ambient @a[scores={{{ns}.zb.in_game=1}}] ~ ~ ~ 0.5 1.4
+playsound minecraft:block.conduit.ambient.short ambient @a[scores={{{ns}.zb.in_game=1..}}] ~ ~ ~ 0.5 1.4
 """)
 
 	## Run as the orb: a roam pull shows the teddy bear, else the chosen perk.
@@ -150,8 +150,8 @@ execute if score @s {ns}.zb.wf.willmove matches 1 run return run function {ns}:v
 {land_dispatch}
 particle minecraft:totem_of_undying ~ ~ ~ 0.3 0.4 0.3 0.2 10 force @a[distance=..48]
 particle minecraft:electric_spark ~ ~ ~ 0.4 0.5 0.4 0.15 10 force @a[distance=..48]
-playsound minecraft:block.beacon.deactivate ambient @a[scores={{{ns}.zb.in_game=1}}] ~ ~ ~ 0.8 1.4
-playsound minecraft:entity.lightning_bolt.impact ambient @a[scores={{{ns}.zb.in_game=1}}] ~ ~ ~ 0.5 1.7
+playsound minecraft:block.beacon.deactivate ambient @a[scores={{{ns}.zb.in_game=1..}}] ~ ~ ~ 0.8 1.4
+playsound minecraft:entity.lightning_bolt.impact ambient @a[scores={{{ns}.zb.in_game=1..}}] ~ ~ ~ 0.5 1.7
 {ZombiesFeedback.zb_sound('announce')}
 scoreboard players operation #wf_b {ns}.data = @s {ns}.zb.wf.buyer
 execute as @a[scores={{{ns}.zb.in_game=1}}] if score @s {ns}.zb.wf_pid = #wf_b {ns}.data run tellraw @s [{MGS_TAG},{{"text":"Perk ready! ","color":"gold"}},{{"text":"Right-click Der Wunderfizz to collect!","color":"green","bold":true}}]

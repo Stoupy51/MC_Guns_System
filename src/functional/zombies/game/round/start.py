@@ -80,14 +80,14 @@ function #{ns}:zombies/on_round_start
 
 function {ns}:v{version}/zombies/refresh_sidebar
 
-{TitleTimes.ROUND.cmd(f"@a[scores={{{ns}.zb.in_game=1}}]")}
-title @a[scores={{{ns}.zb.in_game=1}}] subtitle ""
-execute if score #zb_special_round {ns}.data matches 1 run title @a[scores={{{ns}.zb.in_game=1}}] subtitle {{"text":"Special round","color":"gold"}}
-title @a[scores={{{ns}.zb.in_game=1}}] title ["",{{"text":"Round ","color":"red"}},{{"score":{{"name":"#zb_round","objective":"{ns}.data"}},"color":"red","bold":true}}]
-execute if score #zb_special_round {ns}.data matches 0 as @a[scores={{{ns}.zb.in_game=1}}] at @s run playsound {ns}:zombies/round_start_generic ambient @s ~ ~ ~ 0.3 1.0
+{TitleTimes.ROUND.cmd(f"@a[scores={{{ns}.zb.in_game=1..}}]")}
+title @a[scores={{{ns}.zb.in_game=1..}}] subtitle ""
+execute if score #zb_special_round {ns}.data matches 1 run title @a[scores={{{ns}.zb.in_game=1..}}] subtitle {{"text":"Special round","color":"gold"}}
+title @a[scores={{{ns}.zb.in_game=1..}}] title ["",{{"text":"Round ","color":"red"}},{{"score":{{"name":"#zb_round","objective":"{ns}.data"}},"color":"red","bold":true}}]
+execute if score #zb_special_round {ns}.data matches 0 as @a[scores={{{ns}.zb.in_game=1..}}] at @s run playsound {ns}:zombies/round_start_generic ambient @s ~ ~ ~ 0.3 1.0
 
 # Special rounds have their own howl instead of the round jingle; what comes depends on the map's special spawns.
-execute if score #zb_special_round {ns}.data matches 1 as @a[scores={{{ns}.zb.in_game=1}}] at @s run playsound minecraft:entity.wolf.howl ambient @s ~ ~ ~ 1.0 0.6
+execute if score #zb_special_round {ns}.data matches 1 as @a[scores={{{ns}.zb.in_game=1..}}] at @s run playsound minecraft:entity.wolf.howl ambient @s ~ ~ ~ 1.0 0.6
 """)
 
 	early_round_lines: str = "\n".join(
