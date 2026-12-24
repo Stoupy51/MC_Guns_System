@@ -177,7 +177,6 @@ def add_melee_weapons() -> None:
 			"item_name": [{"text": melee.display_name, "color": melee.name_color, "italic": False}],
 			**({"lore": [[{"text": f"One-hit kills until ~round {melee.one_hit_until}", "color": "gray", "italic": False}]]} if melee.one_hit_until else {}),
 			"attribute_modifiers": [
-				{"type": "movement_speed", "amount": melee.movement_bonus, "operation": "add_multiplied_base", "slot": "mainhand", "id": "minecraft:base_movement_speed"},
 				{"type": "attack_damage", "amount": melee.damage, "operation": "add_value", "slot": "mainhand", "id": "minecraft:base_attack_damage"},
 				{"type": "attack_speed", "amount": melee.attack_speed, "operation": "add_value", "slot": "mainhand", "id": "minecraft:base_attack_speed"},
 				{"type": "entity_interaction_range", "amount": melee.reach_modifier, "operation": "add_value", "slot": "mainhand", "id": f"{ns}:knife_range"},
@@ -210,10 +209,10 @@ def add_machines_and_props() -> None:
 	Item(id="power_switch_on", override_model=power_switch_on_model())
 
 	# Fixed base, yoke that turns, and head that aims (centred on [8,8,8], barrel along +Z for a facing-entity display).
-	Item(id="turret_yoke", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("turret_yoke")))
 	Item(id="turret_base", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("turret_base")))
-	Item(id="turret_head_fire", override_model=turret_head_fire_model())
+	Item(id="turret_yoke", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("turret_yoke")))
 	Item(id="turret_head", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("turret_head")))
+	Item(id="turret_head_fire", override_model=turret_head_fire_model())
 
 def add_weapons() -> None:
 	""" The RPG-7, then every gun with its scope variants; each gets a `_zoom` twin. """

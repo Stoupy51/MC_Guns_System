@@ -26,7 +26,6 @@ class Melee:
 	bo_damage: int
 	one_hit_until: int | None = None
 	rarity: str = "common"
-	movement_bonus: float = 0.1
 	attack_speed: float = -2.5
 	reach_modifier: float = -1.0
 	""" Added to the vanilla entity interaction range of 3, so -1.0 leaves 2.0 blocks.

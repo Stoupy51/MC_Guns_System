@@ -1,6 +1,6 @@
 """ Power-up system.
 
-On each zombie death there is a min(2%, 1/total_round_zombies) chance to drop a power-up, until one full shuffle-bag cycle has dropped this round.
+On each zombie death there is a min(3%, 1.5/total_round_zombies) chance to drop a power-up, until one full shuffle-bag cycle has dropped this round.
 
 Rares only appear after round 5.
 Visual: item entity + text_display.

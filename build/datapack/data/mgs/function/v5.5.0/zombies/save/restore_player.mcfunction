@@ -57,8 +57,8 @@ execute if score @s mgs.zb.perk.speed_cola matches 1 run scoreboard players set 
 execute if score @s mgs.zb.perk.double_tap matches 1 run scoreboard players set @s mgs.special.double_tap 1
 execute if score @s mgs.zb.perk.quick_revive matches 1 run tag @s add mgs.perk.quick_revive
 execute if score @s mgs.zb.perk.stamin_up matches 1 run attribute @s minecraft:movement_speed modifier add mgs:stamin_up 0.07 add_multiplied_total
-execute if score @s mgs.zb.perk.stamin_up matches 1 run scoreboard players set @s mgs.stam_bonus 300
-execute if score @s mgs.zb.perk.stamin_up matches 1 run scoreboard players add @s mgs.stam 300
+execute if score @s mgs.zb.perk.stamin_up matches 1 run scoreboard players set @s mgs.stam_bonus 330
+execute if score @s mgs.zb.perk.stamin_up matches 1 run scoreboard players add @s mgs.stam 330
 execute if score @s mgs.zb.perk.phd_flopper matches 1 run attribute @s minecraft:fall_damage_multiplier base set 0
 execute if score @s mgs.zb.perk.phd_flopper matches 1 run scoreboard players set @s mgs.special.phd_flopper 1
 execute if score @s mgs.zb.perk.deadshot matches 1 run scoreboard players set @s mgs.special.deadshot 1

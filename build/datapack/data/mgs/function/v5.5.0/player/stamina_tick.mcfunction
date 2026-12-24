@@ -11,7 +11,7 @@
 execute if score @s mgs.stam_seen matches 0 run function mgs:v5.5.0/player/stamina_init
 
 # Base + perk bonus (Stamin-Up doubles it); the current value is clamped to it.
-scoreboard players set @s mgs.stam_max 300
+scoreboard players set @s mgs.stam_max 330
 scoreboard players operation @s mgs.stam_max += @s mgs.stam_bonus
 scoreboard players operation @s mgs.stam < @s mgs.stam_max
 

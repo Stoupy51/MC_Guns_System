@@ -28,9 +28,9 @@ execute unless score @s {ns}.zb.player_hit >= #pu_hit_cutoff {ns}.data run retur
 # One shuffle bag per round at most.
 execute if score #zb_cycle_done {ns}.data matches 1 run return 0
 
-# min(2%, 1 / round total) in basis points: 200 against 10000 / total.
-scoreboard players set #pu_chance_bp {ns}.data 200
-execute if score #zb_round_total {ns}.data matches 1.. run scoreboard players set #pu_chance_tmp {ns}.data 10000
+# min(3%, 1.5 / round total) in basis points: 300 against 15000 / total.
+scoreboard players set #pu_chance_bp {ns}.data 300
+execute if score #zb_round_total {ns}.data matches 1.. run scoreboard players set #pu_chance_tmp {ns}.data 15000
 execute if score #zb_round_total {ns}.data matches 1.. run scoreboard players operation #pu_chance_tmp {ns}.data /= #zb_round_total {ns}.data
 execute if score #zb_round_total {ns}.data matches 1.. if score #pu_chance_tmp {ns}.data < #pu_chance_bp {ns}.data run scoreboard players operation #pu_chance_bp {ns}.data = #pu_chance_tmp {ns}.data
 
