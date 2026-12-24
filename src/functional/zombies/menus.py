@@ -36,8 +36,7 @@ def generate_zombies_menus() -> None:
 		Dialogs.dialog_run_btn("📂 Load Save", f"/function {ns}:v{version}/zombies/save/load_menu", "Resume a game saved between two rounds", "gold"),
 		Dialogs.dialog_show_btn(f"{ns}:zombies/admin", "🛠 Admin / Debug", "Skip rounds, grant points and force power-ups (operators only)"),
 		Dialogs.dialog_run_btn("🎁 Box Pool", f"/function {ns}:v{version}/zombies/mystery_box/pool/edit_global", "Weapons of the mystery box and their weights, for every map without its own pool", "light_purple"),
-		Dialogs.dialog_run_btn("🎁 Map Box Pool", f"/function {ns}:v{version}/zombies/mystery_box/pool/edit_map", "Give the selected map a mystery box pool of its own", "light_purple"),
-		Dialogs.dialog_run_btn("🎁 Clear Map Box Pool", f"/function {ns}:v{version}/zombies/mystery_box/pool/clear_map", "The selected map goes back to the global pool", "gray"),
+		Dialogs.dialog_run_btn("🎁 Map Box Pool", f"/function {ns}:v{version}/zombies/mystery_box/pool/edit_map", "Give the selected map a mystery box pool of its own, or take it back to the global one", "light_purple"),
 	]
 	write_setup_menu(
 		"zombies", ["🧟 ", {"text": "Zombies Setup", "color": "green", "bold": True}, " 🧟"],

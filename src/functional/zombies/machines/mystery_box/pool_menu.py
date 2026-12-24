@@ -13,7 +13,7 @@ MAX_WEIGHT: int = 20
 
 # Functions
 def write_pool_menu() -> None:
-	""" Write the two editors (global, selected map), their saves and the map override removal. """
+	""" Write the two editors (global, selected map), with what their Save and Default buttons run. """
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 	base: str = f"{ns}:v{version}/zombies/mystery_box/pool"
@@ -29,12 +29,14 @@ def write_pool_menu() -> None:
 	)
 	arguments: str = ",".join(f"{item_id}:$({item_id})" for item_id, _ in weapons)
 	weight_help: str = "Weight of each weapon in the box, 0 leaves it out"
-	for target, title, text in (
-		("global", "Mystery Box Pool", f"{weight_help}. A map leaves out the guns sold on its walls, except those given in pairs"),
-		("map", "Mystery Box Pool of the Map", weight_help),
+	for target, title, text, default in (
+		("global", "Mystery Box Pool", f"{weight_help}. A map leaves out the guns sold on its walls, except those given in pairs", "Forget the saved weights and follow those of the pack"),
+		("map", "Mystery Box Pool of the Map", weight_help, "Forget the weights of this map and follow the global pool"),
 	):
+		save: str = f'{{label:{{text:"Save",color:"green"}},action:{{type:"minecraft:dynamic/run_command",template:"function {base}/save_{target} {{{arguments}}}"}}}}'
+		clear: str = f'{{label:{{text:"Default",color:"yellow"}},tooltip:{{text:"{default}"}},action:{{type:"minecraft:run_command",command:"/function {base}/clear_{target}"}}}}'
 		write_versioned_function(f"zombies/mystery_box/pool/dialog_{target}", f"""
-data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:{{text:"{title}",color:"light_purple",bold:true}},body:[{{type:"minecraft:plain_message",contents:{{text:"{text}","color":"gray"}}}}],inputs:[],actions:[{{label:{{text:"Save",color:"green"}},action:{{type:"minecraft:dynamic/run_command",template:"function {base}/save_{target} {{{arguments}}}"}}}}],columns:1,exit_action:{{label:{{translate:"gui.cancel"}}}}}}
+data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:{{text:"{title}",color:"light_purple",bold:true}},body:[{{type:"minecraft:plain_message",contents:{{text:"{text}","color":"gray"}}}}],inputs:[],actions:[{save},{clear}],columns:2,exit_action:{{label:{{translate:"gui.cancel"}}}}}}
 {inputs}
 function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
 """)
@@ -66,8 +68,19 @@ data modify storage {ns}:temp _mb_pool set value [{zeros}]
 """)
 	write_versioned_function("zombies/mystery_box/pool/save_global", f"""
 $function {base}/read_weights {{{arguments}}}
+
+# The default weights saved untouched keep following the pack, whatever they become.
+data modify storage {ns}:temp _mb_same set from storage {ns}:temp _mb_pool
+data remove storage {ns}:temp _mb_same[{{weight:0}}]
+execute store success score #mb_edited {ns}.data run data modify storage {ns}:temp _mb_same set from storage {ns}:zombies mystery_box_default_pool
+execute if score #mb_edited {ns}.data matches 0 run return run function {base}/clear_global
+
 data modify storage {ns}:config zombies.mystery_box_pool set from storage {ns}:temp _mb_pool
 tellraw @s [{MGS_TAG},{{"text":"Global mystery box pool saved; it applies from the next game.","color":"green"}}]
+""")
+	write_versioned_function("zombies/mystery_box/pool/clear_global", f"""
+data remove storage {ns}:config zombies.mystery_box_pool
+tellraw @s [{MGS_TAG},{{"text":"The mystery box follows the weights of the pack; it applies from the next game.","color":"green"}}]
 """)
 	write_versioned_function("zombies/mystery_box/pool/save_map", f"""
 $function {base}/read_weights {{{arguments}}}
