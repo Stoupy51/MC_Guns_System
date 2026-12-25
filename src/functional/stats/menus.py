@@ -8,7 +8,7 @@ from stewbeet import Mem, write_versioned_function
 
 from ...config.catalogs import TRIG_PLAYER_STATS_BASE, TRIG_PLAYERS_PAGE_BASE
 from ..helpers.dialogs import Dialogs
-from ..helpers.table import DIGIT, at_left, at_right, blank, text_width
+from ..helpers.table import DIGIT, blank, text_width
 from ..multiplayer.gamemodes.dispatch import GAMEMODE_NAMES, GAMEMODES
 from .catalog import MODES, MULTIPLAYER, StatMode
 
@@ -28,7 +28,8 @@ class Ratio:
 
 # Constants
 PAGE_SIZE: int = 30
-""" Players listed per page, in 3 columns. """
+""" Players listed per page. """
+PAGE_COLUMNS: int = 3
 STAT_PAGES: int = 4
 """ Trigger values reserved per player, one per mode and a spare, so `TRIG_PLAYER_STATS_BASE + index * 4 + mode`. """
 ACCURACY: Ratio = Ratio(field="accuracy", label="Accuracy", numerator="hits", denominator="shots", scale=1000, suffix="%")
@@ -247,16 +248,25 @@ function {base}/players_list {{kind:"reset",title:"Reset Player Stats"}}
 	write_versioned_function("stats/menu/players_list", f"""
 execute as @a[scores={{{ns}.st.index=0..}}] run function {base}/refresh_listed
 
-scoreboard players operation #st_i {ns}.data = #st_page {ns}.data
-scoreboard players operation #st_i {ns}.data *= #{PAGE_SIZE} {ns}.data
-scoreboard players operation #st_end {ns}.data = #st_i {ns}.data
+scoreboard players operation #st_first {ns}.data = #st_page {ns}.data
+scoreboard players operation #st_first {ns}.data *= #{PAGE_SIZE} {ns}.data
+scoreboard players operation #st_end {ns}.data = #st_first {ns}.data
 scoreboard players add #st_end {ns}.data {PAGE_SIZE}
 execute store result score #st_total {ns}.data run data get storage {ns}:stats leaderboards.time
+
+scoreboard players set #st_i {ns}.data 0
+scoreboard players operation #st_count {ns}.data = #st_end {ns}.data
+scoreboard players operation #st_count {ns}.data < #st_total {ns}.data
+scoreboard players operation #st_count {ns}.data -= #st_first {ns}.data
+scoreboard players operation #st_rows {ns}.data = #st_count {ns}.data
+scoreboard players operation #st_rows {ns}.data /= #{PAGE_COLUMNS} {ns}.data
+scoreboard players operation #st_grid {ns}.data = #st_rows {ns}.data
+scoreboard players operation #st_grid {ns}.data *= #{PAGE_COLUMNS} {ns}.data
 
 data modify storage {ns}:temp _sp set value {{}}
 $data modify storage {ns}:temp _sp.kind set value "$(kind)"
 execute store result storage {ns}:temp _sp.total int 1 run scoreboard players get #st_total {ns}.data
-$data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","👥 ",{{text:"$(title)",color:"gold",bold:true}}],body:[],actions:[],columns:3,pause:false,after_action:"none",exit_action:{Dialogs.close_done_snbt()}}}
+$data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","👥 ",{{text:"$(title)",color:"gold",bold:true}}],body:[],actions:[],columns:{PAGE_COLUMNS},pause:false,after_action:"none",exit_action:{Dialogs.close_done_snbt()}}}
 function {base}/players_body with storage {ns}:temp _sp
 function {base}/players_next
 
@@ -277,15 +287,24 @@ $data modify storage {ns}:temp dialog.body append value {{type:"minecraft:plain_
 data modify storage {ns}:temp dialog.body append value {{type:"minecraft:plain_message",width:400,contents:["",{{text:"Most time played first",color:"gray"}},"    ⚔ ",{{text:"Multiplayer level",color:"gold"}},"    🧟 ",{{text:"Zombies level",color:"green"}}]}}
 """)
 
+	## The dialog fills its grid row by row and centers a last row that is not full: the ranks go down each column, and that row holds the last ones.
 	write_versioned_function("stats/menu/players_next", f"""
-execute if score #st_i {ns}.data >= #st_end {ns}.data run return 0
-execute if score #st_i {ns}.data >= #st_total {ns}.data run return 0
+execute if score #st_i {ns}.data >= #st_count {ns}.data run return 0
 
-execute store result storage {ns}:temp _sp.rank int 1 run scoreboard players get #st_i {ns}.data
+scoreboard players operation #st_t {ns}.data = #st_i {ns}.data
+execute if score #st_i {ns}.data < #st_grid {ns}.data run function {base}/players_down_column
+execute store result storage {ns}:temp _sp.rank int 1 run scoreboard players operation #st_t {ns}.data += #st_first {ns}.data
 function {base}/players_uuid with storage {ns}:temp _sp
 
 scoreboard players add #st_i {ns}.data 1
 function {base}/players_next
+""")
+	write_versioned_function("stats/menu/players_down_column", f"""
+scoreboard players operation #st_n {ns}.data = #st_i {ns}.data
+scoreboard players operation #st_n {ns}.data /= #{PAGE_COLUMNS} {ns}.data
+scoreboard players operation #st_t {ns}.data %= #{PAGE_COLUMNS} {ns}.data
+scoreboard players operation #st_t {ns}.data *= #st_rows {ns}.data
+scoreboard players operation #st_t {ns}.data += #st_n {ns}.data
 """)
 	write_versioned_function("stats/menu/players_uuid", f"""
 $data modify storage {ns}:temp _sp.uuid set from storage {ns}:stats leaderboards.time[$(rank)].uuid
@@ -309,11 +328,7 @@ scoreboard players operation #st_t {ns}.data *= #{STAT_PAGES} {ns}.data
 execute store result storage {ns}:temp _sp.trigger int 1 run scoreboard players add #st_t {ns}.data {TRIG_PLAYER_STATS_BASE}
 $function {base}/players_button_$(kind) with storage {ns}:temp _sp
 """)
-	label: str = ",".join((
-		at_left('{text:"$(name)",color:"yellow"}', 94),
-		'"⚔"', at_right('{text:"$(mp)",color:"gold"}', 18), blank(2),
-		'"🧟"', at_right('{text:"$(zb)",color:"green"}', 18),
-	))
+	label: str = '{text:"$(name)",color:"yellow"},"  ⚔",{text:"$(mp)",color:"gold"}," 🧟",{text:"$(zb)",color:"green"}'
 	tooltip: str = '{text:"Time played",color:"gray"},": ",{text:"$(hours)h $(minutes)m",color:"white"}'
 	for kind, (button, page) in actions.items():
 		write_versioned_function(f"stats/menu/players_button_{kind}", f'$data modify storage {ns}:temp dialog.actions append value {{width:156,label:["",{label}],tooltip:["",{tooltip}],action:{{type:"run_command",command:"{button}"}}}}')
