@@ -29,14 +29,14 @@ execute if score #mp_hold mgs.data matches 0 run data modify storage mgs:multipl
 scoreboard players set #mp_end_tick mgs.data 0
 schedule clear mgs:v5.5.0/multiplayer/end_prep
 
-# Mode cleanup before the multiplayer_entity sweep: S&D restores its sites with `execute at @e[tag=snd_obj] run fill`,
-# which needs the markers to still exist.
 execute if data storage mgs:multiplayer game{gamemode:"ffa"} run function mgs:v5.5.0/multiplayer/gamemodes/ffa/cleanup
 execute if data storage mgs:multiplayer game{gamemode:"tdm"} run function mgs:v5.5.0/multiplayer/gamemodes/tdm/cleanup
 execute if data storage mgs:multiplayer game{gamemode:"dom"} run function mgs:v5.5.0/multiplayer/gamemodes/dom/cleanup
 execute if data storage mgs:multiplayer game{gamemode:"hp"} run function mgs:v5.5.0/multiplayer/gamemodes/hp/cleanup
 execute if data storage mgs:multiplayer game{gamemode:"snd"} run function mgs:v5.5.0/multiplayer/gamemodes/snd/cleanup
 execute if data storage mgs:multiplayer game{gamemode:"demo"} run function mgs:v5.5.0/multiplayer/gamemodes/demo/cleanup
+# Whatever the mode: the setup dialog can change it during a match.
+function mgs:v5.5.0/multiplayer/gamemodes/bomb/restore_blocks
 kill @e[tag=mgs.multiplayer_entity]
 function mgs:v5.5.0/shared/release_chunks {mode:"multiplayer"}
 function #mgs:multiplayer/on_game_end

@@ -15,6 +15,7 @@ $execute if score @s mgs.acoustics_level matches 4 run playsound mgs:common/$(cr
 $execute if score @s mgs.acoustics_level matches 5 run playsound mgs:common/$(crack)_crack_5_water player @s ~ ~ ~ 1.0
 
 # Each listener faces the source, so the sound is positioned right.
+$data modify storage mgs:temp _heard set value {crack:"$(crack)"}
 scoreboard players operation #origin_acoustics_level mgs.data = @s mgs.acoustics_level
 execute as @a[distance=0.001..224] facing entity @s eyes run function mgs:v5.5.0/sound/propagation
 

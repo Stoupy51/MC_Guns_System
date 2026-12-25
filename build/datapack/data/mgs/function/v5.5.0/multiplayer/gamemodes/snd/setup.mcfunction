@@ -28,6 +28,7 @@ scoreboard players set #snd_round_active mgs.data 0
 scoreboard players set #snd_round_timer mgs.data 3000
 scoreboard players set #mp_mode_owns_timer mgs.data 1
 
+function mgs:v5.5.0/multiplayer/gamemodes/bomb/restore_blocks
 scoreboard players set #snd_site_idx mgs.data 0
 data modify storage mgs:temp _snd_iter set from storage mgs:multiplayer game.map.search_and_destroy
 execute if data storage mgs:temp _snd_iter[0] run function mgs:v5.5.0/multiplayer/gamemodes/snd/summon_obj

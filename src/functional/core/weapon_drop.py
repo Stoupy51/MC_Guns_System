@@ -173,13 +173,13 @@ execute if score @s {ns}.special.overkill matches 1.. run return 0
 
 # The slot keeping its gun: the held slot when taking, the other when swapping.
 scoreboard players operation #pick_keep {ns}.data = #pick_sel {ns}.data
-execute if score #pick_g0 {ns}.data matches 1 if score #pick_g1 {ns}.data matches 1 run scoreboard players set #pick_keep {ns}.data 1
+execute if score #pick_g0 {ns}.data matches 1 if score #pick_g1 {ns}.data matches 1 run scoreboard players set #pick_keep {ns}.data 3
 execute if score #pick_g0 {ns}.data matches 1 if score #pick_g1 {ns}.data matches 1 run scoreboard players operation #pick_keep {ns}.data -= #pick_sel {ns}.data
 
 data modify storage {ns}:temp _isp set value {{}}
-execute if score #pick_keep {ns}.data matches 0 run {Probe.item("hotbar.0")}
 execute if score #pick_keep {ns}.data matches 1 run {Probe.item("hotbar.1")}
-execute if score #pick_keep {ns}.data matches 0..1 run data modify storage {ns}:temp _isp.bw set from entity {Probe.ITEM_DISPLAY} item.components."minecraft:custom_data".{ns}.stats.{BASE_WEAPON}
+execute if score #pick_keep {ns}.data matches 2 run {Probe.item("hotbar.2")}
+data modify storage {ns}:temp _isp.bw set from entity {Probe.ITEM_DISPLAY} item.components."minecraft:custom_data".{ns}.stats.{BASE_WEAPON}
 function {ns}:v{version}/shared/drops/is_primary_lookup
 execute if score #is_primary {ns}.data matches 0 run return 0
 

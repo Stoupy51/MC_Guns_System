@@ -53,10 +53,17 @@ $execute if items entity @s hotbar.0 *[custom_data~{{{ns}:{{$(weapon_id):true}}}
 function {ns}:v{version}/zombies/wallbuys/render_hover
 """)
 
-	for kind_name, eq_slot in (("lethal", 7), ("tactical", 6)):
+	hover_refill: str = f"run return run function {ns}:v{version}/zombies/wallbuys/hover_refill"
+	# Widow's Wine turns any lethal wallbuy into web grenades (buy_lethal_web).
+	webs_line: str = f'execute if score @s {ns}.special.widows_wine matches 1 if items entity @s hotbar.7 *[custom_data~{{{ns}:{{stats:{{grenade_type:"web"}}}}}}] {hover_refill}\n'
+	for kind_name, eq_slot, first_line in (("lethal", 7, webs_line), ("tactical", 6, "")):
 		write_versioned_function(f"zombies/wallbuys/hover_{kind_name}", f"""
-$execute if items entity @s hotbar.{eq_slot} *[custom_data~{{{ns}:{{$(weapon_id):true}}}}] run scoreboard players operation #wb_price {ns}.data = #wb_rfprice {ns}.data
-$execute if items entity @s hotbar.{eq_slot} *[custom_data~{{{ns}:{{$(weapon_id):true}}}}] run data modify storage {ns}:temp _wb_price_suffix set value " (Refill)"
+{first_line}$execute if items entity @s hotbar.{eq_slot} *[custom_data~{{{ns}:{{$(weapon_id):true}}}}] {hover_refill}
+function {ns}:v{version}/zombies/wallbuys/render_hover
+""")
+	write_versioned_function("zombies/wallbuys/hover_refill", f"""
+scoreboard players operation #wb_price {ns}.data = #wb_rfprice {ns}.data
+data modify storage {ns}:temp _wb_price_suffix set value " (Refill)"
 function {ns}:v{version}/zombies/wallbuys/render_hover
 """)
 

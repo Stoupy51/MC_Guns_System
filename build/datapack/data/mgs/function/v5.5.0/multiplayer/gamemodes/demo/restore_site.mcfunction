@@ -5,7 +5,7 @@
 #			mgs:v5.5.0/multiplayer/gamemodes/demo/start_round [ as @e[tag=mgs.demo_obj] & at @s ]
 #
 
-setblock ~ ~ ~ chest
-setblock ~ ~1 ~ barrier
+setblock ~ ~ ~ chest strict
+setblock ~ ~1 ~ barrier strict
 function mgs:v5.5.0/multiplayer/gamemodes/zones/paint {color:"FFAA00"}
 

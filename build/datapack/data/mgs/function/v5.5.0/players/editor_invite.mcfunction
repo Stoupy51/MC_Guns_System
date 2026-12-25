@@ -13,6 +13,7 @@ execute unless entity @a[tag=mgs.map_editor] run return fail
 scoreboard players operation @s mgs.mp.map_idx = @a[tag=mgs.map_editor,limit=1] mgs.mp.map_idx
 scoreboard players operation @s mgs.mp.map_mode = @a[tag=mgs.map_editor,limit=1] mgs.mp.map_mode
 scoreboard players operation @s mgs.mp.map_disp = @a[tag=mgs.map_editor,limit=1] mgs.mp.map_disp
+scoreboard players operation @s mgs.ed.session = #ed_session mgs.data
 scoreboard players set @s mgs.mp.map_edit 1
 tag @s add mgs.map_editor
 

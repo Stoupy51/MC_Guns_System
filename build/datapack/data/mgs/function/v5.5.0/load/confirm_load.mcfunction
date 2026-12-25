@@ -409,6 +409,8 @@ scoreboard objectives add mgs.mb.willmove dummy
 # so the buyer is stored per display (mb.buyer).
 scoreboard objectives add mgs.mb.pid dummy
 scoreboard objectives add mgs.mb.buyer dummy
+# What the pull cost, for a refund: a Fire Sale changes the price while it spins.
+scoreboard objectives add mgs.mb.paid dummy
 # Expiry tick of a player's look at a box.
 scoreboard objectives add mgs.mb.hover dummy
 
@@ -648,6 +650,8 @@ execute unless score #blue mgs.mp.team matches -2147483648.. run scoreboard play
 
 execute unless data storage mgs:multiplayer game run data modify storage mgs:multiplayer game set value {state:"lobby",gamemode:"tdm",score_limit:30,time_limit:12000,map_id:"hijacked"}
 
+execute in minecraft:overworld run forceload add -30000000 1601
+
 # Who is seen holding a zone: 0 nobody, 1 red, 2 blue, 3 both at once.
 scoreboard objectives add mgs.mp.zone_holder dummy
 scoreboard objectives add mgs.mp.dom_progress dummy
@@ -763,6 +767,7 @@ execute unless score #st_zb_game mgs.data matches 0.. run scoreboard players set
 execute unless score #st_mp_game mgs.data matches 0.. run scoreboard players set #st_mp_game mgs.data 0
 execute unless score #st_mi_game mgs.data matches 0.. run scoreboard players set #st_mi_game mgs.data 0
 execute unless data storage mgs:stats {best_per_group:2b} run function mgs:v5.5.0/stats/board/groups
+execute unless data storage mgs:stats leaderboards.time run function mgs:v5.5.0/stats/board/time_all
 scoreboard objectives add mgs.st.reset dummy
 
 scoreboard objectives add mgs.mp.map_edit dummy

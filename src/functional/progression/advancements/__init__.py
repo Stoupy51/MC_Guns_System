@@ -1,4 +1,4 @@
-""" Challenges: one advancement tab, three branches, 56 nodes, each paying XP.
+""" Challenges: one advancement tab, three branches, each tier paying XP.
 
 A tier is a `minecraft:impossible` advancement, granted by its chain's check function whenever the counter moves (see [hooks.py]).
 A `minecraft:tick` criterion per tier would cost one score check per unearned tier, per player, per tick.
@@ -65,11 +65,7 @@ class Advancements:
 
 	@staticmethod
 	def mission_victory_lines() -> str:
-		""" Return the block `missions/victory` splices in after it computes `mgs.mi.kills`.
-
-		Returns:
-			str: Three commands, one per line.
-		"""
+		""" Return the block `missions/victory` splices in after it computes `mgs.mi.kills`. """
 		return Hooks.mission_victory_lines()
 
 	@staticmethod

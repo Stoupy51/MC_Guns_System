@@ -40,6 +40,8 @@ scoreboard players set #zb_points_kill {ns}.config 50
 scoreboard players set #zb_points_hit {ns}.config 10
 scoreboard players set #zb_points_knife_kill {ns}.config 130
 scoreboard players set #zb_mystery_box_price {ns}.config 950
+# An unset timer never matches ..0: the first Fire Sale of a world would leave the box free.
+scoreboard players set #zb_fire_sale_timer {ns}.data 0
 
 team join {ns}.zombies @a[scores={{{ns}.zb.in_game=1}}]
 scoreboard players add #zb_run {ns}.data 1

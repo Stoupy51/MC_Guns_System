@@ -57,4 +57,41 @@ function mgs:v5.5.0/shared/maps/call_script_at_base {mode:"zombies",script:"join
 # Announce
 tellraw @a[scores={mgs.zb.in_game=1..}] ["",["",{"text":"[","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.zb.xp_level"},"color":"gold"},{"text":"] ","color":"dark_gray"},{"selector":"@s","color":"dark_green"}],[{"text":" ","color":"dark_green"}, {"translate":"mgs.joined_the_zombies_game","fallback":"joined the zombies game!"}]]
 tag @s remove mgs.zb_in_pap_room
+execute as @s run attribute @s minecraft:max_health base reset
+execute as @s run attribute @s minecraft:movement_speed modifier remove mgs:stamin_up
+execute as @s run attribute @s minecraft:fall_damage_multiplier base reset
+execute as @s run attribute @s minecraft:attack_damage modifier remove mgs:widows_wine
+execute as @s run attribute @s minecraft:attack_damage modifier remove mgs:dying_wish
+tag @s remove mgs.dying_wish_active
+scoreboard players set @s mgs.zb.dw_uses 0
+scoreboard players set @s mgs.zb.dw_cd 0
+scoreboard players set @s mgs.zb.dw_timer 0
+scoreboard players set @s mgs.stam_bonus 0
+tag @s remove mgs.perk.quick_revive
+scoreboard players set @s mgs.special.instant_kill 0
+scoreboard players set @s mgs.special.infinite_ammo 0
+scoreboard players set @s mgs.special.double_points 0
+scoreboard players set @s mgs.special.quick_reload 0
+scoreboard players set @s mgs.special.quick_swap 0
+scoreboard players set @s mgs.special.double_tap 0
+scoreboard players set @s mgs.special.phd_flopper 0
+scoreboard players set @s mgs.special.deadshot 0
+scoreboard players set @s mgs.special.timeslip 0
+scoreboard players set @s mgs.special.electric_cherry 0
+scoreboard players set @s mgs.special.widows_wine 0
+scoreboard players set @s mgs.special.juggernaut 0
+scoreboard players set @s mgs.special.scavenger 0
+scoreboard players set @s mgs.special.flak_jacket 0
+scoreboard players set @s mgs.special.tracker 0
+scoreboard players set @s mgs.special.tactical_mask 0
+scoreboard players set @s mgs.special.overkill 0
+scoreboard players set @s mgs.special.quick_fix 0
+
+scoreboard players set @s mgs.zb.downed 0
+scoreboard players set @s mgs.zb.bleed 0
+scoreboard players set @s mgs.zb.revive_p 0
+scoreboard players set @s mgs.zb.qr_uses 0
+scoreboard players set @s mgs.zb.downed_id 0
+tag @s remove mgs.downed_spectator
+tag @s remove mgs.zb_qr_armed
 

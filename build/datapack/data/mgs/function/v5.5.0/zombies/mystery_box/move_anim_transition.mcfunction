@@ -10,6 +10,9 @@ function mgs:v5.5.0/zombies/mystery_box/move_active_position
 # Before placing the chest, or it would spawn at the hidden -512 offset.
 function mgs:v5.5.0/zombies/mystery_box/sync_interaction_visibility
 
+# A Fire Sale that started since the pull already has a box there.
+execute at @n[tag=mgs.mystery_box_active] if entity @n[tag=mgs.mb_temp,distance=..3] run return run function mgs:v5.5.0/zombies/mystery_box/move_into_sale_box
+
 # The arriving chest must not land on a grayed crate; refresh_disabled rebuilds the set on landing.
 execute as @n[tag=mgs.mystery_box_active] at @s run kill @e[tag=mgs.mb_disabled,distance=..3]
 

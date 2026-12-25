@@ -21,7 +21,7 @@ HOLD_TICKS: int = 15
 """ Ticks the id stays applied. It must cover FADE_END_TICKS or the tail gets cut off. """
 
 ARC_SPAN: float = 90.0
-""" Degrees covered by the arc, two sectors wide. """
+""" Degrees covered by the arc. """
 
 ARC_RADIUS: float = 0.14
 ARC_WIDTH: float = 0.014
@@ -88,7 +88,7 @@ def write_functions(ns: str) -> None:
 	""" The damage listener, then the apply, reorder and retire steps. """
 	version: str = Mem.ctx.project_version
 
-	# Centidegrees, so sector widths stay whole for any SECTORS (36000 / 32 = 1125).
+	# In centidegrees.
 	step: int = 36000 // SECTORS
 	write_versioned_function("weapon/hit_direction", f"""
 # Player victims only.

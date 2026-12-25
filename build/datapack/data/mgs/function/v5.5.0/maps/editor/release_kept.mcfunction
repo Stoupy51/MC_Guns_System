@@ -3,7 +3,7 @@
 #
 # @within	mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/maps/editor/release_kept
-#			mgs:v5.5.0/maps/editor/cleanup
+#			mgs:v5.5.0/maps/editor/next_session
 #
 
 execute unless data storage mgs:temp map_edit.kept[0] run return 0

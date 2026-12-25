@@ -8,7 +8,6 @@
 execute if score @s mgs.mb.willmove matches 1 run return run function mgs:v5.5.0/zombies/mystery_box/show_bear_result
 
 # The result is picked and re-rolled as the buyer.
-scoreboard players operation #this_box mgs.data = @s mgs.mb.box
 scoreboard players operation #this_buyer mgs.data = @s mgs.mb.buyer
 data remove storage mgs:zombies mystery_box.result
 scoreboard players set #mb_owned mgs.data 0

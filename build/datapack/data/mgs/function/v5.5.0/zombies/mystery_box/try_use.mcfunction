@@ -30,6 +30,7 @@ scoreboard players operation @n[tag=mgs.mb_display_new] mgs.mb.box = #cur_box mg
 scoreboard players set @n[tag=mgs.mb_display_new] mgs.mb.anim 105
 scoreboard players operation @n[tag=mgs.mb_display_new] mgs.mb.willmove = #mb_will_move mgs.data
 scoreboard players operation @n[tag=mgs.mb_display_new] mgs.mb.buyer = @s mgs.mb.pid
+scoreboard players operation @n[tag=mgs.mb_display_new] mgs.mb.paid = #zb_mystery_box_price mgs.config
 
 # Timeslip: 2x spin.
 scoreboard players set @n[tag=mgs.mb_display_new] mgs.mb.timeslip 0

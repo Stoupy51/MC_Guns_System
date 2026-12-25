@@ -28,6 +28,8 @@ scoreboard objectives add {ns}.mb.willmove dummy
 # so the buyer is stored per display (mb.buyer).
 scoreboard objectives add {ns}.mb.pid dummy
 scoreboard objectives add {ns}.mb.buyer dummy
+# What the pull cost, for a refund: a Fire Sale changes the price while it spins.
+scoreboard objectives add {ns}.mb.paid dummy
 # Expiry tick of a player's look at a box.
 scoreboard objectives add {ns}.mb.hover dummy
 """)

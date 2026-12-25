@@ -135,8 +135,6 @@ scoreboard players operation #binormal_z {ns}.data -= #pos_initial_z {ns}.data
 
 scoreboard players operation #scaled_binormal_x {ns}.data = #binormal_x {ns}.data
 scoreboard players operation #scaled_binormal_x {ns}.data *= #casing_binormal {ns}.data
-scoreboard players operation #scaled_binormal_y {ns}.data = #binormal_y {ns}.data
-scoreboard players operation #scaled_binormal_y {ns}.data *= #casing_binormal {ns}.data
 scoreboard players operation #scaled_binormal_z {ns}.data = #binormal_z {ns}.data
 scoreboard players operation #scaled_binormal_z {ns}.data *= #casing_binormal {ns}.data
 """)

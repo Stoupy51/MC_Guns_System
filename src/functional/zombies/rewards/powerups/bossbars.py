@@ -112,12 +112,8 @@ data modify storage {ns}:data _pu_queue set value []
 
 # Also stops the song.
 scoreboard players set #zb_fire_sale_timer {ns}.data 0
-scoreboard players set #mb_fs_cleanup_pending {ns}.data 0
 bossbar remove {ns}:pu_fire_sale
 stopsound @a ambient {ns}:zombies/powerups/fire_sale_song
-tag @e remove {ns}.mb_fs_active
-tag @e remove {ns}.mb_orig_active
-kill @e[tag={ns}.mb_temp]
 
 scoreboard players set #zb_bonfire_sale_timer {ns}.data 0
 bossbar remove {ns}:pu_bonfire_sale

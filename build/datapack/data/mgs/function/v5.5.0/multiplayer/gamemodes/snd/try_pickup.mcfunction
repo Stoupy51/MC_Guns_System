@@ -7,6 +7,8 @@
 
 execute if score #snd_attackers mgs.data matches 1 unless score @s mgs.mp.team matches 1 run return fail
 execute if score #snd_attackers mgs.data matches 2 unless score @s mgs.mp.team matches 2 run return fail
+# Two attackers can reach it on the same tick.
+execute if entity @a[tag=mgs.snd_carrier] run return fail
 
 tag @s add mgs.snd_carrier
 kill @e[tag=mgs.snd_loose]

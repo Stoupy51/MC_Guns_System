@@ -86,5 +86,6 @@ $execute as $(name) run function mgs:v5.5.0/progression/zb/init
 $execute if entity $(name) run advancement revoke $(name) everything
 $execute unless entity $(name) run scoreboard players set $(name) mgs.st.reset 1
 $function mgs:v5.5.0/stats/snapshot/player {uuid:$(uuid),name:"$(name)"}
+$function mgs:v5.5.0/stats/board/time {uuid:$(uuid)}
 $tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.fully_reset","fallback":"Fully reset: ","color":"yellow"},{"text":"$(name)","color":"white"}]
 

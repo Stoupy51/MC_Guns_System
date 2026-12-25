@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/maps/editor/force_unload
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/maps/editor/cleanup with storage mgs:temp map_edit.force
+#			mgs:v5.5.0/maps/editor/next_session with storage mgs:temp map_edit.force
 #
 # @args		dimension (unknown)
 #			x1 (unknown)

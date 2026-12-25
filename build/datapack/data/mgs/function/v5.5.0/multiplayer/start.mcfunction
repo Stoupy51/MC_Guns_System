@@ -23,6 +23,8 @@ data modify storage mgs:multiplayer game.map set from storage mgs:temp map_load.
 data remove storage mgs:temp map_load
 function mgs:v5.5.0/shared/maps/being_edited {map:"mgs:multiplayer game.map"}
 execute if score #being_edited mgs.data matches 1 run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"selector":"@a[tag=mgs.map_editor]","color":"white"},{"translate":"mgs.is_editing_this_map_pick_another_one_or_wait_until_they_leave_th","fallback":" is editing this map: pick another one, or wait until they leave the editor.","color":"red"}]
+# Editors who all disconnected would come back editing under the game.
+execute if score #same_place mgs.data matches 1 run function mgs:v5.5.0/maps/editor/next_session
 
 execute if data storage mgs:multiplayer game{gamemode:"dom"} unless data storage mgs:multiplayer game.map.domination[0] run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.this_map_has_no_domination_points_pick_another_map_or_gamemode","fallback":"This map has no Domination points! Pick another map or gamemode.","color":"red"}]
 execute if data storage mgs:multiplayer game{gamemode:"hp"} unless data storage mgs:multiplayer game.map.hardpoint[0] run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.this_map_has_no_hardpoint_zones_pick_another_map_or_gamemode","fallback":"This map has no Hardpoint zones! Pick another map or gamemode.","color":"red"}]

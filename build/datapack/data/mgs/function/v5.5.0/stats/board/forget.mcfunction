@@ -9,6 +9,7 @@
 
 $data remove storage mgs:stats leaderboards.level_mp[{uuid:$(uuid)}]
 $data remove storage mgs:stats leaderboards.level_zb[{uuid:$(uuid)}]
+$data remove storage mgs:stats leaderboards.time[{uuid:$(uuid)}]
 data modify storage mgs:temp _fg set value {}
 $data modify storage mgs:temp _fg.uuid set value $(uuid)
 data modify storage mgs:temp _fg.maps set from storage mgs:maps zombies

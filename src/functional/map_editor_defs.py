@@ -1,4 +1,4 @@
-""" Map-editor element and mode definitions (data only; the generator lives in map_editor.py). """
+""" Map-editor element and mode definitions (data only; the generator lives in map_editor/). """
 # Imports
 from dataclasses import dataclass, field as dc_field
 from typing import Any
@@ -9,8 +9,6 @@ from .zombies.game.lifecycle.spawns import SPECIAL_SPAWNS, ZOMBIE_SPAWNS
 from .zombies.machines.perks.definitions import PERK_DEFINITIONS, RECOMMENDED_PRICES
 
 # Constants
-MAX_MAPS = 50
-
 PERK_IDS: list[str] = list(PERK_DEFINITIONS.keys())
 """ Perk ids for the perk_machine tooltips, read from the registry so they can never drift out of sync with the actual perks. """
 PERK_ID_DOC: str = (
@@ -52,7 +50,6 @@ class ElementDef:
 	""" Block-state `defaults` a map saves once, under `shared.<etype>`, from the first element saved: the others leave them out while they hold the same.
 	`Name`/`Properties` states of maps saved before 26.3 are upgraded to `id`/`properties` on load. """
 	config_uses_default_function: bool = False
-	requires_offhand_block: bool = False
 
 ALL_ELEMENTS: dict[str, ElementDef] = {
 	"base_coordinates":   ElementDef(name="Base Coordinates", color="light_purple", particle=[1.0, 0.0, 1.0], particle_scale=1.5, has_rotation=False, egg_model="minecraft:endermite_spawn_egg",   save_type="base",                                                 emoji="⬟"),
@@ -77,7 +74,7 @@ ALL_ELEMENTS: dict[str, ElementDef] = {
 	# Special spawns feed the special rounds (every 5th from 5); a map without one open never gets them.
 	"special_spawn":      ElementDef(name="Special Spawn",    color="dark_red",     particle=[0.6, 0.0, 0.2], particle_scale=1.0, has_rotation=True,  egg_model="minecraft:wolf_spawn_egg",        save_type="zb_object",       save_path="spawning_points.special", emoji="🐺", defaults=SPECIAL_SPAWNS.defaults),
 	"wallbuy":            ElementDef(name="Wallbuy",          color="yellow",       particle=[1.0, 1.0, 0.0], particle_scale=1.0, has_rotation=True,  egg_model="minecraft:iron_golem_spawn_egg",  save_type="zb_object",       save_path="wallbuys",                emoji="🔫", defaults={"name": "", "price": 1000, "refill_price": 500, "refill_price_pap": 4500, "weapon_id": "m1911", "magazine_id": "m1911_mag"}),
-	"door":               ElementDef(name="Door",             color="gold",         particle=[1.0, 0.6, 0.0], particle_scale=1.0, has_rotation=True,  egg_model="minecraft:hoglin_spawn_egg",      save_type="zb_object",       save_path="doors",                   emoji="🚪",                                    requires_offhand_block=True, defaults={"name": "Door", "back_name": "Door", "price": 1000, "partial_price": 0, "link_id": 1, "back_group_id": -1, "min_round": 0, "block": "", "animation": 0, "sound": ""}),
+	"door":               ElementDef(name="Door",             color="gold",         particle=[1.0, 0.6, 0.0], particle_scale=1.0, has_rotation=True,  egg_model="minecraft:hoglin_spawn_egg",      save_type="zb_object",       save_path="doors",                   emoji="🚪", defaults={"name": "Door", "back_name": "Door", "price": 1000, "partial_price": 0, "link_id": 1, "back_group_id": -1, "min_round": 0, "block": "", "animation": 0, "sound": ""}),
 	# Trap types: 0 fire, 1 electric, 2 turret.
 	"trap":               ElementDef(name="Trap",             color="red",          particle=[1.0, 0.2, 0.2], particle_scale=1.0, has_rotation=True,  egg_model="minecraft:cave_spider_spawn_egg", save_type="zb_object",       save_path="traps",                   emoji="🔮", defaults={"price": 1000, "type": 0, "duration": 200, "cooldown": 1200, "effect_radius": [3.0, 2.0, 3.0], "offset_pos": [0, 0, 0], "power": True}),
 	"perk_machine":       ElementDef(name="Perk Machine",     color="dark_purple",  particle=[0.5, 0.0, 0.5], particle_scale=1.0, has_rotation=True,  egg_model="minecraft:witch_spawn_egg",       save_type="zb_object",       save_path="perks",                   emoji="🧪", defaults={"name": "", "price": -1, "partial_price": 0, "perk_id": "juggernog", "power": True, "display_item": "", "item_model": ""}),

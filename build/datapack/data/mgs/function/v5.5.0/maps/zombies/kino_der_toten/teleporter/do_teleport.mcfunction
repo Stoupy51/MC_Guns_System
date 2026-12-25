@@ -5,7 +5,8 @@
 #			mgs:v5.5.0/maps/zombies/kino_der_toten/teleporter/activating_tick
 #
 
-# In-game players within 3 blocks go to the projection room.
+# In-game players within 3 blocks go to the projection room, not one who left the server there last time.
+tag @a remove mgs.kino.in_tp
 tag @a[distance=..3,scores={mgs.zb.in_game=1},gamemode=!spectator] add mgs.kino.in_tp
 tag @a[tag=mgs.kino.in_tp] add mgs.zb_in_pap_room
 execute positioned ~57 ~1 ~-9 run tp @a[tag=mgs.kino.in_tp] ~-22 ~6 ~0

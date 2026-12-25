@@ -7,7 +7,6 @@
 # @args		weapon_id (unknown)
 #
 
-$execute if items entity @s hotbar.6 *[custom_data~{mgs:{$(weapon_id):true}}] run scoreboard players operation #wb_price mgs.data = #wb_rfprice mgs.data
-$execute if items entity @s hotbar.6 *[custom_data~{mgs:{$(weapon_id):true}}] run data modify storage mgs:temp _wb_price_suffix set value " (Refill)"
+$execute if items entity @s hotbar.6 *[custom_data~{mgs:{$(weapon_id):true}}] run return run function mgs:v5.5.0/zombies/wallbuys/hover_refill
 function mgs:v5.5.0/zombies/wallbuys/render_hover
 

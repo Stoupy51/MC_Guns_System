@@ -21,6 +21,9 @@ execute at @s run function mgs:v5.5.0/multiplayer/drop_held_weapon
 
 # 3 s of spectating before the respawn.
 gamemode spectator @s
+# A simulated death keeps the effects of a flashbang.
+effect clear @s darkness
+effect clear @s blindness
 scoreboard players set @s mgs.mp.spectate_timer 60
 
 # A simulated death keeps the camera at the death point; a vanilla death already moved the player, so they spectate a teammate.

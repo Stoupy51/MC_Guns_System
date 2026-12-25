@@ -33,7 +33,7 @@ def write_editor_tick() -> None:
 	))
 
 	write_versioned_function("maps/editor/tick", f"""
-execute unless score @s {ns}.mp.map_edit matches 1 run return fail
+execute if score @s {ns}.ed.session < #ed_session {ns}.data run return run function {ns}:v{version}/maps/editor/leave_ended
 
 # Nearest element within 5 blocks; genuinely per player.
 tag @s add {ns}.check_nearest

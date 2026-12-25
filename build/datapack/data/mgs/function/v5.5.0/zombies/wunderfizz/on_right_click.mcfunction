@@ -20,7 +20,6 @@ execute store result score #wf_power mgs.data run scoreboard players get @n[tag=
 execute if score #wf_power mgs.data matches 1 unless score #zb_power mgs.data matches 1 run return run function mgs:v5.5.0/zombies/deny/message {msg:'{"translate":"mgs.this_der_wunderfizz_requires_power","fallback":"This Der Wunderfizz requires power.","color":"red"}'}
 
 # Scores carry into the dispatched function.
-scoreboard players operation #wf_mid mgs.data = @n[tag=bs.interaction.target] mgs.zb.wf.id
 scoreboard players operation #wf_price mgs.data = @n[tag=bs.interaction.target] mgs.zb.wf.price
 scoreboard players operation #wf_allperks mgs.data = @n[tag=bs.interaction.target] mgs.zb.wf.allperks
 

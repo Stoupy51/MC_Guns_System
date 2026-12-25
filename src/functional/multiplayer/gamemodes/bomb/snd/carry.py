@@ -59,6 +59,8 @@ tellraw @a[scores={{{ns}.mp.in_game=1..}}] [{MGS_TAG},{{"text":"💣 ","color":"
 		variant.sub("try_pickup", f"""
 execute if score #snd_attackers {ns}.data matches 1 unless score @s {ns}.mp.team matches 1 run return fail
 execute if score #snd_attackers {ns}.data matches 2 unless score @s {ns}.mp.team matches 2 run return fail
+# Two attackers can reach it on the same tick.
+execute if entity @a[tag={ns}.snd_carrier] run return fail
 
 tag @s add {ns}.snd_carrier
 kill @e[tag={ns}.snd_loose]

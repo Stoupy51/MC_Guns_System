@@ -7,5 +7,5 @@
 # @args		radius_float (unknown)
 #
 
-$execute as @a[distance=..$(radius_float)] at @s run function mgs:v5.5.0/grenade/flash_check
+$execute as @a[distance=..$(radius_float),gamemode=!spectator] at @s run function mgs:v5.5.0/grenade/flash_check
 

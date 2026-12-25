@@ -22,7 +22,7 @@ It is a rewrite of [MGS 4.2 by TheBradqq](https://www.youtube.com/watch?v=Ia5Mlk
 	It bundles Bookshelf, Smithed Actionbar and the other libraries it needs.
 3. Enable `MCGunsSystem_resource_pack_with_libs.zip` as a resource pack.
 4. Open the world, or restart server.
-5. Run `/function mgs:config` to open the admin menu, and start a game from Game Setup.
+5. Run `/function mgs:config` to open the admin menu, and pick a game mode to start a game.
 
 ## Public server
 
@@ -80,7 +80,7 @@ https://github.com/user-attachments/assets/ffccfa5a-fe5b-4f88-8270-3fb2c231ef6d
 
 ## Zombies
 
-Round-based survival in the style of Black Ops. One map ships with the pack, Kino der Toten.
+Round-based survival in the style of Black Ops. Two maps ship with the pack, Kino der Toten and Beyonds.
 
 The server difficulty is never forced and scales what hits players: a zombie hits for 8.5 on Normal (hounds 7), 5.25 on Easy and 12.75 on Hard, and armed zombies' bullets and a player's own blast follow the same curve. Normal is the intended setting; traps and the turret are not scaled.
 
@@ -114,7 +114,7 @@ Untick the block's Track Output, or run `/gamerule command_block_output false`, 
 
 ## Map editor
 
-Maps of all three modes are made in game. Open it from `/function mgs:config`, Game Setup, then pick a mode and a map, or create one.
+Maps of all three modes are made in game. Open it from `/function mgs:config`, Map Editor, then pick a mode and a map, or create one.
 
 The editor gives spawn eggs, one per kind of element. Place them where the element goes:
 
@@ -130,7 +130,7 @@ The Destroy egg removes the nearest element, and its chat message has a Revert b
 
 Place the base coordinates first: every position is saved relative to them, so a map works in any world once its base is placed.
 
-While a map is open in the editor, no game can start on it: it is grey in the selection menu and absent from the public vote.
+While a map is open in the editor, no game can start on it: it is grey in the selection menu and absent from the public vote. Nor does the editor open a map while a game runs on it.
 
 https://github.com/user-attachments/assets/7b429b68-c476-4b08-98ce-0fa53cb72608
 
@@ -146,16 +146,16 @@ https://github.com/user-attachments/assets/7b429b68-c476-4b08-98ce-0fa53cb72608
 	execute unless data storage mgs:maps multiplayer[{id:"hijacked"}] run data modify storage mgs:maps multiplayer append value {...}
 	```
 
-| Mode        | File                                 | Registered by                | Runs                        |
-|-------------|--------------------------------------|------------------------------|-----------------------------|
-| Multiplayer | `src/functional/multiplayer/maps.py` | `#mgs:maps/register`         | on every load               |
-| Zombies     | `src/functional/zombies/maps.py`     | `#mgs:zombies/register_maps` | at every Zombies game start |
-| Missions    | `src/functional/missions/maps.py`    | none yet                     |                             |
+| Mode        | File                                 | Registered by                 | Runs                                       |
+|-------------|--------------------------------------|-------------------------------|--------------------------------------------|
+| Multiplayer | `src/functional/multiplayer/maps.py` | `#mgs:maps/register`          | on every load                              |
+| Zombies     | `src/functional/zombies/maps.py`     | `#mgs:zombies/register_maps`  | on every load, at every Zombies game start |
+| Missions    | `src/functional/missions/maps.py`    | `#mgs:missions/register_maps` | on every load                              |
 
 A world that already has a map with that id keeps its own copy, so edits made in game survive a reload.
 To push a changed built-in map to a world, remove the stored one first, for example `/data remove storage mgs:maps multiplayer[{id:"hijacked"}]`, then `/reload`.
 
-Another datapack can ship maps the same way, from its own function in `#mgs:maps/register` or `#mgs:zombies/register_maps`.
+Another datapack can ship maps the same way, from its own function in one of these tags.
 
 ### Map scripts
 

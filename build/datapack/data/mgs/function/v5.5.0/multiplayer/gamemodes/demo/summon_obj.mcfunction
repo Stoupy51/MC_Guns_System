@@ -23,6 +23,12 @@ execute if score #demo_site_idx mgs.data matches 3 run data modify storage mgs:t
 execute if score #demo_site_idx mgs.data matches 4 run data modify storage mgs:temp _demo_pos merge value {label:"E",dot:"mgs:zone_e"}
 scoreboard players add #demo_site_idx mgs.data 1
 
+# Where the blocks under the site are put aside, and the dimension they come back to.
+execute store result score #site_slot mgs.data run data get storage mgs:multiplayer site_backups
+scoreboard players remove #site_slot mgs.data 30000000
+execute store result storage mgs:temp _demo_pos.slot int 1 run scoreboard players get #site_slot mgs.data
+data modify storage mgs:temp _demo_pos.dimension set from storage mgs:temp _enter.dimension
+
 function mgs:v5.5.0/multiplayer/gamemodes/demo/summon_obj_at with storage mgs:temp _demo_pos
 data remove storage mgs:temp _demo_iter[0]
 execute if data storage mgs:temp _demo_iter[0] run function mgs:v5.5.0/multiplayer/gamemodes/demo/summon_obj

@@ -12,15 +12,7 @@
 #
 
 scoreboard players set #being_edited mgs.data 0
-execute unless entity @a[tag=mgs.map_editor] run return 0
-data modify storage mgs:temp _place set value {edited:{dimension:"minecraft:overworld"},map:{dimension:"minecraft:overworld"}}
-data modify storage mgs:temp _place.edited.dimension set from storage mgs:temp map_edit.map.dimension
-data modify storage mgs:temp _place.edited.base set from storage mgs:temp map_edit.map.base_coordinates
-$data modify storage mgs:temp _place.map.dimension set from storage $(map).dimension
-$data modify storage mgs:temp _place.map.base set from storage $(map).base_coordinates
-
-# `data modify ... set` succeeds only when the value changes.
-scoreboard players set #being_edited mgs.data 1
-execute store success score #other_place mgs.data run data modify storage mgs:temp _place.edited set from storage mgs:temp _place.map
-scoreboard players operation #being_edited mgs.data -= #other_place mgs.data
+scoreboard players set #same_place mgs.data 0
+$execute if data storage mgs:temp map_edit.map run function mgs:v5.5.0/shared/maps/same_place {a:"mgs:temp map_edit.map",b:"$(map)"}
+execute if entity @a[tag=mgs.map_editor] run scoreboard players operation #being_edited mgs.data = #same_place mgs.data
 

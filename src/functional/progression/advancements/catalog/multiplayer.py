@@ -1,4 +1,4 @@
-""" The Multiplayer branch: five chains of ten and one event challenge, 7,200 XP into the `mp` pool.
+""" The Multiplayer branch: five chains of ten and one event challenge, 7,500 XP into the `mp` pool.
 
 Every counter here rides an award function that already exists, so nothing in `multiplayer/` is touched
 except the one `advancement grant` for `flawless`.

@@ -68,7 +68,6 @@ scoreboard players set #mb_move_timer mgs.data 0
 scoreboard players set #mb_fs_cleanup_pending mgs.data 0
 scoreboard players set #mb_pid_counter mgs.data 0
 tag @e remove mgs.mb_fs_active
-tag @e remove mgs.mb_orig_active
 
 tag @e[tag=mgs.barricade_removing] remove mgs.barricade_removing
 
@@ -85,12 +84,8 @@ data modify storage mgs:data _pu_queue set value []
 
 # Also stops the song.
 scoreboard players set #zb_fire_sale_timer mgs.data 0
-scoreboard players set #mb_fs_cleanup_pending mgs.data 0
 bossbar remove mgs:pu_fire_sale
 stopsound @a ambient mgs:zombies/powerups/fire_sale_song
-tag @e remove mgs.mb_fs_active
-tag @e remove mgs.mb_orig_active
-kill @e[tag=mgs.mb_temp]
 
 scoreboard players set #zb_bonfire_sale_timer mgs.data 0
 bossbar remove mgs:pu_bonfire_sale

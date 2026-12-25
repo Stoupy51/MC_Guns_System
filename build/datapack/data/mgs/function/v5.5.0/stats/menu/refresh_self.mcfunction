@@ -3,6 +3,7 @@
 #
 # @within	mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/stats/menu/fetch
+#			mgs:v5.5.0/stats/menu/refresh_listed
 #
 
 data modify storage mgs:temp _st_one set value {}

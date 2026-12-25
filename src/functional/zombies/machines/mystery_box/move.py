@@ -36,7 +36,8 @@ loot replace entity @s contents loot {ns}:zombies/roaming_bear
 
 # The moving box eats the pull: refund the buyer.
 scoreboard players operation #this_buyer {ns}.data = @s {ns}.mb.buyer
-execute as @a[scores={{{ns}.zb.in_game=1}}] if score @s {ns}.mb.pid = #this_buyer {ns}.data run scoreboard players operation @s {ns}.zb.points += #zb_mystery_box_price {ns}.config
+scoreboard players operation #this_paid {ns}.data = @s {ns}.mb.paid
+execute as @a[scores={{{ns}.zb.in_game=1}}] if score @s {ns}.mb.pid = #this_buyer {ns}.data run scoreboard players operation @s {ns}.zb.points += #this_paid {ns}.data
 
 # The move kills this display during the ascend phase.
 scoreboard players set #mb_move_timer {ns}.data {MOVE_TOTAL_TICKS}
@@ -105,6 +106,9 @@ function {ns}:v{version}/zombies/mystery_box/move_active_position
 # Before placing the chest, or it would spawn at the hidden -512 offset.
 function {ns}:v{version}/zombies/mystery_box/sync_interaction_visibility
 
+# A Fire Sale that started since the pull already has a box there.
+execute at @n[tag={ns}.mystery_box_active] if entity @n[tag={ns}.mb_temp,distance=..3] run return run function {ns}:v{version}/zombies/mystery_box/move_into_sale_box
+
 # The arriving chest must not land on a grayed crate; refresh_disabled rebuilds the set on landing.
 execute as @n[tag={ns}.mystery_box_active] at @s run kill @e[tag={ns}.mb_disabled,distance=..3]
 
@@ -114,6 +118,15 @@ execute as {moving} run data merge entity @s {{teleport_duration:5}}
 execute at @n[tag={ns}.mystery_box_active] run particle minecraft:end_rod ~ ~3 ~ 0.1 2 0.1 0.05 20 force @a[distance=..64]
 execute as @n[tag={ns}.mystery_box_active] at @s run {ZombiesFeedback.zb_sound('box_poof')}
 """)
+	## Run at the new active box: its sale box becomes the permanent one, and the spot left behind gets a sale box.
+	write_versioned_function("zombies/mystery_box/move_into_sale_box", f"""
+tag @e[tag={ns}.mb_temp,distance=..3] remove {ns}.mb_temp
+execute if score #zb_fire_sale_timer {ns}.data matches 1.. as @e[tag={ns}.mystery_box_pos] at @s unless entity @e[tag={ns}.mb_presence,distance=..3] positioned ~ ~-{INTERACTION_LIFT} ~ run function {ns}:v{version}/zombies/mystery_box/summon_presence {{extra_tags:',"{ns}.mb_temp"'}}
+
+# move_anim_tick lands it on this same tick.
+scoreboard players set #mb_move_timer {ns}.data 0
+""")
+
 	## Run as the new active box interaction, at its centre.
 	write_versioned_function("zombies/mystery_box/summon_descending", per_roll(lambda roll: (
 		f'execute positioned {box_offset(roll, 0.0, round(descent, 2), 0.0)} run function {ns}:v{version}/zombies/mystery_box/summon_presence {{extra_tags:""}}'

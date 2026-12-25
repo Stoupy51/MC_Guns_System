@@ -37,8 +37,20 @@ execute unless score @s {ns}.ed.session = #ed_session {ns}.data run kill @s
 """)
 
 	## Run as the editor entering or leaving: a session starts with its first editor and ends with its last.
+	## One whose last editor disconnected ends when the next one starts, or when a game starts at its place.
 	write_versioned_function("maps/editor/next_session", f"""
-execute unless entity @a[scores={{{ns}.mp.map_edit=1}}] run scoreboard players add #ed_session {ns}.data 1
+execute if entity @a[scores={{{ns}.mp.map_edit=1}}] run return 0
+scoreboard players add #ed_session {ns}.data 1
+function {editor}/release_kept
+execute if data storage {ns}:temp map_edit.force run function {editor}/force_unload with storage {ns}:temp map_edit.force
+data remove storage {ns}:temp map_edit
+""")
+	## Run as an editor whose session ended while they were away: a save would write the map now open over theirs.
+	write_versioned_function("maps/editor/leave_ended", f"""
+scoreboard players set @s {ns}.mp.map_edit 0
+tag @s remove {ns}.map_editor
+clear @s
+tellraw @s [{MGS_TAG},{{"text":"Your map editor session ended while you were away: unsaved changes are lost.","color":"red"}}]
 """)
 
 	write_duplicates(ns, editor)

@@ -4,6 +4,7 @@
 # @within	mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/zombies/mystery_box/sync_presence_display {extra_tags:""} [ as @n[tag=mgs.mystery_box_active] & at @s & positioned ~ ~-0.9 ~ ]
 #			mgs:v5.5.0/zombies/mystery_box/fire_sale_start {extra_tags:',"mgs.mb_temp"'} [ as @e[tag=...] & at @s & positioned ~ ~-0.9 ~ ]
+#			mgs:v5.5.0/zombies/mystery_box/move_into_sale_box {extra_tags:',"mgs.mb_temp"'} [ as @e[tag=mgs.mystery_box_pos] & at @s & positioned ~ ~-0.9 ~ ]
 #			mgs:v5.5.0/zombies/mystery_box/summon_descending {extra_tags:""}
 #
 # @args		extra_tags (string)

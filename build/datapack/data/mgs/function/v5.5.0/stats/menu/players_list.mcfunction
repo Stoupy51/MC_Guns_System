@@ -9,16 +9,27 @@
 #			title (string)
 #
 
-scoreboard players operation #st_i mgs.data = #st_page mgs.data
-scoreboard players operation #st_i mgs.data *= #10 mgs.data
-scoreboard players operation #st_end mgs.data = #st_i mgs.data
-scoreboard players add #st_end mgs.data 10
-execute store result score #st_total mgs.data run data get storage mgs:stats known
+execute as @a[scores={mgs.st.index=0..}] run function mgs:v5.5.0/stats/menu/refresh_listed
+
+scoreboard players operation #st_first mgs.data = #st_page mgs.data
+scoreboard players operation #st_first mgs.data *= #30 mgs.data
+scoreboard players operation #st_end mgs.data = #st_first mgs.data
+scoreboard players add #st_end mgs.data 30
+execute store result score #st_total mgs.data run data get storage mgs:stats leaderboards.time
+
+scoreboard players set #st_i mgs.data 0
+scoreboard players operation #st_count mgs.data = #st_end mgs.data
+scoreboard players operation #st_count mgs.data < #st_total mgs.data
+scoreboard players operation #st_count mgs.data -= #st_first mgs.data
+scoreboard players operation #st_rows mgs.data = #st_count mgs.data
+scoreboard players operation #st_rows mgs.data /= #3 mgs.data
+scoreboard players operation #st_grid mgs.data = #st_rows mgs.data
+scoreboard players operation #st_grid mgs.data *= #3 mgs.data
 
 data modify storage mgs:temp _sp set value {}
 $data modify storage mgs:temp _sp.kind set value "$(kind)"
 execute store result storage mgs:temp _sp.total int 1 run scoreboard players get #st_total mgs.data
-$data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:["","👥 ",{text:"$(title)",color:"gold",bold:true}],body:[],actions:[],columns:2,pause:false,after_action:"none",exit_action:{"label": {"translate": "gui.done"}, "action": {"type": "run_command", "command": "/trigger mgs.player.config set 1640"}}}
+$data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:["","👥 ",{text:"$(title)",color:"gold",bold:true}],body:[],actions:[],columns:3,pause:false,after_action:"none",exit_action:{"label": {"translate": "gui.done"}, "action": {"type": "run_command", "command": "/trigger mgs.player.config set 1640"}}}
 function mgs:v5.5.0/stats/menu/players_body with storage mgs:temp _sp
 function mgs:v5.5.0/stats/menu/players_next
 

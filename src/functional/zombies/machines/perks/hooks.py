@@ -99,7 +99,8 @@ execute if score #qr_price_tick {ns}.data matches 20.. run scoreboard players se
 execute if score #qr_price_tick {ns}.data matches 0 run function {ns}:v{version}/zombies/perks/update_quick_revive_price
 """)
 
-	write_versioned_function("zombies/reset_player", perk_effects_teardown(ns, "@s"))
+	for function in ("zombies/join_game", "zombies/reset_player"):
+		write_versioned_function(function, perk_effects_teardown(ns, "@s"))
 	write_versioned_function("zombies/stop", f"""
 # Every known score holder, offline players included.
 {perk_reset_all_players}

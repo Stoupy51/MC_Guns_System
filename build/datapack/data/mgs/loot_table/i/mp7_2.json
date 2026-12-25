@@ -36,6 +36,7 @@
 								},
 								"minecraft:enchantment_glint_override": false,
 								"minecraft:tooltip_display": {
+									"split_lines": false,
 									"hidden_components": [
 										"minecraft:enchantments"
 									]

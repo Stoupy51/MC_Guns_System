@@ -58,8 +58,6 @@ scoreboard players operation #binormal_z mgs.data -= #pos_initial_z mgs.data
 
 scoreboard players operation #scaled_binormal_x mgs.data = #binormal_x mgs.data
 scoreboard players operation #scaled_binormal_x mgs.data *= #casing_binormal mgs.data
-scoreboard players operation #scaled_binormal_y mgs.data = #binormal_y mgs.data
-scoreboard players operation #scaled_binormal_y mgs.data *= #casing_binormal mgs.data
 scoreboard players operation #scaled_binormal_z mgs.data = #binormal_z mgs.data
 scoreboard players operation #scaled_binormal_z mgs.data *= #casing_binormal mgs.data
 

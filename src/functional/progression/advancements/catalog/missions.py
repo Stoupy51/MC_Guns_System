@@ -1,4 +1,4 @@
-""" The Missions branch: two chains of ten and one event challenge, 2,600 XP into the `mp` pool.
+""" The Missions branch: two chains of ten and one event challenge, 2,900 XP into the `mp` pool.
 
 Both counters are fed from `missions/victory`, the point where the per-player numbers are final and
 everyone who played is still on the roster. Missions has award functions of its own now (see

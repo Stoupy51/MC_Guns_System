@@ -20,4 +20,5 @@ $data modify storage mgs:temp _lb.match.uuid set value $(uuid)
 data modify storage mgs:temp _lb.entry.uuid set from storage mgs:temp _lb.match.uuid
 $execute store result storage mgs:temp _lb.value int 1 store result storage mgs:temp _lb.entry.value int 1 run scoreboard players get $(name) mgs.zb.xp_total
 function mgs:v5.5.0/stats/board/insert with storage mgs:temp _lb
+$function mgs:v5.5.0/stats/board/time {uuid:$(uuid)}
 

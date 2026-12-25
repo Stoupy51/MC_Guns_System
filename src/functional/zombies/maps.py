@@ -186,7 +186,8 @@ execute if score #kino_tp_timer {ns}.data matches ..0 run function {ns}:v{versio
 
 	# teleporter/do_teleport
 	write_versioned_function("maps/zombies/kino_der_toten/teleporter/do_teleport", f"""
-# In-game players within 3 blocks go to the projection room.
+# In-game players within 3 blocks go to the projection room, not one who left the server there last time.
+tag @a remove {ns}.kino.in_tp
 tag @a[distance=..3,scores={{{ns}.zb.in_game=1}},gamemode=!spectator] add {ns}.kino.in_tp
 tag @a[tag={ns}.kino.in_tp] add {ns}.{PAP_ROOM_TAG}
 execute positioned ~57 ~1 ~-9 run tp @a[tag={ns}.kino.in_tp] ~-22 ~6 ~0

@@ -37,7 +37,6 @@ execute store result score #wf_power {ns}.data run scoreboard players get @n[tag
 execute if score #wf_power {ns}.data matches 1 unless score #zb_power {ns}.data matches 1 run return run {deny_requires_power}
 
 # Scores carry into the dispatched function.
-scoreboard players operation #wf_mid {ns}.data = @n[tag=bs.interaction.target] {ns}.zb.wf.id
 scoreboard players operation #wf_price {ns}.data = @n[tag=bs.interaction.target] {ns}.zb.wf.price
 scoreboard players operation #wf_allperks {ns}.data = @n[tag=bs.interaction.target] {ns}.zb.wf.allperks
 
@@ -55,7 +54,7 @@ execute if entity @n[type=item_display,tag={ns}.wunderfizz_orb,distance=..3] run
 function {ns}:v{version}/zombies/wunderfizz/try_use
 """)
 
-	## Run as the player, at the machine, with #wf_price, #wf_allperks and #wf_mid set.
+	## Run as the player, at the machine, with #wf_price and #wf_allperks set.
 	write_versioned_function("zombies/wunderfizz/try_use", f"""
 execute unless score @s {ns}.zb.points >= #wf_price {ns}.data run return run {deny_not_enough_points}
 scoreboard players operation @s {ns}.zb.points -= #wf_price {ns}.data

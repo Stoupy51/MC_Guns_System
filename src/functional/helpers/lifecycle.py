@@ -221,6 +221,8 @@ data modify storage {ns}:{mode} game.map set from storage {ns}:temp map_load.res
 data remove storage {ns}:temp map_load
 function {ns}:v{Mem.ctx.project_version}/shared/maps/being_edited {{map:"{ns}:{mode} game.map"}}
 execute if score #being_edited {ns}.data matches 1 run return run tellraw @s [{MGS_TAG},{{"selector":"@a[tag={ns}.map_editor]","color":"white"}},{{"text":" is editing this map: pick another one, or wait until they leave the editor.","color":"red"}}]
+# Editors who all disconnected would come back editing under the game.
+execute if score #same_place {ns}.data matches 1 run function {ns}:v{Mem.ctx.project_version}/maps/editor/next_session
 """.strip())
 		if map_guards:
 			parts.append(map_guards)

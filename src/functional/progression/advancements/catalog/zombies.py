@@ -1,4 +1,4 @@
-""" The Zombies branch: nine chains of ten and one event challenge, 13,100 XP into the `zb` pool.
+""" The Zombies branch: nine chains of ten and one event challenge, 13,600 XP into the `zb` pool.
 
 Two counters are not worth one per event and say so.
 `kills` reads `#zb_kills_delta`, the same score the kill award multiplies for its XP, so a Nuke moves the counter by the number of zombies it actually killed.

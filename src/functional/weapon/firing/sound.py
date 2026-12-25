@@ -125,6 +125,7 @@ $execute if score @s {ns}.acoustics_level matches 4 run playsound {ns}:common/$(
 $execute if score @s {ns}.acoustics_level matches 5 run playsound {ns}:common/$(crack)_crack_5_water player @s ~ ~ ~ 1.0
 
 # Each listener faces the source, so the sound is positioned right.
+$data modify storage {ns}:temp _heard set value {{crack:"$(crack)"}}
 scoreboard players operation #origin_acoustics_level {ns}.data = @s {ns}.acoustics_level
 execute as @a[distance=0.001..224] facing entity @s eyes run function {ns}:v{version}/sound/propagation
 """)
@@ -139,29 +140,8 @@ scoreboard players operation #origin_acoustics_level {ns}.data = @s {ns}.acousti
 playsound {ns}:g3a3/fire player @a[distance=0.01..48] ~ ~ ~ 0.35 1 0.10
 
 # Each listener's own acoustics level.
-data modify storage {ns}:temp _turret_snd set value {{crack:"large"}}
-execute as @a[distance=0.001..224] facing entity @s eyes run function {ns}:v{version}/sound/turret_propagation
-""")
-
-	# Like sound/propagation, reading the crack from {ns}:temp _turret_snd instead of {ns}:gun.
-	write_versioned_function("sound/turret_propagation", f"""
-scoreboard players operation #processed_acoustics {ns}.data = #origin_acoustics_level {ns}.data
-scoreboard players operation #attenuation_acoustics {ns}.data = #origin_acoustics_level {ns}.data
-scoreboard players add #attenuation_acoustics {ns}.data 1
-
-# Same blending as the player propagation.
-execute if score #origin_acoustics_level {ns}.data matches 0..4 if score #origin_acoustics_level {ns}.data > @s {ns}.acoustics_level run scoreboard players remove #processed_acoustics {ns}.data 1
-execute if score #origin_acoustics_level {ns}.data < @s {ns}.acoustics_level run scoreboard players add #processed_acoustics {ns}.data 1
-execute if score #attenuation_acoustics {ns}.data < @s {ns}.acoustics_level run scoreboard players add #processed_acoustics {ns}.data 1
-execute if score @s {ns}.acoustics_level matches 5 run scoreboard players set #processed_acoustics {ns}.data 5
-
-# The shared hearing/* table.
-execute if score #processed_acoustics {ns}.data matches 0 run function {ns}:v{version}/sound/hearing/0_distant with storage {ns}:temp _turret_snd
-execute if score #processed_acoustics {ns}.data matches 1 run function {ns}:v{version}/sound/hearing/1_far with storage {ns}:temp _turret_snd
-execute if score #processed_acoustics {ns}.data matches 2 run function {ns}:v{version}/sound/hearing/2_midrange with storage {ns}:temp _turret_snd
-execute if score #processed_acoustics {ns}.data matches 3 run function {ns}:v{version}/sound/hearing/3_near with storage {ns}:temp _turret_snd
-execute if score #processed_acoustics {ns}.data matches 4 run function {ns}:v{version}/sound/hearing/4_closest with storage {ns}:temp _turret_snd
-execute if score #processed_acoustics {ns}.data matches 5 run function {ns}:v{version}/sound/hearing/5_water with storage {ns}:temp _turret_snd
+data modify storage {ns}:temp _heard set value {{crack:"large"}}
+execute as @a[distance=0.001..224] facing entity @s eyes run function {ns}:v{version}/sound/propagation
 """)
 
 	# The cooldown score is an expiry tick, so each check compares the ticks left against its moment.
@@ -196,6 +176,7 @@ execute store result score #{RELOAD_END} {ns}.data run data get storage {ns}:gun
 execute if score #remaining {ns}.data = #{RELOAD_END} {ns}.data run function {ns}:v{version}/sound/player_end with storage {ns}:gun all.sounds
 """)
 
+	## Run as a listener, facing the source; the crack is in {ns}:temp _heard.
 	write_versioned_function("sound/propagation", f"""
 scoreboard players operation #processed_acoustics {ns}.data = #origin_acoustics_level {ns}.data
 scoreboard players operation #attenuation_acoustics {ns}.data = #origin_acoustics_level {ns}.data
@@ -213,12 +194,12 @@ execute if score #attenuation_acoustics {ns}.data < @s {ns}.acoustics_level run 
 # A listener in water (5) always hears the water level.
 execute if score @s {ns}.acoustics_level matches 5 run scoreboard players set #processed_acoustics {ns}.data 5
 
-execute if score #processed_acoustics {ns}.data matches 0 run function {ns}:v{version}/sound/hearing/0_distant with storage {ns}:gun all.sounds
-execute if score #processed_acoustics {ns}.data matches 1 run function {ns}:v{version}/sound/hearing/1_far with storage {ns}:gun all.sounds
-execute if score #processed_acoustics {ns}.data matches 2 run function {ns}:v{version}/sound/hearing/2_midrange with storage {ns}:gun all.sounds
-execute if score #processed_acoustics {ns}.data matches 3 run function {ns}:v{version}/sound/hearing/3_near with storage {ns}:gun all.sounds
-execute if score #processed_acoustics {ns}.data matches 4 run function {ns}:v{version}/sound/hearing/4_closest with storage {ns}:gun all.sounds
-execute if score #processed_acoustics {ns}.data matches 5 run function {ns}:v{version}/sound/hearing/5_water with storage {ns}:gun all.sounds
+execute if score #processed_acoustics {ns}.data matches 0 run function {ns}:v{version}/sound/hearing/0_distant with storage {ns}:temp _heard
+execute if score #processed_acoustics {ns}.data matches 1 run function {ns}:v{version}/sound/hearing/1_far with storage {ns}:temp _heard
+execute if score #processed_acoustics {ns}.data matches 2 run function {ns}:v{version}/sound/hearing/2_midrange with storage {ns}:temp _heard
+execute if score #processed_acoustics {ns}.data matches 3 run function {ns}:v{version}/sound/hearing/3_near with storage {ns}:temp _heard
+execute if score #processed_acoustics {ns}.data matches 4 run function {ns}:v{version}/sound/hearing/4_closest with storage {ns}:temp _heard
+execute if score #processed_acoustics {ns}.data matches 5 run function {ns}:v{version}/sound/hearing/5_water with storage {ns}:temp _heard
 """)
 	for i, level in enumerate(HEARING_LEVELS):
 		for band in range(level.loudest // 5):

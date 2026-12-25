@@ -10,9 +10,8 @@ def write_fire_sale() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	# Remember the original box, make every position usable, spawn temporary boxes.
+	# Make every position usable, spawn temporary boxes.
 	write_versioned_function("zombies/mystery_box/fire_sale_start", f"""
-tag @e[tag={ns}.mystery_box_active] add {ns}.mb_orig_active
 tag @e[tag={ns}.mystery_box_pos] add {ns}.mb_fs_active
 
 # The inactive spots become real boxes, so their grayed crates go.
@@ -34,8 +33,6 @@ function {ns}:v{version}/zombies/mystery_box/fire_sale_cleanup
 """)
 
 	write_versioned_function("zombies/mystery_box/fire_sale_cleanup", f"""
-# The active box never changes during a Fire Sale, so its tag is left alone.
-tag @e[tag={ns}.mb_orig_active] remove {ns}.mb_orig_active
 kill @e[tag={ns}.mb_temp]
 scoreboard players set #mb_fs_cleanup_pending {ns}.data 0
 

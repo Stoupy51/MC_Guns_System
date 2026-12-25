@@ -2,7 +2,7 @@
 
 Eleven of the sixteen chains hang off `progression/<side>/award_<key>`, which already runs as the earning player.
 Two more borrow `xp_level` and need no feed at all.
-That leaves three, for three reasons:
+That leaves three, for two reasons:
 
 - **Deepest round** is a high-water mark of a number that lives in storage, not on a player.
 - **Missions** are won by everyone at once: their two counters come off the victory function, which has

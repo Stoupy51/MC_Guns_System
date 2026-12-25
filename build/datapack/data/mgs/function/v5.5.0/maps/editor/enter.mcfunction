@@ -12,6 +12,10 @@
 $execute if entity @a[tag=mgs.map_editor] if data storage mgs:temp map_edit{mode:"$(mode)",idx:$(idx)} run return run function mgs:v5.5.0/players/editor_invite
 execute if entity @a[tag=mgs.map_editor] run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.another_map_is_being_edited","fallback":"Another map is being edited: ","color":"red"},{"storage":"mgs:temp","nbt":"map_edit.map.name","interpret":true},{"translate":"mgs.join_it_or_wait_for_its_editors_to_leave","fallback":". Join it or wait for its editors to leave.","color":"red"}]
 
+$function mgs:v5.5.0/shared/maps/being_played {map:"mgs:maps $(mode)[$(idx)]"}
+execute if score #being_played mgs.data matches 1 run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.a_game_is_running_on_this_map_wait_until_it_ends_or_stop_it_to_e","fallback":"A game is running on this map: wait until it ends, or stop it, to edit the map.","color":"red"}]
+
+function mgs:v5.5.0/maps/editor/next_session
 $scoreboard players set @s mgs.mp.map_idx $(idx)
 $data modify storage mgs:temp map_edit.mode set value "$(mode)"
 
@@ -19,7 +23,7 @@ execute if data storage mgs:temp map_edit{mode:"multiplayer"} run scoreboard pla
 execute if data storage mgs:temp map_edit{mode:"zombies"} run scoreboard players set @s mgs.mp.map_mode 1
 execute if data storage mgs:temp map_edit{mode:"missions"} run scoreboard players set @s mgs.mp.map_mode 2
 
-function mgs:v5.5.0/maps/editor/next_session
+scoreboard players operation @s mgs.ed.session = #ed_session mgs.data
 scoreboard players set @s mgs.mp.map_edit 1
 tag @s add mgs.map_editor
 

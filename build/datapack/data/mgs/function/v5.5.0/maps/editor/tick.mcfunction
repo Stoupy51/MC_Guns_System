@@ -7,7 +7,7 @@
 #			mgs:v5.5.0/dialog/close_then
 #
 
-execute unless score @s mgs.mp.map_edit matches 1 run return fail
+execute if score @s mgs.ed.session < #ed_session mgs.data run return run function mgs:v5.5.0/maps/editor/leave_ended
 
 # Nearest element within 5 blocks; genuinely per player.
 tag @s add mgs.check_nearest

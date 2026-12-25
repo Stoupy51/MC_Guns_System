@@ -6,7 +6,6 @@
 #
 
 schedule clear mgs:v5.5.0/multiplayer/gamemodes/demo/start_round
-execute at @e[tag=mgs.demo_obj] run fill ~ ~ ~ ~ ~1 ~ air
 kill @e[tag=mgs.demo_obj]
 kill @e[tag=mgs.demo_label]
 kill @e[tag=mgs.demo_bomb]

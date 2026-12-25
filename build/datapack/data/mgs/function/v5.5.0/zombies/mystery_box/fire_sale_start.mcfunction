@@ -5,7 +5,6 @@
 #			mgs:v5.5.0/zombies/powerups/activate/fire_sale
 #
 
-tag @e[tag=mgs.mystery_box_active] add mgs.mb_orig_active
 tag @e[tag=mgs.mystery_box_pos] add mgs.mb_fs_active
 
 # The inactive spots become real boxes, so their grayed crates go.

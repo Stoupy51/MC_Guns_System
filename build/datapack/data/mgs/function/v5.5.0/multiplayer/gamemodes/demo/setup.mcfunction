@@ -21,6 +21,7 @@ scoreboard players set #demo_timer mgs.data 3600
 scoreboard players set #mp_mode_owns_timer mgs.data 1
 
 # From the same map points as Search & Destroy.
+function mgs:v5.5.0/multiplayer/gamemodes/bomb/restore_blocks
 scoreboard players set #demo_site_idx mgs.data 0
 data modify storage mgs:temp _demo_iter set from storage mgs:multiplayer game.map.search_and_destroy
 execute if data storage mgs:temp _demo_iter[0] run function mgs:v5.5.0/multiplayer/gamemodes/demo/summon_obj

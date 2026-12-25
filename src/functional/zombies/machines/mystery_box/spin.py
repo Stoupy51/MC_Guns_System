@@ -88,7 +88,6 @@ $loot replace entity @s contents loot {ns}:i/$(weapon_id)
 execute if score @s {ns}.mb.willmove matches 1 run return run function {ns}:v{version}/zombies/mystery_box/show_bear_result
 
 # The result is picked and re-rolled as the buyer.
-scoreboard players operation #this_box {ns}.data = @s {ns}.mb.box
 scoreboard players operation #this_buyer {ns}.data = @s {ns}.mb.buyer
 data remove storage {ns}:zombies mystery_box.result
 scoreboard players set #mb_owned {ns}.data 0
@@ -123,9 +122,10 @@ scoreboard players add #mb_dry_ray_gun {ns}.data 1
 execute if data storage {ns}:zombies mystery_box.result{{weapon_id:"ray_gun"}} run scoreboard players set #mb_dry_ray_gun {ns}.data 0
 """)
 
-	## #this_buyer comes from show_result_one.
+	## Run as the display; #this_buyer comes from show_result_one.
 	write_versioned_function("zombies/mystery_box/result_all_owned", f"""
-execute as @a[scores={{{ns}.zb.in_game=1}}] if score @s {ns}.mb.pid = #this_buyer {ns}.data run scoreboard players operation @s {ns}.zb.points += #zb_mystery_box_price {ns}.config
+scoreboard players operation #this_paid {ns}.data = @s {ns}.mb.paid
+execute as @a[scores={{{ns}.zb.in_game=1}}] if score @s {ns}.mb.pid = #this_buyer {ns}.data run scoreboard players operation @s {ns}.zb.points += #this_paid {ns}.data
 execute as @a[scores={{{ns}.zb.in_game=1}}] if score @s {ns}.mb.pid = #this_buyer {ns}.data run {deny_all_owned}
 """)
 

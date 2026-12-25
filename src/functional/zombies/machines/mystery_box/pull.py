@@ -50,6 +50,7 @@ scoreboard players operation @n[tag={ns}.mb_display_new] {ns}.mb.box = #cur_box 
 scoreboard players set @n[tag={ns}.mb_display_new] {ns}.mb.anim 105
 scoreboard players operation @n[tag={ns}.mb_display_new] {ns}.mb.willmove = #mb_will_move {ns}.data
 scoreboard players operation @n[tag={ns}.mb_display_new] {ns}.mb.buyer = @s {ns}.mb.pid
+scoreboard players operation @n[tag={ns}.mb_display_new] {ns}.mb.paid = #zb_mystery_box_price {ns}.config
 
 # Timeslip: 2x spin.
 scoreboard players set @n[tag={ns}.mb_display_new] {ns}.mb.timeslip 0

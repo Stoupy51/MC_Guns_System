@@ -20,7 +20,8 @@ execute if score @s mgs.mb.roll matches 3 run data merge entity @s {transformati
 
 # The moving box eats the pull: refund the buyer.
 scoreboard players operation #this_buyer mgs.data = @s mgs.mb.buyer
-execute as @a[scores={mgs.zb.in_game=1}] if score @s mgs.mb.pid = #this_buyer mgs.data run scoreboard players operation @s mgs.zb.points += #zb_mystery_box_price mgs.config
+scoreboard players operation #this_paid mgs.data = @s mgs.mb.paid
+execute as @a[scores={mgs.zb.in_game=1}] if score @s mgs.mb.pid = #this_buyer mgs.data run scoreboard players operation @s mgs.zb.points += #this_paid mgs.data
 
 # The move kills this display during the ascend phase.
 scoreboard players set #mb_move_timer mgs.data 280

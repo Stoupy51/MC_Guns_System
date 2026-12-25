@@ -25,6 +25,8 @@ data modify storage mgs:zombies game.map set from storage mgs:temp map_load.resu
 data remove storage mgs:temp map_load
 function mgs:v5.5.0/shared/maps/being_edited {map:"mgs:zombies game.map"}
 execute if score #being_edited mgs.data matches 1 run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"selector":"@a[tag=mgs.map_editor]","color":"white"},{"translate":"mgs.is_editing_this_map_pick_another_one_or_wait_until_they_leave_th","fallback":" is editing this map: pick another one, or wait until they leave the editor.","color":"red"}]
+# Editors who all disconnected would come back editing under the game.
+execute if score #same_place mgs.data matches 1 run function mgs:v5.5.0/maps/editor/next_session
 
 # Set state to preparing
 data modify storage mgs:zombies game.state set value "preparing"
@@ -50,6 +52,8 @@ scoreboard players set #zb_points_kill mgs.config 50
 scoreboard players set #zb_points_hit mgs.config 10
 scoreboard players set #zb_points_knife_kill mgs.config 130
 scoreboard players set #zb_mystery_box_price mgs.config 950
+# An unset timer never matches ..0: the first Fire Sale of a world would leave the box free.
+scoreboard players set #zb_fire_sale_timer mgs.data 0
 
 team join mgs.zombies @a[scores={mgs.zb.in_game=1}]
 scoreboard players add #zb_run mgs.data 1
@@ -224,9 +228,10 @@ scoreboard players set @a mgs.zb.bleed 0
 scoreboard players set @a mgs.zb.revive_p 0
 scoreboard players set @a mgs.zb.qr_uses 0
 scoreboard players set @a mgs.zb.downed_id 0
-scoreboard players set #downed_id_next mgs.data 0
 tag @a remove mgs.downed_spectator
 tag @a remove mgs.zb_qr_armed
+
+scoreboard players set #downed_id_next mgs.data 0
 kill @e[tag=mgs.downed_mannequin]
 kill @e[tag=mgs.downed_hud]
 kill @e[tag=mgs.downed_cam]

@@ -29,12 +29,16 @@ def write_editor_enter() -> None:
 $execute if entity @a[tag={ns}.map_editor] if data storage {ns}:temp map_edit{{mode:"$(mode)",idx:$(idx)}} run return run function {ns}:v{version}/players/editor_invite
 execute if entity @a[tag={ns}.map_editor] run return run tellraw @s [{MGS_TAG},{{"text":"Another map is being edited: ","color":"red"}},{{"storage":"{ns}:temp","nbt":"map_edit.map.name","interpret":true}},{{"text":". Join it or wait for its editors to leave.","color":"red"}}]
 
+$function {ns}:v{version}/shared/maps/being_played {{map:"{ns}:maps $(mode)[$(idx)]"}}
+execute if score #being_played {ns}.data matches 1 run return run tellraw @s [{MGS_TAG},{{"text":"A game is running on this map: wait until it ends, or stop it, to edit the map.","color":"red"}}]
+
+function {ns}:v{version}/maps/editor/next_session
 $scoreboard players set @s {ns}.mp.map_idx $(idx)
 $data modify storage {ns}:temp map_edit.mode set value "$(mode)"
 
 {mode_score_lines}
 
-function {ns}:v{version}/maps/editor/next_session
+scoreboard players operation @s {ns}.ed.session = #ed_session {ns}.data
 scoreboard players set @s {ns}.mp.map_edit 1
 tag @s add {ns}.map_editor
 
@@ -199,6 +203,7 @@ execute unless entity @a[tag={ns}.map_editor] run return fail
 scoreboard players operation @s {ns}.mp.map_idx = @a[tag={ns}.map_editor,limit=1] {ns}.mp.map_idx
 scoreboard players operation @s {ns}.mp.map_mode = @a[tag={ns}.map_editor,limit=1] {ns}.mp.map_mode
 scoreboard players operation @s {ns}.mp.map_disp = @a[tag={ns}.map_editor,limit=1] {ns}.mp.map_disp
+scoreboard players operation @s {ns}.ed.session = #ed_session {ns}.data
 scoreboard players set @s {ns}.mp.map_edit 1
 tag @s add {ns}.map_editor
 
