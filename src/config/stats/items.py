@@ -63,7 +63,8 @@ class ItemBuilder:
 				"attack_range": {"max_reach": 0.0, "max_creative_reach": 0.0, "hitbox_margin": 0.0},
 				"enchantments": {f"{ns}:left_click": 1},
 				"enchantment_glint_override": False,
-				"tooltip_display": {"hidden_components": ["minecraft:enchantments"]},
+				# The game folds a tooltip at 170 pixels by default, less than a stat line after a few Pack-a-Punch levels.
+				"tooltip_display": {"split_lines": False, "hidden_components": ["minecraft:enchantments"]},
 			}
 		return Item(
 			id=id,

@@ -206,7 +206,6 @@ def gun_lore(gun_stats: JsonDict) -> list[TextComponent]:
 	""" Stat lines of a firearm, with fire rate and pellet count only when the gun has them. """
 	fire_rate_component: list[TextComponent] = []
 	if COOLDOWN in gun_stats:
-		# In few letters: a client that folds the tooltips cuts them at 170 pixels.
 		fire_rate_component.append([*new_hex("Fire Rate             ➤ ", START_HEX, END_HEX), f"{20 / gun_stats[COOLDOWN]:.1f}", {"text":"/s","color":f"#{END_HEX}"}])
 
 	pellet_component: list[TextComponent] = []

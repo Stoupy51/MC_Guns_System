@@ -1,4 +1,4 @@
-""" The stats dialogs: one player's page per mode, and the known players, 10 per page. Built per viewer from `mgs:stats`. """
+""" The stats dialogs: one player's page per mode, and the known players. Built per viewer from `mgs:stats`. """
 # Imports
 import re
 from dataclasses import dataclass
@@ -8,7 +8,7 @@ from stewbeet import Mem, write_versioned_function
 
 from ...config.catalogs import TRIG_PLAYER_STATS_BASE, TRIG_PLAYERS_PAGE_BASE
 from ..helpers.dialogs import Dialogs
-from ..helpers.table import DIGIT, blank, text_width
+from ..helpers.table import DIGIT, at_left, at_right, blank, text_width
 from ..multiplayer.gamemodes.dispatch import GAMEMODE_NAMES, GAMEMODES
 from .catalog import MODES, MULTIPLAYER, StatMode
 
@@ -27,8 +27,8 @@ class Ratio:
 
 
 # Constants
-PAGE_SIZE: int = 10
-""" Players listed per page. """
+PAGE_SIZE: int = 30
+""" Players listed per page, in 3 columns. """
 STAT_PAGES: int = 4
 """ Trigger values reserved per player, one per mode and a spare, so `TRIG_PLAYER_STATS_BASE + index * 4 + mode`. """
 ACCURACY: Ratio = Ratio(field="accuracy", label="Accuracy", numerator="hits", denominator="shots", scale=1000, suffix="%")
@@ -226,7 +226,7 @@ def title_cell(title: str) -> str:
 
 
 def write_players_page(ns: str, version: str) -> None:
-	""" Write the known players list, 10 per page, for viewing stats (trigger) and for the admin reset (function). """
+	""" Write the known players list, most time played first, for viewing stats (trigger) and for the admin reset (function). """
 	base: str = f"{ns}:v{version}/stats/menu"
 	actions: dict[str, tuple[str, str]] = {
 		"view": (f"/trigger {ns}.player.config set $(trigger)", f"/trigger {ns}.player.config set $(page_trigger)"),
@@ -245,16 +245,18 @@ function {base}/players_list {{kind:"reset",title:"Reset Player Stats"}}
 
 	## #st_page is the page; a page past the end shows no players and a Previous button.
 	write_versioned_function("stats/menu/players_list", f"""
+execute as @a[scores={{{ns}.st.index=0..}}] run function {base}/refresh_listed
+
 scoreboard players operation #st_i {ns}.data = #st_page {ns}.data
 scoreboard players operation #st_i {ns}.data *= #{PAGE_SIZE} {ns}.data
 scoreboard players operation #st_end {ns}.data = #st_i {ns}.data
 scoreboard players add #st_end {ns}.data {PAGE_SIZE}
-execute store result score #st_total {ns}.data run data get storage {ns}:stats known
+execute store result score #st_total {ns}.data run data get storage {ns}:stats leaderboards.time
 
 data modify storage {ns}:temp _sp set value {{}}
 $data modify storage {ns}:temp _sp.kind set value "$(kind)"
 execute store result storage {ns}:temp _sp.total int 1 run scoreboard players get #st_total {ns}.data
-$data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","👥 ",{{text:"$(title)",color:"gold",bold:true}}],body:[],actions:[],columns:2,pause:false,after_action:"none",exit_action:{Dialogs.close_done_snbt()}}}
+$data modify storage {ns}:temp dialog set value {{type:"minecraft:multi_action",title:["","👥 ",{{text:"$(title)",color:"gold",bold:true}}],body:[],actions:[],columns:3,pause:false,after_action:"none",exit_action:{Dialogs.close_done_snbt()}}}
 function {base}/players_body with storage {ns}:temp _sp
 function {base}/players_next
 
@@ -266,31 +268,55 @@ execute store result storage {ns}:temp _sp.page_trigger int 1 run scoreboard pla
 $execute if score #st_end {ns}.data < #st_total {ns}.data run function {base}/players_more_$(kind) with storage {ns}:temp _sp
 function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
 """)
-	write_versioned_function("stats/menu/players_body", f'$data modify storage {ns}:temp dialog.body append value {{type:"minecraft:plain_message",contents:["",{{text:"Known players",color:"gray"}},": ",{{text:"$(total)",color:"white"}}]}}')
+	write_versioned_function("stats/menu/refresh_listed", f"""
+function {base}/refresh_self
+function {ns}:v{version}/stats/board/time with storage {ns}:temp _st_one
+""")
+	write_versioned_function("stats/menu/players_body", f"""
+$data modify storage {ns}:temp dialog.body append value {{type:"minecraft:plain_message",contents:["",{{text:"Known players",color:"gray"}},": ",{{text:"$(total)",color:"white"}}]}}
+data modify storage {ns}:temp dialog.body append value {{type:"minecraft:plain_message",width:400,contents:["",{{text:"Most time played first",color:"gray"}},"    ⚔ ",{{text:"Multiplayer level",color:"gold"}},"    🧟 ",{{text:"Zombies level",color:"green"}}]}}
+""")
 
 	write_versioned_function("stats/menu/players_next", f"""
 execute if score #st_i {ns}.data >= #st_end {ns}.data run return 0
 execute if score #st_i {ns}.data >= #st_total {ns}.data run return 0
 
-execute store result storage {ns}:temp _sp.i int 1 run scoreboard players get #st_i {ns}.data
-scoreboard players operation #st_t {ns}.data = #st_i {ns}.data
-scoreboard players operation #st_t {ns}.data *= #{STAT_PAGES} {ns}.data
-execute store result storage {ns}:temp _sp.trigger int 1 run scoreboard players add #st_t {ns}.data {TRIG_PLAYER_STATS_BASE}
+execute store result storage {ns}:temp _sp.rank int 1 run scoreboard players get #st_i {ns}.data
 function {base}/players_uuid with storage {ns}:temp _sp
 
 scoreboard players add #st_i {ns}.data 1
 function {base}/players_next
 """)
 	write_versioned_function("stats/menu/players_uuid", f"""
-$data modify storage {ns}:temp _sp.uuid set from storage {ns}:stats known[$(i)]
+$data modify storage {ns}:temp _sp.uuid set from storage {ns}:stats leaderboards.time[$(rank)].uuid
+$execute store result score #st_t {ns}.data run data get storage {ns}:stats leaderboards.time[$(rank)].value
+scoreboard players operation #st_t {ns}.data /= #60 {ns}.data
+scoreboard players operation #st_n {ns}.data = #st_t {ns}.data
+execute store result storage {ns}:temp _sp.hours int 1 run scoreboard players operation #st_n {ns}.data /= #60 {ns}.data
+execute store result storage {ns}:temp _sp.minutes int 1 run scoreboard players operation #st_t {ns}.data %= #60 {ns}.data
 function {base}/players_name with storage {ns}:temp _sp
 """)
 	write_versioned_function("stats/menu/players_name", f"""
 $data modify storage {ns}:temp _sp.name set from storage {ns}:stats players."$(uuid)".name
+$data modify storage {ns}:temp _sp.mp set from storage {ns}:stats players."$(uuid)".level.mp
+$data modify storage {ns}:temp _sp.zb set from storage {ns}:stats players."$(uuid)".level.zb
+function {base}/players_index with storage {ns}:temp _sp
+""")
+	## The known index of a player outlives their place in the list, so it is what a button sends.
+	write_versioned_function("stats/menu/players_index", f"""
+$execute store result storage {ns}:temp _sp.i int 1 store result score #st_t {ns}.data run scoreboard players get $(name) {ns}.st.index
+scoreboard players operation #st_t {ns}.data *= #{STAT_PAGES} {ns}.data
+execute store result storage {ns}:temp _sp.trigger int 1 run scoreboard players add #st_t {ns}.data {TRIG_PLAYER_STATS_BASE}
 $function {base}/players_button_$(kind) with storage {ns}:temp _sp
 """)
+	label: str = ",".join((
+		at_left('{text:"$(name)",color:"yellow"}', 94),
+		'"⚔"', at_right('{text:"$(mp)",color:"gold"}', 18), blank(2),
+		'"🧟"', at_right('{text:"$(zb)",color:"green"}', 18),
+	))
+	tooltip: str = '{text:"Time played",color:"gray"},": ",{text:"$(hours)h $(minutes)m",color:"white"}'
 	for kind, (button, page) in actions.items():
-		write_versioned_function(f"stats/menu/players_button_{kind}", f'$data modify storage {ns}:temp dialog.actions append value {{label:{{text:"$(name)",color:"yellow"}},action:{{type:"run_command",command:"{button}"}}}}')
+		write_versioned_function(f"stats/menu/players_button_{kind}", f'$data modify storage {ns}:temp dialog.actions append value {{width:156,label:["",{label}],tooltip:["",{tooltip}],action:{{type:"run_command",command:"{button}"}}}}')
 		# On the line above the player buttons, which the last page has fewer of.
 		write_versioned_function(f"stats/menu/players_prev_{kind}", f'$data modify storage {ns}:temp dialog.body[0].contents append value ["  ",{Dialogs.btn("Previous page", page, "aqua", action="run_command")}]')
 		write_versioned_function(f"stats/menu/players_more_{kind}", f'$data modify storage {ns}:temp dialog.body[0].contents append value ["  ",{Dialogs.btn("Next page", page, "aqua", action="run_command")}]')

@@ -125,8 +125,8 @@ execute unless data entity @s item.components."minecraft:attribute_modifiers" ru
 execute unless data entity @s item.components."minecraft:attribute_modifiers"[{{"type":"minecraft:attack_speed"}}] run data modify entity @s item.components."minecraft:attribute_modifiers" append value {{"type":"attack_speed","amount":0.0d,"operation":"add_value","slot":"mainhand","id":"minecraft:base_attack_speed"}}
 execute store result entity @s item.components."minecraft:attribute_modifiers"[{{"type":"minecraft:attack_speed"}}].amount double 0.001 run scoreboard players get #attack_speed {ns}.data
 
-# Enchantments stay hidden: this overwrites the whole component, and the item hides its empty-named mgs:left_click enchantment.
-data modify entity @s item.components."minecraft:tooltip_display" set value {{"hide_tooltip":false,"hidden_components":["minecraft:attribute_modifiers","minecraft:enchantments"]}}
+# This overwrites the whole component: enchantments stay hidden, for the empty-named mgs:left_click, and lines stay whole.
+data modify entity @s item.components."minecraft:tooltip_display" set value {{"split_lines":false,"hide_tooltip":false,"hidden_components":["minecraft:attribute_modifiers","minecraft:enchantments"]}}
 
 item replace entity @p[tag={ns}.to_modify] weapon.mainhand from entity @s contents
 

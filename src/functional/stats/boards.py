@@ -10,7 +10,7 @@ from ...config.catalogs import TRIG_LB_MI_MAP_BASE, TRIG_LB_ZB_MAP_BASE, TRIG_LE
 from ..helpers import MGS_TAG
 from ..helpers.dialogs import Dialogs
 from ..helpers.table import at_right, backwards, blank
-from .catalog import MISSIONS, ZOMBIES
+from .catalog import MISSIONS, MODES, ZOMBIES
 
 # Constants
 TOP: int = 10
@@ -156,7 +156,7 @@ function {base}/groups_mates with storage {ns}:temp _lb.entry
 
 
 def write_updates(ns: str, version: str) -> None:
-	""" Write the level boards' update (login and game ends), the Zombies map boards and the Missions times. """
+	""" Write the update of the level and time boards (login and game ends), the Zombies map boards and the Missions times. """
 	base: str = f"{ns}:v{version}/stats/board"
 
 	## Macro {uuid, name}: the banked XP of both sides.
@@ -168,7 +168,39 @@ def write_updates(ns: str, version: str) -> None:
 		f"function {base}/insert with storage {ns}:temp _lb"
 		for side in ("mp", "zb")
 	)
-	write_versioned_function("stats/board/levels", f"scoreboard players set #lb_desc {ns}.data 1\n{sides}")
+	write_versioned_function("stats/board/levels", f"scoreboard players set #lb_desc {ns}.data 1\n{sides}\n$function {base}/time {{uuid:$(uuid)}}")
+
+	## Macro {uuid}: the seconds played in every mode, from the player's snapshot. This board orders the players list, so it holds every known player.
+	sums: str = "\n".join(
+		f'$execute store result score #lb_v {ns}.data run data get storage {ns}:stats players."$(uuid)".{mode.key}.time\n'
+		f"scoreboard players operation #lb_new {ns}.data += #lb_v {ns}.data"
+		for mode in MODES
+	)
+	write_versioned_function("stats/board/time", f"""
+scoreboard players set #lb_desc {ns}.data 1
+scoreboard players set #lb_new {ns}.data 0
+{sums}
+data modify storage {ns}:temp _lb set value {{path:"time",entry:{{}}}}
+$data modify storage {ns}:temp _lb.match.uuid set value $(uuid)
+data modify storage {ns}:temp _lb.entry.uuid set from storage {ns}:temp _lb.match.uuid
+execute store result storage {ns}:temp _lb.value int 1 store result storage {ns}:temp _lb.entry.value int 1 run scoreboard players get #lb_new {ns}.data
+function {base}/insert with storage {ns}:temp _lb
+""")
+
+	## Once per world, for the players known before the board was.
+	write_load_file(f"execute unless data storage {ns}:stats leaderboards.time run function {base}/time_all")
+	write_versioned_function("stats/board/time_all", f"""
+data modify storage {ns}:temp _lb_known set value []
+data modify storage {ns}:temp _lb_known append from storage {ns}:stats known[]
+function {base}/time_next
+""")
+	write_versioned_function("stats/board/time_next", f"""
+execute unless data storage {ns}:temp _lb_known[0] run return 0
+data modify storage {ns}:temp _lb_one.uuid set from storage {ns}:temp _lb_known[0]
+function {base}/time with storage {ns}:temp _lb_one
+data remove storage {ns}:temp _lb_known[0]
+function {base}/time_next
+""")
 
 	## Once per finished game, a higher round or a lower time being better: the players still in the game share one record.
 	for mode, result, higher_first in ((ZOMBIES, "#final_round", 1), (MISSIONS, "#mi_timer", 0)):
@@ -506,6 +538,7 @@ $tellraw @s [{MGS_TAG},{{"text":"Leaderboard reset: $(id)","color":"yellow"}}]
 	write_versioned_function("stats/board/forget", f"""
 $data remove storage {ns}:stats leaderboards.level_mp[{{uuid:$(uuid)}}]
 $data remove storage {ns}:stats leaderboards.level_zb[{{uuid:$(uuid)}}]
+$data remove storage {ns}:stats leaderboards.time[{{uuid:$(uuid)}}]
 data modify storage {ns}:temp _fg set value {{}}
 $data modify storage {ns}:temp _fg.uuid set value $(uuid)
 data modify storage {ns}:temp _fg.maps set from storage {ns}:maps zombies

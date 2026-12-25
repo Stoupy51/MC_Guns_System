@@ -282,7 +282,7 @@ TRIG_LB_MI_MAP_BASE           = 2000
 TRIG_LB_ZB_MAP_BASE           = 3000
 """ + map index * 8 + player count (0 for all) -> that Zombies map's leaderboard, up to 3999. """
 TRIG_PLAYERS_PAGE_BASE        = 90000
-""" + page -> list the known players, 10 per page. """
+""" + page -> list the known players, most time played first. """
 TRIG_PLAYER_STATS_BASE        = 100000
 """ + known_index * 4 + mode (0 Zombies, 1 Multiplayer, 2 Missions) -> one player's stats page. Open-ended, so it stays last. """
 

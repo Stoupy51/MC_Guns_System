@@ -47,6 +47,7 @@ $execute as $(name) run function {ns}:v{version}/progression/zb/init
 $execute if entity $(name) run advancement revoke $(name) everything
 $execute unless entity $(name) run scoreboard players set $(name) {ns}.st.reset 1
 $function {ns}:v{version}/stats/snapshot/player {{uuid:$(uuid),name:"$(name)"}}
+$function {ns}:v{version}/stats/board/time {{uuid:$(uuid)}}
 $tellraw @s [{MGS_TAG},{{"text":"Fully reset: ","color":"yellow"}},{{"text":"$(name)","color":"white"}}]
 """)
 
