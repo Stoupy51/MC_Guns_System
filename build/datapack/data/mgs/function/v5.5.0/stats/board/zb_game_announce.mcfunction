@@ -9,5 +9,5 @@
 #			players (unknown)
 #
 
-$tellraw @a[scores={mgs.zb.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.new_record","fallback":"New record! ","color":"gold","bold":true},{"text":"Round $(value), rank #$(rank) of the $(players)P games on this map","color":"yellow"}]
+$tellraw @a[scores={mgs.zb.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.new_record","fallback":"New record! ","color":"gold","bold":true},{"text":"Round $(value), rank #$(rank) of the $(players)P records on this map","color":"yellow"}]
 

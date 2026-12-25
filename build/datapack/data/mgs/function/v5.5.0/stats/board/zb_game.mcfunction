@@ -14,8 +14,10 @@ function mgs:v5.5.0/stats/board/zb_game_present with storage mgs:temp _lb
 
 execute store result score #lb_n mgs.data run data get storage mgs:temp _lb.entry.uuids
 execute unless score #lb_n mgs.data matches 1.. run return 0
-execute store result storage mgs:temp _lb.entry.value int 1 run scoreboard players get #final_round mgs.data
-execute store result storage mgs:temp _lb.entry.players int 1 run scoreboard players get #lb_n mgs.data
+execute store result storage mgs:temp _lb.value int 1 store result storage mgs:temp _lb.entry.value int 1 run scoreboard players get #final_round mgs.data
+execute store result storage mgs:temp _lb.match.players int 1 store result storage mgs:temp _lb.entry.players int 1 run scoreboard players get #lb_n mgs.data
+data modify storage mgs:temp _lb.match.uuids set from storage mgs:temp _lb.entry.uuids
+scoreboard players set #lb_desc mgs.data 1
 execute store result storage mgs:temp _lb.n int 1 run scoreboard players get #lb_n mgs.data
 function mgs:v5.5.0/stats/board/zb_game_insert with storage mgs:temp _lb
 

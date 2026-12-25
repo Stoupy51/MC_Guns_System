@@ -2,10 +2,10 @@
 
 Most lists hold `{uuid, value}` entries, with `players` on the Missions boards; names and levels are resolved when a board is shown.
 The level boards sort by banked XP, which orders players as their levels do.
-A Zombies map board holds one entry per game, `{value, players, uuids, members}`, the players being those still in the game when it ended.
+A Zombies map board holds the best game of each group, `{value, players, uuids, members}`, the group being the players still in the game when it ended.
 """
 # Imports
-from stewbeet import Mem, write_function, write_versioned_function
+from stewbeet import Mem, write_function, write_load_file, write_versioned_function
 
 from ...config.catalogs import TRIG_LB_MI_MAP_BASE, TRIG_LB_ZB_MAP_BASE, TRIG_LEADERBOARDS
 from ..helpers import MGS_TAG
@@ -15,8 +15,8 @@ from ..helpers.table import at_right, backwards, blank
 # Constants
 TOP: int = 10
 """ Rows shown by a board. """
-GAME_RECORDS: int = 100
-""" Games kept by a Zombies map board, the rest falling off its end. """
+GROUP_RECORDS: int = 100
+""" Groups kept by a Zombies map board, the rest falling off its end. """
 ZB_FILTERS: int = 8
 """ Trigger values per Zombies map: all players, then 1 to 7 players. """
 HOLOGRAM_RANGE: int = 24
@@ -29,6 +29,7 @@ def write_boards() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 	write_insertion(ns, version)
+	write_group_cleanup(ns, version)
 	write_updates(ns, version)
 	write_render(ns, version)
 	write_board_dialogs(ns, version)
@@ -37,17 +38,18 @@ def write_boards() -> None:
 
 
 def write_insertion(ns: str, version: str) -> None:
-	""" Write `stats/board/insert`: keep the better of the player's entries, at its sorted place, and leave the rank in #lb_k. """
+	""" Write `stats/board/insert`: keep the better of the holder's entries, at its sorted place, and leave the rank in #lb_k. """
 	base: str = f"{ns}:v{version}/stats/board"
 
-	## Macro {path, uuid, value}, with #lb_desc 1 for higher first and the new entry in `{ns}:temp _lb.entry`. Fails when the old entry was as good.
+	## Macro {path, match, value}, with #lb_desc 1 for higher first and the new entry in `{ns}:temp _lb.entry`. Fails when the old entry was as good.
+	# `match` is what only the holder's entry contains: a player's uuid, or the players of a group, which NBT compares in any order.
 	write_versioned_function("stats/board/insert", f"""
 $scoreboard players set #lb_new {ns}.data $(value)
-$execute store success score #lb_has {ns}.data store result score #lb_old {ns}.data run data get storage {ns}:stats leaderboards.$(path)[{{uuid:$(uuid)}}].value
+$execute store success score #lb_has {ns}.data store result score #lb_old {ns}.data run data get storage {ns}:stats leaderboards.$(path)[$(match)].value
 execute if score #lb_has {ns}.data matches 1 if score #lb_desc {ns}.data matches 1 if score #lb_old {ns}.data >= #lb_new {ns}.data run return fail
 execute if score #lb_has {ns}.data matches 1 if score #lb_desc {ns}.data matches 0 if score #lb_old {ns}.data <= #lb_new {ns}.data run return fail
 
-$data remove storage {ns}:stats leaderboards.$(path)[{{uuid:$(uuid)}}]
+$data remove storage {ns}:stats leaderboards.$(path)[$(match)]
 $execute unless data storage {ns}:stats leaderboards.$(path) run data modify storage {ns}:stats leaderboards.$(path) set value []
 $data modify storage {ns}:temp _lb_walk set from storage {ns}:stats leaderboards.$(path)
 scoreboard players set #lb_k {ns}.data 0
@@ -70,6 +72,48 @@ function {base}/walk
 	write_versioned_function("stats/board/insert_at", f"$data modify storage {ns}:stats leaderboards.$(path) insert $(k) from storage {ns}:temp _lb.entry")
 
 
+def write_group_cleanup(ns: str, version: str) -> None:
+	""" Write `stats/board/groups`, run once per world: a world of 5.5.0 or before holds every game, so only the best of each group stays. """
+	base: str = f"{ns}:v{version}/stats/board"
+	write_load_file(f"execute unless data storage {ns}:stats {{best_per_group:1b}} run function {base}/groups")
+	write_versioned_function("stats/board/groups", f"""
+data modify storage {ns}:stats best_per_group set value 1b
+data modify storage {ns}:temp _lb_maps set from storage {ns}:maps zombies
+function {base}/groups_next
+""")
+
+	boards: str = "\n".join(
+		f"""$function {base}/groups_board {{path:'zb_map."$(id)"."{bucket}"'}}""" for bucket in ("all", *range(1, ZB_FILTERS))
+	)
+	write_versioned_function("stats/board/groups_map", boards)
+	write_versioned_function("stats/board/groups_next", f"""
+execute unless data storage {ns}:temp _lb_maps[0] run return 0
+function {base}/groups_map with storage {ns}:temp _lb_maps[0]
+data remove storage {ns}:temp _lb_maps[0]
+function {base}/groups_next
+""")
+
+	## Macro {path}: the board is filled again from its best game down, each group coming in once.
+	write_versioned_function("stats/board/groups_board", f"""
+$execute unless data storage {ns}:stats leaderboards.$(path) run return 0
+$data modify storage {ns}:temp _lb set value {{path:'$(path)'}}
+$data modify storage {ns}:temp _lb_walk set from storage {ns}:stats leaderboards.$(path)
+$data modify storage {ns}:stats leaderboards.$(path) set value []
+function {base}/groups_game
+""")
+	write_versioned_function("stats/board/groups_game", f"""
+execute unless data storage {ns}:temp _lb_walk[0] run return 0
+data modify storage {ns}:temp _lb.match.players set from storage {ns}:temp _lb_walk[0].players
+data modify storage {ns}:temp _lb.match.uuids set from storage {ns}:temp _lb_walk[0].uuids
+function {base}/groups_keep with storage {ns}:temp _lb
+data remove storage {ns}:temp _lb_walk[0]
+function {base}/groups_game
+""")
+	write_versioned_function("stats/board/groups_keep", f"""
+$execute unless data storage {ns}:stats leaderboards.$(path)[$(match)] run data modify storage {ns}:stats leaderboards.$(path) append from storage {ns}:temp _lb_walk[0]
+""")
+
+
 def write_updates(ns: str, version: str) -> None:
 	""" Write the level boards' update (login and game ends), the Zombies map boards and the Missions times. """
 	base: str = f"{ns}:v{version}/stats/board"
@@ -77,15 +121,15 @@ def write_updates(ns: str, version: str) -> None:
 	## Macro {uuid, name}: the banked XP of both sides.
 	sides: str = "\n".join(
 		f'data modify storage {ns}:temp _lb set value {{path:"level_{side}",entry:{{}}}}\n'
-		f"$data modify storage {ns}:temp _lb.uuid set value $(uuid)\n"
-		f"data modify storage {ns}:temp _lb.entry.uuid set from storage {ns}:temp _lb.uuid\n"
+		f"$data modify storage {ns}:temp _lb.match.uuid set value $(uuid)\n"
+		f"data modify storage {ns}:temp _lb.entry.uuid set from storage {ns}:temp _lb.match.uuid\n"
 		f"$execute store result storage {ns}:temp _lb.value int 1 store result storage {ns}:temp _lb.entry.value int 1 run scoreboard players get $(name) {ns}.{side}.xp_total\n"
 		f"function {base}/insert with storage {ns}:temp _lb"
 		for side in ("mp", "zb")
 	)
 	write_versioned_function("stats/board/levels", f"scoreboard players set #lb_desc {ns}.data 1\n{sides}")
 
-	## Once per game, with the round in #final_round: the players still in the game share one record, in the list of all games and in the list of its player count.
+	## Once per game, with the round in #final_round: the players still in the game share one record, in the list of all groups and in the list of its player count.
 	write_versioned_function("stats/board/zb_game", f"""
 execute unless score #final_round {ns}.data matches 1.. run return 0
 
@@ -96,8 +140,10 @@ function {base}/zb_game_present with storage {ns}:temp _lb
 
 execute store result score #lb_n {ns}.data run data get storage {ns}:temp _lb.entry.uuids
 execute unless score #lb_n {ns}.data matches 1.. run return 0
-execute store result storage {ns}:temp _lb.entry.value int 1 run scoreboard players get #final_round {ns}.data
-execute store result storage {ns}:temp _lb.entry.players int 1 run scoreboard players get #lb_n {ns}.data
+execute store result storage {ns}:temp _lb.value int 1 store result storage {ns}:temp _lb.entry.value int 1 run scoreboard players get #final_round {ns}.data
+execute store result storage {ns}:temp _lb.match.players int 1 store result storage {ns}:temp _lb.entry.players int 1 run scoreboard players get #lb_n {ns}.data
+data modify storage {ns}:temp _lb.match.uuids set from storage {ns}:temp _lb.entry.uuids
+scoreboard players set #lb_desc {ns}.data 1
 execute store result storage {ns}:temp _lb.n int 1 run scoreboard players get #lb_n {ns}.data
 function {base}/zb_game_insert with storage {ns}:temp _lb
 """)
@@ -119,11 +165,14 @@ $data modify storage {ns}:temp _lb.entry.members append value {{text:"$(name)",c
 """)
 	write_versioned_function("stats/board/zb_game_insert", f"""
 $data modify storage {ns}:temp _lb.path set value 'zb_map."$(map_id)".all'
-function {base}/insert_game with storage {ns}:temp _lb
+function {base}/insert with storage {ns}:temp _lb
+$data remove storage {ns}:stats leaderboards.zb_map."$(map_id)".all[{GROUP_RECORDS}]
 
 $data modify storage {ns}:temp _lb.path set value 'zb_map."$(map_id)"."$(n)"'
-function {base}/insert_game with storage {ns}:temp _lb
+execute store success score #lb_new_best {ns}.data run function {base}/insert with storage {ns}:temp _lb
+$data remove storage {ns}:stats leaderboards.zb_map."$(map_id)"."$(n)"[{GROUP_RECORDS}]
 
+execute unless score #lb_new_best {ns}.data matches 1 run return 0
 execute if score #lb_k {ns}.data matches {TOP + 1}.. run return 0
 data modify storage {ns}:temp _lb_say set value {{}}
 data modify storage {ns}:temp _lb_say.value set from storage {ns}:temp _lb.entry.value
@@ -131,31 +180,18 @@ data modify storage {ns}:temp _lb_say.players set from storage {ns}:temp _lb.ent
 execute store result storage {ns}:temp _lb_say.rank int 1 run scoreboard players get #lb_k {ns}.data
 function {base}/zb_game_announce with storage {ns}:temp _lb_say
 """)
-	## Macro {path}, with the entry in `{ns}:temp _lb.entry`: sorted by value, ties after the older records, and the board holds the best {GAME_RECORDS}.
-	write_versioned_function("stats/board/insert_game", f"""
-scoreboard players set #lb_desc {ns}.data 1
-execute store result score #lb_new {ns}.data run data get storage {ns}:temp _lb.entry.value
-$execute unless data storage {ns}:stats leaderboards.$(path) run data modify storage {ns}:stats leaderboards.$(path) set value []
-$data modify storage {ns}:temp _lb_walk set from storage {ns}:stats leaderboards.$(path)
-scoreboard players set #lb_k {ns}.data 0
-function {base}/walk
-execute store result storage {ns}:temp _lb.k int 1 run scoreboard players get #lb_k {ns}.data
-function {base}/insert_at with storage {ns}:temp _lb
-scoreboard players add #lb_k {ns}.data 1
-$data remove storage {ns}:stats leaderboards.$(path)[{GAME_RECORDS}]
-""")
 
 	## Macro {uuid, name, map_id}, with the mission time in #mi_timer (ticks); a lower time is better.
 	write_versioned_function("stats/board/mi_time", f"""
 scoreboard players set #lb_desc {ns}.data 0
-$data modify storage {ns}:temp _lb set value {{uuid:$(uuid),entry:{{uuid:$(uuid)}},path:'mi_map."$(map_id)"'}}
+$data modify storage {ns}:temp _lb set value {{match:{{uuid:$(uuid)}},entry:{{uuid:$(uuid)}},path:'mi_map."$(map_id)"'}}
 execute store result storage {ns}:temp _lb.value int 1 store result storage {ns}:temp _lb.entry.value int 1 run scoreboard players get #mi_timer {ns}.data
 execute store result storage {ns}:temp _lb.entry.players int 1 run scoreboard players get #lb_n {ns}.data
 function {base}/insert with storage {ns}:temp _lb
 """)
 
 	## Macro {value, players, rank}: to the players of the game.
-	write_versioned_function("stats/board/zb_game_announce", f'$tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"New record! ","color":"gold","bold":true}},{{"text":"Round $(value), rank #$(rank) of the $(players)P games on this map","color":"yellow"}}]')
+	write_versioned_function("stats/board/zb_game_announce", f'$tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"New record! ","color":"gold","bold":true}},{{"text":"Round $(value), rank #$(rank) of the $(players)P records on this map","color":"yellow"}}]')
 
 
 def write_render(ns: str, version: str) -> None:

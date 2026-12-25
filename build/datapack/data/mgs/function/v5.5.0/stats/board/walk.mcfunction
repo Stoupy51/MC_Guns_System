@@ -4,7 +4,6 @@
 # @within	mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/stats/board/insert
 #			mgs:v5.5.0/stats/board/walk
-#			mgs:v5.5.0/stats/board/insert_game
 #
 
 execute unless data storage mgs:temp _lb_walk[0] run return 0
