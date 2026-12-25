@@ -67,6 +67,7 @@ schedule clear {ns}:v{version}/multiplayer/end_prep
 # which needs the markers to still exist.
 {gm_dispatch(ns, version, "cleanup")}
 kill @e[tag={ns}.multiplayer_entity]
+function {ns}:v{version}/shared/release_chunks {{mode:"multiplayer"}}
 function #{ns}:multiplayer/on_game_end
 
 {GameLifecycle.regen_disable_lines(ns, f"@a[scores={{{ns}.mp.in_game=1}}]")}

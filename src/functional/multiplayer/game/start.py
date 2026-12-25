@@ -56,7 +56,7 @@ execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} as @a[scores
 
 tag @a[scores={{{ns}.mp.in_game=1}}] add {ns}.give_class_menu
 
-execute as @a[scores={{{ns}.mp.in_game=1}}] run gamemode adventure @s
+execute as @a[scores={{{ns}.mp.in_game=1}}] run gamemode spectator @s
 execute as @a[scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/multiplayer/gamemodes/zones/receive_waypoints
 
 scoreboard players set @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.spectate_timer 0
@@ -70,13 +70,28 @@ execute if data storage {ns}:multiplayer game.map.boundaries[0] if data storage 
 
 execute if score #mp_has_boundary {ns}.data matches 1 run function {ns}:v{version}/shared/load_bounds {{mode:"multiplayer"}}
 
-function {ns}:v{version}/shared/summon_oob {{mode:"multiplayer"}}
+# A spawn or an objective summoned in an unloaded chunk would not be found, and would stay there after the match.
+execute if score #mp_has_boundary {ns}.data matches 1 run function {ns}:v{version}/shared/keep_bounds {{mode:"multiplayer"}}
 
-function {ns}:v{version}/multiplayer/summon_spawns
+{GameLifecycle.preload_view_lines(ns, "mp")}
 
 # External datapacks can register maps and classes.
 function #{ns}:multiplayer/register_maps
 function #{ns}:multiplayer/register_classes
+
+{GameLifecycle.schedule_preload_complete_line(ns, "multiplayer")}
+
+tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["","⚔ ",{{"text":"Loading the map...","color":"yellow"}}]
+""")
+
+	write_versioned_function("multiplayer/preload_complete", f"""
+execute unless data storage {ns}:multiplayer game{{state:"preparing"}} run return fail
+
+execute as @a[scores={{{ns}.mp.in_game=1}}] run gamemode adventure @s
+
+function {ns}:v{version}/shared/summon_oob {{mode:"multiplayer"}}
+
+function {ns}:v{version}/multiplayer/summon_spawns
 
 function #{ns}:multiplayer/on_game_start
 

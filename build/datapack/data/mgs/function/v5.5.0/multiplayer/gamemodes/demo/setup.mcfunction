@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/multiplayer/gamemodes/demo/setup
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/multiplayer/start
+#			mgs:v5.5.0/multiplayer/preload_complete
 #
 
 tellraw @a[scores={mgs.mp.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.demolition_destroy_both_bomb_sites_or_hold_them_until_time_runs_","fallback":"Demolition! Destroy BOTH bomb sites, or hold them until time runs out.","color":"yellow"}]

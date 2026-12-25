@@ -55,6 +55,16 @@ execute unless data storage {ns}:{storage} game.map.start_commands run data modi
 		)
 
 	@staticmethod
+	def preload_view_lines(ns: str, score_prefix: str) -> str:
+		""" Return the lines sending a mode's players, spectators by then, to the base of its map while the chunks load. """
+		return f"""
+execute store result storage {ns}:temp _tp.x int 1 run scoreboard players get #gm_base_x {ns}.data
+execute store result storage {ns}:temp _tp.y int 1 run scoreboard players get #gm_base_y {ns}.data
+execute store result storage {ns}:temp _tp.z int 1 run scoreboard players get #gm_base_z {ns}.data
+execute as @a[scores={{{ns}.{score_prefix}.in_game=1}}] run function {ns}:v{Mem.ctx.project_version}/shared/tp_to_position with storage {ns}:temp _tp
+""".strip()
+
+	@staticmethod
 	def schedule_preload_complete_line(ns: str, mode: str) -> str:
 		""" Return the preload-complete schedule command for a mode. """
 		version: str = Mem.ctx.project_version

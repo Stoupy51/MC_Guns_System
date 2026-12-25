@@ -3,7 +3,7 @@
 #
 # @within	mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/zombies/preload_complete {mode:"zombies"}
-#			mgs:v5.5.0/multiplayer/start {mode:"multiplayer"}
+#			mgs:v5.5.0/multiplayer/preload_complete {mode:"multiplayer"}
 #			mgs:v5.5.0/missions/preload_complete {mode:"missions"}
 #
 # @args		mode (string)

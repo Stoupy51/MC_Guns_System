@@ -84,7 +84,6 @@ data modify storage mgs:temp _chunk.mode set value "missions"
 data modify storage mgs:temp _enemy_iter set from storage mgs:missions game.map.enemies
 execute if data storage mgs:temp _enemy_iter[0] run function mgs:v5.5.0/missions/load_enemy_iter
 
-# Spectators at the base coordinates while chunks preload.
 execute store result storage mgs:temp _tp.x int 1 run scoreboard players get #gm_base_x mgs.data
 execute store result storage mgs:temp _tp.y int 1 run scoreboard players get #gm_base_y mgs.data
 execute store result storage mgs:temp _tp.z int 1 run scoreboard players get #gm_base_z mgs.data

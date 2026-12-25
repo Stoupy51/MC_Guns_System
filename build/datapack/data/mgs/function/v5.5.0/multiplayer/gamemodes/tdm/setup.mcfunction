@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/multiplayer/gamemodes/tdm/setup
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/multiplayer/start
+#			mgs:v5.5.0/multiplayer/preload_complete
 #
 
 # Players with no team are assigned one, so team scores can rise.

@@ -59,7 +59,7 @@ execute unless data storage mgs:multiplayer game{gamemode:"ffa"} as @a[scores={m
 
 tag @a[scores={mgs.mp.in_game=1}] add mgs.give_class_menu
 
-execute as @a[scores={mgs.mp.in_game=1}] run gamemode adventure @s
+execute as @a[scores={mgs.mp.in_game=1}] run gamemode spectator @s
 execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.5.0/multiplayer/gamemodes/zones/receive_waypoints
 
 scoreboard players set @a[scores={mgs.mp.in_game=1}] mgs.mp.spectate_timer 0
@@ -88,71 +88,19 @@ execute if data storage mgs:multiplayer game.map.boundaries[0] if data storage m
 
 execute if score #mp_has_boundary mgs.data matches 1 run function mgs:v5.5.0/shared/load_bounds {mode:"multiplayer"}
 
-function mgs:v5.5.0/shared/summon_oob {mode:"multiplayer"}
+# A spawn or an objective summoned in an unloaded chunk would not be found, and would stay there after the match.
+execute if score #mp_has_boundary mgs.data matches 1 run function mgs:v5.5.0/shared/keep_bounds {mode:"multiplayer"}
 
-function mgs:v5.5.0/multiplayer/summon_spawns
+execute store result storage mgs:temp _tp.x int 1 run scoreboard players get #gm_base_x mgs.data
+execute store result storage mgs:temp _tp.y int 1 run scoreboard players get #gm_base_y mgs.data
+execute store result storage mgs:temp _tp.z int 1 run scoreboard players get #gm_base_z mgs.data
+execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.5.0/shared/tp_to_position with storage mgs:temp _tp
 
 # External datapacks can register maps and classes.
 function #mgs:multiplayer/register_maps
 function #mgs:multiplayer/register_classes
 
-function #mgs:multiplayer/on_game_start
+schedule function mgs:v5.5.0/multiplayer/preload_complete 20t
 
-scoreboard objectives add mgs.sidebar dummy
-execute if data storage mgs:multiplayer game{gamemode:"ffa"} run function mgs:v5.5.0/multiplayer/gamemodes/ffa/setup
-execute if data storage mgs:multiplayer game{gamemode:"tdm"} run function mgs:v5.5.0/multiplayer/gamemodes/tdm/setup
-execute if data storage mgs:multiplayer game{gamemode:"dom"} run function mgs:v5.5.0/multiplayer/gamemodes/dom/setup
-execute if data storage mgs:multiplayer game{gamemode:"hp"} run function mgs:v5.5.0/multiplayer/gamemodes/hp/setup
-execute if data storage mgs:multiplayer game{gamemode:"snd"} run function mgs:v5.5.0/multiplayer/gamemodes/snd/setup
-execute if data storage mgs:multiplayer game{gamemode:"demo"} run function mgs:v5.5.0/multiplayer/gamemodes/demo/setup
-function mgs:v5.5.0/multiplayer/gamemodes/zones/turn
-
-# After the entity and setup summons.
-execute if data storage mgs:multiplayer game.map.start_commands[0] run function mgs:v5.5.0/shared/run_start_commands {mode:"multiplayer"}
-
-# Score limit and initial timer values for the sidebar.
-execute store result score #score_limit mgs.data run data get storage mgs:multiplayer game.score_limit
-execute store result score #timer_sec mgs.data run scoreboard players get #mp_timer mgs.data
-scoreboard players operation #timer_sec mgs.data /= #20 mgs.data
-execute store result score #timer_min mgs.data run scoreboard players get #timer_sec mgs.data
-scoreboard players operation #timer_min mgs.data /= #60 mgs.data
-scoreboard players operation #timer_mod mgs.data = #timer_sec mgs.data
-scoreboard players operation #timer_mod mgs.data %= #60 mgs.data
-scoreboard players operation #timer_tens mgs.data = #timer_mod mgs.data
-scoreboard players operation #timer_tens mgs.data /= #10 mgs.data
-scoreboard players operation #timer_ones mgs.data = #timer_mod mgs.data
-scoreboard players operation #timer_ones mgs.data %= #10 mgs.data
-
-execute if data storage mgs:multiplayer game{gamemode:"ffa"} run function mgs:v5.5.0/multiplayer/gamemodes/ffa/sidebar
-execute if data storage mgs:multiplayer game{gamemode:"tdm"} run function mgs:v5.5.0/multiplayer/gamemodes/tdm/sidebar
-execute if data storage mgs:multiplayer game{gamemode:"dom"} run function mgs:v5.5.0/multiplayer/gamemodes/dom/sidebar
-execute if data storage mgs:multiplayer game{gamemode:"hp"} run function mgs:v5.5.0/multiplayer/gamemodes/hp/sidebar
-execute if data storage mgs:multiplayer game{gamemode:"snd"} run function mgs:v5.5.0/multiplayer/gamemodes/snd/sidebar
-execute if data storage mgs:multiplayer game{gamemode:"demo"} run function mgs:v5.5.0/multiplayer/gamemodes/demo/sidebar
-
-# Kills in the tab list.
-scoreboard objectives setdisplay list mgs.mp.kills
-
-function mgs:v5.5.0/multiplayer/tp_all_to_spawns
-
-effect give @a[scores={mgs.mp.in_game=1}] darkness 25 255 true
-effect give @a[scores={mgs.mp.in_game=1}] blindness 25 255 true
-effect give @a[scores={mgs.mp.in_game=1}] night_vision 25 255 true
-execute as @a[scores={mgs.mp.in_game=1}] run attribute @s minecraft:movement_speed base set 0
-execute as @a[scores={mgs.mp.in_game=1}] run attribute @s minecraft:jump_strength base set 0
-
-execute as @a[scores={mgs.mp.in_game=1}] at @s run function mgs:v5.5.0/multiplayer/apply_class
-
-# Everyone, so classes can change during prep.
-execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.5.0/multiplayer/select_class
-
-# For change detection during prep.
-execute as @a[scores={mgs.mp.in_game=1}] run scoreboard players operation @s mgs.mp.prev_class = @s mgs.mp.class
-
-# Prep lasts 10 s.
-schedule function mgs:v5.5.0/multiplayer/end_prep 200t
-scoreboard players set #mp_prep mgs.data 10
-function mgs:v5.5.0/multiplayer/countdown
-
-tellraw @a[scores={mgs.mp.in_game=1..}] ["","⚔ ",[{"text":"","color":"gold","bold":true},{"translate":"mgs.preparing","fallback":"Preparing"},"! "],{"translate":"mgs.choose_your_class_game_starts_in_10_seconds","fallback":"Choose your class! Game starts in 10 seconds!","color":"yellow"}]
+tellraw @a[scores={mgs.mp.in_game=1..}] ["","⚔ ",{"translate":"mgs.loading_the_map","fallback":"Loading the map...","color":"yellow"}]
 

@@ -207,6 +207,7 @@ scoreboard objectives add mgs.mob.sleep_time dummy
 scoreboard objectives add mgs.mob.reaction dummy
 scoreboard objectives add mgs.mob.reaction_time dummy
 scoreboard objectives add mgs.mob.spread dummy
+scoreboard objectives add mgs.mob.part dummy
 
 # Shared vanilla teams. The world saves them, so every rule is written, the empty prefix included.
 

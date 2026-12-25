@@ -101,7 +101,6 @@ execute if score #zb_has_bounds mgs.data matches 1 run function mgs:v5.5.0/share
 
 execute if score #zb_has_bounds mgs.data matches 1 run function mgs:v5.5.0/shared/keep_bounds {mode:"zombies"}
 
-# Spectators at the base coordinates while chunks preload.
 execute store result storage mgs:temp _tp.x int 1 run scoreboard players get #gm_base_x mgs.data
 execute store result storage mgs:temp _tp.y int 1 run scoreboard players get #gm_base_y mgs.data
 execute store result storage mgs:temp _tp.z int 1 run scoreboard players get #gm_base_z mgs.data

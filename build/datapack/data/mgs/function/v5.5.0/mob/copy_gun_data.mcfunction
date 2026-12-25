@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/mob/copy_gun_data
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/mob/tick
+#			mgs:v5.5.0/mob/attack
 #
 
 data remove storage mgs:gun all

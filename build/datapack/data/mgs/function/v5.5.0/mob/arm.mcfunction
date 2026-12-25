@@ -18,10 +18,10 @@ execute if score #mob_level mgs.data matches 2 run scoreboard players set @s mgs
 execute if score #mob_level mgs.data matches 3 run scoreboard players set @s mgs.mob.reaction_time 8
 execute if score #mob_level mgs.data matches 4 run scoreboard players set @s mgs.mob.reaction_time 4
 execute if score #mob_level mgs.data matches 5 run scoreboard players set @s mgs.mob.reaction_time 2
-execute if score #mob_level mgs.data matches 1 run scoreboard players set @s mgs.mob.spread 400
-execute if score #mob_level mgs.data matches 2 run scoreboard players set @s mgs.mob.spread 300
-execute if score #mob_level mgs.data matches 3 run scoreboard players set @s mgs.mob.spread 200
-execute if score #mob_level mgs.data matches 4 run scoreboard players set @s mgs.mob.spread 100
+execute if score #mob_level mgs.data matches 1 run scoreboard players set @s mgs.mob.spread 24
+execute if score #mob_level mgs.data matches 2 run scoreboard players set @s mgs.mob.spread 18
+execute if score #mob_level mgs.data matches 3 run scoreboard players set @s mgs.mob.spread 12
+execute if score #mob_level mgs.data matches 4 run scoreboard players set @s mgs.mob.spread 6
 execute if score #mob_level mgs.data matches 5 run scoreboard players set @s mgs.mob.spread 0
 $data modify entity @s CustomName set value [{"text":"","color":"red"},"Armed ",{"translate":"entity.minecraft.$(entity)"}," [Lv.$(level)]"]
 data modify entity @s DeathLootTable set value "minecraft:empty"

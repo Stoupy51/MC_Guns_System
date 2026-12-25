@@ -38,6 +38,7 @@ execute if data storage mgs:multiplayer game{gamemode:"hp"} run function mgs:v5.
 execute if data storage mgs:multiplayer game{gamemode:"snd"} run function mgs:v5.5.0/multiplayer/gamemodes/snd/cleanup
 execute if data storage mgs:multiplayer game{gamemode:"demo"} run function mgs:v5.5.0/multiplayer/gamemodes/demo/cleanup
 kill @e[tag=mgs.multiplayer_entity]
+function mgs:v5.5.0/shared/release_chunks {mode:"multiplayer"}
 function #mgs:multiplayer/on_game_end
 
 scoreboard players set #any_game_active mgs.data 0

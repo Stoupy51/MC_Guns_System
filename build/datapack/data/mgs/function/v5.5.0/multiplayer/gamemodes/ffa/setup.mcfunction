@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/multiplayer/gamemodes/ffa/setup
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/multiplayer/start
+#			mgs:v5.5.0/multiplayer/preload_complete
 #
 
 # Only red and blue leave: players stay on mgs.ffa, which hides nametags and enables friendly fire.

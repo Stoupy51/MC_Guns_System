@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/multiplayer/apply_class
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/multiplayer/start [ at @s ]
+#			mgs:v5.5.0/multiplayer/preload_complete [ at @s ]
 #			mgs:v5.5.0/multiplayer/prep_tick [ at @s ]
 #			mgs:v5.5.0/multiplayer/join_game
 #			mgs:v5.5.0/multiplayer/actual_respawn

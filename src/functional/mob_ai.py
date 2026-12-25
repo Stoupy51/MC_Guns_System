@@ -23,8 +23,8 @@ from ..config.stats.keys import (
 REACTION_TICKS: dict[int, int] = {1: 20, 2: 14, 3: 8, 4: 4, 5: 2}
 """Ticks an armed mob waits between seeing its target and its first shot, by level."""
 
-SPREAD_TENTHS: dict[int, int] = {1: 400, 2: 300, 3: 200, 4: 100, 5: 0}
-"""Maximum aim error of an armed mob in tenths of a degree, by level. Level 5 never misses by aim."""
+SPREAD_TENTHS: dict[int, int] = {1: 24, 2: 18, 3: 12, 4: 6, 5: 0}
+"""Maximum aim error of an armed mob in tenths of a degree, by level, on top of the spread of its gun. A player is 2 degrees wide at 16 blocks."""
 
 
 # Functions
@@ -42,6 +42,7 @@ scoreboard objectives add {ns}.mob.sleep_time dummy
 scoreboard objectives add {ns}.mob.reaction dummy
 scoreboard objectives add {ns}.mob.reaction_time dummy
 scoreboard objectives add {ns}.mob.spread dummy
+scoreboard objectives add {ns}.mob.part dummy
 """)
 
 	write_versioned_function("mob/tick", f"""
@@ -52,68 +53,81 @@ execute if score @s {ns}.mob.timer matches 1.. run scoreboard players remove @s 
 execute if score @s {ns}.mob.timer matches 0 if entity @s[tag={ns}.mob_sleeping] run function {ns}:v{version}/mob/wake_up
 execute if score @s {ns}.mob.timer matches 0 unless entity @s[tag={ns}.mob_sleeping] unless score @s {ns}.mob.sleep_time matches 0 run function {ns}:v{version}/mob/go_sleep
 
+# Nobody sleeps under the fire of a player. The game remembers an attacker for 5 s, and a dead player is a spectator.
+scoreboard players set #mob_attacked {ns}.data 0
+execute store success score #mob_attacked {ns}.data on attacker if entity @s[type=player,gamemode=!spectator,gamemode=!creative]
+execute if score #mob_attacked {ns}.data matches 1 if entity @s[tag={ns}.mob_sleeping] run function {ns}:v{version}/mob/wake_up
+
 execute if entity @s[tag={ns}.mob_sleeping] run return 0
 
 execute if score @s {ns}.cooldown matches 1.. run scoreboard players remove @s {ns}.cooldown 1
 
 execute if score @s {ns}.cooldown matches 1.. run return 0
 
-# Target first, before the costly equipment NBT gun copy: last attacker, else the nearest player.
+# Its attacker, a mob included, else the nearest player.
 scoreboard players set #mob_has_target {ns}.data 0
-execute store success score #mob_has_target {ns}.data on attacker run tag @s add {ns}.target
+execute on attacker unless entity @s[gamemode=!survival,gamemode=!adventure] run function {ns}:v{version}/mob/become_target
+execute if score #mob_has_target {ns}.data matches 0 as @p[distance=..64,gamemode=!spectator,gamemode=!creative] run function {ns}:v{version}/mob/become_target
+execute if score #mob_has_target {ns}.data matches 0 run return run tag @s remove {ns}.mob_engaged
 
-# `on attacker` outlives the fight, so a dead (spectator) or creative attacker is dropped and the search below runs;
-# the untag scan only runs in that rare case.
-scoreboard players set #mob_dead_target {ns}.data 0
-execute if score #mob_has_target {ns}.data matches 1 if entity @a[tag={ns}.target,gamemode=!adventure,gamemode=!survival] run scoreboard players set #mob_dead_target {ns}.data 1
-execute if score #mob_dead_target {ns}.data matches 1 run scoreboard players set #mob_has_target {ns}.data 0
-execute if score #mob_dead_target {ns}.data matches 1 run tag @a[tag={ns}.target] remove {ns}.target
-
-# The range test is separate from `tag ... add`, which fails when the tag is already there.
-scoreboard players set #mob_near_target {ns}.data 0
-execute if score #mob_has_target {ns}.data matches 0 if entity @p[distance=..64,gamemode=!spectator,gamemode=!creative] run scoreboard players set #mob_near_target {ns}.data 1
-execute if score #mob_near_target {ns}.data matches 1 run tag @p[distance=..64,gamemode=!spectator,gamemode=!creative] add {ns}.target
-scoreboard players operation #mob_has_target {ns}.data > #mob_near_target {ns}.data
-
-execute if score #mob_has_target {ns}.data matches 0 run tag @s remove {ns}.mob_engaged
-execute if score #mob_has_target {ns}.data matches 0 run return 0
-
-# From the mainhand equipment.
-function {ns}:v{version}/mob/copy_gun_data
-
-# Also cleans the target tag up.
-execute unless data storage {ns}:gun all.stats run return run tag @e[tag={ns}.target,limit=1] remove {ns}.target
-
-# limit=1 skips the @n distance sort: only one entity carries the tag.
-scoreboard players set #can_see {ns}.data 0
-execute positioned as @e[tag={ns}.target,limit=1] store result score #can_see {ns}.data run function #bs.view:can_see_ata {{with:{{}}}}
-execute unless score #can_see {ns}.data matches 1 run return run function {ns}:v{version}/mob/lose_sight
-
-execute unless entity @s[tag={ns}.mob_engaged] run function {ns}:v{version}/mob/engage
-execute if score @s {ns}.mob.reaction matches 1.. run return run function {ns}:v{version}/mob/react
-
-# The damage and raycast system expects it.
+# The damage and raycast system expects the tag.
 tag @s add {ns}.ticking
-
-execute anchored eyes facing entity @e[tag={ns}.target,limit=1] feet run function {ns}:v{version}/mob/fire_weapon
-
-tag @e[tag={ns}.target,limit=1] remove {ns}.target
+function {ns}:v{version}/mob/attack
 tag @s remove {ns}.ticking
+
+# limit=1 stops the scan at the only entity that carries the tag.
+tag @e[tag={ns}.target,limit=1] remove {ns}.target
 """)
 
-	write_versioned_function("mob/lose_sight", f"""
-tag @e[tag={ns}.target,limit=1] remove {ns}.target
+	write_versioned_function("mob/become_target", f"""
+tag @s add {ns}.target
+scoreboard players set #mob_has_target {ns}.data 1
+""")
+
+	write_versioned_function("mob/attack", f"""
+scoreboard players operation #mob_part {ns}.data = @s {ns}.mob.part
+execute store result score #can_see {ns}.data as @e[tag={ns}.target,limit=1] at @s run function {ns}:v{version}/mob/look
+execute if score #can_see {ns}.data matches 0 run return run function {ns}:v{version}/mob/look_elsewhere
+
+execute unless entity @s[tag={ns}.mob_engaged] run function {ns}:v{version}/mob/engage
+execute if score #mob_attacked {ns}.data matches 1 run scoreboard players set @s {ns}.mob.reaction 0
+execute if score @s {ns}.mob.reaction matches 1.. run return run scoreboard players remove @s {ns}.mob.reaction 1
+
+# Read last: the equipment of a mob costs its whole NBT.
+function {ns}:v{version}/mob/copy_gun_data
+execute unless data storage {ns}:gun all.stats run return 0
+
+# Level 5 mobs have perfect aim.
+execute unless entity @s[tag={ns}.mob_lv5] at @s run function {ns}:v{version}/mob/apply_inaccuracy
+execute at @s run function {ns}:v{version}/mob/fire_weapon
+""")
+
+	## Run as the target, at it: the mob looks at the torso, at the head above a cover or at the feet below one. One ray a tick.
+	mob: str = f"@e[tag={ns}.ticking,limit=1]"
+	write_versioned_function("mob/look", f"""
+execute if score #mob_part {ns}.data matches 0 anchored eyes positioned ^ ^ ^ positioned ~ ~-0.5 ~ as {mob} run return run function {ns}:v{version}/mob/look_at
+execute if score #mob_part {ns}.data matches 1 anchored eyes positioned ^ ^ ^ as {mob} run return run function {ns}:v{version}/mob/look_at
+return run execute as {mob} run function {ns}:v{version}/mob/look_at
+""")
+
+	write_versioned_function("mob/look_elsewhere", f"""
+scoreboard players add @s {ns}.mob.part 1
+execute if score @s {ns}.mob.part matches ..2 run return 0
+
+scoreboard players set @s {ns}.mob.part 0
 tag @s remove {ns}.mob_engaged
+""")
+
+	## Run as the mob, at a point it turns to if it sees it.
+	write_versioned_function("mob/look_at", f"""
+execute store result score #can_see {ns}.data run function #bs.view:can_see_ata {{with:{{}}}}
+execute if score #can_see {ns}.data matches 1 anchored eyes run rotate @s facing ~ ~ ~
+return run scoreboard players get #can_see {ns}.data
 """)
 
 	write_versioned_function("mob/engage", f"""
 tag @s add {ns}.mob_engaged
 scoreboard players operation @s {ns}.mob.reaction = @s {ns}.mob.reaction_time
-""")
-
-	write_versioned_function("mob/react", f"""
-scoreboard players remove @s {ns}.mob.reaction 1
-tag @e[tag={ns}.target,limit=1] remove {ns}.target
 """)
 
 	write_versioned_function("mob/init", f"""
@@ -164,11 +178,6 @@ $rotate @s ~$(yaw) ~$(pitch)
 """)
 
 	write_versioned_function("mob/fire_weapon", f"""
-rotate @s facing entity @n[tag={ns}.target] eyes
-
-# Level 5 mobs have perfect aim.
-execute unless entity @s[tag={ns}.mob_lv5] run function {ns}:v{version}/mob/apply_inaccuracy
-
 execute store result score @s {ns}.cooldown run data get storage {ns}:gun all.stats.{COOLDOWN}
 
 scoreboard players set #bullets_to_fire {ns}.data 1

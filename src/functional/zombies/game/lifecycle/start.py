@@ -78,11 +78,7 @@ execute if score #zb_has_bounds {ns}.data matches 1 run function {ns}:v{version}
 
 execute if score #zb_has_bounds {ns}.data matches 1 run function {ns}:v{version}/shared/keep_bounds {{mode:"zombies"}}
 
-# Spectators at the base coordinates while chunks preload.
-execute store result storage {ns}:temp _tp.x int 1 run scoreboard players get #gm_base_x {ns}.data
-execute store result storage {ns}:temp _tp.y int 1 run scoreboard players get #gm_base_y {ns}.data
-execute store result storage {ns}:temp _tp.z int 1 run scoreboard players get #gm_base_z {ns}.data
-execute as @a[scores={{{ns}.zb.in_game=1}}] run function {ns}:v{version}/shared/tp_to_position with storage {ns}:temp _tp
+{GameLifecycle.preload_view_lines(ns, "zb")}
 
 # Extension points.
 function #{ns}:zombies/register_maps

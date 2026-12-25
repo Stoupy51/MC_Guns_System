@@ -2,13 +2,8 @@
 #> mgs:v5.5.0/mob/fire_weapon
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/mob/tick [ anchored eyes & facing entity @e[tag=mgs.target,limit=1] feet ]
+#			mgs:v5.5.0/mob/attack [ at @s ]
 #
-
-rotate @s facing entity @n[tag=mgs.target] eyes
-
-# Level 5 mobs have perfect aim.
-execute unless entity @s[tag=mgs.mob_lv5] run function mgs:v5.5.0/mob/apply_inaccuracy
 
 execute store result score @s mgs.cooldown run data get storage mgs:gun all.stats.cooldown
 

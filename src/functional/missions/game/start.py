@@ -57,11 +57,7 @@ data modify storage {ns}:temp _chunk.mode set value "missions"
 data modify storage {ns}:temp _enemy_iter set from storage {ns}:missions game.map.enemies
 execute if data storage {ns}:temp _enemy_iter[0] run function {ns}:v{version}/missions/load_enemy_iter
 
-# Spectators at the base coordinates while chunks preload.
-execute store result storage {ns}:temp _tp.x int 1 run scoreboard players get #gm_base_x {ns}.data
-execute store result storage {ns}:temp _tp.y int 1 run scoreboard players get #gm_base_y {ns}.data
-execute store result storage {ns}:temp _tp.z int 1 run scoreboard players get #gm_base_z {ns}.data
-execute as @a[scores={{{ns}.mi.in_game=1}}] run function {ns}:v{version}/shared/tp_to_position with storage {ns}:temp _tp
+{GameLifecycle.preload_view_lines(ns, "mi")}
 
 {GameLifecycle.schedule_preload_complete_line(ns, "missions")}
 

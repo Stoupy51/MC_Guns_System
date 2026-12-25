@@ -4,6 +4,7 @@
 # @within	mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/shared/release_chunks {mode:"$(mode)"}
 #			mgs:v5.5.0/zombies/stop {mode:"zombies"}
+#			mgs:v5.5.0/multiplayer/stop {mode:"multiplayer"}
 #			mgs:v5.5.0/missions/stop {mode:"missions"}
 #
 # @args		mode (string)

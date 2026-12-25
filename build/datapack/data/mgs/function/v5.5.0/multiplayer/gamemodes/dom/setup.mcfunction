@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/multiplayer/gamemodes/dom/setup
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/multiplayer/start
+#			mgs:v5.5.0/multiplayer/preload_complete
 #
 
 tellraw @a[scores={mgs.mp.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.domination_capture_and_hold_zones_to_earn_points","fallback":"Domination! Capture and hold zones to earn points!","color":"yellow"}]

@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/multiplayer/gamemodes/zones/turn
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/multiplayer/start
+#			mgs:v5.5.0/multiplayer/preload_complete
 #			mgs:v5.5.0/multiplayer/gamemodes/zones/turn 100t [ scheduled ]
 #
 

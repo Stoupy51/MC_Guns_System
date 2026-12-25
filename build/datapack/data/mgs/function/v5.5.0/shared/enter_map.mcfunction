@@ -11,6 +11,7 @@
 #			mgs:v5.5.0/zombies/respawn_tp {mode:"zombies",fn:"mgs:v5.5.0/zombies/respawn_tp"}
 #			mgs:v5.5.0/zombies/stop {mode:"zombies",fn:"mgs:v5.5.0/zombies/stop"}
 #			mgs:v5.5.0/multiplayer/start {mode:"multiplayer",fn:"mgs:v5.5.0/multiplayer/start"}
+#			mgs:v5.5.0/multiplayer/preload_complete {mode:"multiplayer",fn:"mgs:v5.5.0/multiplayer/preload_complete"}
 #			mgs:v5.5.0/multiplayer/end_prep {mode:"multiplayer",fn:"mgs:v5.5.0/multiplayer/end_prep"}
 #			mgs:v5.5.0/multiplayer/prep_tick {mode:"multiplayer",fn:"mgs:v5.5.0/multiplayer/prep_tick"}
 #			mgs:v5.5.0/multiplayer/game_tick {mode:"multiplayer",fn:"mgs:v5.5.0/multiplayer/game_tick"}

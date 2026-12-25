@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/multiplayer/gamemodes/snd/setup
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/multiplayer/start
+#			mgs:v5.5.0/multiplayer/preload_complete
 #
 
 tellraw @a[scores={mgs.mp.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.search_destroy_carry_the_bomb_to_a_site_or_defend_both","fallback":"Search & Destroy! Carry the bomb to a site, or defend both!","color":"yellow"}]

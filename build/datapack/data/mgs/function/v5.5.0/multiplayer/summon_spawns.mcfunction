@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/multiplayer/summon_spawns
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/multiplayer/start
+#			mgs:v5.5.0/multiplayer/preload_complete
 #
 
 data modify storage mgs:temp _spawn_iter set from storage mgs:multiplayer game.map.spawning_points.red

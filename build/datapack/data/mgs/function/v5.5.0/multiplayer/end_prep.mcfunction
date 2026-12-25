@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/multiplayer/end_prep
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/multiplayer/start 200t [ scheduled ]
+#			mgs:v5.5.0/multiplayer/preload_complete 200t [ scheduled ]
 #
 
 execute unless score #in_multiplayer_map mgs.data matches 1 run return run function mgs:v5.5.0/shared/enter_map {mode:"multiplayer",fn:"mgs:v5.5.0/multiplayer/end_prep"}

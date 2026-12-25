@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/multiplayer/gamemodes/hp/setup
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/multiplayer/start
+#			mgs:v5.5.0/multiplayer/preload_complete
 #
 
 tellraw @a[scores={mgs.mp.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.hardpoint_control_the_zone_to_score","fallback":"Hardpoint! Control the zone to score!","color":"yellow"}]
