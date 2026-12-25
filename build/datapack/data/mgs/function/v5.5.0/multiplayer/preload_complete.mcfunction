@@ -11,6 +11,7 @@ execute unless score #in_multiplayer_map mgs.data matches 1 run return run funct
 execute unless data storage mgs:multiplayer game{state:"preparing"} run return fail
 function mgs:v5.5.0/shared/check_map_loaded {mode:"multiplayer"}
 execute if score #map_loaded mgs.data matches 0 run return run schedule function mgs:v5.5.0/multiplayer/preload_complete 20t
+function mgs:v5.5.0/shared/apply_time {mode:"multiplayer"}
 
 execute as @a[scores={mgs.mp.in_game=1}] run gamemode adventure @s
 
@@ -77,4 +78,6 @@ scoreboard players set #mp_prep mgs.data 10
 function mgs:v5.5.0/multiplayer/countdown
 
 tellraw @a[scores={mgs.mp.in_game=1..}] ["","⚔ ",[{"text":"","color":"gold","bold":true},{"translate":"mgs.preparing","fallback":"Preparing"},"! "],{"translate":"mgs.choose_your_class_game_starts_in_10_seconds","fallback":"Choose your class! Game starts in 10 seconds!","color":"yellow"}]
+
+execute if score #public_lobby mgs.config matches 1 run tellraw @a[scores={mgs.mp.in_game=1}] ["",[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.you_can_leave_at_any_time","fallback":"You can leave at any time: ","color":"gray"},{"text":"","color":"yellow","click_event":{"action":"run_command","command":"/trigger mgs.player.config set 1650"},"hover_event":{"action":"show_text","value":"Leave your queue and your game"},"extra":["[🏠 ",{"translate":"mgs.leave_the_match","fallback":"Leave the match"},"]"]}]
 

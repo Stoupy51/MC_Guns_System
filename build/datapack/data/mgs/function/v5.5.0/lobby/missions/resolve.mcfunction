@@ -24,15 +24,13 @@ execute if score #lv_mi_slots mgs.data matches 7.. run function mgs:v5.5.0/lobby
 execute if score #lv_mi_slots mgs.data matches 8.. run scoreboard players operation #lv_k mgs.data = #lv_mi_vote_8 mgs.data
 execute if score #lv_mi_slots mgs.data matches 8.. run function mgs:v5.5.0/lobby/vote/weigh {slot:8}
 
+# Random is the last slot, and wins a vote nobody took part in.
+execute if score #lv_mi_voters mgs.data matches 0 run scoreboard players operation #lv_win mgs.data = #lv_mi_slots mgs.data
+
 data modify storage mgs:temp _lv_pick set value {mode:"missions"}
 scoreboard players remove #lv_win mgs.data 1
 execute store result storage mgs:temp _lv_pick.i int 1 run scoreboard players get #lv_win mgs.data
 function mgs:v5.5.0/lobby/vote/pick_winner with storage mgs:temp _lv_pick
-
-# Random is the last slot: it draws one of the slots before it.
-scoreboard players operation #lv_n mgs.data = #lv_mi_slots mgs.data
-scoreboard players remove #lv_n mgs.data 2
-execute store result storage mgs:temp _lv_pick.max int 1 run scoreboard players get #lv_n mgs.data
 execute if data storage mgs:lobby missions.winner.random run function mgs:v5.5.0/lobby/vote/pick_random with storage mgs:temp _lv_pick
 
 tellraw @a[scores={mgs.lobby.queue=3}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.vote_result","fallback":"Vote result: ","color":"gray"},{"nbt":"missions.winner.label","storage":"mgs:lobby","interpret":true}]

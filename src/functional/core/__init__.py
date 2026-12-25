@@ -5,6 +5,7 @@ from .commands import write_shared_command_functions
 from .death_messages import write_kill_icon
 from .map_loading import write_shared_map_loading
 from .map_menus import write_shared_map_menus
+from .map_time import write_map_times
 from .player_menus import write_player_menus
 from .setup_menus import write_setup_map
 from .spawning import CoreSpawning
@@ -20,6 +21,7 @@ def main() -> None:
 	write_shared_bounds_functions()
 	write_shared_teleport_functions()
 	write_shared_map_loading()
+	write_map_times()
 	write_shared_map_menus()
 	write_player_menus()
 	write_setup_map()

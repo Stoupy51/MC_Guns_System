@@ -1,0 +1,22 @@
+{
+  "attributes": {
+    "minecraft:visual/sky_color": "#000000",
+    "minecraft:visual/fog_color": "#0b0d16",
+    "minecraft:visual/cloud_color": "#cc191926",
+    "minecraft:visual/sunrise_sunset_color": "#00b33333",
+    "minecraft:visual/sky_light_color": "#7a7aff",
+    "minecraft:visual/sky_light_factor": 0.24,
+    "minecraft:visual/star_brightness": 0.5,
+    "minecraft:visual/sun_angle": 180.0,
+    "minecraft:visual/moon_angle": 360.0,
+    "minecraft:visual/star_angle": 180.0
+  },
+  "carvers": [],
+  "downfall": 0.4,
+  "effects": {
+    "water_color": "#3f76e4"
+  },
+  "features": [],
+  "has_precipitation": true,
+  "temperature": 0.8
+}

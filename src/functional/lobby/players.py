@@ -8,6 +8,16 @@ from .queues import AWAY_SECONDS, Queue, queues
 
 
 # Functions
+def leave_button(label: str) -> str:
+	""" The chat button that takes a player out of their queue and their game. """
+	return (
+		f'{{"text":"","color":"yellow",'
+		f'"click_event":{{"action":"run_command","command":"/trigger {Mem.ctx.project_id}.player.config set {TRIG_LOBBY_LEAVE}"}},'
+		f'"hover_event":{{"action":"show_text","value":"Leave your queue and your game"}},'
+		f'"extra":["[🏠 ",{{"text":"{label}"}},"]"]}}'
+	)
+
+
 def write_queue_players(queue: Queue) -> None:
 	""" Write how a player joins and leaves one queue, and its check of every second. """
 	ns: str = Mem.ctx.project_id
@@ -34,6 +44,10 @@ execute if score #lv_{p}_round {ns}.data matches 1.. run function {path}/message
 {queue.leave_lines.strip()}
 tellraw @a[scores={{{queue.in_game}=1..}}] [{MGS_TAG},{{"selector":"@s"}},{{"text":" went back to the lobby.","color":"gray"}}]
 execute unless entity @a[scores={{{queue.in_game}=1}}] {running} run function {ns}:v{version}/{mode}/stop
+""")
+
+	write_versioned_function(f"{mode}/preload_complete", f"""
+execute if score #public_lobby {ns}.config matches 1 run tellraw @a[scores={{{queue.in_game}=1}}] ["",{MGS_TAG},{{"text":"You can leave at any time: ","color":"gray"}},{leave_button(f"Leave the {queue.game_name}")}]
 """)
 
 	late_joins: str = "\n".join(
@@ -147,17 +161,11 @@ function {path}/welcome
 			f'"hover_event":{{"action":"show_text","value":"Join the {queue.label} queue"}},'
 			f'"extra":["[{queue.emoji} ",{{"text":"{queue.label}"}}," ",{{"score":{{"name":"#lv_{queue.prefix}_count","objective":"{ns}.data"}}}},"]"]}}'
 		)
-	leave_button: str = (
-		f'{{"text":"","color":"yellow",'
-		f'"click_event":{{"action":"run_command","command":"/trigger {ns}.player.config set {TRIG_LOBBY_LEAVE}"}},'
-		f'"hover_event":{{"action":"show_text","value":"Leave your queue and your game"}},'
-		f'"extra":["[🏠 ",{{"text":"Leave the queue"}},"]"]}}'
-	)
 	counts: str = "\n".join(f"execute store result score #lv_{queue.prefix}_count {ns}.data if entity {queue.members}" for queue in all_queues)
 	write_versioned_function("lobby/welcome", f"""
 {counts}
 tellraw @s ["",{MGS_TAG},{{"text":"Play: ","color":"gray"}},{'," ",'.join(mode_button(queue) for queue in all_queues)}]
-execute if score @s {ns}.lobby.queue matches 1.. run tellraw @s ["",{MGS_TAG},{{"text":"You stay in your queue for the next game. ","color":"gray"}},{leave_button}]
+execute if score @s {ns}.lobby.queue matches 1.. run tellraw @s ["",{MGS_TAG},{{"text":"You stay in your queue for the next game. ","color":"gray"}},{leave_button("Leave the queue")}]
 tellraw @s ["",{MGS_TAG},{{"text":"Menu, class and stats: ","color":"gray"}},{{"keybind":"key.quickActions","color":"yellow"}}]
 """)
 
@@ -168,8 +176,13 @@ tellraw @s ["",{MGS_TAG},{{"text":"Menu, class and stats: ","color":"gray"}},{{"
 		f'action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_LOBBY_LEAVE + queue.queue_id}"}}}}'
 		for queue in all_queues
 	)
+	in_game_labels: str = "\n".join(
+		f'execute if score @s {queue.in_game} matches 1 run data modify storage {ns}:temp dialog.actions[-1].label[2] set value {{text:"Leave the {queue.game_name}",color:"red",bold:true}}'
+		for queue in all_queues
+	)
 	write_versioned_function("lobby/menu_buttons", f"""
 {buttons}
 data modify storage {ns}:temp dialog.actions append value {{label:["","🏠 ",{{text:"Back to Lobby",color:"yellow",bold:true}}],tooltip:{{text:"Leave your queue and your game"}},action:{{type:"run_command",command:"/trigger {ns}.player.config set {TRIG_LOBBY_LEAVE}"}}}}
+{in_game_labels}
 """)
 

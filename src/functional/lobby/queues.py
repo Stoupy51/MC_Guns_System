@@ -58,6 +58,8 @@ class Queue:
 	emoji: str
 	tab_name: str
 	""" Name in the tab list prefix of a player waiting in this queue. """
+	game_name: str
+	""" What a player leaves, as in "Leave the mission". """
 	color: str
 	min_players: int
 	map_field: str
@@ -97,7 +99,7 @@ def queues() -> list[Queue]:
 	version: str = Mem.ctx.project_version
 	return [
 		Queue(
-			mode="multiplayer", prefix="mp", queue_id=1, label="Multiplayer", emoji="⚔", tab_name="MP", color="red",
+			mode="multiplayer", prefix="mp", queue_id=1, label="Multiplayer", emoji="⚔", tab_name="MP", game_name="match", color="red",
 			min_players=min(preset.min_players for preset in PRESETS), map_field="",
 			leave_lines=f"""
 function {ns}:v{version}/shared/maps/call_script_at_base {{mode:"multiplayer",script:"leave"}}
@@ -105,12 +107,12 @@ function {ns}:v{version}/multiplayer/reset_player
 """,
 		),
 		Queue(
-			mode="zombies", prefix="zb", queue_id=2, label="Zombies", emoji="🧟", tab_name="Zombies", color="dark_green",
+			mode="zombies", prefix="zb", queue_id=2, label="Zombies", emoji="🧟", tab_name="Zombies", game_name="Zombies game", color="dark_green",
 			min_players=1, map_field="spawning_points.players",
 			leave_lines=f"function {ns}:v{version}/zombies/reset_player",
 		),
 		Queue(
-			mode="missions", prefix="mi", queue_id=3, label="Missions", emoji="🎯", tab_name="Mission", color="gold",
+			mode="missions", prefix="mi", queue_id=3, label="Missions", emoji="🎯", tab_name="Mission", game_name="mission", color="gold",
 			min_players=1, map_field="spawning_points.mission",
 			leave_lines=f"function {ns}:v{version}/missions/reset_player",
 		),

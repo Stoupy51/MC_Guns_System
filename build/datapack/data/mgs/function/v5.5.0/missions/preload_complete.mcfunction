@@ -11,6 +11,7 @@ execute unless score #in_missions_map mgs.data matches 1 run return run function
 execute unless data storage mgs:missions game{state:"preparing"} run return fail
 function mgs:v5.5.0/shared/check_map_loaded {mode:"missions"}
 execute if score #map_loaded mgs.data matches 0 run return run schedule function mgs:v5.5.0/missions/preload_complete 20t
+function mgs:v5.5.0/shared/apply_time {mode:"missions"}
 
 execute as @a[scores={mgs.mi.in_game=1}] run gamemode adventure @s
 
@@ -43,4 +44,6 @@ scoreboard players set #mi_prep mgs.data 9
 function mgs:v5.5.0/missions/countdown
 
 tellraw @a[scores={mgs.mi.in_game=1..}] ["",{"text":"","color":"aqua","bold":true},"🎯 ",{"translate":"mgs.preparing_choose_your_class_mission_starts_in_9_seconds","fallback":"Preparing! Choose your class! Mission starts in 9 seconds!","color":"yellow"}]
+
+execute if score #public_lobby mgs.config matches 1 run tellraw @a[scores={mgs.mi.in_game=1}] ["",[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.you_can_leave_at_any_time","fallback":"You can leave at any time: ","color":"gray"},{"text":"","color":"yellow","click_event":{"action":"run_command","command":"/trigger mgs.player.config set 1650"},"hover_event":{"action":"show_text","value":"Leave your queue and your game"},"extra":["[🏠 ",{"translate":"mgs.leave_the_mission","fallback":"Leave the mission"},"]"]}]
 

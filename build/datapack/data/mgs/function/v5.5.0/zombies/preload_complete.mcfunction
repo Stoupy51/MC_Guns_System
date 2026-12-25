@@ -11,6 +11,7 @@ execute unless score #in_zombies_map mgs.data matches 1 run return run function 
 execute unless data storage mgs:zombies game{state:"preparing"} run return fail
 function mgs:v5.5.0/shared/check_map_loaded {mode:"zombies"}
 execute if score #map_loaded mgs.data matches 0 run return run schedule function mgs:v5.5.0/zombies/preload_complete 20t
+function mgs:v5.5.0/shared/apply_time {mode:"zombies"}
 
 execute as @a[scores={mgs.zb.in_game=1}] run gamemode adventure @s
 
@@ -73,4 +74,6 @@ execute if data storage mgs:zombies game.map.wunderfizz[0] run function mgs:v5.5
 execute if data storage mgs:zombies game.map.traps[0] run function mgs:v5.5.0/zombies/traps/setup
 
 execute if data storage mgs:zombies_saves loading run function mgs:v5.5.0/zombies/save/restore
+
+execute if score #public_lobby mgs.config matches 1 run tellraw @a[scores={mgs.zb.in_game=1}] ["",[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.you_can_leave_at_any_time","fallback":"You can leave at any time: ","color":"gray"},{"text":"","color":"yellow","click_event":{"action":"run_command","command":"/trigger mgs.player.config set 1650"},"hover_event":{"action":"show_text","value":"Leave your queue and your game"},"extra":["[🏠 ",{"translate":"mgs.leave_the_zombies_game","fallback":"Leave the Zombies game"},"]"]}]
 

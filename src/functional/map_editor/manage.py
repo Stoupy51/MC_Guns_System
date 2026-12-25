@@ -4,8 +4,13 @@ import json
 
 from stewbeet import JsonDict, Mem, write_versioned_function
 
+from ..core.map_time import MAP_TIMES
 from ..helpers import MGS_TAG
 from ..helpers.text import Text
+
+# Constants
+NO_TIME: str = "unchanged"
+""" Value of the time of day input for a map without one. """
 
 
 # Functions
@@ -20,17 +25,22 @@ def write_editor_manage() -> None:
 		"type": "minecraft:confirmation",
 		"title": {"text": "Map Settings", "color": "gold", "bold": True},
 		"body": [{"type": "minecraft:plain_message", "width": 300, "contents": Text.help(
-			"Dimension: any id, like\n`minecraft:overworld`, `mgs:zombies`,\n`minecraft:the_nether` or `minecraft:the_end`."
+			"Dimension: any id, like\n`minecraft:overworld`, `mgs:zombies`,\n`minecraft:the_nether` or `minecraft:the_end`.\n\n"
+			"Time of Day: painted as the biome of the map\nwhen its next game loads, for this map only.\nThe sky of `mgs:zombies` stays black."
 		)}],
 		"inputs": [
 			{"type": "minecraft:text", "key": "name", "label": "Name", "initial": "", "max_length": 64, "width": 300},
 			{"type": "minecraft:text", "key": "description", "label": "Description", "initial": "", "max_length": 256, "width": 300},
 			{"type": "minecraft:text", "key": "dimension", "label": "Dimension", "initial": "minecraft:overworld", "max_length": 128, "width": 300},
+			{"type": "minecraft:single_option", "key": "time", "label": "Time of Day", "width": 300, "options": [
+				{"id": NO_TIME, "display": "Unchanged"},
+				*({"id": time.name, "display": {"text": time.label, "color": time.color}} for time in MAP_TIMES),
+			]},
 			*({"type": "minecraft:text", "key": axis, "label": f"Base {axis.upper()}", "initial": "0", "max_length": 9, "width": 96} for axis in "xyz"),
 		],
 		"yes": {"label": {"text": "Save", "color": "green"}, "action": {
 			"type": "dynamic/run_command",
-			"template": f'/function {editor}/settings_apply {{name:"$(name)",description:"$(description)",dimension:"$(dimension)",x:$(x),y:$(y),z:$(z)}}',
+			"template": f'/function {editor}/settings_apply {{name:"$(name)",description:"$(description)",dimension:"$(dimension)",x:$(x),y:$(y),z:$(z),time:"$(time)"}}',
 		}},
 		"no": {"label": {"text": "Cancel", "color": "red"}, "action": {"type": "run_command", "command": ""}},
 	}
@@ -63,24 +73,29 @@ $data modify storage {ns}:temp dialog.no.action.command set value "/function {ed
 $execute store result storage {ns}:temp map_settings.base.x int 1 run data get storage {ns}:maps $(mode)[$(idx)].base_coordinates[0]
 $execute store result storage {ns}:temp map_settings.base.y int 1 run data get storage {ns}:maps $(mode)[$(idx)].base_coordinates[1]
 $execute store result storage {ns}:temp map_settings.base.z int 1 run data get storage {ns}:maps $(mode)[$(idx)].base_coordinates[2]
+data modify storage {ns}:temp map_settings.base.time set value "{NO_TIME}"
+$data modify storage {ns}:temp map_settings.base.time set from storage {ns}:maps $(mode)[$(idx)].time
 function {editor}/settings_base with storage {ns}:temp map_settings.base
 {show_dialog}
 """)
 
-	## Macro (x, y, z): a dialog text input only takes a string, which a macro makes of the integers.
+	## Macro (x, y, z, time): a dialog text input only takes a string, which a macro makes of the integers.
 	write_versioned_function("maps/editor/settings_base", f"""
-$data modify storage {ns}:temp dialog.inputs[3].initial set value "$(x)"
-$data modify storage {ns}:temp dialog.inputs[4].initial set value "$(y)"
-$data modify storage {ns}:temp dialog.inputs[5].initial set value "$(z)"
+$data modify storage {ns}:temp dialog.inputs[3].options[{{id:"$(time)"}}].initial set value true
+$data modify storage {ns}:temp dialog.inputs[4].initial set value "$(x)"
+$data modify storage {ns}:temp dialog.inputs[5].initial set value "$(y)"
+$data modify storage {ns}:temp dialog.inputs[6].initial set value "$(z)"
 """)
 
 	write_versioned_function("maps/editor/settings_apply", f"""
-$data modify storage {ns}:temp map_settings.fields set value {{name:"$(name)",description:"$(description)",dimension:"$(dimension)",base_coordinates:[$(x),$(y),$(z)]}}
+$data modify storage {ns}:temp map_settings.fields set value {{name:"$(name)",description:"$(description)",dimension:"$(dimension)",base_coordinates:[$(x),$(y),$(z)],time:"$(time)"}}
+data remove storage {ns}:temp map_settings.fields{{time:"{NO_TIME}"}}.time
 function {editor}/settings_write with storage {ns}:temp map_settings.target
 tellraw @s [{MGS_TAG},{{"text":"Map settings saved.","color":"green"}}]
 """)
 
 	write_versioned_function("maps/editor/settings_write", f"""
+$data remove storage {ns}:maps $(mode)[$(idx)].time
 $data modify storage {ns}:maps $(mode)[$(idx)] merge from storage {ns}:temp map_settings.fields
 $function {editor}/list/$(mode)
 """)

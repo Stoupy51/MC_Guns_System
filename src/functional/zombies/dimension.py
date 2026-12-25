@@ -7,20 +7,16 @@ from beet.contrib.worldgen import Dimension, DimensionType
 from beet.library.data_pack import Timeline, WorldClock
 from stewbeet import Mem
 
+from ..core.map_time import NIGHT
+
 # Constants
 MIDNIGHT_ATTRIBUTES: dict[str, object] = {
 	"minecraft:gameplay/monsters_burn": False,
 	"minecraft:gameplay/sky_light_level": 4.0,
-	"minecraft:visual/fog_color": "#0b0d16",
-	"minecraft:visual/cloud_color": "#cc191926",
+	**NIGHT.attributes,
 	"minecraft:visual/sky_light_color": "#2d2d5f",
-	"minecraft:visual/sky_light_factor": 0.24,
-	"minecraft:visual/star_brightness": 0.5,
-	"minecraft:visual/sun_angle": 180.0,
-	"minecraft:visual/moon_angle": 360.0,
-	"minecraft:visual/star_angle": 180.0,
 }
-""" The overworld's `minecraft:day` timeline read at tick 18000, applied to its base attributes. """
+""" The night of a map, under a darker moonlight. """
 
 
 # Functions

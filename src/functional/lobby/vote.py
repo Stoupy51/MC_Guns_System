@@ -93,10 +93,20 @@ $scoreboard players set #lv_win {ns}.data $(slot)
 """)
 
 	write_versioned_function("lobby/vote/pick_winner", f"$data modify storage {ns}:lobby $(mode).winner set from storage {ns}:lobby $(mode).options[$(i)]")
+	## Draws among the slots before Random, without the map of the last game when there is another.
 	write_versioned_function("lobby/vote/pick_random", f"""
-$execute store result storage {ns}:temp _lv_pick.i int 1 run random value 0..$(max)
-function {path}/pick_winner with storage {ns}:temp _lv_pick
+$data modify storage {ns}:temp _lv_draw set from storage {ns}:lobby $(mode).options
+data remove storage {ns}:temp _lv_draw[-1]
+$data modify storage {ns}:temp _lv_pick.map_id set from storage {ns}:$(mode) game.map_id
+execute if data storage {ns}:temp _lv_draw[1] run function {path}/skip_last_map with storage {ns}:temp _lv_pick
+
+execute store result score #lv_n {ns}.data if data storage {ns}:temp _lv_draw[]
+execute store result score #lv_r {ns}.data run random value 0..9999
+execute store result storage {ns}:temp _lv_pick.i int 1 run scoreboard players operation #lv_r {ns}.data %= #lv_n {ns}.data
+function {path}/pick_drawn with storage {ns}:temp _lv_pick
 """)
+	write_versioned_function("lobby/vote/skip_last_map", f'$data remove storage {ns}:temp _lv_draw[{{map_id:"$(map_id)"}}]')
+	write_versioned_function("lobby/vote/pick_drawn", f"$data modify storage {ns}:lobby $(mode).winner set from storage {ns}:temp _lv_draw[$(i)]")
 
 
 def write_queue_vote(queue: Queue) -> None:
@@ -224,15 +234,13 @@ scoreboard players set #lv_best {ns}.data -1
 scoreboard players set #lv_win {ns}.data 1
 {weighing}
 
+# Random is the last slot, and wins a vote nobody took part in.
+execute if score #lv_{p}_voters {ns}.data matches 0 run scoreboard players operation #lv_win {ns}.data = #lv_{p}_slots {ns}.data
+
 data modify storage {ns}:temp _lv_pick set value {{mode:"{mode}"}}
 scoreboard players remove #lv_win {ns}.data 1
 execute store result storage {ns}:temp _lv_pick.i int 1 run scoreboard players get #lv_win {ns}.data
 function {ns}:v{version}/lobby/vote/pick_winner with storage {ns}:temp _lv_pick
-
-# Random is the last slot: it draws one of the slots before it.
-scoreboard players operation #lv_n {ns}.data = #lv_{p}_slots {ns}.data
-scoreboard players remove #lv_n {ns}.data 2
-execute store result storage {ns}:temp _lv_pick.max int 1 run scoreboard players get #lv_n {ns}.data
 execute if data storage {ns}:lobby {mode}.winner.random run function {ns}:v{version}/lobby/vote/pick_random with storage {ns}:temp _lv_pick
 
 tellraw {members} [{MGS_TAG},{{"text":"Vote result: ","color":"gray"}},{{"nbt":"{mode}.winner.label","storage":"{ns}:lobby","interpret":true}}]

@@ -72,10 +72,14 @@ execute as @a[scores={{{ns}.{score_prefix}.in_game=1}}] run function {ns}:v{Mem.
 
 	@staticmethod
 	def wait_for_map_lines(ns: str, mode: str) -> str:
-		""" Return the lines putting a mode's preload_complete off for a second while its map loads: a spawn summoned too early is not found. """
+		""" Return the lines putting a mode's preload_complete off for a second while its map loads: a spawn summoned too early is not found.
+
+		The loaded map then takes its time of day.
+		"""
 		return f"""
 function {ns}:v{Mem.ctx.project_version}/shared/check_map_loaded {{mode:"{mode}"}}
 execute if score #map_loaded {ns}.data matches 0 run return run {GameLifecycle.schedule_preload_complete_line(ns, mode)}
+function {ns}:v{Mem.ctx.project_version}/shared/apply_time {{mode:"{mode}"}}
 """.strip()
 
 	@staticmethod
