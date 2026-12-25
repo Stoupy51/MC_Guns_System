@@ -11,6 +11,7 @@ execute if entity @s[tag=mgs.slow_bullet] run return fail
 # Teammates are skipped, the shooter is not.
 execute if entity @s[type=player] unless entity @s[tag=mgs.temp_shooter] store result score #shooter_team mgs.data run scoreboard players get @n[tag=mgs.temp_shooter] mgs.mp.team
 execute if entity @s[type=player] unless entity @s[tag=mgs.temp_shooter] if score #shooter_team mgs.data matches 1.. if score @s mgs.mp.team = #shooter_team mgs.data run return fail
+execute if score #enemy_blast mgs.data matches 1 if entity @s[tag=mgs.mission_enemy] run return fail
 
 execute store result score #ent_x mgs.data run data get entity @s Pos[0] 1000
 execute store result score #ent_y mgs.data run data get entity @s Pos[1] 1000

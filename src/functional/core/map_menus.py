@@ -14,6 +14,9 @@ execute unless data storage {ns}:temp _map_iter[0] run return fail
 
 data modify storage {ns}:temp _map_entry set from storage {ns}:temp _map_iter[0]
 data modify storage {ns}:temp _map_entry.mode set from storage {ns}:temp _map_select_mode
+data modify storage {ns}:temp _map_entry.color set value "green"
+function {ns}:v{version}/shared/maps/being_edited {{map:"{ns}:temp _map_iter[0]"}}
+execute if score #being_edited {ns}.data matches 1 run data modify storage {ns}:temp _map_entry merge value {{color:"gray",description:"Open in the map editor: no game starts here until its editors leave"}}
 
 function {ns}:v{version}/shared/maps/select_entry with storage {ns}:temp _map_entry
 data remove storage {ns}:temp _map_entry
@@ -23,8 +26,8 @@ scoreboard players add #map_idx {ns}.data 1
 execute if data storage {ns}:temp _map_iter[0] run function {ns}:v{version}/shared/maps/select_iter
 """)
 
-		## Macro (mode, id, name, description): a button selecting this map, run as the clicking player.
+		## Macro (mode, id, name, description, color): a button selecting this map, run as the clicking player.
 		write_versioned_function("shared/maps/select_entry", f"""
-$data modify storage {ns}:temp dialog.actions append value {{label:{{text:"$(name)",color:"green"}},tooltip:{{text:"$(description)"}},action:{{type:"run_command",command:"/data modify storage {ns}:$(mode) game.map_id set value \\"$(id)\\""}}}}
+$data modify storage {ns}:temp dialog.actions append value {{label:{{text:"$(name)",color:"$(color)"}},tooltip:{{text:"$(description)"}},action:{{type:"run_command",command:"/data modify storage {ns}:$(mode) game.map_id set value \\"$(id)\\""}}}}
 """)
 

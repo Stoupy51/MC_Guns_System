@@ -72,6 +72,6 @@ function {ns}:v{version}/zombies/pap/randomize_scope with storage {ns}:temp _pap
 execute store success score #pap_scope_changed {ns}.data run data modify storage {ns}:temp _pap_old_weapon set from storage {ns}:temp _pap_extract.weapon
 
 # Terminates: there are 2+ variants.
-execute if score #pap_scope_changed {ns}.data matches 0 run function {ns}:v{version}/zombies/pap/randomize_scope_different
+execute if score #pap_scope_changed {ns}.data matches 0 run function {ns}:v{version}/zombies/pap/randomize_scope_different with storage {ns}:temp _pap_extract.stats
 """)
 

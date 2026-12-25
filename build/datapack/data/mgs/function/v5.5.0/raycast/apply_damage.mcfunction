@@ -28,7 +28,7 @@ scoreboard players set #is_new_kill mgs.data 0
 execute if score #victim_hp mgs.data matches ..0 unless entity @s[tag=mgs.already_killed] run scoreboard players set #is_new_kill mgs.data 1
 execute if score #victim_hp mgs.data matches ..0 unless entity @s[tag=mgs.already_killed] run tag @s add mgs.already_killed
 
-# The killing shot drops a mission enemy's gun while it still holds it; drop_enemy_weapon tags the mob, so the death watch cannot drop twice.
+# The killing shot drops a mission enemy's gun while it still holds it; drop_enemy_weapon tags the mob, so find_dead_enemies cannot drop twice.
 execute if score #is_new_kill mgs.data matches 1 if entity @s[tag=mgs.mission_enemy] at @s run function mgs:v5.5.0/missions/drop_enemy_weapon
 
 execute if score #is_new_kill mgs.data matches 1 run data modify storage mgs:signals on_kill set value {}

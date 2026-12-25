@@ -248,7 +248,7 @@ team modify mgs.missions prefix {"translate":"mgs.mission","fallback":"[Mission]
 
 team add mgs.mi_mobs
 team modify mgs.mi_mobs color dark_red
-team modify mgs.mi_mobs friendlyFire true
+team modify mgs.mi_mobs friendlyFire false
 team modify mgs.mi_mobs nametagVisibility always
 team modify mgs.mi_mobs deathMessageVisibility never
 team modify mgs.mi_mobs prefix ""

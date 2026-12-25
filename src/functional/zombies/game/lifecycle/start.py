@@ -92,6 +92,7 @@ tellraw @a[scores={{{ns}.zb.in_game=1..}}] ["",{{"text":"","color":"dark_green",
 
 	write_versioned_function("zombies/preload_complete", f"""
 execute unless data storage {ns}:zombies game{{state:"preparing"}} run return fail
+{GameLifecycle.wait_for_map_lines(ns, "zombies")}
 
 execute as @a[scores={{{ns}.zb.in_game=1}}] run gamemode adventure @s
 

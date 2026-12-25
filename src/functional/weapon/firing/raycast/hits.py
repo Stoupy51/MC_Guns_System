@@ -124,6 +124,7 @@ execute store result storage {ns}:temp damage float 0.001 run scoreboard players
 execute if entity @s[type=player,gamemode=spectator] run return 0
 execute if entity @s[type=player] unless entity @s[tag={ns}.ticking] store result score #shooter_team {ns}.data run scoreboard players get @n[tag={ns}.ticking] {ns}.mp.team
 execute if entity @s[type=player] unless entity @s[tag={ns}.ticking] if score #shooter_team {ns}.data matches 1.. if score @s {ns}.mp.team = #shooter_team {ns}.data run return fail
+execute if entity @s[tag={ns}.mission_enemy] if entity @n[tag={ns}.ticking,tag={ns}.mission_enemy] run return fail
 
 scoreboard players set #is_entity_hit {ns}.data 1
 scoreboard players set #bullet_hit {ns}.data 1
@@ -241,7 +242,7 @@ scoreboard players set #is_new_kill {ns}.data 0
 execute if score #victim_hp {ns}.data matches ..0 unless entity @s[tag={ns}.already_killed] run scoreboard players set #is_new_kill {ns}.data 1
 execute if score #victim_hp {ns}.data matches ..0 unless entity @s[tag={ns}.already_killed] run tag @s add {ns}.already_killed
 
-# The killing shot drops a mission enemy's gun while it still holds it; drop_enemy_weapon tags the mob, so the death watch cannot drop twice.
+# The killing shot drops a mission enemy's gun while it still holds it; drop_enemy_weapon tags the mob, so find_dead_enemies cannot drop twice.
 execute if score #is_new_kill {ns}.data matches 1 if entity @s[tag={ns}.mission_enemy] at @s run function {ns}:v{version}/missions/drop_enemy_weapon
 
 execute if score #is_new_kill {ns}.data matches 1 run data modify storage {ns}:signals on_kill set value {{}}

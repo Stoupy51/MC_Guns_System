@@ -12,6 +12,7 @@ tag @s add mgs.slow_bullet
 
 # For damage attribution.
 data modify entity @s data.shooter set from entity @n[tag=mgs.ticking] UUID
+execute if entity @n[tag=mgs.ticking,tag=mgs.mission_enemy] run tag @s add mgs.enemy_shot
 
 data modify entity @s data.config set from storage mgs:temp proj
 

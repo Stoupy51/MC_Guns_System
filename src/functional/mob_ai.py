@@ -12,11 +12,13 @@ from stewbeet import (
 from ..config.catalogs import PRIMARY_WEAPONS, SECONDARY_WEAPONS
 from ..config.stats.keys import (
 	ACCURACY_BASE,
+	CAPACITY,
 	COOLDOWN,
 	EXPLOSION_DAMAGE,
 	GRENADE_TYPE,
 	PELLET_COUNT,
 	PROJECTILE_SPEED,
+	RELOAD_TIME,
 )
 
 # Constants
@@ -58,10 +60,9 @@ scoreboard players set #mob_attacked {ns}.data 0
 execute store success score #mob_attacked {ns}.data on attacker if entity @s[type=player,gamemode=!spectator,gamemode=!creative]
 execute if score #mob_attacked {ns}.data matches 1 if entity @s[tag={ns}.mob_sleeping] run function {ns}:v{version}/mob/wake_up
 
-execute if entity @s[tag={ns}.mob_sleeping] run return 0
-
 execute if score @s {ns}.cooldown matches 1.. run scoreboard players remove @s {ns}.cooldown 1
 
+execute if entity @s[tag={ns}.mob_sleeping] run return 0
 execute if score @s {ns}.cooldown matches 1.. run return 0
 
 # Its attacker, a mob included, else the nearest player.
@@ -179,6 +180,10 @@ $rotate @s ~$(yaw) ~$(pitch)
 
 	write_versioned_function("mob/fire_weapon", f"""
 execute store result score @s {ns}.cooldown run data get storage {ns}:gun all.stats.{COOLDOWN}
+
+# A launcher holds one round: it reloads after each shot.
+execute store result score #mob_capacity {ns}.data run data get storage {ns}:gun all.stats.{CAPACITY}
+execute if score #mob_capacity {ns}.data matches 1 if data storage {ns}:gun all.stats.{RELOAD_TIME} store result score @s {ns}.cooldown run data get storage {ns}:gun all.stats.{RELOAD_TIME}
 
 scoreboard players set #bullets_to_fire {ns}.data 1
 execute if data storage {ns}:gun all.stats.{PELLET_COUNT} store result score #bullets_to_fire {ns}.data run data get storage {ns}:gun all.stats.{PELLET_COUNT}

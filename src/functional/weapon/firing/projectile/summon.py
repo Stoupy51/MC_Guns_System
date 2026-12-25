@@ -57,6 +57,7 @@ tag @s add {ns}.slow_bullet
 
 # For damage attribution.
 data modify entity @s data.shooter set from entity @n[tag={ns}.ticking] UUID
+execute if entity @n[tag={ns}.ticking,tag={ns}.mission_enemy] run tag @s add {ns}.enemy_shot
 
 data modify entity @s data.config set from storage {ns}:temp proj
 

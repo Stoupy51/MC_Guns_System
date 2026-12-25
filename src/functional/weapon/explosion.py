@@ -39,6 +39,9 @@ data modify storage {ns}:temp expl.{EXPLOSION_RADIUS} set from entity @s data.co
 data modify storage {ns}:temp expl.{BASE_WEAPON} set from entity @s data.config.{PROJECTILE_MODEL}
 data modify storage {ns}:temp expl.{BASE_WEAPON} set from entity @s data.config.{BASE_WEAPON}
 
+# Read off the shot: the enemy who fired it may be dead by now.
+execute store success score #enemy_blast {ns}.data if entity @s[tag={ns}.enemy_shot]
+
 function {ns}:v{version}/projectile/tag_shooter"""
 
 	@staticmethod

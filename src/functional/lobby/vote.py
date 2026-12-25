@@ -20,9 +20,26 @@ def write_vote_helpers() -> None:
 	version: str = Mem.ctx.project_version
 	path: str = f"{ns}:v{version}/lobby/vote"
 
+	## Macro: mode. Leaves in _lv_maps its maps that no editor has open.
+	write_versioned_function("lobby/vote/free_maps", f"""
+$data modify storage {ns}:temp _lv_maps set from storage {ns}:maps $(mode)
+execute unless entity @a[tag={ns}.map_editor] run return 0
+
+data modify storage {ns}:temp _lv_iter set from storage {ns}:temp _lv_maps
+data modify storage {ns}:temp _lv_maps set value []
+execute if data storage {ns}:temp _lv_iter[0] run function {path}/free_map
+""")
+	write_versioned_function("lobby/vote/free_map", f"""
+function {ns}:v{version}/shared/maps/being_edited {{map:"{ns}:temp _lv_iter[0]"}}
+execute if score #being_edited {ns}.data matches 0 run data modify storage {ns}:temp _lv_maps append from storage {ns}:temp _lv_iter[0]
+data remove storage {ns}:temp _lv_iter[0]
+execute if data storage {ns}:temp _lv_iter[0] run function {path}/free_map
+""")
+
 	## Macro: mode, and field, a list a map needs non-empty to be offered.
 	write_versioned_function("lobby/vote/collect_maps", f"""
-$data modify storage {ns}:temp _lv_iter set from storage {ns}:maps $(mode)
+$function {path}/free_maps {{mode:"$(mode)"}}
+data modify storage {ns}:temp _lv_iter set from storage {ns}:temp _lv_maps
 data modify storage {ns}:temp _lv_opts set value []
 $execute if data storage {ns}:temp _lv_iter[0] run function {path}/collect_map {{field:"$(field)"}}
 function {path}/trim_maps
@@ -92,8 +109,11 @@ def write_queue_vote(queue: Queue) -> None:
 	is_multiplayer: bool = mode == "multiplayer"
 
 	if is_multiplayer:
-		options: str = f"data modify storage {ns}:lobby multiplayer.options set value []\n" + "".join(
-			f"execute if score #lv_mp_count {ns}.data matches {preset.min_players}.. if data storage {ns}:maps multiplayer[].{preset.map_field}[0] "
+		options: str = f"""
+function {ns}:v{version}/lobby/vote/free_maps {{mode:"multiplayer"}}
+data modify storage {ns}:lobby multiplayer.options set value []
+""" + "".join(
+			f"execute if score #lv_mp_count {ns}.data matches {preset.min_players}.. if data storage {ns}:temp _lv_maps[].{preset.map_field}[0] "
 			f"run data modify storage {ns}:lobby multiplayer.options append value {preset.option_snbt()}\n"
 			for preset in PRESETS
 		)
@@ -225,6 +245,9 @@ data modify storage {ns}:lobby multiplayer.preset set from storage {ns}:lobby mu
 function {ns}:v{version}/lobby/vote/collect_maps with storage {ns}:lobby multiplayer.preset
 function {ns}:v{version}/lobby/vote/finish_options {{mode:"multiplayer"}}
 scoreboard players operation #lv_mp_slots {ns}.data = #lv_slots {ns}.data
+
+# An editor opened the last map of this gamemode since the first round: the queue votes again.
+execute if score #lv_mp_slots {ns}.data matches 0 run return run scoreboard players set #lv_mp_round {ns}.data 0
 
 # A single map needs no second vote.
 execute if score #lv_mp_slots {ns}.data matches 1 run data modify storage {ns}:lobby multiplayer.winner set from storage {ns}:lobby multiplayer.options[0]

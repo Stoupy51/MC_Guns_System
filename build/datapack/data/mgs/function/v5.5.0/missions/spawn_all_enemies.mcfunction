@@ -16,7 +16,11 @@ tag @e[tag=mgs.other_armed] remove mgs.other_armed
 tag @e[tag=mgs.mission_enemy] add mgs.missions_entity
 team join mgs.mi_mobs @e[tag=mgs.mission_enemy]
 
+data modify storage mgs:missions enemies set value []
+execute as @e[tag=mgs.mission_enemy] at @s run function mgs:v5.5.0/missions/track_enemy
+
 execute store result score #mi_total_enemies mgs.data if entity @e[tag=mgs.mission_enemy]
+scoreboard players operation #mi_alive_seen mgs.data = #mi_total_enemies mgs.data
 
 tellraw @a[scores={mgs.mi.in_game=1..}] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"score":{"name":"#mi_total_enemies","objective":"mgs.data"},"color":"yellow"}," ",{"translate":"mgs.enemies_spawned","fallback":"enemies spawned!","color":"gray"}]
 

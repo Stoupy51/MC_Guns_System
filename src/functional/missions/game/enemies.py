@@ -1,4 +1,4 @@
-""" The backup death watch that drops an enemy's weapon. """
+""" The gun an enemy drops, whatever kills it. """
 # Imports
 from stewbeet import Mem, write_versioned_function
 
@@ -8,18 +8,34 @@ def write_enemy_drops() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	# Backup death watch: the weapon drop normally fires from raycast/apply_damage on the killing shot; this catches other deaths (the boundary kill).
-	# One entity NBT read per living enemy per tick, as zombies/death_watch_tick: there is no cheaper "did anything die" signal.
-	write_versioned_function("missions/death_watch_tick", f"""
-execute as @e[tag={ns}.mission_enemy,tag=!{ns}.drop_done] at @s run function {ns}:v{version}/missions/check_enemy_dead
+	## @e and @n never select a dying mob, but its UUID does: the UUID of each enemy is kept in {ns}:missions enemies.
+	## Run as an enemy, at it. A text display resolves the selector, whose insertion is the UUID as text.
+	write_versioned_function("missions/track_enemy", f"""
+tag @s add {ns}.tracked
+execute summon minecraft:text_display run function {ns}:v{version}/missions/store_uuid
+tag @s remove {ns}.tracked
+""")
+	write_versioned_function("missions/store_uuid", f"""
+data modify entity @s text set value {{selector:"@n[tag={ns}.tracked]"}}
+data modify storage {ns}:missions enemies append value {{}}
+data modify storage {ns}:missions enemies[-1].uuid set from entity @s text.insertion
+kill @s
 """)
 
-	## Health read into a score, as raycast/apply_damage does: NBT-matching `Health:0.0f` or `DeathTime:1s` never matched in playtests.
-	## The sentinel keeps a failed read from reusing the last mob's score.
-	write_versioned_function("missions/check_enemy_dead", f"""
-scoreboard players set #mi_enemy_hp {ns}.data 1000
-execute store result score #mi_enemy_hp {ns}.data run data get entity @s Health 100
-execute if score #mi_enemy_hp {ns}.data matches ..0 run function {ns}:v{version}/missions/drop_enemy_weapon
+	## A bullet or an explosion drops the gun of its victim itself. This catches the other deaths: knife, fall, fire, boundary.
+	write_versioned_function("missions/find_dead_enemies", f"""
+tag @e[tag={ns}.mission_enemy] add {ns}.alive
+data modify storage {ns}:temp _enemy_iter set from storage {ns}:missions enemies
+function {ns}:v{version}/missions/next_enemy
+tag @e[tag={ns}.alive] remove {ns}.alive
+""")
+	write_versioned_function("missions/next_enemy", f"""
+function {ns}:v{version}/missions/check_enemy with storage {ns}:temp _enemy_iter[0]
+data remove storage {ns}:temp _enemy_iter[0]
+execute if data storage {ns}:temp _enemy_iter[0] run function {ns}:v{version}/missions/next_enemy
+""")
+	write_versioned_function("missions/check_enemy", f"""
+$execute as $(uuid) if entity @s[tag=!{ns}.alive,tag=!{ns}.drop_done] at @s run function {ns}:v{version}/missions/drop_enemy_weapon
 """)
 
 	## Run as the dying enemy, at it. Mobs hold their gun in equipment.mainhand; the rest of the drop is core/weapon_drop.

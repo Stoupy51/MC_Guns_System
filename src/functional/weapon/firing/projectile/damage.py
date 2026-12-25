@@ -22,6 +22,7 @@ execute if entity @s[tag={ns}.slow_bullet] run return fail
 # Teammates are skipped, the shooter is not.
 execute if entity @s[type=player] unless entity @s[tag={ns}.temp_shooter] store result score #shooter_team {ns}.data run scoreboard players get @n[tag={ns}.temp_shooter] {ns}.mp.team
 execute if entity @s[type=player] unless entity @s[tag={ns}.temp_shooter] if score #shooter_team {ns}.data matches 1.. if score @s {ns}.mp.team = #shooter_team {ns}.data run return fail
+execute if score #enemy_blast {ns}.data matches 1 if entity @s[tag={ns}.mission_enemy] run return fail
 
 execute store result score #ent_x {ns}.data run data get entity @s Pos[0] 1000
 execute store result score #ent_y {ns}.data run data get entity @s Pos[1] 1000

@@ -10,7 +10,8 @@
 #			field (string)
 #
 
-$data modify storage mgs:temp _lv_iter set from storage mgs:maps $(mode)
+$function mgs:v5.5.0/lobby/vote/free_maps {mode:"$(mode)"}
+data modify storage mgs:temp _lv_iter set from storage mgs:temp _lv_maps
 data modify storage mgs:temp _lv_opts set value []
 $execute if data storage mgs:temp _lv_iter[0] run function mgs:v5.5.0/lobby/vote/collect_map {field:"$(field)"}
 function mgs:v5.5.0/lobby/vote/trim_maps

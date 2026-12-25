@@ -21,6 +21,8 @@ execute unless score #map_load_found mgs.data matches 1 run return run tellraw @
 
 data modify storage mgs:missions game.map set from storage mgs:temp map_load.result
 data remove storage mgs:temp map_load
+function mgs:v5.5.0/shared/maps/being_edited {map:"mgs:missions game.map"}
+execute if score #being_edited mgs.data matches 1 run return run tellraw @s [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"selector":"@a[tag=mgs.map_editor]","color":"white"},{"translate":"mgs.is_editing_this_map_pick_another_one_or_wait_until_they_leave_th","fallback":" is editing this map: pick another one, or wait until they leave the editor.","color":"red"}]
 
 execute unless data storage mgs:missions game.map.respawn_commands if data storage mgs:missions game.map.respawn_command[0] run data modify storage mgs:missions game.map.respawn_commands set from storage mgs:missions game.map.respawn_command
 execute unless data storage mgs:missions game.map.respawn_commands if data storage mgs:missions game.map.respawn_command.command run data modify storage mgs:missions game.map.respawn_commands set value []

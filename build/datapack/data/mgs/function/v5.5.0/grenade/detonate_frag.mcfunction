@@ -30,6 +30,9 @@ data modify storage mgs:temp expl.expl_radius set from entity @s data.config.exp
 data modify storage mgs:temp expl.base_weapon set from entity @s data.config.proj_model
 data modify storage mgs:temp expl.base_weapon set from entity @s data.config.base_weapon
 
+# Read off the shot: the enemy who fired it may be dead by now.
+execute store success score #enemy_blast mgs.data if entity @s[tag=mgs.enemy_shot]
+
 function mgs:v5.5.0/projectile/tag_shooter
 
 # Macro, for the configurable radius.

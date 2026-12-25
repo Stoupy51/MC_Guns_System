@@ -57,7 +57,7 @@ def glowing_model(image: Image.Image, texture: str) -> JsonDict:
 				"west": [left, y, left + 1, y + 1], "east": [right - 1, y, right, y + 1],
 			}
 			elements.append({
-				"from": [left, SIZE - 1 - y, 7], "to": [right, SIZE - y, 9], "shade": False, "light_emission": 15,
+				"from": [left, SIZE - 1 - y, 7], "to": [right, SIZE - y, 9], "light_emission": 15,
 				"faces": {side: {"uv": uv, "texture": "#icon"} for side, uv in uvs.items()},
 			})
 

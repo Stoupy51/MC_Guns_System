@@ -22,8 +22,7 @@ execute if score #mi_has_boundary mgs.data matches 1 as @e[tag=mgs.mission_enemy
 execute if score #mi_has_boundary mgs.data matches 1 as @e[type=player,scores={mgs.mi.in_game=1},gamemode=!creative,gamemode=!spectator] at @s run function mgs:v5.5.0/shared/check_bounds
 execute as @e[type=player,scores={mgs.mi.in_game=1},gamemode=!creative,gamemode=!spectator] at @s if entity @e[tag=mgs.oob_point,tag=mgs.missions_entity,distance=..5] run damage @s 10000 out_of_world
 
-# Enemies drop their weapon at the corpse; drops live for 30 s.
-function mgs:v5.5.0/missions/death_watch_tick
+# Drops live for 30 s.
 # Drops count down in real time and expire.
 execute as @e[type=minecraft:item_display,tag=mgs.dropped_gun] run scoreboard players operation @s mgs.drop_timer -= #tick_delta mgs.data
 execute as @e[type=minecraft:interaction,tag=mgs.drop_int] run scoreboard players operation @s mgs.drop_timer -= #tick_delta mgs.data
@@ -32,6 +31,8 @@ kill @e[type=minecraft:interaction,tag=mgs.drop_int,scores={mgs.drop_timer=..0}]
 
 # Kills = total enemies - alive enemies.
 execute store result score #alive mgs.data if entity @e[tag=mgs.mission_enemy]
+execute if score #alive mgs.data < #mi_alive_seen mgs.data run function mgs:v5.5.0/missions/find_dead_enemies
+scoreboard players operation #mi_alive_seen mgs.data = #alive mgs.data
 scoreboard players operation #mi_kills mgs.data = #mi_total_enemies mgs.data
 scoreboard players operation #mi_kills mgs.data -= #alive mgs.data
 

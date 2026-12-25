@@ -7,6 +7,10 @@
 
 execute store result score @s mgs.cooldown run data get storage mgs:gun all.stats.cooldown
 
+# A launcher holds one round: it reloads after each shot.
+execute store result score #mob_capacity mgs.data run data get storage mgs:gun all.stats.capacity
+execute if score #mob_capacity mgs.data matches 1 if data storage mgs:gun all.stats.reload_time store result score @s mgs.cooldown run data get storage mgs:gun all.stats.reload_time
+
 scoreboard players set #bullets_to_fire mgs.data 1
 execute if data storage mgs:gun all.stats.pellet_count store result score #bullets_to_fire mgs.data run data get storage mgs:gun all.stats.pellet_count
 

@@ -77,6 +77,7 @@ execute if data storage {ns}:temp _enemy_iter[0] run function {ns}:v{version}/mi
 
 	write_versioned_function("missions/preload_complete", f"""
 execute unless data storage {ns}:missions game{{state:"preparing"}} run return fail
+{GameLifecycle.wait_for_map_lines(ns, "missions")}
 
 execute as @a[scores={{{ns}.mi.in_game=1}}] run gamemode adventure @s
 
@@ -150,7 +151,11 @@ tag @e[tag={ns}.other_armed] remove {ns}.other_armed
 tag @e[tag={ns}.mission_enemy] add {ns}.missions_entity
 team join {ns}.mi_mobs @e[tag={ns}.mission_enemy]
 
+data modify storage {ns}:missions enemies set value []
+execute as @e[tag={ns}.mission_enemy] at @s run function {ns}:v{version}/missions/track_enemy
+
 execute store result score #mi_total_enemies {ns}.data if entity @e[tag={ns}.mission_enemy]
+scoreboard players operation #mi_alive_seen {ns}.data = #mi_total_enemies {ns}.data
 
 tellraw @a[scores={{{ns}.mi.in_game=1..}}] [{MGS_TAG},{{"score":{{"name":"#mi_total_enemies","objective":"{ns}.data"}},"color":"yellow"}}," ",{{"text":"enemies spawned!","color":"gray"}}]
 """)

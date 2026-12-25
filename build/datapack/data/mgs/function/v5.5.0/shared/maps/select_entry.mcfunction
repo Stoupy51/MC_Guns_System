@@ -5,10 +5,11 @@
 #			mgs:v5.5.0/shared/maps/select_iter with storage mgs:temp _map_entry
 #
 # @args		name (unknown)
+#			color (unknown)
 #			description (unknown)
 #			mode (unknown)
 #			id (unknown)
 #
 
-$data modify storage mgs:temp dialog.actions append value {label:{text:"$(name)",color:"green"},tooltip:{text:"$(description)"},action:{type:"run_command",command:"/data modify storage mgs:$(mode) game.map_id set value \"$(id)\""}}
+$data modify storage mgs:temp dialog.actions append value {label:{text:"$(name)",color:"$(color)"},tooltip:{text:"$(description)"},action:{type:"run_command",command:"/data modify storage mgs:$(mode) game.map_id set value \"$(id)\""}}
 

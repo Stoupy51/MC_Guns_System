@@ -71,6 +71,14 @@ execute as @a[scores={{{ns}.{score_prefix}.in_game=1}}] run function {ns}:v{Mem.
 		return f'schedule function {ns}:v{version}/{mode}/preload_complete 20t'
 
 	@staticmethod
+	def wait_for_map_lines(ns: str, mode: str) -> str:
+		""" Return the lines putting a mode's preload_complete off for a second while its map loads: a spawn summoned too early is not found. """
+		return f"""
+function {ns}:v{Mem.ctx.project_version}/shared/check_map_loaded {{mode:"{mode}"}}
+execute if score #map_loaded {ns}.data matches 0 run return run {GameLifecycle.schedule_preload_complete_line(ns, mode)}
+""".strip()
+
+	@staticmethod
 	def prep_freeze_lines(ns: str, score_prefix: str) -> McFunction:
 		""" Return shared prep freeze/effects lines for a mode's in-game players. """
 		selector: str = f'@a[scores={{{ns}.{score_prefix}.in_game=1}}]'
@@ -207,6 +215,8 @@ execute unless score #map_load_found {ns}.data matches 1 run return run tellraw 
 
 data modify storage {ns}:{mode} game.map set from storage {ns}:temp map_load.result
 data remove storage {ns}:temp map_load
+function {ns}:v{Mem.ctx.project_version}/shared/maps/being_edited {{map:"{ns}:{mode} game.map"}}
+execute if score #being_edited {ns}.data matches 1 run return run tellraw @s [{MGS_TAG},{{"selector":"@a[tag={ns}.map_editor]","color":"white"}},{{"text":" is editing this map: pick another one, or wait until they leave the editor.","color":"red"}}]
 """.strip())
 		if map_guards:
 			parts.append(map_guards)

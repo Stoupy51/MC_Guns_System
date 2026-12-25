@@ -19,10 +19,9 @@ scoreboard players set #mob_attacked mgs.data 0
 execute store success score #mob_attacked mgs.data on attacker if entity @s[type=player,gamemode=!spectator,gamemode=!creative]
 execute if score #mob_attacked mgs.data matches 1 if entity @s[tag=mgs.mob_sleeping] run function mgs:v5.5.0/mob/wake_up
 
-execute if entity @s[tag=mgs.mob_sleeping] run return 0
-
 execute if score @s mgs.cooldown matches 1.. run scoreboard players remove @s mgs.cooldown 1
 
+execute if entity @s[tag=mgs.mob_sleeping] run return 0
 execute if score @s mgs.cooldown matches 1.. run return 0
 
 # Its attacker, a mob included, else the nearest player.

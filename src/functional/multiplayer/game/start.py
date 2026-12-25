@@ -86,6 +86,7 @@ tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["","⚔ ",{{"text":"Loading the map.
 
 	write_versioned_function("multiplayer/preload_complete", f"""
 execute unless data storage {ns}:multiplayer game{{state:"preparing"}} run return fail
+{GameLifecycle.wait_for_map_lines(ns, "multiplayer")}
 
 execute as @a[scores={{{ns}.mp.in_game=1}}] run gamemode adventure @s
 

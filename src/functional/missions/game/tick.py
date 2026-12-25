@@ -30,12 +30,13 @@ execute if score #mi_has_boundary {ns}.data matches 1 as @e[tag={ns}.mission_ene
 execute if score #mi_has_boundary {ns}.data matches 1 as @e[type=player,scores={{{ns}.mi.in_game=1}},gamemode=!creative,gamemode=!spectator] at @s run function {ns}:v{version}/shared/check_bounds
 execute as @e[type=player,scores={{{ns}.mi.in_game=1}},gamemode=!creative,gamemode=!spectator] at @s if entity @e[tag={ns}.oob_point,tag={ns}.missions_entity,distance=..5] run damage @s 10000 out_of_world
 
-# Enemies drop their weapon at the corpse; drops live for 30 s.
-function {ns}:v{version}/missions/death_watch_tick
+# Drops live for 30 s.
 {WeaponDrop.weapon_drop_tick_lines(ns)}
 
 # Kills = total enemies - alive enemies.
 execute store result score #alive {ns}.data if entity @e[tag={ns}.mission_enemy]
+execute if score #alive {ns}.data < #mi_alive_seen {ns}.data run function {ns}:v{version}/missions/find_dead_enemies
+scoreboard players operation #mi_alive_seen {ns}.data = #alive {ns}.data
 scoreboard players operation #mi_kills {ns}.data = #mi_total_enemies {ns}.data
 scoreboard players operation #mi_kills {ns}.data -= #alive {ns}.data
 

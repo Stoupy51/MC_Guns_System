@@ -3,11 +3,14 @@
 #
 # @within	mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/multiplayer/start 20t [ scheduled ]
+#			mgs:v5.5.0/multiplayer/preload_complete 20t [ scheduled ]
 #
 
 execute unless score #in_multiplayer_map mgs.data matches 1 run return run function mgs:v5.5.0/shared/enter_map {mode:"multiplayer",fn:"mgs:v5.5.0/multiplayer/preload_complete"}
 
 execute unless data storage mgs:multiplayer game{state:"preparing"} run return fail
+function mgs:v5.5.0/shared/check_map_loaded {mode:"multiplayer"}
+execute if score #map_loaded mgs.data matches 0 run return run schedule function mgs:v5.5.0/multiplayer/preload_complete 20t
 
 execute as @a[scores={mgs.mp.in_game=1}] run gamemode adventure @s
 

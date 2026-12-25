@@ -97,6 +97,19 @@ $execute store success score #chunk_added {ns}.data run forceload add $(x) $(z)
 $execute if score #chunk_added {ns}.data matches 1 run data modify storage {ns}:$(mode) game.kept_chunks append value {{x:$(x),z:$(z)}}
 """)
 
+		## Leaves 1 in #map_loaded once every chunk a mode keeps is loaded with its entities. Usage: {mode:"zombies"}
+		write_versioned_function("shared/check_map_loaded", f"""
+scoreboard players set #map_loaded {ns}.data 1
+data remove storage {ns}:temp _load_iter
+$data modify storage {ns}:temp _load_iter set from storage {ns}:$(mode) game.kept_chunks
+execute if data storage {ns}:temp _load_iter[0] run function {ns}:v{version}/shared/check_chunks_loaded with storage {ns}:temp _load_iter[0]
+""")
+		write_versioned_function("shared/check_chunks_loaded", f"""
+$execute unless loaded $(x) 0 $(z) run return run scoreboard players set #map_loaded {ns}.data 0
+data remove storage {ns}:temp _load_iter[0]
+execute if data storage {ns}:temp _load_iter[0] run function {ns}:v{version}/shared/check_chunks_loaded with storage {ns}:temp _load_iter[0]
+""")
+
 		write_versioned_function("shared/release_chunks", f"""
 $execute unless data storage {ns}:$(mode) game.kept_chunks[0] run return 0
 $function {ns}:v{version}/shared/release_chunk with storage {ns}:$(mode) game.kept_chunks[0]

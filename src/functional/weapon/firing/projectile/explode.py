@@ -40,6 +40,7 @@ execute if score #projectile_explosion_power {ns}.config matches 1.. run functio
 {Explosion.setup_lines(ns, version)}
 
 # Direct hit on the entity tagged in on_collision; the shooter gets ticking so the DPS signal finds them.
+execute if score #enemy_blast {ns}.data matches 1 run tag @e[tag={ns}.direct_hit,tag={ns}.mission_enemy] remove {ns}.direct_hit
 tag @n[tag={ns}.temp_shooter] add {ns}.ticking
 
 # One decimal.
