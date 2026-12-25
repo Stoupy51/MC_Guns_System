@@ -161,10 +161,10 @@ scoreboard players set @s {ns}.mp.spectate_timer 1000000
 tellraw @s [{MGS_TAG},{{"text":"You will play from the next round.","color":"yellow"}}]
 """)
 
-		## Runs before the multiplayer_entity sweep of multiplayer/stop: the world is restored from the marker positions, so the markers must still exist.
 		self.sub("cleanup", f"""
 schedule clear {ns}:v{version}/multiplayer/gamemodes/snd/start_round
-{BombSites.cleanup_lines(self)}
+kill @e[tag={ns}.snd_obj]
+kill @e[tag={ns}.snd_label]
 kill @e[tag={ns}.snd_bomb]
 kill @e[tag={ns}.snd_bomb_vis]
 kill @e[tag={ns}.snd_bomb_hud]

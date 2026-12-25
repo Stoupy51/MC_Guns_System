@@ -6,6 +6,7 @@ from ...helpers import MGS_TAG
 from ...helpers.lifecycle import GameLifecycle
 from ...helpers.ranked import RankedStat, ranking_lines
 from ..gamemodes.base import team_score_text
+from ..gamemodes.bomb.sites import BombSites
 from ..gamemodes.dispatch import gm_dispatch
 from ..kill_cam.shared import END_WAIT
 
@@ -14,6 +15,8 @@ from ..kill_cam.shared import END_WAIT
 def write_multiplayer_stop() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
+
+	BombSites.write_block_restore()
 
 	## A line ends with the match XP, including the win or loss bonus that multiplayer/xp/on_game_end (in the on_game_end tag) adds first.
 	ranking: str = ranking_lines("multiplayer/announce_stats", "mp", (
@@ -63,9 +66,9 @@ execute if score #mp_hold {ns}.data matches 0 run data modify storage {ns}:multi
 scoreboard players set #mp_end_tick {ns}.data 0
 schedule clear {ns}:v{version}/multiplayer/end_prep
 
-# Mode cleanup before the multiplayer_entity sweep: S&D restores its sites with `execute at @e[tag=snd_obj] run fill`,
-# which needs the markers to still exist.
 {gm_dispatch(ns, version, "cleanup")}
+# Whatever the mode: the setup dialog can change it during a match.
+function {ns}:v{version}/multiplayer/gamemodes/bomb/restore_blocks
 kill @e[tag={ns}.multiplayer_entity]
 function {ns}:v{version}/shared/release_chunks {{mode:"multiplayer"}}
 function #{ns}:multiplayer/on_game_end

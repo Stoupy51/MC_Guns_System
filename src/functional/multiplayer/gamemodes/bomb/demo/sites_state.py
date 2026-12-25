@@ -84,8 +84,8 @@ execute if score #demo_sec_tick {ns}.data matches 0 as @e[tag={ns}.demo_obj,scor
 
 		## Run as a site, at it.
 		variant.sub("restore_site", f"""
-setblock ~ ~ ~ chest
-setblock ~ ~1 ~ barrier
+setblock ~ ~ ~ chest strict
+setblock ~ ~1 ~ barrier strict
 {paint_zone(BOMB_SITE)}
 """)
 
@@ -187,8 +187,7 @@ function {ns}:v{version}/multiplayer/gamemodes/demo/set_site_hud with storage {n
 $data modify entity @n[tag={ns}.demo_bomb_hud,distance=..2] text set value [{{"text":"💣 ","color":"white"}},{{"text":"$(sec)s","color":"white","bold":true}}]
 """)
 
-		## Run as the site, at it. Cosmetic only: realistic_explosion:explode would destroy real blocks,
-		## and cleanup restores the map from these markers, so the hole could never be filled.
+		## Run as the site, at it. Cosmetic only: realistic_explosion:explode would destroy blocks nothing puts back.
 		variant.sub("site_destroyed", f"""
 scoreboard players set @s {ns}.demo_state 2
 scoreboard players set @s {ns}.demo_prog 0
@@ -207,7 +206,7 @@ execute as @a[distance=..{BLAST_RANGE},gamemode=!creative,gamemode=!spectator,sc
 kill @e[tag={ns}.demo_bomb,distance=..2]
 kill @e[tag={ns}.demo_bomb_vis,distance=..2]
 kill @e[tag={ns}.demo_bomb_hud,distance=..2]
-setblock ~ ~ ~ air
+setblock ~ ~ ~ air strict
 summon minecraft:block_display ~ ~ ~ {{Tags:["{ns}.demo_rubble","{ns}.multiplayer_entity"],block_state:"minecraft:polished_blackstone",transformation:{{translation:[-0.3f,0.0f,-0.3f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[0.6f,0.2f,0.6f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}}}}
 summon minecraft:text_display ~ ~ ~ {{Tags:["{ns}.demo_wreck","{ns}.multiplayer_entity"],billboard:"vertical",background:0,text:[{{"text":"💥 ","color":"white"}},{{"text":"DESTROYED","color":"gray"}}],transformation:{{translation:[0.0f,1.4f,0.0f],left_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.5f,1.5f,1.5f],right_rotation:[0.0f,0.0f,0.0f,1.0f]}},shadow:true,see_through:true}}
 {paint_zone(BOMB_DESTROYED)}
