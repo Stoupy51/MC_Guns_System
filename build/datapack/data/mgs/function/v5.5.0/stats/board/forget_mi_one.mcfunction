@@ -8,5 +8,5 @@
 #			uuid (unknown)
 #
 
-$data remove storage mgs:stats leaderboards.mi_map."$(id)"[{uuid:$(uuid)}]
+$data remove storage mgs:stats leaderboards.mi_map."$(id)"[{players:1,uuids:[{u:$(uuid)}]}]
 

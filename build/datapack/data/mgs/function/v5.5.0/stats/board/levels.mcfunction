@@ -3,9 +3,7 @@
 #
 # @within	mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/stats/login_as with storage mgs:temp _st
-#			mgs:v5.5.0/stats/mp/player_end with storage mgs:temp _st_one
-#			mgs:v5.5.0/stats/zb/player_end with storage mgs:temp _st_one
-#			mgs:v5.5.0/stats/mi/player_end with storage mgs:temp _st_one
+#			mgs:v5.5.0/stats/snapshot/roster_next with storage mgs:temp _st_one
 #
 # @args		uuid (unknown)
 #			name (unknown)

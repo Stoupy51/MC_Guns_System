@@ -4,11 +4,11 @@
 # @within	mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/stats/board/levels with storage mgs:temp _lb
 #			mgs:v5.5.0/stats/board/zb_game_insert with storage mgs:temp _lb
-#			mgs:v5.5.0/stats/board/mi_time with storage mgs:temp _lb
+#			mgs:v5.5.0/stats/board/mi_game_insert with storage mgs:temp _lb
 #
 # @args		path (string)
-#			match (compound)
 #			value (unknown)
+#			match (unknown)
 #
 
 $scoreboard players set #lb_new mgs.data $(value)

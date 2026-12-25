@@ -15,4 +15,5 @@ $function mgs:v5.5.0/stats/board/groups_board {path:'zb_map."$(id)"."4"'}
 $function mgs:v5.5.0/stats/board/groups_board {path:'zb_map."$(id)"."5"'}
 $function mgs:v5.5.0/stats/board/groups_board {path:'zb_map."$(id)"."6"'}
 $function mgs:v5.5.0/stats/board/groups_board {path:'zb_map."$(id)"."7"'}
+$function mgs:v5.5.0/stats/board/groups_times {id:"$(id)"}
 

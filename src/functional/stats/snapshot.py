@@ -59,17 +59,10 @@ function {ns}:v{version}/stats/mi/game_end
 
 	write_snapshot_player(ns, version)
 
-	## Macro {uuid, name, map_id}, once per roster player at a game end, after their snapshot.
+	## A won mission is recorded at once: its players may leave before it closes, 15 s later.
 	board: str = f"{ns}:v{version}/stats/board"
-	write_versioned_function("stats/mp/player_end", f"function {board}/levels with storage {ns}:temp _st_one")
-	write_versioned_function("stats/zb/player_end", f"function {board}/levels with storage {ns}:temp _st_one")
 	write_versioned_function("stats/zb/game_end", f"function {board}/zb_game", prepend=True)
-	write_versioned_function("stats/mi/player_end", f"""
-function {board}/levels with storage {ns}:temp _st_one
-execute if score #st_mi_won {ns}.data matches 1 run function {board}/mi_time with storage {ns}:temp _st_one
-""")
-	write_versioned_function("missions/victory", f"scoreboard players set #st_mi_won {ns}.data 1", prepend=True)
-	write_versioned_function("stats/mi/on_mission_end", f"scoreboard players set #st_mi_won {ns}.data 0")
+	write_versioned_function("missions/victory", f"function {board}/mi_game", prepend=True)
 
 
 def write_mode_recording(ns: str, version: str, mode: StatMode) -> None:
@@ -91,9 +84,7 @@ data modify storage {ns}:stats rosters.{mode.key} append from entity @s UUID
 
 	write_versioned_function(f"stats/{mode.key}/game_end", f"""
 data modify storage {ns}:temp _st_roster set from storage {ns}:stats rosters.{mode.key}
-execute store result score #lb_n {ns}.data run data get storage {ns}:temp _st_roster
-data modify storage {ns}:temp _st_map set from storage {ns}:{mode.storage} game.map_id
-function {ns}:v{version}/stats/snapshot/roster_next {{mode:"{mode.key}"}}
+function {ns}:v{version}/stats/snapshot/roster_next
 function {ns}:v{version}/stats/board/refresh_holograms
 
 data remove storage {ns}:stats rosters.{mode.key}
@@ -109,11 +100,10 @@ execute unless data storage {ns}:temp _st_roster[0] run return 0
 data modify storage {ns}:temp _st_one set value {{}}
 data modify storage {ns}:temp _st_one.uuid set from storage {ns}:temp _st_roster[0]
 function {ns}:v{version}/stats/snapshot/by_uuid with storage {ns}:temp _st_one
-data modify storage {ns}:temp _st_one.map_id set from storage {ns}:temp _st_map
-$function {ns}:v{version}/stats/$(mode)/player_end with storage {ns}:temp _st_one
+function {ns}:v{version}/stats/board/levels with storage {ns}:temp _st_one
 
 data remove storage {ns}:temp _st_roster[0]
-$function {ns}:v{version}/stats/snapshot/roster_next {{mode:"$(mode)"}}
+function {ns}:v{version}/stats/snapshot/roster_next
 """)
 	write_versioned_function("stats/snapshot/by_uuid", f"""
 $data modify storage {ns}:temp _st_one.name set from storage {ns}:stats players."$(uuid)".name

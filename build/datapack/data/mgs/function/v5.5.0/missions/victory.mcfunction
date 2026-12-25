@@ -5,7 +5,7 @@
 #			mgs:v5.5.0/missions/game_tick
 #
 
-scoreboard players set #st_mi_won mgs.data 1
+function mgs:v5.5.0/stats/board/mi_game
 
 # Mission kills from the totalKillCount delta.
 execute as @a[scores={mgs.mi.in_game=1}] run scoreboard players operation @s mgs.mi.kills = @s mgs.mi.kill_total

@@ -1,8 +1,8 @@
 
-#> mgs:v5.5.0/stats/board/zb_game_member_name
+#> mgs:v5.5.0/stats/board/member_name
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/stats/board/zb_game_member with storage mgs:temp _lb_m
+#			mgs:v5.5.0/stats/board/member with storage mgs:temp _lb_m
 #
 # @args		uuid (unknown)
 #

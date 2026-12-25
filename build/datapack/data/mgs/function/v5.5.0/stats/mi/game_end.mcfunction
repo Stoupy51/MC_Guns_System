@@ -6,9 +6,7 @@
 #
 
 data modify storage mgs:temp _st_roster set from storage mgs:stats rosters.mi
-execute store result score #lb_n mgs.data run data get storage mgs:temp _st_roster
-data modify storage mgs:temp _st_map set from storage mgs:missions game.map_id
-function mgs:v5.5.0/stats/snapshot/roster_next {mode:"mi"}
+function mgs:v5.5.0/stats/snapshot/roster_next
 function mgs:v5.5.0/stats/board/refresh_holograms
 
 data remove storage mgs:stats rosters.mi

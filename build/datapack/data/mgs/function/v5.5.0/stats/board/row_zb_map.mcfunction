@@ -10,5 +10,5 @@
 #			members (unknown)
 #
 
-$data modify storage mgs:temp _lb_lines append value ["",{text:"*+",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{text:"#$(rank)",color:"gold"}]},{text:"#$(rank)",color:"gold"},"   ",{translate:"mgs.round",fallback:"Round",color:"gray"},{text:"*+",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{text:"$(value)",color:"red"}]},{text:"$(value)",color:"red"},{text:"*+",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{text:"$(players)P",color:"gray"}]},{text:"$(players)P",color:"gray"},"   ",$(members),[{text:"",font:"mgs:backwards",extra:[$(members)]},{text:"+.",font:"mgs:blanks"},"\n"]]
+$data modify storage mgs:temp _lb_lines append value ["",{text:"#+",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{text:"#$(rank)",color:"gold"}]},{text:"#$(rank)",color:"gold"},{text:"#&",font:"mgs:blanks"},{translate:"mgs.round",fallback:"Round",color:"gray"},{text:"&+",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{text:"$(value)",color:"red"}]},{text:"$(value)",color:"red"},{text:"#+",font:"mgs:blanks"},{text:"",font:"mgs:backwards",extra:[{text:"$(players)P",color:"gray"}]},{text:"$(players)P",color:"gray"},{text:"#&",font:"mgs:blanks"},$(members),[{text:"",font:"mgs:backwards",extra:[$(members)]},{text:"+.",font:"mgs:blanks"},"\n"]]
 

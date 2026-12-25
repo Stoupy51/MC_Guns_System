@@ -1,8 +1,7 @@
 """ Leaderboards in `mgs:stats leaderboards`: kept sorted by insertion, shown in dialogs and in holograms a repeat command block summons.
 
-Most lists hold `{uuid, value}` entries, with `players` on the Missions boards; names and levels are resolved when a board is shown.
-The level boards sort by banked XP, which orders players as their levels do.
-A Zombies map board holds the best game of each group, `{value, players, uuids, members}`, the group being the players still in the game when it ended.
+The level boards hold `{uuid, value}` entries, sorted by banked XP, which orders players as their levels do; names and levels are resolved when a board is shown.
+A map board holds the best game of each group, `{value, players, uuids, members}`, the group being the players still in the game when it ended.
 """
 # Imports
 from stewbeet import Mem, write_function, write_load_file, write_versioned_function
@@ -11,12 +10,13 @@ from ...config.catalogs import TRIG_LB_MI_MAP_BASE, TRIG_LB_ZB_MAP_BASE, TRIG_LE
 from ..helpers import MGS_TAG
 from ..helpers.dialogs import Dialogs
 from ..helpers.table import at_right, backwards, blank
+from .catalog import MISSIONS, ZOMBIES
 
 # Constants
 TOP: int = 10
 """ Rows shown by a board. """
 GROUP_RECORDS: int = 100
-""" Groups kept by a Zombies map board, the rest falling off its end. """
+""" Groups kept by a map board, the rest falling off its end. """
 ZB_FILTERS: int = 8
 """ Trigger values per Zombies map: all players, then 1 to 7 players. """
 HOLOGRAM_RANGE: int = 24
@@ -73,19 +73,27 @@ function {base}/walk
 
 
 def write_group_cleanup(ns: str, version: str) -> None:
-	""" Write `stats/board/groups`, run once per world: a world of 5.5.0 or before holds every game, so only the best of each group stays. """
+	""" Write `stats/board/groups`, run once per world: a world of 5.5.0 or before holds every Zombies game, and a Missions time per player.
+
+	`best_per_group` is 1b in a world whose Zombies boards alone are grouped.
+	"""
 	base: str = f"{ns}:v{version}/stats/board"
-	write_load_file(f"execute unless data storage {ns}:stats {{best_per_group:1b}} run function {base}/groups")
+	write_load_file(f"execute unless data storage {ns}:stats {{best_per_group:2b}} run function {base}/groups")
 	write_versioned_function("stats/board/groups", f"""
-data modify storage {ns}:stats best_per_group set value 1b
-data modify storage {ns}:temp _lb_maps set from storage {ns}:maps zombies
+data modify storage {ns}:stats best_per_group set value 2b
+data modify storage {ns}:temp _lb_maps set value []
+data modify storage {ns}:temp _lb_maps append from storage {ns}:maps zombies[]
+data modify storage {ns}:temp _lb_maps append from storage {ns}:maps missions[]
 function {base}/groups_next
 """)
 
 	boards: str = "\n".join(
 		f"""$function {base}/groups_board {{path:'zb_map."$(id)"."{bucket}"'}}""" for bucket in ("all", *range(1, ZB_FILTERS))
 	)
-	write_versioned_function("stats/board/groups_map", boards)
+	write_versioned_function("stats/board/groups_map", f"""
+{boards}
+$function {base}/groups_times {{id:"$(id)"}}
+""")
 	write_versioned_function("stats/board/groups_next", f"""
 execute unless data storage {ns}:temp _lb_maps[0] run return 0
 function {base}/groups_map with storage {ns}:temp _lb_maps[0]
@@ -113,6 +121,39 @@ function {base}/groups_game
 $execute unless data storage {ns}:stats leaderboards.$(path)[$(match)] run data modify storage {ns}:stats leaderboards.$(path) append from storage {ns}:temp _lb_walk[0]
 """)
 
+	## Macro {id}: players with the same time and the same player count played together. A time whose other players are unknown keeps its one name.
+	write_versioned_function("stats/board/groups_times", f"""
+$execute unless data storage {ns}:stats leaderboards.mi_map."$(id)"[0].uuid run return 0
+$data modify storage {ns}:temp _lb_walk set from storage {ns}:stats leaderboards.mi_map."$(id)"
+$data modify storage {ns}:stats leaderboards.mi_map."$(id)" set value []
+$function {base}/groups_time {{id:"$(id)"}}
+""")
+	write_versioned_function("stats/board/groups_time", f"""
+execute unless data storage {ns}:temp _lb_walk[0] run return 0
+data modify storage {ns}:temp _lb set value {{entry:{{players:1,members:[],uuids:[]}}}}
+data modify storage {ns}:temp _lb.entry.value set from storage {ns}:temp _lb_walk[0].value
+data modify storage {ns}:temp _lb.entry.players set from storage {ns}:temp _lb_walk[0].players
+function {base}/groups_player
+function {base}/groups_mates with storage {ns}:temp _lb.entry
+$data modify storage {ns}:stats leaderboards.mi_map."$(id)" append from storage {ns}:temp _lb.entry
+$function {base}/groups_time {{id:"$(id)"}}
+""")
+	write_versioned_function("stats/board/groups_player", f"""
+data modify storage {ns}:temp _lb_m set value {{name:"?"}}
+data modify storage {ns}:temp _lb_m.uuid set from storage {ns}:temp _lb_walk[0].uuid
+function {base}/member
+data remove storage {ns}:temp _lb_walk[0]
+""")
+	write_versioned_function("stats/board/groups_mates", f"""
+execute unless data storage {ns}:temp _lb_walk[0] run return 0
+execute store result score #lb_n {ns}.data run data get storage {ns}:temp _lb.entry.uuids
+$execute if score #lb_n {ns}.data matches $(players).. run return 0
+data modify storage {ns}:temp _lb_mate set from storage {ns}:temp _lb_walk[0]
+$execute unless data storage {ns}:temp _lb_mate{{value:$(value),players:$(players)}} run return 0
+function {base}/groups_player
+function {base}/groups_mates with storage {ns}:temp _lb.entry
+""")
+
 
 def write_updates(ns: str, version: str) -> None:
 	""" Write the level boards' update (login and game ends), the Zombies map boards and the Missions times. """
@@ -129,40 +170,48 @@ def write_updates(ns: str, version: str) -> None:
 	)
 	write_versioned_function("stats/board/levels", f"scoreboard players set #lb_desc {ns}.data 1\n{sides}")
 
-	## Once per game, with the round in #final_round: the players still in the game share one record, in the list of all groups and in the list of its player count.
-	write_versioned_function("stats/board/zb_game", f"""
-execute unless score #final_round {ns}.data matches 1.. run return 0
+	## Once per finished game, a higher round or a lower time being better: the players still in the game share one record.
+	for mode, result, higher_first in ((ZOMBIES, "#final_round", 1), (MISSIONS, "#mi_timer", 0)):
+		game: str = f"{base}/{mode.key}_game"
+		write_versioned_function(f"stats/board/{mode.key}_game", f"""
+execute unless score {result} {ns}.data matches 1.. run return 0
 
 data modify storage {ns}:temp _lb set value {{entry:{{members:[],uuids:[]}},dimension:"minecraft:overworld"}}
-data modify storage {ns}:temp _lb.map_id set from storage {ns}:zombies game.map_id
-function {base}/zb_game_dimension with storage {ns}:temp _lb
-function {base}/zb_game_present with storage {ns}:temp _lb
+data modify storage {ns}:temp _lb.map_id set from storage {ns}:{mode.storage} game.map_id
+function {game}_dimension with storage {ns}:temp _lb
+function {game}_present with storage {ns}:temp _lb
 
 execute store result score #lb_n {ns}.data run data get storage {ns}:temp _lb.entry.uuids
 execute unless score #lb_n {ns}.data matches 1.. run return 0
-execute store result storage {ns}:temp _lb.value int 1 store result storage {ns}:temp _lb.entry.value int 1 run scoreboard players get #final_round {ns}.data
+execute store result storage {ns}:temp _lb.value int 1 store result storage {ns}:temp _lb.entry.value int 1 run scoreboard players get {result} {ns}.data
 execute store result storage {ns}:temp _lb.match.players int 1 store result storage {ns}:temp _lb.entry.players int 1 run scoreboard players get #lb_n {ns}.data
 data modify storage {ns}:temp _lb.match.uuids set from storage {ns}:temp _lb.entry.uuids
-scoreboard players set #lb_desc {ns}.data 1
+scoreboard players set #lb_desc {ns}.data {higher_first}
 execute store result storage {ns}:temp _lb.n int 1 run scoreboard players get #lb_n {ns}.data
-function {base}/zb_game_insert with storage {ns}:temp _lb
+function {game}_insert with storage {ns}:temp _lb
 """)
-	write_versioned_function("stats/board/zb_game_dimension", f"""$data modify storage {ns}:temp _lb.dimension set from storage {ns}:maps zombies[{{id:"$(map_id)"}}].dimension""")
-	## Opting in is permanent, so a player of the roster who is elsewhere, in the lobby or in another mode, is not in the game: only the map's dimension counts.
-	write_versioned_function("stats/board/zb_game_present", f"$execute in $(dimension) positioned 0 0 0 as @a[scores={{{ns}.zb.in_game=1}},distance=0..] run function {base}/zb_game_member")
-	write_versioned_function("stats/board/zb_game_member", f"""
-data modify storage {ns}:temp _lb_m set value {{}}
+		write_versioned_function(f"stats/board/{mode.key}_game_dimension", f"""$data modify storage {ns}:temp _lb.dimension set from storage {ns}:maps {mode.storage}[{{id:"$(map_id)"}}].dimension""")
+		## Opting in is permanent, so a player of the roster who is elsewhere, in the lobby or in another mode, is not in the game: only the map's dimension counts.
+		write_versioned_function(f"stats/board/{mode.key}_game_present", f"$execute in $(dimension) positioned 0 0 0 as @a[scores={{{mode.in_game}=1}},distance=0..] run function {base}/game_player")
+
+	write_versioned_function("stats/board/game_player", f"""
+data modify storage {ns}:temp _lb_m set value {{name:"?"}}
 data modify storage {ns}:temp _lb_m.uuid set from entity @s UUID
-data modify storage {ns}:temp _lb_m.name set value "?"
-function {base}/zb_game_member_name with storage {ns}:temp _lb_m
-function {base}/zb_game_member_add with storage {ns}:temp _lb_m
+function {base}/member
 """)
-	write_versioned_function("stats/board/zb_game_member_name", f'$data modify storage {ns}:temp _lb_m.name set from storage {ns}:stats players."$(uuid)".name')
-	write_versioned_function("stats/board/zb_game_member_add", f"""
+	## Adds the player `_lb_m.uuid` to the group of the entry.
+	write_versioned_function("stats/board/member", f"""
+function {base}/member_name with storage {ns}:temp _lb_m
+function {base}/member_add with storage {ns}:temp _lb_m
+""")
+	write_versioned_function("stats/board/member_name", f'$data modify storage {ns}:temp _lb_m.name set from storage {ns}:stats players."$(uuid)".name')
+	write_versioned_function("stats/board/member_add", f"""
 $data modify storage {ns}:temp _lb.entry.uuids append value {{u:$(uuid)}}
 execute if data storage {ns}:temp _lb.entry.members[0] run data modify storage {ns}:temp _lb.entry.members append value {{text:", ",color:"gray"}}
 $data modify storage {ns}:temp _lb.entry.members append value {{text:"$(name)",color:"yellow"}}
 """)
+
+	## In the list of all groups, then in the list of its player count.
 	write_versioned_function("stats/board/zb_game_insert", f"""
 $data modify storage {ns}:temp _lb.path set value 'zb_map."$(map_id)".all'
 function {base}/insert with storage {ns}:temp _lb
@@ -181,13 +230,10 @@ execute store result storage {ns}:temp _lb_say.rank int 1 run scoreboard players
 function {base}/zb_game_announce with storage {ns}:temp _lb_say
 """)
 
-	## Macro {uuid, name, map_id}, with the mission time in #mi_timer (ticks); a lower time is better.
-	write_versioned_function("stats/board/mi_time", f"""
-scoreboard players set #lb_desc {ns}.data 0
-$data modify storage {ns}:temp _lb set value {{match:{{uuid:$(uuid)}},entry:{{uuid:$(uuid)}},path:'mi_map."$(map_id)"'}}
-execute store result storage {ns}:temp _lb.value int 1 store result storage {ns}:temp _lb.entry.value int 1 run scoreboard players get #mi_timer {ns}.data
-execute store result storage {ns}:temp _lb.entry.players int 1 run scoreboard players get #lb_n {ns}.data
+	write_versioned_function("stats/board/mi_game_insert", f"""
+$data modify storage {ns}:temp _lb.path set value 'mi_map."$(map_id)"'
 function {base}/insert with storage {ns}:temp _lb
+$data remove storage {ns}:stats leaderboards.mi_map."$(map_id)"[{GROUP_RECORDS}]
 """)
 
 	## Macro {value, players, rank}: to the players of the game.
@@ -232,16 +278,16 @@ data modify storage {ns}:temp _lb_row.lzb set from storage {ns}:temp _lb_row.lev
 """)
 	## The record, then who holds it. A row ends on what gives it the same width as the others, which a menu needs to line them up.
 	name: str = '{text:"$(name)",color:"yellow"}'
-	players: str = at_right('{text:"$(players)P",color:"gray"}', 24)
+	players: str = at_right('{text:"$(players)P",color:"gray"}', 18)
 	rows: dict[str, tuple[str, str]] = {
-		"level_mp": (f'{{text:"Level",color:"gray"}},{at_right('{text:"$(lmp)",color:"aqua"}', 24)}', name),
-		"level_zb": (f'{{text:"Level",color:"gray"}},{at_right('{text:"$(lzb)",color:"aqua"}', 24)}', name),
-		"zb_map": (f'{{text:"Round",color:"gray"}},{at_right('{text:"$(value)",color:"red"}', 24)},{players}', "$(members)"),
-		"mi_map": (f'{at_right('{text:"$(min):$(pad)$(sec)",color:"aqua"}', 32)},{players}', name),
+		"level_mp": (f'{{text:"Level",color:"gray"}},{at_right('{text:"$(lmp)",color:"aqua"}', 20)}', name),
+		"level_zb": (f'{{text:"Level",color:"gray"}},{at_right('{text:"$(lzb)",color:"aqua"}', 20)}', name),
+		"zb_map": (f'{{text:"Round",color:"gray"}},{at_right('{text:"$(value)",color:"red"}', 20)},{players}', "$(members)"),
+		"mi_map": (f'{at_right('{text:"$(min):$(pad)$(sec)",color:"aqua"}', 26)},{players}', "$(members)"),
 	}
 	for kind, (record, holders) in rows.items():
 		write_versioned_function(f"stats/board/row_{kind}", f"""
-$data modify storage {ns}:temp _lb_lines append value ["",{at_right('{text:"#$(rank)",color:"gold"}', 24)},"   ",{record},"   ",{holders},[{backwards(holders)},{blank(80)},"\\n"]]
+$data modify storage {ns}:temp _lb_lines append value ["",{at_right('{text:"#$(rank)",color:"gold"}', 18)},{blank(6)},{record},{blank(6)},{holders},[{backwards(holders)},{blank(80)},"\\n"]]
 """)
 
 
@@ -468,10 +514,11 @@ data modify storage {ns}:temp _fg.maps set from storage {ns}:maps missions
 function {base}/forget_mi_next
 function {base}/refresh_holograms
 """)
-	## A zombies record belongs to everyone who was in that game: only the solo ones go.
+	## A record belongs to everyone who was in that game: only the solo ones go.
+	solo: str = "[{players:1,uuids:[{u:$(uuid)}]}]"
 	entries: dict[str, tuple[str, ...]] = {
-		"zb": tuple(f'zb_map."$(id)".{bucket}[{{players:1,uuids:[{{u:$(uuid)}}]}}]' for bucket in ("all", '"1"')),
-		"mi": ('mi_map."$(id)"[{uuid:$(uuid)}]',),
+		"zb": tuple(f'zb_map."$(id)".{bucket}{solo}' for bucket in ("all", '"1"')),
+		"mi": (f'mi_map."$(id)"{solo}',),
 	}
 	for kind, paths in entries.items():
 		write_versioned_function(f"stats/board/forget_{kind}_one", "\n".join(f"$data remove storage {ns}:stats leaderboards.{path}" for path in paths))

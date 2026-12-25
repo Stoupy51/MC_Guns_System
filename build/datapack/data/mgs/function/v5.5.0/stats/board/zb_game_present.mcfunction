@@ -7,5 +7,5 @@
 # @args		dimension (unknown)
 #
 
-$execute in $(dimension) positioned 0 0 0 as @a[scores={mgs.zb.in_game=1},distance=0..] run function mgs:v5.5.0/stats/board/zb_game_member
+$execute in $(dimension) positioned 0 0 0 as @a[scores={mgs.zb.in_game=1},distance=0..] run function mgs:v5.5.0/stats/board/game_player
 
