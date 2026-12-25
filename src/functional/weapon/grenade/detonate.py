@@ -120,7 +120,7 @@ function {ns}:v{version}/grenade/flash_area with storage {ns}:temp flash
 """)
 
 	write_versioned_function("grenade/flash_area", f"""
-$execute as @a[distance=..$(radius_float)] at @s run function {ns}:v{version}/grenade/flash_check
+$execute as @a[distance=..$(radius_float),gamemode=!spectator] at @s run function {ns}:v{version}/grenade/flash_check
 """)
 
 	# Close range, or looking at the grenade with line of sight.

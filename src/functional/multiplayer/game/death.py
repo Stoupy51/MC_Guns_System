@@ -64,6 +64,9 @@ execute at @s run function {ns}:v{version}/multiplayer/drop_held_weapon
 
 # 3 s of watching their killer. S&D has no respawn, and its dead watch their own team instead: they would give the killer's position away.
 gamemode spectator @s
+# A simulated death keeps the effects of a flashbang.
+effect clear @s darkness
+effect clear @s blindness
 scoreboard players set @s {ns}.mp.spectate_timer 60
 execute if data storage {ns}:multiplayer game{{gamemode:"snd"}} run function {ns}:v{version}/multiplayer/gamemodes/snd/on_death
 execute unless data storage {ns}:multiplayer game{{gamemode:"snd"}} run spectate @p[tag={ns}.temp_killer,gamemode=!spectator] @s
