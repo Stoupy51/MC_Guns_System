@@ -40,9 +40,16 @@ data modify storage mgs:temp _pap_disp.yaw set value 0.0
 execute if data storage mgs:temp _pap_iter[0].display_item run data modify storage mgs:temp _pap_disp.item_id set from storage mgs:temp _pap_iter[0].display_item
 execute if data storage mgs:temp _pap_iter[0].item_model run data modify storage mgs:temp _pap_disp.item_model set from storage mgs:temp _pap_iter[0].item_model
 execute if data storage mgs:temp _pap_disp{item_id:""} run data modify storage mgs:temp _pap_disp.item_id set value "minecraft:netherite_block"
-execute if data storage mgs:temp _pap_disp{item_model:""} run data modify storage mgs:temp _pap_disp.item_model set value "mgs:pack_a_punch"
+# A model of the map's own has no version without lights.
+data modify storage mgs:temp _pap_disp.unlit_model set from storage mgs:temp _pap_disp.item_model
+execute if data storage mgs:temp _pap_disp{item_model:""} run data modify storage mgs:temp _pap_disp merge value {item_model:"mgs:pack_a_punch",unlit_model:"mgs:pack_a_punch_disabled"}
 execute if data storage mgs:temp _pap_iter[0].rotation[0] run data modify storage mgs:temp _pap_disp.yaw set from storage mgs:temp _pap_iter[0].rotation[0]
 execute as @n[tag=mgs.pap_new] at @s positioned ^ ^ ^-0.49 positioned ~ ~-0.4 ~ run function mgs:v5.5.0/zombies/display/summon_machine_display with storage mgs:temp _pap_disp
+
+# The only unlinked display is the new one.
+execute if score @n[tag=mgs.pap_new] mgs.zb.pap.power matches 1 as @e[type=minecraft:item_display,tag=mgs.pap_display,tag=!mgs.pap_linked] run function mgs:v5.5.0/zombies/display/await_power with storage mgs:temp _pap_disp
+tag @e[type=minecraft:item_display,tag=mgs.pap_display] add mgs.pap_linked
+
 execute as @n[tag=mgs.pap_new] at @s run tp @s ~ ~2 ~
 
 execute store result storage mgs:temp _pap_store.id int 1 run scoreboard players get #pap_counter mgs.data

@@ -36,10 +36,10 @@ function {ns}:v{version}/zombies/powerups/spawn_display with storage {ns}:temp _
 	)
 	write_versioned_function("zombies/powerups/spawn_display", dispatch_lines)
 
-	# Macro arguments: x, y, z, uid, type, type_num, label.
+	# Macro arguments: x, y, z, uid, type, type_num, label. The glint of the star would turn the gold of the models pink.
 	model: str = f'"{ns}:powerup/$(type)"'
 	write_versioned_function("zombies/powerups/spawn_type", f"""
-$summon minecraft:item $(x) $(y) $(z) {{Tags:["{ns}.pu_item","{ns}.pu_item_new","{ns}.zombies_entity"],PickupDelay:32767,Invulnerable:1b,Item:{{id:"minecraft:nether_star",count:1,components:{{"minecraft:item_model":{model},"minecraft:custom_data":{{{ns}:{{powerup_uid:$(uid),powerup_model:{model}}}}}}}}}}}
+$summon minecraft:item $(x) $(y) $(z) {{Tags:["{ns}.pu_item","{ns}.pu_item_new","{ns}.zombies_entity"],PickupDelay:32767,Invulnerable:1b,Item:{{id:"minecraft:nether_star",count:1,components:{{"minecraft:item_model":{model},"minecraft:enchantment_glint_override":false,"minecraft:custom_data":{{{ns}:{{powerup_uid:$(uid),powerup_model:{model}}}}}}}}}}}
 $scoreboard players set @n[type=minecraft:item,tag={ns}.pu_item_new] {ns}.zb.pu.type $(type_num)
 scoreboard players set @n[type=minecraft:item,tag={ns}.pu_item_new] {ns}.zb.pu.timer {POWERUP_LIFETIME}
 tag @n[type=minecraft:item,tag={ns}.pu_item_new] remove {ns}.pu_item_new

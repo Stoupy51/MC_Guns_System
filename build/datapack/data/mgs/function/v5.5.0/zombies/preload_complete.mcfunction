@@ -67,7 +67,7 @@ execute if data storage mgs:zombies game.map.wallbuys[0] run function mgs:v5.5.0
 
 execute if data storage mgs:zombies game.map.perks[0] run function mgs:v5.5.0/zombies/perks/setup
 
-execute if data storage mgs:zombies game.map.perks[0] run function mgs:v5.5.0/zombies/perks/update_quick_revive_price
+execute if data storage mgs:zombies game.map.perks[0] run function mgs:v5.5.0/zombies/perks/update_quick_revive
 
 execute if data storage mgs:zombies game.map.wunderfizz[0] run function mgs:v5.5.0/zombies/wunderfizz/setup
 

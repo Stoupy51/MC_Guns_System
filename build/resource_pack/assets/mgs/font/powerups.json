@@ -2,7 +2,7 @@
   "providers": [
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/max_ammo.png",
+      "file": "mgs:font/powerup/max_ammo.png",
       "height": 8,
       "ascent": 8,
       "chars": [
@@ -11,7 +11,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/insta_kill.png",
+      "file": "mgs:font/powerup/insta_kill.png",
       "height": 8,
       "ascent": 8,
       "chars": [
@@ -20,7 +20,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/double_points.png",
+      "file": "mgs:font/powerup/double_points.png",
       "height": 8,
       "ascent": 8,
       "chars": [
@@ -29,7 +29,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/carpenter.png",
+      "file": "mgs:font/powerup/carpenter.png",
       "height": 8,
       "ascent": 8,
       "chars": [
@@ -38,7 +38,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/nuke.png",
+      "file": "mgs:font/powerup/nuke.png",
       "height": 8,
       "ascent": 8,
       "chars": [
@@ -47,7 +47,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/unlimited_ammo.png",
+      "file": "mgs:font/powerup/unlimited_ammo.png",
       "height": 8,
       "ascent": 8,
       "chars": [
@@ -56,7 +56,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/random_perk.png",
+      "file": "mgs:font/powerup/random_perk.png",
       "height": 8,
       "ascent": 8,
       "chars": [
@@ -65,7 +65,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/free_pap.png",
+      "file": "mgs:font/powerup/free_pap.png",
       "height": 8,
       "ascent": 8,
       "chars": [
@@ -74,7 +74,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/cash_drop.png",
+      "file": "mgs:font/powerup/cash_drop.png",
       "height": 8,
       "ascent": 8,
       "chars": [
@@ -83,7 +83,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/fire_sale.png",
+      "file": "mgs:font/powerup/fire_sale.png",
       "height": 8,
       "ascent": 8,
       "chars": [
@@ -92,7 +92,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mgs:item/powerup/bonfire_sale.png",
+      "file": "mgs:font/powerup/bonfire_sale.png",
       "height": 8,
       "ascent": 8,
       "chars": [

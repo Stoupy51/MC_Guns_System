@@ -11,9 +11,12 @@ tag @e[type=minecraft:marker,tag=mgs.spawn_point] add mgs.spawn_powered
 
 # Displays switch to the lit model.
 execute as @e[tag=mgs.power_switch_disp] run data modify entity @s item.components."minecraft:item_model" set value "mgs:power_switch_on"
+execute as @e[type=minecraft:item_display,tag=mgs.unpowered] run function mgs:v5.5.0/zombies/display/light
 
 # One-time use: the interactions go, the displays stay.
 kill @e[tag=mgs.power_switch]
 
 function mgs:v5.5.0/shared/maps/call_script_at_base {mode:"zombies",script:"power"}
+
+function mgs:v5.5.0/zombies/wunderfizz/sync_displays
 

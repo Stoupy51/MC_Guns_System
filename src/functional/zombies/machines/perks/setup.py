@@ -104,9 +104,17 @@ execute if data storage {ns}:temp _pk_iter[0].display_item run data modify stora
 execute if data storage {ns}:temp _pk_iter[0].item_model run data modify storage {ns}:temp _pk_disp.item_model set from storage {ns}:temp _pk_iter[0].item_model
 execute if data storage {ns}:temp _pk_disp{{item_id:""}} run data modify storage {ns}:temp _pk_disp.item_id set value "minecraft:potion"
 data modify storage {ns}:temp _pk_disp.perk_id set from storage {ns}:temp _pk_iter[0].perk_id
+# A model of the map's own has no version without lights.
+data modify storage {ns}:temp _pk_disp.unlit_model set from storage {ns}:temp _pk_disp.item_model
 execute if data storage {ns}:temp _pk_disp{{item_model:""}} run function {ns}:v{version}/zombies/perks/default_model with storage {ns}:temp _pk_disp
 execute if data storage {ns}:temp _pk_iter[0].rotation[0] run data modify storage {ns}:temp _pk_disp.yaw set from storage {ns}:temp _pk_iter[0].rotation[0]
 execute as @n[tag={ns}.pk_new] at @s align xyz positioned ~.5 ~-.37 ~.5 positioned ^ ^ ^-0.49 run function {ns}:v{version}/zombies/display/summon_machine_display with storage {ns}:temp _pk_disp
+
+# The only unlinked display is the new one.
+execute if score @n[tag={ns}.pk_new] {ns}.zb.perk.power matches 1 as @e[type=minecraft:item_display,tag={ns}.pk_display,tag=!{ns}.pk_linked] run function {ns}:v{version}/zombies/display/await_power with storage {ns}:temp _pk_disp
+execute if data storage {ns}:temp _pk_qr{{perk_id:"quick_revive"}} run tag @e[type=minecraft:item_display,tag={ns}.unpowered,tag={ns}.pk_display,tag=!{ns}.pk_linked] add {ns}.qr_display
+tag @e[type=minecraft:item_display,tag={ns}.pk_display] add {ns}.pk_linked
+
 execute as @n[tag={ns}.pk_new] at @s run tp @s ~ ~2 ~
 tag @n[tag={ns}.pk_new] add {ns}.perk_machine
 tag @n[tag={ns}.pk_new] remove {ns}.pk_new
@@ -115,7 +123,7 @@ data remove storage {ns}:temp _pk_iter[0]
 execute if data storage {ns}:temp _pk_iter[0] run function {ns}:v{version}/zombies/perks/setup_iter
 """)
 	write_versioned_function("zombies/perks/default_model", f"""
-$data modify storage {ns}:temp _pk_disp.item_model set value "{ns}:perk_machine_$(perk_id)"
+$data modify storage {ns}:temp _pk_disp merge value {{item_model:"{ns}:perk_machine_$(perk_id)",unlit_model:"{ns}:perk_machine_$(perk_id)_disabled"}}
 """)
 
 	write_versioned_function("zombies/perks/place_at", f"""

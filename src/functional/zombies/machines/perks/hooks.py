@@ -76,27 +76,28 @@ function {ns}:v{version}/zombies/perks/show_price
 {perk_effects_teardown(ns, f"@a[scores={{{ns}.zb.in_game=1}}]")}
 """)
 
-	## 500 when alone, the map price otherwise.
-	write_versioned_function("zombies/perks/update_quick_revive_price", f"""
+	## Alone, it costs 500 and works without the power (see check_power). With others, it is a machine of the map like any other.
+	write_versioned_function("zombies/perks/update_quick_revive", f"""
 execute store result score #qr_players {ns}.data if entity @a[scores={{{ns}.zb.in_game=1}}]
 
 execute if score #qr_players {ns}.data matches ..1 run scoreboard players set @e[tag={ns}.pk_quick_revive] {ns}.zb.perk.price 500
+execute if score #qr_players {ns}.data matches ..1 as @e[type=minecraft:item_display,tag={ns}.qr_display,tag={ns}.unpowered] run function {ns}:v{version}/zombies/display/light
 
-# Two or more: each machine's map price.
 execute if score #qr_players {ns}.data matches 2.. as @e[tag={ns}.pk_quick_revive] run scoreboard players operation @s {ns}.zb.perk.price = @s {ns}.zb.perk.base_price
+execute if score #qr_players {ns}.data matches 2.. unless score #zb_power {ns}.data matches 1 as @e[type=minecraft:item_display,tag={ns}.qr_display,tag=!{ns}.unpowered] run function {ns}:v{version}/zombies/display/dim
 """)
 
 	write_versioned_function("zombies/preload_complete", f"""
 execute if data storage {ns}:zombies game.map.perks[0] run function {ns}:v{version}/zombies/perks/setup
 
-execute if data storage {ns}:zombies game.map.perks[0] run function {ns}:v{version}/zombies/perks/update_quick_revive_price
+execute if data storage {ns}:zombies game.map.perks[0] run function {ns}:v{version}/zombies/perks/update_quick_revive
 """)
 
 	## Re-checked about every second as players join and leave.
 	write_versioned_function("zombies/game_tick", f"""
 scoreboard players add #qr_price_tick {ns}.data 1
 execute if score #qr_price_tick {ns}.data matches 20.. run scoreboard players set #qr_price_tick {ns}.data 0
-execute if score #qr_price_tick {ns}.data matches 0 run function {ns}:v{version}/zombies/perks/update_quick_revive_price
+execute if score #qr_price_tick {ns}.data matches 0 run function {ns}:v{version}/zombies/perks/update_quick_revive
 """)
 
 	for function in ("zombies/join_game", "zombies/reset_player"):

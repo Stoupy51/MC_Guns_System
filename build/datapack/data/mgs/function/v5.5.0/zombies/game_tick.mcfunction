@@ -172,7 +172,7 @@ execute as @e[type=minecraft:item_display,tag=mgs.tombstone,scores={mgs.zb.ts.st
 
 scoreboard players add #qr_price_tick mgs.data 1
 execute if score #qr_price_tick mgs.data matches 20.. run scoreboard players set #qr_price_tick mgs.data 0
-execute if score #qr_price_tick mgs.data matches 0 run function mgs:v5.5.0/zombies/perks/update_quick_revive_price
+execute if score #qr_price_tick mgs.data matches 0 run function mgs:v5.5.0/zombies/perks/update_quick_revive
 
 execute as @e[type=item_display,tag=mgs.wunderfizz_orb] at @s run function mgs:v5.5.0/zombies/wunderfizz/orb_tick
 execute if score #wf_move_timer mgs.data matches 1.. run function mgs:v5.5.0/zombies/wunderfizz/move_tick

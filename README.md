@@ -87,7 +87,7 @@ The server difficulty is never forced and scales what hits players: a zombie hit
 - Zombies get faster and tougher by round. Special zombies join at round 5 (fast), 10 (tank), 15 (armed with a gun) and 20 (an aura zombie that shields the horde). Special rounds bring hounds, and every 10th round from round 8 is a chicken jockey round.
 - Points from kills and repairs pay for doors, wallbuys, the power switch, traps and the Mystery Box.
 - The Mystery Box leaves out the guns sold on the walls of the map. Its small guns come out in pairs, one in each hand and half as often as the others, even where a wall sells one alone. `/function mgs:config` sets the weight of each weapon, for every map or for one.
-- 14 perks: Juggernog, Speed Cola, Double Tap, Quick Revive, Mule Kick, Stamin-Up, PhD Flopper, Deadshot Daiquiri, Timeslip, Electric Cherry, Tombstone, Who's Who, Dying Wish and Widow's Wine, from their machines or from Der Wunderfizz.
+- 14 perks: Juggernog, Speed Cola, Double Tap, Quick Revive, Mule Kick, Stamin-Up, PhD Flopper, Deadshot Daiquiri, Timeslip, Electric Cherry, Tombstone, Who's Who, Dying Wish and Widow's Wine, from their machines or from Der Wunderfizz. A machine that needs the power stays dark until it is on.
 - Pack-a-Punch, barricades, downs and revives, monkey bombs.
 - 11 power-ups: Max Ammo, Insta Kill, Double Points, Carpenter, Nuke, Unlimited Ammo, Random Perk, Free PAP, Cash Drop, Fire Sale and Bonfire Sale.
 - A run survives players disconnecting and a server restart, and resumes when they come back.

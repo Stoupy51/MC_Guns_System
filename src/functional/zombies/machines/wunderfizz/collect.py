@@ -59,6 +59,10 @@ function #smithed.actionbar:message
 execute if data storage {ns}:zombies game.map.wunderfizz[0] run function {ns}:v{version}/zombies/wunderfizz/setup
 """)
 
+	write_versioned_function("zombies/power/turn_on", f"""
+function {ns}:v{version}/zombies/wunderfizz/sync_displays
+""")
+
 	write_versioned_function("zombies/game_tick", f"""
 execute as @e[type=item_display,tag={ns}.wunderfizz_orb] at @s run function {ns}:v{version}/zombies/wunderfizz/orb_tick
 execute if score #wf_move_timer {ns}.data matches 1.. run function {ns}:v{version}/zombies/wunderfizz/move_tick

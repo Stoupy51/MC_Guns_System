@@ -2,6 +2,8 @@
 # Imports
 from stewbeet import Mem, write_load_file, write_versioned_function
 
+from ...display_helpers import DIM
+
 
 # Functions
 def write_wunderfizz_setup() -> None:
@@ -103,11 +105,17 @@ $summon minecraft:interaction $(x) $(y) $(z) {{width:1.2f,height:-2.0f,response:
 """)
 
 	## Displays are persistent and linked to their spot by id, so roaming is a model swap.
+	## Without the power it needs, no spot has the ball and all of them are dark.
 	write_versioned_function("zombies/wunderfizz/sync_displays", f"""
 execute as @e[tag={ns}.wf_display] run function {ns}:v{version}/zombies/wunderfizz/set_display_disabled
 scoreboard players set #wf_active_id {ns}.data -1
 execute as @n[tag={ns}.wf_active] run scoreboard players operation #wf_active_id {ns}.data = @s {ns}.zb.wf.id
-execute as @e[tag={ns}.wf_display] if score @s {ns}.zb.wf.id = #wf_active_id {ns}.data run function {ns}:v{version}/zombies/wunderfizz/set_display_live
+scoreboard players set #wf_off {ns}.data 0
+execute if score @n[tag={ns}.wf_active] {ns}.zb.wf.power matches 1 unless score #zb_power {ns}.data matches 1 run scoreboard players set #wf_off {ns}.data 1
+
+execute if score #wf_off {ns}.data matches 0 as @e[tag={ns}.wf_display] if score @s {ns}.zb.wf.id = #wf_active_id {ns}.data run function {ns}:v{version}/zombies/wunderfizz/set_display_live
+execute if score #wf_off {ns}.data matches 0 as @e[tag={ns}.wf_display] run data remove entity @s brightness
+execute if score #wf_off {ns}.data matches 1 as @e[tag={ns}.wf_display] run data modify entity @s brightness set value {DIM}
 """)
 
 	write_versioned_function("zombies/wunderfizz/set_display_live", f"""

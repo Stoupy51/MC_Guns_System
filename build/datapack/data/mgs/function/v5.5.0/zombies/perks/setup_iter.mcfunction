@@ -73,9 +73,17 @@ execute if data storage mgs:temp _pk_iter[0].display_item run data modify storag
 execute if data storage mgs:temp _pk_iter[0].item_model run data modify storage mgs:temp _pk_disp.item_model set from storage mgs:temp _pk_iter[0].item_model
 execute if data storage mgs:temp _pk_disp{item_id:""} run data modify storage mgs:temp _pk_disp.item_id set value "minecraft:potion"
 data modify storage mgs:temp _pk_disp.perk_id set from storage mgs:temp _pk_iter[0].perk_id
+# A model of the map's own has no version without lights.
+data modify storage mgs:temp _pk_disp.unlit_model set from storage mgs:temp _pk_disp.item_model
 execute if data storage mgs:temp _pk_disp{item_model:""} run function mgs:v5.5.0/zombies/perks/default_model with storage mgs:temp _pk_disp
 execute if data storage mgs:temp _pk_iter[0].rotation[0] run data modify storage mgs:temp _pk_disp.yaw set from storage mgs:temp _pk_iter[0].rotation[0]
 execute as @n[tag=mgs.pk_new] at @s align xyz positioned ~.5 ~-.37 ~.5 positioned ^ ^ ^-0.49 run function mgs:v5.5.0/zombies/display/summon_machine_display with storage mgs:temp _pk_disp
+
+# The only unlinked display is the new one.
+execute if score @n[tag=mgs.pk_new] mgs.zb.perk.power matches 1 as @e[type=minecraft:item_display,tag=mgs.pk_display,tag=!mgs.pk_linked] run function mgs:v5.5.0/zombies/display/await_power with storage mgs:temp _pk_disp
+execute if data storage mgs:temp _pk_qr{perk_id:"quick_revive"} run tag @e[type=minecraft:item_display,tag=mgs.unpowered,tag=mgs.pk_display,tag=!mgs.pk_linked] add mgs.qr_display
+tag @e[type=minecraft:item_display,tag=mgs.pk_display] add mgs.pk_linked
+
 execute as @n[tag=mgs.pk_new] at @s run tp @s ~ ~2 ~
 tag @n[tag=mgs.pk_new] add mgs.perk_machine
 tag @n[tag=mgs.pk_new] remove mgs.pk_new

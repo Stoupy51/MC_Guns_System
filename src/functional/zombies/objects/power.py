@@ -82,6 +82,7 @@ tag @e[type=minecraft:marker,tag={ns}.spawn_point] add {ns}.spawn_powered
 
 # Displays switch to the lit model.
 execute as @e[tag={ns}.power_switch_disp] run data modify entity @s item.components."minecraft:item_model" set value "{ns}:power_switch_on"
+execute as @e[type=minecraft:item_display,tag={ns}.unpowered] run function {ns}:v{version}/zombies/display/light
 
 # One-time use: the interactions go, the displays stay.
 kill @e[tag={ns}.power_switch]

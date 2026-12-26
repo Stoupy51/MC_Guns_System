@@ -58,7 +58,6 @@ from ..config.stats.weapons.shotguns import M500, M590, SPAS12
 from ..config.stats.weapons.smgs import MAC10, MP5, MP7, PPSH41, STEN
 from ..config.stats.weapons.snipers import M24, M82, MOSIN, SVD
 from ..config.stats.weapons.special import M249, RPG7, RPK
-from .perk_machines import add_perk_machines
 
 # Constants
 WEAPON_STATS: dict[str, JsonDict] = {
@@ -103,11 +102,17 @@ CASINGS: tuple[str, ...] = (
 	CASING_762X54MM,
 )
 
+PERK_MACHINES: tuple[str, ...] = (
+	"juggernog", "speed_cola", "double_tap", "quick_revive", "mule_kick", "stamin_up", "phd_flopper",
+	"deadshot", "timeslip", "electric_cherry", "widows_wine", "dying_wish", "tombstone", "whos_who",
+)
+""" Perks with a machine of their own. """
+
 # Functions
-def unlit_model(model_name: str) -> JsonDict:
-	""" A machine with its lights out, in the gray `_disabled` version of its textures. """
+def unlit_model(model_name: str, texture_ending: str = "") -> JsonDict:
+	""" A machine with its lights out, in the version of its textures with that ending. """
 	model: JsonDict = ItemBuilder.load_model(ItemBuilder.get_model_path(model_name))
-	model["textures"] = {slot: f"{texture}_disabled" for slot, texture in model["textures"].items()}
+	model["textures"] = {slot: texture + texture_ending for slot, texture in model["textures"].items()}
 	for element in model["elements"]:
 		element.pop("light_emission", None)
 	return model
@@ -197,13 +202,16 @@ def add_machines_and_props() -> None:
 	Item(id="mystery_box_base", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("mystery_box_base")))
 	Item(id="mystery_box_lid", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("mystery_box_lid")))
 	# The crate without its lid at the inactive roam spots.
-	Item(id="mystery_box_disabled", override_model=unlit_model("mystery_box_base"))
+	Item(id="mystery_box_disabled", override_model=unlit_model("mystery_box_base", "_disabled"))
 
-	add_perk_machines()
-
-	# Its middle alcove is open, so the perk bottle can float in it.
-	Item(id="der_wunderfizz", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("der_wunderfizz")))
-	Item(id="der_wunderfizz_disabled", override_model=unlit_model("der_wunderfizz"))
+	# Der Wunderfizz sells any perk, so it is the machine of none; open in the middle, where the perk floats.
+	wunderfizz: str = f"{Mem.ctx.project_id}:item/der_wunderfizz"
+	Item(id="perk_machine", override_model={"parent": wunderfizz, "textures": {"0": wunderfizz}})
+	for item_id in (*(f"perk_machine_{perk}" for perk in PERK_MACHINES), "der_wunderfizz", "der_wunderfizz_disabled"):
+		Item(id=item_id, override_model=ItemBuilder.load_model(ItemBuilder.get_model_path(item_id)))
+	# Without the power, a display darkens them too (zombies/display/dim).
+	for item_id in (*(f"perk_machine_{perk}" for perk in PERK_MACHINES), "pack_a_punch"):
+		Item(id=f"{item_id}_disabled", override_model=unlit_model(item_id))
 
 	Item(id="power_switch", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("power_switch")))
 	Item(id="power_switch_on", override_model=power_switch_on_model())

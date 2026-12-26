@@ -1,0 +1,36 @@
+{
+	"credit": "Black Ops 1 (Treyarch), simplified for Minecraft",
+	"textures": {"0": "mgs:item/powerup/cash_drop", "particle": "mgs:item/powerup/cash_drop"},
+	"elements": [
+		{"name": "light", "from": [0.4424, 1.9464, 6.9845], "to": [15.5576, 14.05, 6.9845], "light_emission": 15, "faces": {"north": {"uv": [4.0406, 0.0406, 7.8344, 3.0844], "texture": "#0"}}},
+		{"name": "light", "from": [0.4424, 1.9464, 9.0155], "to": [15.5576, 14.05, 9.0155], "light_emission": 15, "faces": {"south": {"uv": [7.9156, 0.0406, 11.7094, 3.0844], "texture": "#0"}}},
+		{"name": "light", "from": [2.4964, 7.2565, 6.8956], "to": [17.6749, 7.2565, 9.1044], "rotation": {"x": 0.0, "y": 0.0, "z": -44.127, "origin": [10.0857, 7.2565, 8.0]}, "light_emission": 15, "faces": {"up": {"uv": [11.7906, 0.0406, 15.5844, 0.5844], "texture": "#0"}}},
+		{"name": "light", "from": [1.1486, 2.0334, 6.8956], "to": [15.5579, 2.0334, 9.1044], "light_emission": 15, "faces": {"down": {"uv": [11.7906, 0.6656, 15.3969, 1.2094], "texture": "#0"}}},
+		{"name": "light", "from": [8.2059, -0.0875, 8.6737], "to": [10.1506, 16.0875, 8.6737], "light_emission": 15, "faces": {"south": {"uv": [0.0406, 0.0406, 0.5219, 4.0844], "texture": "#0"}}},
+		{"name": "light", "from": [8.2059, -0.0875, 7.3263], "to": [10.1506, 16.0875, 7.3263], "light_emission": 15, "faces": {"north": {"uv": [0.6031, 0.0406, 1.0844, 4.0844], "texture": "#0"}}},
+		{"name": "light", "from": [4.6835, -0.0875, 8.6737], "to": [6.6282, 16.0875, 8.6737], "light_emission": 15, "faces": {"south": {"uv": [1.1656, 0.0406, 1.6469, 4.0844], "texture": "#0"}}},
+		{"name": "light", "from": [4.6835, -0.0875, 7.3263], "to": [6.6282, 16.0875, 7.3263], "light_emission": 15, "faces": {"north": {"uv": [1.7281, 0.0406, 2.2094, 4.0844], "texture": "#0"}}},
+		{"name": "light", "from": [5.2434, 2.4677, 6.8956], "to": [5.2434, 15.9991, 9.1044], "rotation": {"x": 0.0, "y": 0.0, "z": 44.904, "origin": [5.2434, 9.2334, 8.0]}, "light_emission": 15, "faces": {"west": {"uv": [11.7906, 1.2906, 12.3344, 4.6469], "texture": "#0"}}},
+		{"name": "light", "from": [0.442, 13.963, 6.8956], "to": [12.6238, 13.963, 9.1044], "light_emission": 15, "faces": {"up": {"uv": [12.4156, 1.2906, 15.4594, 1.8344], "texture": "#0"}}},
+		{"name": "light", "from": [4.7719, -0.0875, 7.2319], "to": [4.7719, 16.0875, 8.7681], "light_emission": 15, "faces": {"west": {"uv": [2.2906, 0.0406, 2.6469, 4.0844], "texture": "#0"}}},
+		{"name": "light", "from": [6.5398, -0.0875, 7.2319], "to": [6.5398, 16.0875, 8.7681], "light_emission": 15, "faces": {"east": {"uv": [2.7281, 0.0406, 3.0844, 4.0844], "texture": "#0"}}},
+		{"name": "light", "from": [8.2943, -0.0875, 7.2319], "to": [8.2943, 16.0875, 8.7681], "light_emission": 15, "faces": {"west": {"uv": [3.1656, 0.0406, 3.5219, 4.0844], "texture": "#0"}}},
+		{"name": "light", "from": [10.0622, -0.0875, 7.2319], "to": [10.0622, 16.0875, 8.7681], "light_emission": 15, "faces": {"east": {"uv": [3.6031, 0.0406, 3.9594, 4.0844], "texture": "#0"}}},
+		{"name": "light", "from": [0.4427, 4.5038, 6.8956], "to": [10.044, 4.5038, 9.1044], "light_emission": 15, "faces": {"up": {"uv": [12.4156, 1.9156, 14.8344, 2.4594], "texture": "#0"}}},
+		{"name": "light", "from": [4.6129, 12.4795, 6.8956], "to": [13.3306, 12.4795, 9.1044], "light_emission": 15, "faces": {"down": {"uv": [12.4156, 2.5406, 14.5844, 3.0844], "texture": "#0"}}},
+		{"name": "light", "from": [0.8828, 1.894, 6.8956], "to": [0.8828, 4.6433, 9.1044], "rotation": {"x": 0.0, "y": 0.0, "z": 15.958, "origin": [0.8828, 3.2686, 8.0]}, "light_emission": 15, "faces": {"west": {"uv": [14.9156, 1.9156, 15.4594, 2.5844], "texture": "#0"}}},
+		{"name": "light", "from": [12.8895, 12.3176, 6.8956], "to": [12.8895, 14.125, 9.1044], "rotation": {"x": 0.0, "y": 0.0, "z": 25.464, "origin": [12.8895, 13.2213, 8.0]}, "light_emission": 15, "faces": {"east": {"uv": [14.9156, 2.6656, 15.4594, 3.1469], "texture": "#0"}}},
+		{"name": "light", "from": [8.2059, 16.0, 7.2319], "to": [10.1506, 16.0, 8.7681], "light_emission": 15, "faces": {"up": {"uv": [4.0406, 3.1656, 4.5219, 3.5219], "texture": "#0"}}},
+		{"name": "light", "from": [4.6835, 16.0, 7.2319], "to": [6.6282, 16.0, 8.7681], "light_emission": 15, "faces": {"up": {"uv": [4.6031, 3.1656, 5.0844, 3.5219], "texture": "#0"}}},
+		{"name": "light", "from": [8.2059, 0.0, 7.2319], "to": [10.1506, 0.0, 8.7681], "light_emission": 15, "faces": {"down": {"uv": [5.1656, 3.1656, 5.6469, 3.5219], "texture": "#0"}}},
+		{"name": "light", "from": [4.6835, 0.0, 7.2319], "to": [6.6282, 0.0, 8.7681], "light_emission": 15, "faces": {"down": {"uv": [5.7281, 3.1656, 6.2094, 3.5219], "texture": "#0"}}}
+	],
+	"display": {
+		"gui": {"rotation": [18, 205, 0], "scale": [0.78, 0.78, 0.78]},
+		"ground": {"translation": [0, 3, 0], "scale": [0.9, 0.9, 0.9]},
+		"fixed": {"rotation": [0, 180, 0]},
+		"head": {"translation": [0, 14, 0], "scale": [0.9, 0.9, 0.9]},
+		"thirdperson_righthand": {"rotation": [75, 0, 0], "translation": [0, 4, 1], "scale": [0.45, 0.45, 0.45]},
+		"firstperson_righthand": {"rotation": [0, 155, 0], "translation": [0, 4, 0], "scale": [0.4, 0.4, 0.4]}
+	}
+}

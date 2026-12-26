@@ -1,0 +1,41 @@
+{
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "minecraft:recovery_compass",
+					"modifier": [
+						{
+							"type": "minecraft:set_components",
+							"components": {
+								"minecraft:custom_data": {
+									"mgs": {
+										"perk_machine_dying_wish_disabled": true
+									},
+									"smithed": {
+										"id": "mgs:perk_machine_dying_wish_disabled",
+										"origin": "mgs",
+										"ignore": {"functionality": true,"crafting": true}
+									}
+								},
+								"minecraft:item_model": "mgs:perk_machine_dying_wish_disabled",
+								"minecraft:item_name": {
+									"translate": "mgs.perk_machine_dying_wish_disabled","fallback": "Perk Machine Dying Wish Disabled"
+								},
+								"minecraft:lore": [
+									[
+										"",
+										{"text": "ꀁ","color": "white","italic": false,"font": "mgs:tooltip"},
+										[{"text":"뀁","italic": false,"color": "white","font": "mgs:tooltip"}, {"translate": "mgs.mc_guns_system","fallback": "MC Guns System"}]
+									]
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

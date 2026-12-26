@@ -23,7 +23,7 @@
 #			label (string)
 #
 
-$summon minecraft:item $(x) $(y) $(z) {Tags:["mgs.pu_item","mgs.pu_item_new","mgs.zombies_entity"],PickupDelay:32767,Invulnerable:1b,Item:{id:"minecraft:nether_star",count:1,components:{"minecraft:item_model":"mgs:powerup/$(type)","minecraft:custom_data":{mgs:{powerup_uid:$(uid),powerup_model:"mgs:powerup/$(type)"}}}}}
+$summon minecraft:item $(x) $(y) $(z) {Tags:["mgs.pu_item","mgs.pu_item_new","mgs.zombies_entity"],PickupDelay:32767,Invulnerable:1b,Item:{id:"minecraft:nether_star",count:1,components:{"minecraft:item_model":"mgs:powerup/$(type)","minecraft:enchantment_glint_override":false,"minecraft:custom_data":{mgs:{powerup_uid:$(uid),powerup_model:"mgs:powerup/$(type)"}}}}}
 $scoreboard players set @n[type=minecraft:item,tag=mgs.pu_item_new] mgs.zb.pu.type $(type_num)
 scoreboard players set @n[type=minecraft:item,tag=mgs.pu_item_new] mgs.zb.pu.timer 530
 tag @n[type=minecraft:item,tag=mgs.pu_item_new] remove mgs.pu_item_new
