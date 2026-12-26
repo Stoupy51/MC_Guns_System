@@ -26,7 +26,7 @@ $data modify storage {ns}:temp _setup.map set from storage {ns}:maps $(mode)[{{i
 
 
 def write_setup_menu(mode: str, title: list[TextComponent], prepare: str, actions: list[JsonDict]) -> None:
-	""" Write `<mode>/setup`, run as the operator opening it.
+	""" Write `<mode>/setup`, run as the operator opening it, and `<mode>/choose`, which its buttons run to change the map or the rules.
 
 	Args:
 		mode:    Also the name of its storage.
@@ -59,5 +59,18 @@ function {ns}:v{version}/{mode}/show_setup with storage {ns}:temp _setup
 	write_versioned_function(f"{mode}/show_setup", f"""
 $data modify storage {ns}:temp dialog set value {json.dumps(dialog, ensure_ascii=False)}
 function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
+""")
+
+	Dialogs.register_dialog(f"{mode}/setup/running", {
+		"type": "minecraft:confirmation",
+		"title": {"text": "Game in progress", "color": "gold", "bold": True},
+		"body": [{"type": "minecraft:plain_message", "width": 300, "contents": {"text": "A game keeps its mode and its map until it ends.\nStop it to change them."}}],
+		"yes": Dialogs.dialog_final_btn("■ STOP", f"{mode}/stop", "Stop the game", "red"),
+		"no": Dialogs.dialog_back_action(f"{mode}/setup"),
+	})
+	## Macro (field, value). A game reads its mode and its map from there on every tick.
+	write_versioned_function(f"{mode}/choose", f"""
+execute unless data storage {ns}:{mode} game{{state:"lobby"}} run return run dialog show @s {Dialogs.dialog_ref(f"{mode}/setup/running")}
+$data modify storage {ns}:{mode} game.$(field) set value "$(value)"
 """)
 

@@ -2,6 +2,8 @@
 #> mgs:v5.5.0/shared/maps/being_played
 #
 # @within	mgs:v5.5.0/dialog/close_then
+#			mgs:v5.5.0/maps/editor/settings_write {map:"mgs:maps $(mode)[$(idx)]"}
+#			mgs:v5.5.0/maps/editor/delete {map:"mgs:maps $(mode)[$(idx)]"}
 #			mgs:v5.5.0/maps/editor/enter {map:"mgs:maps $(mode)[$(idx)]"}
 #
 # @args		map (string)

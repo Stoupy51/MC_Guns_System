@@ -11,8 +11,8 @@
 		{"type": "minecraft:plain_message","width": 300,"contents": {"translate": "mgs.choose_the_zombies_experience","fallback": "Choose the zombies experience","color": "gray"}}
 	],
 	"actions": [
-		{"label": {"translate": "mgs.vanilla","fallback": "Vanilla","color": "yellow"},"tooltip": {"translate": "mgs.classic_cod_zombies_no_passives_abilities_or_special_zombies","fallback": "Classic CoD zombies: no passives, abilities, or special zombies"},"action": {"type": "run_command","command": "/data modify storage mgs:zombies game.variant set value \"vanilla\""}},
-		{"label": {"translate": "mgs.zonweeb","fallback": "Zonweeb","color": "green"},"tooltip": {"translate": "mgs.full_experience_passives_abilities_and_special_zombies","fallback": "Full experience: passives, abilities, and special zombies"},"action": {"type": "run_command","command": "/data modify storage mgs:zombies game.variant set value \"zonweeb\""}}
+		{"label": {"translate": "mgs.vanilla","fallback": "Vanilla","color": "yellow"},"tooltip": {"translate": "mgs.classic_cod_zombies_no_passives_abilities_or_special_zombies","fallback": "Classic CoD zombies: no passives, abilities, or special zombies"},"action": {"type": "run_command","command": "/function mgs:v5.5.0/zombies/choose {field:\"variant\",value:\"vanilla\"}"}},
+		{"label": {"translate": "mgs.zonweeb","fallback": "Zonweeb","color": "green"},"tooltip": {"translate": "mgs.full_experience_passives_abilities_and_special_zombies","fallback": "Full experience: passives, abilities, and special zombies"},"action": {"type": "run_command","command": "/function mgs:v5.5.0/zombies/choose {field:\"variant\",value:\"zonweeb\"}"}}
 	],
 	"columns": 1,
 	"exit_action": {

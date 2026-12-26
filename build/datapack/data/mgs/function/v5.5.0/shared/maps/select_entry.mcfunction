@@ -11,5 +11,5 @@
 #			id (unknown)
 #
 
-$data modify storage mgs:temp dialog.actions append value {label:{text:"$(name)",color:"$(color)"},tooltip:{text:"$(description)"},action:{type:"run_command",command:"/data modify storage mgs:$(mode) game.map_id set value \"$(id)\""}}
+$data modify storage mgs:temp dialog.actions append value {label:{text:"$(name)",color:"$(color)"},tooltip:{text:"$(description)"},action:{type:"run_command",command:"/function mgs:v5.5.0/$(mode)/choose {field:\"map_id\",value:\"$(id)\"}"}}
 

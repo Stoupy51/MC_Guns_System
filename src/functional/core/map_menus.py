@@ -28,6 +28,6 @@ execute if data storage {ns}:temp _map_iter[0] run function {ns}:v{version}/shar
 
 		## Macro (mode, id, name, description, color): a button selecting this map, run as the clicking player.
 		write_versioned_function("shared/maps/select_entry", f"""
-$data modify storage {ns}:temp dialog.actions append value {{label:{{text:"$(name)",color:"$(color)"}},tooltip:{{text:"$(description)"}},action:{{type:"run_command",command:"/data modify storage {ns}:$(mode) game.map_id set value \\"$(id)\\""}}}}
+$data modify storage {ns}:temp dialog.actions append value {{label:{{text:"$(name)",color:"$(color)"}},tooltip:{{text:"$(description)"}},action:{{type:"run_command",command:"/function {ns}:v{version}/$(mode)/choose {{field:\\"map_id\\",value:\\"$(id)\\"}}"}}}}
 """)
 

@@ -1,0 +1,23 @@
+{
+	"pause": false,
+	"after_action": "none",
+	"type": "minecraft:confirmation",
+	"title": {
+		"translate": "mgs.game_in_progress","fallback": "Game in progress",
+		"color": "gold",
+		"bold": true
+	},
+	"body": [
+		{"type": "minecraft:plain_message","width": 300,"contents": {"translate": "mgs.a_game_keeps_its_mode_and_its_map_until_it_ends_stop_it_to_chang","fallback": "A game keeps its mode and its map until it ends.\nStop it to change them."}}
+	],
+	"yes": {
+		"label": ["","■ ",{"translate": "mgs.stop_2","fallback": "STOP","color": "red"}],
+		"tooltip": {"translate": "mgs.stop_the_game","fallback": "Stop the game"},
+		"action": {"type": "run_command","command": "/function mgs:v5.5.0/dialog/close_then {run:\"multiplayer/stop\"}"}
+	},
+	"no": {
+		"label": ["","◀ ",{"translate": "mgs.back","fallback": "Back","color": "gray"}],
+		"tooltip": {"translate": "mgs.return_to_the_previous_menu","fallback": "Return to the previous menu"},
+		"action": {"type": "run_command","command": "/trigger mgs.player.config set 1700"}
+	}
+}

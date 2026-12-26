@@ -130,7 +130,7 @@ The Destroy egg removes the nearest element, and its chat message has a Revert b
 
 Place the base coordinates first: every position is saved relative to them, so a map works in any world once its base is placed.
 
-While a map is open in the editor, no game can start on it: it is grey in the selection menu and absent from the public vote. Nor does the editor open a map while a game runs on it.
+While a map is open in the editor, no game can start on it: it is grey in the selection menu and absent from the public vote. Nor can a map be edited, changed in its settings or deleted while a game runs on it.
 
 https://github.com/user-attachments/assets/7b429b68-c476-4b08-98ce-0fa53cb72608
 

@@ -185,6 +185,9 @@ execute if score #lv_mp_round {ns}.data matches 2 run tellraw @s ["\\n",{MGS_TAG
 
 	## Each tick of a vote. The first round waits for a vote before counting down, the Multiplayer map round does not.
 	write_versioned_function(f"lobby/{mode}/vote_tick", f"""
+# An operator started a game meanwhile: the winner would replace its mode and its map.
+execute unless data storage {ns}:{mode} game{{state:"lobby"}} run return run scoreboard players set #lv_{p}_round {ns}.data 0
+
 scoreboard players enable {members} {ns}.lobby.vote
 execute as @a[scores={{{ns}.lobby.queue={q},{ns}.lobby.vote=1..}}] run function {path}/read_vote
 

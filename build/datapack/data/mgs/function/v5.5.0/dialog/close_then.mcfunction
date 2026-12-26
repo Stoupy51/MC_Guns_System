@@ -14,6 +14,9 @@
 #			string in mgs:v5.5.0/missions/show_setup {run:\"missions/stop\"}
 #			string in mgs:v5.5.0/missions/show_setup {run:\"missions/join_game\"}
 #			dialog mgs:v5.5.0/config
+#			dialog mgs:v5.5.0/zombies/setup/running
+#			dialog mgs:v5.5.0/multiplayer/setup/running
+#			dialog mgs:v5.5.0/missions/setup/running
 #
 # @args		run (string)
 #

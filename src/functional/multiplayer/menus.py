@@ -19,7 +19,7 @@ def generate_menus() -> None:
 
 	## Value pickers open from the setup dialog, and Back returns there.
 	gamemode_opts = [
-		PickerOption(label=name, command=f'/data modify storage {ns}:multiplayer game.gamemode set value "{gamemode}"', color=color, hover=f"Set gamemode to {name}")
+		PickerOption(label=name, command=f'/function {ns}:v{version}/multiplayer/choose {{field:"gamemode",value:"{gamemode}"}}', color=color, hover=f"Set gamemode to {name}")
 		for (gamemode, name), color in zip(GAMEMODE_NAMES.items(), ("green", "yellow", "aqua", "light_purple", "gold", "red"), strict=True)
 	]
 	Dialogs.register_value_picker("multiplayer/setup/gamemode", "Gamemode", "Choose the multiplayer gamemode", gamemode_opts, back_dialog="multiplayer/setup")

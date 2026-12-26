@@ -18,8 +18,8 @@ def generate_zombies_menus() -> None:
 
 	## Vanilla: classic CoD zombies; Zonweeb: passives, abilities and special zombies.
 	variant_opts = [
-		PickerOption(label="Vanilla", command=f'/data modify storage {ns}:zombies game.variant set value "vanilla"', color="yellow", hover="Classic CoD zombies: no passives, abilities, or special zombies"),
-		PickerOption(label="Zonweeb", command=f'/data modify storage {ns}:zombies game.variant set value "zonweeb"', color="green", hover="Full experience: passives, abilities, and special zombies"),
+		PickerOption(label="Vanilla", command=f'/function {ns}:v{version}/zombies/choose {{field:"variant",value:"vanilla"}}', color="yellow", hover="Classic CoD zombies: no passives, abilities, or special zombies"),
+		PickerOption(label="Zonweeb", command=f'/function {ns}:v{version}/zombies/choose {{field:"variant",value:"zonweeb"}}', color="green", hover="Full experience: passives, abilities, and special zombies"),
 	]
 	Dialogs.register_value_picker("zombies/setup/variant", "Variant", "Choose the zombies experience", variant_opts, back_dialog="zombies/setup")
 

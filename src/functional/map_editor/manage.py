@@ -91,12 +91,15 @@ $data modify storage {ns}:temp dialog.inputs[6].initial set value "$(z)"
 $data modify storage {ns}:temp map_settings.fields set value {{name:"$(name)",description:"$(description)",dimension:"$(dimension)",base_coordinates:[$(x),$(y),$(z)],time:"$(time)"}}
 data remove storage {ns}:temp map_settings.fields{{time:"{NO_TIME}"}}.time
 function {editor}/settings_write with storage {ns}:temp map_settings.target
-tellraw @s [{MGS_TAG},{{"text":"Map settings saved.","color":"green"}}]
 """)
 
 	write_versioned_function("maps/editor/settings_write", f"""
+$function {ns}:v{version}/shared/maps/being_played {{map:"{ns}:maps $(mode)[$(idx)]"}}
+execute if score #being_played {ns}.data matches 1 run return run tellraw @s [{MGS_TAG},{{"text":"Not saved: a game is running on this map.","color":"red"}}]
+
 $data remove storage {ns}:maps $(mode)[$(idx)].time
 $data modify storage {ns}:maps $(mode)[$(idx)] merge from storage {ns}:temp map_settings.fields
+tellraw @s [{MGS_TAG},{{"text":"Map settings saved.","color":"green"}}]
 $function {editor}/list/$(mode)
 """)
 
@@ -152,6 +155,8 @@ $data modify storage {ns}:temp dialog.no.action.command set value "/function {ed
 	write_versioned_function("maps/editor/delete", f"""
 # The maps after it move up one place, and an open session saves to the place its map had.
 $execute if entity @a[tag={ns}.map_editor] if data storage {ns}:temp map_edit{{mode:"$(mode)"}} run return run tellraw @s [{MGS_TAG},{{"text":"Not deleted: close the map editor first, a map of this mode is being edited.","color":"red"}}]
+$function {ns}:v{version}/shared/maps/being_played {{map:"{ns}:maps $(mode)[$(idx)]"}}
+execute if score #being_played {ns}.data matches 1 run return run tellraw @s [{MGS_TAG},{{"text":"Not deleted: a game is running on this map.","color":"red"}}]
 $data remove storage {ns}:maps $(mode)[$(idx)]
 tellraw @s [{MGS_TAG},{{"text":"Map deleted.","color":"red"}}]
 

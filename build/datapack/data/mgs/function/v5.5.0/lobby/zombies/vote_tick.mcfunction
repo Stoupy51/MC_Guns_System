@@ -5,6 +5,9 @@
 #			mgs:v5.5.0/lobby/tick
 #
 
+# An operator started a game meanwhile: the winner would replace its mode and its map.
+execute unless data storage mgs:zombies game{state:"lobby"} run return run scoreboard players set #lv_zb_round mgs.data 0
+
 scoreboard players enable @a[scores={mgs.lobby.queue=2}] mgs.lobby.vote
 execute as @a[scores={mgs.lobby.queue=2,mgs.lobby.vote=1..}] run function mgs:v5.5.0/lobby/zombies/read_vote
 
