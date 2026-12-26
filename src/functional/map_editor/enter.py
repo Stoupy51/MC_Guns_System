@@ -17,20 +17,27 @@ def write_editor_enter() -> None:
 	version: str = Mem.ctx.project_version
 
 	zombies_mode: int = MODE_LIST.index("zombies")
+	show_page: str = f"function {ns}:v{version}/maps/editor/map/page with storage {ns}:temp map_menu"
 
-	# Macro with mode and idx.
+	# Macro with mode and idx, from on_selected.
 	mode_score_lines = "\n".join(
 		f'execute if data storage {ns}:temp map_edit{{mode:"{mk}"}} run scoreboard players set @s {ns}.mp.map_mode {i}'
 		for i, mk in enumerate(MODE_LIST)
 	)
 
-	write_versioned_function("maps/editor/enter", f"""
+	write_versioned_function("maps/editor/map/enter", f"""
+dialog clear @s
+
 # One session at a time: a second editor joins it, on its own map only.
 $execute if entity @a[tag={ns}.map_editor] if data storage {ns}:temp map_edit{{mode:"$(mode)",idx:$(idx)}} run return run function {ns}:v{version}/players/editor_invite
-execute if entity @a[tag={ns}.map_editor] run return run tellraw @s [{MGS_TAG},{{"text":"Another map is being edited: ","color":"red"}},{{"storage":"{ns}:temp","nbt":"map_edit.map.name","interpret":true}},{{"text":". Join it or wait for its editors to leave.","color":"red"}}]
+data modify storage {ns}:temp map_menu.notice set value [{{"text":"Another map is being edited: ","color":"red"}},{{"text":"","color":"white"}},{{"text":". Join it or wait for its editors to leave.","color":"red"}}]
+data modify storage {ns}:temp map_menu.notice[1].text set from storage {ns}:temp map_edit.map.name
+execute if entity @a[tag={ns}.map_editor] run return run {show_page}
 
 $function {ns}:v{version}/shared/maps/being_played {{map:"{ns}:maps $(mode)[$(idx)]"}}
-execute if score #being_played {ns}.data matches 1 run return run tellraw @s [{MGS_TAG},{{"text":"A game is running on this map: wait until it ends, or stop it, to edit the map.","color":"red"}}]
+data modify storage {ns}:temp map_menu.notice set value {{"text":"A game is running on this map: wait until it ends, or stop it, to edit the map.","color":"red"}}
+execute if score #being_played {ns}.data matches 1 run return run {show_page}
+data remove storage {ns}:temp map_menu
 
 function {ns}:v{version}/maps/editor/next_session
 $scoreboard players set @s {ns}.mp.map_idx $(idx)

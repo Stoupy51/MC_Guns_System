@@ -33,6 +33,9 @@ from ..config.catalogs import (
 	TRIG_LIKE_BASE,
 	TRIG_LOBBY_LEAVE,
 	TRIG_MANAGE_BASE,
+	TRIG_MAP_BASE,
+	TRIG_MAP_LIST_BASE,
+	TRIG_MAP_PAGE,
 	TRIG_MARKETPLACE,
 	TRIG_MARKETPLACE_ALL,
 	TRIG_MARKETPLACE_FAV_ONLY,
@@ -193,8 +196,10 @@ execute if score @s {ns}.player.config matches {TRIG_MARKETPLACE_FAV_ONLY} run f
 execute if score @s {ns}.player.config matches {TRIG_MARKETPLACE_LIKES} run function {ns}:v{version}/multiplayer/marketplace/browse_likes
 execute if score @s {ns}.player.config matches {TRIG_MY_LOADOUTS_FAV_ONLY} run function {ns}:v{version}/multiplayer/my_loadouts/browse_fav_only
 # Public lobby.
-# The setup menus only show things: their buttons run commands, which stay with the operators.
+# The setup and map editor menus only show things: their buttons run commands, which stay with the operators.
 {"".join(f"execute if score @s {ns}.player.config matches {TRIG_SETUP_BASE + index} if entity @s[tag={ns}.config_access] run function {ns}:v{version}/{mode}/setup{chr(10)}" for index, mode in enumerate(SETUP_MODES))}
+execute if score @s {ns}.player.config matches {TRIG_MAP_LIST_BASE}..{TRIG_MAP_PAGE + 3} if entity @s[tag={ns}.config_access] run function {ns}:v{version}/maps/editor/menu
+execute if score @s {ns}.player.config matches {TRIG_MAP_BASE}..{TRIG_MAP_BASE + 2999} if entity @s[tag={ns}.config_access] run function {ns}:v{version}/maps/editor/menu
 execute if score @s {ns}.player.config matches {TRIG_LOBBY_LEAVE} run function {ns}:v{version}/lobby/send_home
 {"".join(f'execute if score @s {ns}.player.config matches {TRIG_LOBBY_LEAVE + queue.queue_id} run function {ns}:v{version}/lobby/{queue.mode}/join{chr(10)}' for queue in queues())}
 # Watching a game.

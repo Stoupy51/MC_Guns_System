@@ -277,10 +277,18 @@ TRIG_WATCH_CAMERA             = 1664
 """ A watcher's switch between a player's eyes and a free camera. """
 TRIG_SETUP_BASE               = 1700
 """ + 0 Multiplayer, + 1 Zombies, + 2 Missions: that mode's setup menu, for whoever ran the configuration command. """
+TRIG_MAP_LIST_BASE            = 1710
+""" + editor mode index -> the map editor's list of that mode, for the same operators as every TRIG_MAP. """
+TRIG_MAP_CREATE_BASE          = 1720
+""" + editor mode index -> the form of a new map. """
+TRIG_MAP_PAGE                 = 1730
+""" The page of the map opened last; + 1 its settings, + 2 its export, + 3 its deletion. """
 TRIG_LB_MI_MAP_BASE           = 2000
 """ + map index -> that Missions map's leaderboard. """
 TRIG_LB_ZB_MAP_BASE           = 3000
 """ + map index * 8 + player count (0 for all) -> that Zombies map's leaderboard, up to 3999. """
+TRIG_MAP_BASE                 = 4000
+""" + editor mode index * 1000 + map index -> that map's page in the map editor, up to 6999. """
 TRIG_PLAYERS_PAGE_BASE        = 90000
 """ + page -> list the known players, most time played first. """
 TRIG_PLAYER_STATS_BASE        = 100000

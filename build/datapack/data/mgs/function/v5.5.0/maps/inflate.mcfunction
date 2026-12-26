@@ -3,7 +3,7 @@
 #
 # @within	mgs:v5.5.0/dialog/close_then
 #			mgs:v5.5.0/zombies/start
-#			mgs:v5.5.0/maps/editor/enter
+#			mgs:v5.5.0/maps/editor/map/enter
 #
 
 # Run with a zombies map in mgs:temp _inf_map.

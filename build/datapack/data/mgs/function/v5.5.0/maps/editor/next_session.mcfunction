@@ -5,7 +5,7 @@
 #			mgs:v5.5.0/zombies/start
 #			mgs:v5.5.0/multiplayer/start
 #			mgs:v5.5.0/missions/start
-#			mgs:v5.5.0/maps/editor/enter
+#			mgs:v5.5.0/maps/editor/map/enter
 #			mgs:v5.5.0/maps/editor/cleanup
 #
 

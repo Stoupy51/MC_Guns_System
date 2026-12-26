@@ -86,11 +86,13 @@ execute if score @s mgs.player.config matches 1601 run function mgs:v5.5.0/multi
 execute if score @s mgs.player.config matches 1602 run function mgs:v5.5.0/multiplayer/marketplace/browse_likes
 execute if score @s mgs.player.config matches 1603 run function mgs:v5.5.0/multiplayer/my_loadouts/browse_fav_only
 # Public lobby.
-# The setup menus only show things: their buttons run commands, which stay with the operators.
+# The setup and map editor menus only show things: their buttons run commands, which stay with the operators.
 execute if score @s mgs.player.config matches 1700 if entity @s[tag=mgs.config_access] run function mgs:v5.5.0/multiplayer/setup
 execute if score @s mgs.player.config matches 1701 if entity @s[tag=mgs.config_access] run function mgs:v5.5.0/zombies/setup
 execute if score @s mgs.player.config matches 1702 if entity @s[tag=mgs.config_access] run function mgs:v5.5.0/missions/setup
 
+execute if score @s mgs.player.config matches 1710..1733 if entity @s[tag=mgs.config_access] run function mgs:v5.5.0/maps/editor/menu
+execute if score @s mgs.player.config matches 4000..6999 if entity @s[tag=mgs.config_access] run function mgs:v5.5.0/maps/editor/menu
 execute if score @s mgs.player.config matches 1650 run function mgs:v5.5.0/lobby/send_home
 execute if score @s mgs.player.config matches 1651 run function mgs:v5.5.0/lobby/multiplayer/join
 execute if score @s mgs.player.config matches 1652 run function mgs:v5.5.0/lobby/zombies/join

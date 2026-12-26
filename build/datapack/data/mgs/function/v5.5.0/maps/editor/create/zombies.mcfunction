@@ -2,17 +2,17 @@
 #> mgs:v5.5.0/maps/editor/create/zombies
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			string in mgs:v5.5.0/maps/editor/list/zombies
+#			mgs:v5.5.0/maps/editor/menu
 #
 
-tellraw @s {"text":"============================================","color":"dark_gray"}
-tellraw @s ["","  📝 ",[{"text":"","color":"gold","bold":true},{"translate":"mgs.create_new_zombies_map","fallback":"Create New Zombies Map"}]]
-tellraw @s {"text":"============================================","color":"dark_gray"}
-tellraw @s {"translate":"mgs.run_this_command_to_create_a_new_map","fallback":"Run this command to create a new map:","color":"yellow"}
-tellraw @s [{"text":"","color":"aqua","hover_event":{"action":"show_text","value":"Click to paste the command"},"click_event":{"action":"suggest_command","command":"/data modify storage mgs:maps zombies append value {id:'my_map',name:'My Map',description:'A new map',dimension:'minecraft:overworld',base_coordinates:[0,64,0],start_commands:[],respawn_commands:[]}"}},"/data modify storage mgs:maps zombies append value {...}"]
-tellraw @s ["  ",{"translate":"mgs.click_to_paste_the_command_then_edit_the_id_name_description","fallback":"⬆ Click to paste the command, then edit the id/name/description.","color":"gray","italic":true}]
-tellraw @s ["  ",{"translate":"mgs.dimension_minecraft_overworld_mgs_zombies_or_any_other_also_chan","fallback":"dimension: minecraft:overworld, mgs:zombies or any other, also changed later from Settings in the map list.","color":"gray","italic":true}]
-tellraw @s ""
-tellraw @s ["  ",[{"text": "[", "color": "yellow", "click_event": {"action": "suggest_command", "command": "/function mgs:v5.5.0/maps/editor/list/zombies"}, "hover_event": {"action": "show_text", "value": "Back to map list"}}, "\u25c0 Back", "]"]]
-tellraw @s {"text":"============================================","color":"dark_gray"}
+data modify storage mgs:temp dialog set value {"type": "minecraft:confirmation", "title": {"translate": "mgs.new_zombies_map","fallback": "New Zombies Map", "color": "gold", "bold": true}, "body": [{"type": "minecraft:plain_message", "width": 300, "contents": [[{"translate": "mgs.id_names_the_map_in_games_and_leaderboards_it_cannot_be_changed_","fallback": "Id: names the map in games and leaderboards.\nIt cannot be changed later.\n\nDimension: any id, like", "color": "gray"}, "\n"], {"translate": "mgs.minecraft_overworld","fallback": "minecraft:overworld", "color": "green"}, {"text": ", ", "color": "gray"}, {"translate": "mgs_zombies","fallback": "mgs:zombies", "color": "green"}, {"text": ",\n", "color": "gray"}, {"translate": "mgs.minecraft_the_nether","fallback": "minecraft:the_nether", "color": "green"}, {"text": " or ", "color": "gray"}, {"translate": "mgs.minecraft_the_end","fallback": "minecraft:the_end", "color": "green"}, {"translate": "mgs.time_of_day_painted_as_the_biome_of_the_mapwhen_its_next_game_lo","fallback": ".\n\nTime of Day: painted as the biome of the map\nwhen its next game loads, for this map only.\nThe sky of ", "color": "gray"}, {"translate": "mgs_zombies","fallback": "mgs:zombies", "color": "green"}, [{"text":" ", "color": "gray"}, {"translate": "mgs.stays_black","fallback": "stays black."}]]}], "inputs": [{"type": "minecraft:text", "key": "name", "label": "Name", "initial": "My Map", "max_length": 128, "width": 300}, {"type": "minecraft:text", "key": "id", "label": "Id", "initial": "my_map", "max_length": 64, "width": 300}, {"type": "minecraft:text", "key": "description", "label": "Description", "initial": "", "max_length": 256, "width": 300}, {"type": "minecraft:text", "key": "dimension", "label": "Dimension", "initial": "minecraft:overworld", "max_length": 128, "width": 300}, {"type": "minecraft:single_option", "key": "time", "label": "Time of Day", "width": 300, "options": [{"id": "unchanged", "display": "Unchanged"}, {"id": "sunrise", "display": {"translate": "mgs.sunrise","fallback": "Sunrise", "color": "yellow"}}, {"id": "day", "display": {"translate": "mgs.day","fallback": "Day", "color": "aqua"}}, {"id": "sunset", "display": {"translate": "mgs.sunset","fallback": "Sunset", "color": "gold"}}, {"id": "night", "display": {"translate": "mgs.night","fallback": "Night", "color": "#a0b0ff"}}]}, {"type": "minecraft:text", "key": "x", "label": "Base X", "initial": "0", "max_length": 9, "width": 96}, {"type": "minecraft:text", "key": "y", "label": "Base Y", "initial": "0", "max_length": 9, "width": 96}, {"type": "minecraft:text", "key": "z", "label": "Base Z", "initial": "0", "max_length": 9, "width": 96}], "pause": false, "after_action": "none", "yes": {"label": {"translate": "mgs.create","fallback": "Create", "color": "green"}, "action": {"type": "dynamic/run_command", "template": "/function mgs:v5.5.0/maps/editor/create_apply {mode:\"zombies\",id:\"$(id)\",name:\"$(name)\",description:\"$(description)\",dimension:\"$(dimension)\",x:$(x),y:$(y),z:$(z),time:\"$(time)\"}"}}, "no": {"label": {"translate": "mgs.cancel","fallback": "Cancel", "color": "red"}, "action": {"type": "run_command", "command": "/trigger mgs.player.config set 1711"}}}
+
+# The base is where the player stands.
+data modify storage mgs:temp dialog.inputs[{key:"dimension"}].initial set from entity @s Dimension
+data modify storage mgs:temp map_settings.base set value {time:"unchanged"}
+execute store result storage mgs:temp map_settings.base.x int 1 run data get entity @s Pos[0]
+execute store result storage mgs:temp map_settings.base.y int 1 run data get entity @s Pos[1]
+execute store result storage mgs:temp map_settings.base.z int 1 run data get entity @s Pos[2]
+function mgs:v5.5.0/maps/editor/settings_base with storage mgs:temp map_settings.base
+function mgs:v5.5.0/multiplayer/show_dialog with storage mgs:temp
 

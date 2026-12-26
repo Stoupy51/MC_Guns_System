@@ -53,9 +53,13 @@
 #			mgs:v5.5.0/stats/board/maps with storage mgs:temp
 #			mgs:v5.5.0/stats/board/show with storage mgs:temp
 #			mgs:v5.5.0/stats/admin/boards with storage mgs:temp
-#			mgs:v5.5.0/maps/editor/settings with storage mgs:temp
-#			mgs:v5.5.0/maps/editor/export with storage mgs:temp
-#			mgs:v5.5.0/maps/editor/delete_confirm with storage mgs:temp
+#			mgs:v5.5.0/maps/editor/show_menu with storage mgs:temp
+#			mgs:v5.5.0/maps/editor/create/multiplayer with storage mgs:temp
+#			mgs:v5.5.0/maps/editor/create/zombies with storage mgs:temp
+#			mgs:v5.5.0/maps/editor/create/missions with storage mgs:temp
+#			mgs:v5.5.0/maps/editor/map/settings with storage mgs:temp
+#			mgs:v5.5.0/maps/editor/map/export with storage mgs:temp
+#			mgs:v5.5.0/maps/editor/map/delete_confirm with storage mgs:temp
 #			mgs:v5.5.0/maps/editor/invite with storage mgs:temp
 #			mgs:v5.5.0/maps/editor/form/open/zombie_spawn with storage mgs:temp [ as @a[tag=mgs.ed_form_user] ]
 #			mgs:v5.5.0/maps/editor/form/open/special_spawn with storage mgs:temp [ as @a[tag=mgs.ed_form_user] ]

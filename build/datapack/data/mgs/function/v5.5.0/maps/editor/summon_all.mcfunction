@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/maps/editor/summon_all
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/maps/editor/enter 40t replace [ scheduled ]
+#			mgs:v5.5.0/maps/editor/map/enter 40t replace [ scheduled ]
 #
 
 execute unless entity @a[tag=mgs.map_editor] run return 0

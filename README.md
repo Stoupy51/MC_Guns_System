@@ -114,7 +114,7 @@ Untick the block's Track Output, or run `/gamerule command_block_output false`, 
 
 ## Map editor
 
-Maps of all three modes are made in game. Open it from `/function mgs:config`, Map Editor, then pick a mode and a map, or create one.
+Maps of all three modes are made in game. Open it from `/function mgs:config`, Map Editor, then pick a mode and a map, or create one where you stand.
 
 The editor gives spawn eggs, one per kind of element. Place them where the element goes:
 

@@ -168,7 +168,7 @@ EDITOR_MODES: dict[str, EditorMode] = {
 	),
 	"zombies": EditorMode(
 		name="Zombies",
-		color="dark_green",
+		color="green",
 		storage_key="zombies",
 		slots={
 			"base_coordinates": "hotbar.0",

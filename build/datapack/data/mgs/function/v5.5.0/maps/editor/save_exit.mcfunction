@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/maps/editor/save_exit
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			string in mgs:v5.5.0/maps/editor/enter
+#			string in mgs:v5.5.0/maps/editor/map/enter
 #			mgs:v5.5.0/maps/editor/process_element [ as @p[tag=mgs.ed_placer] ]
 #
 

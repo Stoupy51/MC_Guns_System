@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/maps/editor/init_zb_defaults
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/maps/editor/enter
+#			mgs:v5.5.0/maps/editor/map/enter
 #
 
 data modify storage mgs:temp map_edit.zb_defaults.group_id set value 0

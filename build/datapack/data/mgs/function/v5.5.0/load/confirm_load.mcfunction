@@ -775,6 +775,9 @@ scoreboard objectives add mgs.mp.map_idx dummy
 scoreboard objectives add mgs.mp.map_mode dummy
 scoreboard objectives add mgs.mp.map_disp dummy
 
+# The map whose page a player opened last, as the trigger opening it.
+scoreboard objectives add mgs.ed.map dummy
+
 # Shared with the class menu.
 scoreboard objectives add mgs.class_menu minecraft.used:minecraft.warped_fungus_on_a_stick
 

@@ -2,7 +2,7 @@
 #> mgs:v5.5.0/players/editor_invite
 #
 # @within	mgs:v5.5.0/dialog/close_then
-#			mgs:v5.5.0/maps/editor/enter
+#			mgs:v5.5.0/maps/editor/map/enter
 #			mgs:v5.5.0/maps/editor/invite_next [ as @a ]
 #			mgs:v5.5.0/maps/editor/invite_all [ as @a ]
 #
