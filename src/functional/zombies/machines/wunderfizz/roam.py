@@ -26,12 +26,12 @@ execute as @n[tag={ns}.wf_active] at @s run function {ns}:v{version}/zombies/wun
 kill @s
 """)
 
-	## Run as the active interaction entity: a rising teddy bear and the move timer.
+	## Run as the active interaction entity, at it: a teddy bear in place of the perk, facing the players, and the move timer.
+	## It stands forward of the middle, clear of the stone behind it.
 	write_versioned_function("zombies/wunderfizz/move_start", f"""
-execute positioned ~ ~-1.5 ~ run summon minecraft:item_display ~ ~ ~ {{Tags:["{ns}.wf_bear","{ns}.zombies_entity","{ns}.wf_bear_new"],item_display:"fixed",billboard:"fixed",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0.75f,0.75f,0.75f]}}}}
-loot replace entity @n[tag={ns}.wf_bear_new] contents loot {ns}:zombies/roaming_bear
-data merge entity @n[tag={ns}.wf_bear_new] {{teleport_duration:2}}
-tag @e[tag={ns}.wf_bear_new] remove {ns}.wf_bear_new
+execute positioned ^ ^ ^0.22 run summon minecraft:item_display ~ ~-0.82 ~ {{Tags:["{ns}.wf_bear","{ns}.zombies_entity"],item_display:"fixed",billboard:"fixed",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0f,0f,0f]}}}}
+loot replace entity @n[type=minecraft:item_display,tag={ns}.wf_bear] contents loot {ns}:zombies/roaming_bear
+data modify entity @n[type=minecraft:item_display,tag={ns}.wf_bear] Rotation set from entity @s Rotation
 scoreboard players set #wf_move_timer {ns}.data {WF_MOVE_TICKS}
 """)
 
@@ -39,7 +39,8 @@ scoreboard players set #wf_move_timer {ns}.data {WF_MOVE_TICKS}
 	write_versioned_function("zombies/wunderfizz/move_tick", f"""
 scoreboard players remove #wf_move_timer {ns}.data 1
 
-execute if score #wf_move_timer {ns}.data matches {WF_MOVE_RELOCATE + 1}.. as @e[tag={ns}.wf_bear] at @s run tp @s ~ ~0.06 ~
+# It grows once clients have seen it at size 0.
+execute if score #wf_move_timer {ns}.data matches {WF_MOVE_TICKS - 2} run data merge entity @n[type=minecraft:item_display,tag={ns}.wf_bear] {{start_interpolation:0,interpolation_duration:6,transformation:{{scale:[0.9f,0.9f,0.9f]}}}}
 
 # Midpoint: model swap and interaction visibility.
 execute if score #wf_move_timer {ns}.data matches {WF_MOVE_RELOCATE} run function {ns}:v{version}/zombies/wunderfizz/do_relocate

@@ -4,7 +4,7 @@
 from ..perks.definitions import PERK_DEFINITIONS
 
 # Constants
-# The bear rises, the machine relocates (model swap) at the midpoint, then settles.
+# A bear takes the place of the perk, the machine relocates (model swap) at the midpoint, then settles.
 WF_MOVE_TICKS: int = 100
 WF_MOVE_RELOCATE: int = 55
 """ Tick the active spot actually changes (model swap + visibility). """
