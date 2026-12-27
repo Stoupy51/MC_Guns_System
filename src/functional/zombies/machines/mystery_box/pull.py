@@ -45,7 +45,7 @@ execute unless entity @n[tag=bs.interaction.target,tag={ns}.mystery_box_active] 
 execute if score #zb_fire_sale_timer {ns}.data matches 1.. run scoreboard players set #mb_will_move {ns}.data 0
 execute if score #mb_will_move {ns}.data matches 1 run scoreboard players set #mb_pulls {ns}.data 0
 
-function {ns}:v{version}/zombies/mystery_box/spawn_display
+execute as @n[tag=bs.interaction.target] run function {ns}:v{version}/zombies/mystery_box/spawn_display
 scoreboard players operation @n[tag={ns}.mb_display_new] {ns}.mb.box = #cur_box {ns}.data
 scoreboard players set @n[tag={ns}.mb_display_new] {ns}.mb.anim 105
 scoreboard players operation @n[tag={ns}.mb_display_new] {ns}.mb.willmove = #mb_will_move {ns}.data
@@ -120,14 +120,14 @@ tellraw @s [{MGS_TAG},{{"text":"The Mystery Box has no weapons available.","colo
 {ZombiesFeedback.zb_sound('deny')}
 """)
 
-	## At the box's centre, turned like it, inside it; floats up from the per-display tick (anim 104).
-	write_versioned_function("zombies/mystery_box/spawn_display", f"""
-summon minecraft:item_display ~ ~-{INTERACTION_LIFT} ~ {{Tags:["{ns}.mb_display","{ns}.zombies_entity","{ns}.mb_display_new"],item_display:"fixed",item:{{id:"minecraft:nether_star",count:1,components:{{"minecraft:item_model":"air"}}}},billboard:"fixed"}}
+	## Run as the box's interaction: at its centre, turned like it, inside it; floats up from the per-display tick (anim 100).
+	## The summon holds the scale: players see the display as summoned for a tick, so one set afterwards shows as a slow shrink.
+	write_versioned_function("zombies/mystery_box/spawn_display", per_roll(lambda roll: (
+		f'summon minecraft:item_display ~ ~-{INTERACTION_LIFT} ~ {{Tags:["{ns}.mb_display","{ns}.zombies_entity","{ns}.mb_display_new"],item_display:"fixed",'
+		f'item:{{id:"minecraft:nether_star",count:1,components:{{"minecraft:item_model":"air"}}}},billboard:"fixed",'
+		f"transformation:{box_transformation(roll, (0.0, -PULL_DROP, 0.0), scale=0.4)}}}"
+	)) + f"""
 tp @n[tag={ns}.mb_display_new] ~ ~-{INTERACTION_LIFT} ~ ~ ~
-scoreboard players operation @n[tag={ns}.mb_display_new] {ns}.mb.roll = @n[tag=bs.interaction.target] {ns}.mb.roll
-execute as @n[tag={ns}.mb_display_new] run function {ns}:v{version}/zombies/mystery_box/display_rest
+scoreboard players operation @n[tag={ns}.mb_display_new] {ns}.mb.roll = @s {ns}.mb.roll
 """)
-	write_versioned_function("zombies/mystery_box/display_rest", per_roll(
-		lambda roll: f"data merge entity @s {{transformation:{box_transformation(roll, (0.0, -PULL_DROP, 0.0), scale=0.4)}}}"
-	))
 

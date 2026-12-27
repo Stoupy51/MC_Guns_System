@@ -32,12 +32,12 @@ execute if score #mb_move_timer {ns}.data matches 1.. run function {ns}:v{versio
 	write_versioned_function("zombies/mystery_box/spin_tick_one", f"""
 scoreboard players remove @s {ns}.mb.anim 1
 
-# Timeslip: 2x spin speed, only inside the cycling phase (1..103) so the float-up at 104 still runs;
-# anim stays even, so the doubled step lands exactly on 0 and never reaches the reset window.
+# Timeslip: 2x spin speed, only inside the cycling phase (1..103): anim stays even,
+# so the doubled step passes by the float-up at 100, lands exactly on 0 and never reaches the reset window.
 execute if score @s {ns}.mb.timeslip matches 1 if score @s {ns}.mb.anim matches 1..103 run scoreboard players remove @s {ns}.mb.anim 1
 
-# One tick after spawn, which avoids same-tick interpolation glitches.
-execute if score @s {ns}.mb.anim matches 104 run function {ns}:v{version}/zombies/mystery_box/display_float
+# Once players see the display inside the box: a client that gets both at once shows it straight at the top.
+execute if score @s {ns}.mb.anim matches 100 run function {ns}:v{version}/zombies/mystery_box/display_float
 
 # Random items, slowing down in stages.
 execute if score @s {ns}.mb.anim matches 1.. run function {ns}:v{version}/zombies/mystery_box/cycle_step_one
@@ -140,15 +140,12 @@ function {ns}:v{version}/dual_wield/add_suffix {{slot:"contents"}}
 	for gun in PAIRS:
 		Mem.ctx.assets[ns].item_models[f"pair/{gun}"] = set_json_encoder(ItemModel({"model": pair_model(gun)}), max_level=3)
 
-	# Heights along the box's own up, from inside it (see display_rest).
+	# Heights along the box's own up, from inside it (see spawn_display).
 	write_versioned_function("zombies/mystery_box/display_float", per_roll(lambda roll: (
 		f"data merge entity @s {{transformation:{box_transformation(roll, (0.0, 0.8 - PULL_DROP, 0.0), scale=0.4)},start_interpolation:0,interpolation_duration:200}}"
 	)))
-	write_versioned_function("zombies/mystery_box/display_result", "\n".join((
-		per_roll(lambda roll: f"data merge entity @s {{transformation:{box_transformation(roll, (0.0, 1.5 - PULL_DROP, 0.0), scale=0.4)}}}"),
-		per_roll(lambda roll: (
-			f"data merge entity @s {{interpolation_duration:150,transformation:{box_transformation(roll, (0.0, -PULL_DROP, 0.0), scale=0.4)},start_interpolation:0}}"
-		)),
+	write_versioned_function("zombies/mystery_box/display_result", per_roll(lambda roll: (
+		f"data merge entity @s {{transformation:{box_transformation(roll, (0.0, -PULL_DROP, 0.0), scale=0.4)},start_interpolation:0,interpolation_duration:150}}"
 	)))
 
 

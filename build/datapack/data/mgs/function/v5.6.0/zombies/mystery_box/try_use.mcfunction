@@ -25,7 +25,7 @@ execute unless entity @n[tag=bs.interaction.target,tag=mgs.mystery_box_active] r
 execute if score #zb_fire_sale_timer mgs.data matches 1.. run scoreboard players set #mb_will_move mgs.data 0
 execute if score #mb_will_move mgs.data matches 1 run scoreboard players set #mb_pulls mgs.data 0
 
-function mgs:v5.6.0/zombies/mystery_box/spawn_display
+execute as @n[tag=bs.interaction.target] run function mgs:v5.6.0/zombies/mystery_box/spawn_display
 scoreboard players operation @n[tag=mgs.mb_display_new] mgs.mb.box = #cur_box mgs.data
 scoreboard players set @n[tag=mgs.mb_display_new] mgs.mb.anim 105
 scoreboard players operation @n[tag=mgs.mb_display_new] mgs.mb.willmove = #mb_will_move mgs.data
