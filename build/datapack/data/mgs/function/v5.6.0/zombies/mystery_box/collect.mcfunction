@@ -22,12 +22,5 @@ playsound minecraft:entity.experience_orb.pickup ambient @s ~ ~ ~ 0.8 1.25
 playsound mgs:zombies/mystery_box/close ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 1.0 1.0
 
 # The buyer lives on the display, so nothing to clear on the player.
-function mgs:v5.6.0/zombies/mystery_box/close_lid
-kill @n[tag=mgs.mb_display,distance=..3]
-
-# A Fire Sale that ended during pulls cleans up once none remain.
-execute if score #mb_fs_cleanup_pending mgs.data matches 1 unless entity @e[tag=mgs.mb_display] run function mgs:v5.6.0/zombies/mystery_box/fire_sale_cleanup
-
-# A Fire Sale box is hidden again once its pull is done.
-function mgs:v5.6.0/zombies/mystery_box/sync_interaction_visibility
+execute as @n[tag=mgs.mb_display,distance=..3] at @s run function mgs:v5.6.0/zombies/mystery_box/reset_one
 

@@ -5,9 +5,7 @@
 #			mgs:v5.6.0/zombies/mystery_box/setup_positions
 #			mgs:v5.6.0/zombies/mystery_box/fire_sale_start
 #			mgs:v5.6.0/zombies/mystery_box/fire_sale_end
-#			mgs:v5.6.0/zombies/mystery_box/fire_sale_cleanup
 #			mgs:v5.6.0/zombies/mystery_box/move_anim_transition
-#			mgs:v5.6.0/zombies/mystery_box/collect
 #			mgs:v5.6.0/zombies/mystery_box/reset_one
 #			mgs:v5.6.0/zombies/save/restore_box
 #

@@ -2,7 +2,6 @@
 #> mgs:v5.6.0/zombies/mystery_box/close_lid
 #
 # @within	mgs:v5.6.0/dialog/close_then
-#			mgs:v5.6.0/zombies/mystery_box/collect
 #			mgs:v5.6.0/zombies/mystery_box/reset_one
 #
 

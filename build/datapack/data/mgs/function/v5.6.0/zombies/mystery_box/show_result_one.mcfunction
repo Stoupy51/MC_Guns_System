@@ -2,7 +2,7 @@
 #> mgs:v5.6.0/zombies/mystery_box/show_result_one
 #
 # @within	mgs:v5.6.0/dialog/close_then
-#			mgs:v5.6.0/zombies/mystery_box/spin_tick_one
+#			mgs:v5.6.0/zombies/mystery_box/spin_step
 #
 
 execute if score @s mgs.mb.willmove matches 1 run return run function mgs:v5.6.0/zombies/mystery_box/show_bear_result

@@ -5,7 +5,7 @@ from stewbeet import ItemModel, JsonDict, Mem, set_json_encoder, write_versioned
 from .....config.stats.keys import DUAL_WIELD
 from ....helpers import MGS_TAG
 from ...common import ZombiesCommon
-from .shared import PAIRS, PULL_DROP, box_transformation, per_roll
+from .shared import PAIRS, PULL_DROP, PULL_RISE, box_offset, box_transformation, per_roll
 
 # Constants
 TWIN_OFFSET: tuple[float, float, float] = (0.3, -0.4, 0.3)
@@ -28,16 +28,22 @@ execute as @e[tag={ns}.mb_display,tag=!{ns}.mb_bear] at @s run function {ns}:v{v
 execute if score #mb_move_timer {ns}.data matches 1.. run function {ns}:v{version}/zombies/mystery_box/move_anim_tick
 """)
 
-	## Run as a pull display.
+	## Run as a pull display, at it.
 	write_versioned_function("zombies/mystery_box/spin_tick_one", f"""
+function {ns}:v{version}/zombies/mystery_box/spin_step
+
+# Timeslip: two steps a tick until the result.
+execute if score @s {ns}.mb.timeslip matches 1 if score @s {ns}.mb.anim matches 1.. at @s run function {ns}:v{version}/zombies/mystery_box/spin_step
+""")
+
+	write_versioned_function("zombies/mystery_box/spin_step", f"""
 scoreboard players remove @s {ns}.mb.anim 1
 
-# Timeslip: 2x spin speed, only inside the cycling phase (1..103): anim stays even,
-# so the doubled step passes by the float-up at 100, lands exactly on 0 and never reaches the reset window.
-execute if score @s {ns}.mb.timeslip matches 1 if score @s {ns}.mb.anim matches 1..103 run scoreboard players remove @s {ns}.mb.anim 1
-
-# Once players see the display inside the box: a client that gets both at once shows it straight at the top.
-execute if score @s {ns}.mb.anim matches 100 run function {ns}:v{version}/zombies/mystery_box/display_float
+# Rises for 3 s as in Black Ops, slowly at both ends. Smoothed from here, not from its summon, or players would see it turn like its box.
+execute if score @s {ns}.mb.anim matches 104 run data merge entity @s {{teleport_duration:3}}
+execute if score @s {ns}.mb.anim matches 85..104 run function {ns}:v{version}/zombies/mystery_box/display_rise_slow
+execute if score @s {ns}.mb.anim matches 55..84 run function {ns}:v{version}/zombies/mystery_box/display_rise_fast
+execute if score @s {ns}.mb.anim matches 45..54 run function {ns}:v{version}/zombies/mystery_box/display_rise_slow
 
 # Random items, slowing down in stages.
 execute if score @s {ns}.mb.anim matches 1.. run function {ns}:v{version}/zombies/mystery_box/cycle_step_one
@@ -140,12 +146,11 @@ function {ns}:v{version}/dual_wield/add_suffix {{slot:"contents"}}
 	for gun in PAIRS:
 		Mem.ctx.assets[ns].item_models[f"pair/{gun}"] = set_json_encoder(ItemModel({"model": pair_model(gun)}), max_level=3)
 
-	# Heights along the box's own up, from inside it (see spawn_display).
-	write_versioned_function("zombies/mystery_box/display_float", per_roll(lambda roll: (
-		f"data merge entity @s {{transformation:{box_transformation(roll, (0.0, 0.8 - PULL_DROP, 0.0), scale=0.4)},start_interpolation:0,interpolation_duration:200}}"
-	)))
+	## Along the box's own up: 30 slow steps make a quarter of the way, 30 fast ones the rest.
+	for name, step in (("display_rise_slow", PULL_RISE / 120), ("display_rise_fast", PULL_RISE / 40)):
+		write_versioned_function(f"zombies/mystery_box/{name}", per_roll(lambda roll, step=step: f"tp @s {box_offset(roll, 0.0, step, 0.0)}"))
 	write_versioned_function("zombies/mystery_box/display_result", per_roll(lambda roll: (
-		f"data merge entity @s {{transformation:{box_transformation(roll, (0.0, -PULL_DROP, 0.0), scale=0.4)},start_interpolation:0,interpolation_duration:150}}"
+		f"data merge entity @s {{transformation:{box_transformation(roll, (0.0, -PULL_DROP - PULL_RISE, 0.0), scale=0.4)},start_interpolation:0,interpolation_duration:150}}"
 	)))
 
 

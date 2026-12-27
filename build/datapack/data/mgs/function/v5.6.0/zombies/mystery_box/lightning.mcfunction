@@ -2,6 +2,7 @@
 #> mgs:v5.6.0/zombies/mystery_box/lightning
 #
 # @within	mgs:v5.6.0/dialog/close_then
+#			mgs:v5.6.0/zombies/mystery_box/sale_box_vanish
 #			mgs:v5.6.0/zombies/mystery_box/move_anim_tick [ as @n[tag=mgs.mystery_box_active] & at @s & positioned ~ ~-0.9 ~ ]
 #			mgs:v5.6.0/zombies/mystery_box/move_anim_transition [ as @n[tag=mgs.mystery_box_active] & at @s & positioned ~ ~-0.9 ~ ]
 #			mgs:v5.6.0/zombies/mystery_box/slam

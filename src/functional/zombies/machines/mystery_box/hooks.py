@@ -24,7 +24,6 @@ kill @e[tag={ns}.mb_temp]
 scoreboard players set #mb_pulls {ns}.data 0
 scoreboard players set #mb_dry_ray_gun {ns}.data 0
 scoreboard players set #mb_move_timer {ns}.data 0
-scoreboard players set #mb_fs_cleanup_pending {ns}.data 0
 scoreboard players set #mb_pid_counter {ns}.data 0
 tag @e remove {ns}.mb_fs_active
 """)

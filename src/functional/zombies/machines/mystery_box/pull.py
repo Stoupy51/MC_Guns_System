@@ -120,8 +120,7 @@ tellraw @s [{MGS_TAG},{{"text":"The Mystery Box has no weapons available.","colo
 {ZombiesFeedback.zb_sound('deny')}
 """)
 
-	## Run as the box's interaction: at its centre, turned like it, inside it; floats up from the per-display tick (anim 100).
-	## The summon holds the scale: players see the display as summoned for a tick, so one set afterwards shows as a slow shrink.
+	## Run as the box's interaction: at its centre, turned like it, inside it; floats up from the per-display tick.
 	write_versioned_function("zombies/mystery_box/spawn_display", per_roll(lambda roll: (
 		f'summon minecraft:item_display ~ ~-{INTERACTION_LIFT} ~ {{Tags:["{ns}.mb_display","{ns}.zombies_entity","{ns}.mb_display_new"],item_display:"fixed",'
 		f'item:{{id:"minecraft:nether_star",count:1,components:{{"minecraft:item_model":"air"}}}},billboard:"fixed",'

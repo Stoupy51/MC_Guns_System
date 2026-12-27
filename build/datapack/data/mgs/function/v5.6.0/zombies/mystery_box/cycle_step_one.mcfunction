@@ -2,7 +2,7 @@
 #> mgs:v5.6.0/zombies/mystery_box/cycle_step_one
 #
 # @within	mgs:v5.6.0/dialog/close_then
-#			mgs:v5.6.0/zombies/mystery_box/spin_tick_one
+#			mgs:v5.6.0/zombies/mystery_box/spin_step
 #
 
 scoreboard players set #mb_elapsed mgs.data 80

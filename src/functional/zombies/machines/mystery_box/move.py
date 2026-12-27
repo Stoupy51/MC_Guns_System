@@ -46,7 +46,7 @@ tag @s add {ns}.mb_bear
 # Only the destination's grayed crate goes, once it is known (move_anim_transition).
 
 loot replace entity @s contents loot {ns}:i/teddy_bear
-{per_roll(lambda roll: f"data merge entity @s {{transformation:{box_transformation(roll, (0.0, 1.25 - PULL_DROP, 0.0), scale=0.75)}}}")}
+{per_roll(lambda roll: f"data merge entity @s {{transformation:{box_transformation(roll, (0.0, -PULL_DROP, 0.0), scale=0.75)}}}")}
 
 # The moving box eats the pull: refund the buyer.
 scoreboard players operation #this_buyer {ns}.data = @s {ns}.mb.buyer
@@ -70,8 +70,6 @@ execute if score #mb_move_timer {ns}.data matches {gone} run kill {parts}
 execute if score #mb_move_timer {ns}.data matches {gone} run kill {beam}
 execute if score #mb_move_timer {ns}.data matches {gone} {spot} run function {ns}:v{version}/zombies/mystery_box/lightning
 execute if score #mb_move_timer {ns}.data matches {gone} {spot} run {ZombiesFeedback.zb_sound('box_poof')}
-# A Fire Sale that ended while this bear was the last pull finishes its cleanup now.
-execute if score #mb_move_timer {ns}.data matches {gone} if score #mb_fs_cleanup_pending {ns}.data matches 1 unless entity @e[tag={ns}.mb_display] run function {ns}:v{version}/zombies/mystery_box/fire_sale_cleanup
 
 execute if score #mb_move_timer {ns}.data matches {arrive} run function {ns}:v{version}/zombies/mystery_box/move_anim_transition
 execute if score #mb_move_timer {ns}.data matches 1..{arrive - 1} run function {ns}:v{version}/zombies/mystery_box/move_anim_arrive_step
@@ -87,7 +85,6 @@ execute as @e[tag={ns}.mb_lid,tag=!{ns}.mb_temp] run function {ns}:v{version}/zo
 data modify storage {ns}:temp mb_flight set value {LEAVE.frames()}
 execute as {parts} run function {ns}:v{version}/zombies/mystery_box/take_off
 
-execute as @e[tag={ns}.mb_bear] run data merge entity @s {{teleport_duration:5}}
 execute {spot} run {ZombiesFeedback.zb_sound('box_disappear')}
 execute {spot} run {ZombiesFeedback.zb_sound('box_woosh')}
 """)
@@ -152,7 +149,7 @@ execute as @n[tag={ns}.mystery_box_active] at @s run {ZombiesFeedback.zb_sound('
 	## Run at the new active box: its sale box becomes the permanent one, and the spot left behind gets a sale box.
 	write_versioned_function("zombies/mystery_box/move_into_sale_box", f"""
 tag @e[tag={ns}.mb_temp,distance=..3] remove {ns}.mb_temp
-execute if score #zb_fire_sale_timer {ns}.data matches 1.. as @e[tag={ns}.mystery_box_pos] at @s unless entity @e[tag={ns}.mb_presence,distance=..3] positioned ~ ~-{INTERACTION_LIFT} ~ run function {ns}:v{version}/zombies/mystery_box/summon_presence {{extra_tags:',"{ns}.mb_temp"'}}
+execute if score #zb_fire_sale_timer {ns}.data matches 1.. run function {ns}:v{version}/zombies/mystery_box/summon_sale_boxes
 
 # move_anim_tick lands it on this same tick.
 execute {spot} run function {ns}:v{version}/zombies/mystery_box/slam

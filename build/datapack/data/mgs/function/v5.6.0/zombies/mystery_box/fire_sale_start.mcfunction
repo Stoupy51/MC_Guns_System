@@ -12,6 +12,5 @@ kill @e[tag=mgs.mb_disabled]
 
 # Before summoning the boxes: a hidden interaction entity sits 512 blocks under its spot, and the chests are summoned `at @s`.
 function mgs:v5.6.0/zombies/mystery_box/sync_interaction_visibility
-
-execute as @e[tag=mgs.mystery_box_pos,tag=!mgs.mystery_box_active] at @s positioned ~ ~-0.9 ~ run function mgs:v5.6.0/zombies/mystery_box/summon_presence {extra_tags:',"mgs.mb_temp"'}
+function mgs:v5.6.0/zombies/mystery_box/summon_sale_boxes
 

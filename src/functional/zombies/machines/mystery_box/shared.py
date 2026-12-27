@@ -40,6 +40,8 @@ INTERACTION_LIFT: float = 0.9
 
 PULL_DROP: float = 0.6
 """ The pull display starts this far below the box's centre, inside the crate, and floats up from there. """
+PULL_RISE: float = 0.8
+""" It floats up this far, to the middle of the open lid. """
 
 
 # Functions

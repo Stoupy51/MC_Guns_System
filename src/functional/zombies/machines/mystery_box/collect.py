@@ -34,14 +34,7 @@ tellraw @s [{MGS_TAG},{{"text":"You collected ","color":"green"}},{{"storage":"{
 {ZombiesFeedback.zb_sound('box_close')}
 
 # The buyer lives on the display, so nothing to clear on the player.
-function {ns}:v{version}/zombies/mystery_box/close_lid
-kill @n[tag={ns}.mb_display,distance=..3]
-
-# A Fire Sale that ended during pulls cleans up once none remain.
-execute if score #mb_fs_cleanup_pending {ns}.data matches 1 unless entity @e[tag={ns}.mb_display] run function {ns}:v{version}/zombies/mystery_box/fire_sale_cleanup
-
-# A Fire Sale box is hidden again once its pull is done.
-function {ns}:v{version}/zombies/mystery_box/sync_interaction_visibility
+execute as @n[tag={ns}.mb_display,distance=..3] at @s run function {ns}:v{version}/zombies/mystery_box/reset_one
 """)
 
 	write_versioned_function("zombies/mystery_box/capture_collected_name", f"""
@@ -73,8 +66,8 @@ function {ns}:v{version}/zombies/mystery_box/close_lid
 
 kill @s
 
-# A Fire Sale that ended during pulls cleans up once none remain.
-execute if score #mb_fs_cleanup_pending {ns}.data matches 1 unless entity @e[tag={ns}.mb_display] run function {ns}:v{version}/zombies/mystery_box/fire_sale_cleanup
+# A box left by a Fire Sale that ended closes, then vanishes 3 s later, as in Black Ops.
+execute if score #zb_fire_sale_timer {ns}.data matches ..0 if entity @e[tag={ns}.mb_temp] run schedule function {ns}:v{version}/zombies/mystery_box/fire_sale_cleanup 60t
 
 # A Fire Sale box is hidden again once its pull is done.
 function {ns}:v{version}/zombies/mystery_box/sync_interaction_visibility
