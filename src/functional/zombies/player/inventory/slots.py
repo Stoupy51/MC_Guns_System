@@ -94,8 +94,6 @@ $function {ns}:v{version}/ammo/modify_mag_lore {{slot:"$(slot)"}}
 """)
 
 	write_versioned_function("zombies/inventory/enforce_slot", f"""
-$execute if items entity @s $(slot) $(match) run return 1
-
 # Find the right item in any slot and swap it into place.
 scoreboard players set #zb_inv_found {ns}.data 0
 {all_slot_scans}

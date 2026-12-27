@@ -134,7 +134,15 @@ execute as @e[type=minecraft:interaction,tag=mgs.pap_machine,scores={mgs.zb.pap.
 
 # Speeds frozen last tick are restored first.
 execute as @e[tag=mgs.zombie_round,tag=mgs.barricade_frozen] run function mgs:v5.6.0/zombies/barricades/restore_zombie_speed
-execute as @e[type=minecraft:block_display,tag=mgs.barricade_display] at @s run function mgs:v5.6.0/zombies/barricades/tick
+
+# Only the barricades somebody can act on are run, as a map has hundreds of them.
+execute at @e[tag=mgs.zombie_round] run tag @e[type=minecraft:block_display,tag=mgs.barricade_display,distance=..16] add mgs.barricade_near
+execute at @a[scores={mgs.zb.in_game=1}] run tag @e[type=minecraft:block_display,tag=mgs.barricade_display,distance=..16] add mgs.barricade_near
+execute at @e[type=minecraft:mannequin,tag=mgs.downed_mannequin] run tag @e[type=minecraft:block_display,tag=mgs.barricade_display,distance=..16] add mgs.barricade_near
+execute as @e[type=minecraft:block_display,tag=mgs.barricade_near] at @s run function mgs:v5.6.0/zombies/barricades/tick
+
+# One being torn off or repaired stays, to free its zombie or player once they are far away.
+tag @e[type=minecraft:block_display,tag=mgs.barricade_near,scores={mgs.zb.barricade.r_timer=0,mgs.zb.barricade.rp_timer=0,mgs.zb.barricade.radius=..4}] remove mgs.barricade_near
 
 # Every 5 s, since local light can change (doors, power, placed lights).
 scoreboard players add #barricade_bright_timer mgs.data 1

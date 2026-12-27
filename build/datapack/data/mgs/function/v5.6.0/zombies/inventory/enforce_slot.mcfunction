@@ -14,12 +14,10 @@
 #			mgs:v5.6.0/zombies/inventory/check_slots {slot:"inventory.3",match:"*[custom_data~{mgs:{magazine:true,zombies:{inventory:3}}}]",expected_nbt:{mgs:{magazine:true,zombies:{inventory:3}}}}
 #			mgs:v5.6.0/zombies/inventory/check_slots {slot:"hotbar.4",match:"*[custom_data~{mgs:{zb_ability_item:true,zombies:{hotbar:4}}}]",expected_nbt:{mgs:{zb_ability_item:true,zombies:{hotbar:4}}}}
 #
-# @args		slot (string)
-#			match (string)
+# @args		match (string)
+#			slot (string)
 #			expected_nbt (compound)
 #
-
-$execute if items entity @s $(slot) $(match) run return 1
 
 # Find the right item in any slot and swap it into place.
 scoreboard players set #zb_inv_found mgs.data 0

@@ -15,6 +15,12 @@ def write_inventory_hooks() -> None:
 	mag_cd = "{" + ns + ":{magazine:true}}"
 	slots: SlotPredicates = slot_predicates(ns)
 
+	def enforce(slot: str, predicate: str) -> str:
+		""" The end of an `execute`, testing the slot before the call: each shot runs this, and enforce_slot costs about 1 ms to parse. """
+		item: str = f"*[custom_data~{predicate}]"
+		call: str = f'{ns}:v{version}/zombies/inventory/enforce_slot {{slot:"{slot}",match:"{item}",expected_nbt:{predicate}}}'
+		return f"unless items entity @s {slot} {item} run function {call}"
+
 	write_versioned_function("zombies/inventory/on_change", f"""
 advancement revoke @s only {ns}:v{version}/zombies/inventory_changed
 execute unless score @s {ns}.zb.in_game matches 1 run return fail
@@ -32,23 +38,23 @@ tag @s remove {ns}.inv_checking
 # Always forbidden.
 execute if items entity @s hotbar.5 * run function {ns}:v{version}/zombies/inventory/drop_wrong_slot_item {{slot:"hotbar.5"}}
 
-function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"hotbar.8",match:"*[custom_data~{slots.info}]",expected_nbt:{slots.info}}}
-function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"hotbar.7",match:"*[custom_data~{slots.equipment_1}]",expected_nbt:{slots.equipment_1}}}
-function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"hotbar.6",match:"*[custom_data~{slots.equipment_2}]",expected_nbt:{slots.equipment_2}}}
-function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"hotbar.2",match:"*[custom_data~{slots.gun_2}]",expected_nbt:{slots.gun_2}}}
-function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"hotbar.1",match:"*[custom_data~{slots.gun_1}]",expected_nbt:{slots.gun_1}}}
-function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"hotbar.0",match:"*[custom_data~{slots.knife}]",expected_nbt:{slots.knife}}}
-function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"inventory.1",match:"*[custom_data~{slots.mag_1}]",expected_nbt:{slots.mag_1}}}
-function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"inventory.2",match:"*[custom_data~{slots.mag_2}]",expected_nbt:{slots.mag_2}}}
+execute {enforce("hotbar.8", slots.info)}
+execute {enforce("hotbar.7", slots.equipment_1)}
+execute {enforce("hotbar.6", slots.equipment_2)}
+execute {enforce("hotbar.2", slots.gun_2)}
+execute {enforce("hotbar.1", slots.gun_1)}
+execute {enforce("hotbar.0", slots.knife)}
+execute {enforce("inventory.1", slots.mag_1)}
+execute {enforce("inventory.2", slots.mag_2)}
 
 # Mule Kick unlocks the third weapon and magazine slots.
-execute if score @s {ns}.zb.perk.mule_kick matches 1 run function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"hotbar.3",match:"*[custom_data~{slots.gun_3}]",expected_nbt:{slots.gun_3}}}
-execute if score @s {ns}.zb.perk.mule_kick matches 1 run function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"inventory.3",match:"*[custom_data~{slots.mag_3}]",expected_nbt:{slots.mag_3}}}
+execute if score @s {ns}.zb.perk.mule_kick matches 1 {enforce("hotbar.3", slots.gun_3)}
+execute if score @s {ns}.zb.perk.mule_kick matches 1 {enforce("inventory.3", slots.mag_3)}
 execute unless score @s {ns}.zb.perk.mule_kick matches 1 run item replace entity @s hotbar.3 with air
 execute unless score @s {ns}.zb.perk.mule_kick matches 1 run item replace entity @s inventory.3 with air
 
 # Manual abilities only.
-execute if score @s {ns}.zb.ability matches 3.. run function {ns}:v{version}/zombies/inventory/enforce_slot {{slot:"hotbar.4",match:"*[custom_data~{slots.ability}]",expected_nbt:{slots.ability}}}
+execute if score @s {ns}.zb.ability matches 3.. {enforce("hotbar.4", slots.ability)}
 execute unless score @s {ns}.zb.ability matches 3.. run item replace entity @s hotbar.4 with air
 
 # Tagged items cannot be dragged out of the managed inventory.

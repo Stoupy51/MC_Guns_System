@@ -2,17 +2,31 @@
 # Imports
 from stewbeet import Mem, write_versioned_function
 
+# Constants
+NEAR_RANGE: int = 16
+""" Blocks around a zombie or a player within which a barricade runs: its radius, plus the drop to the floor it detects from. """
+NEAR_MAX_RADIUS: int = 4
+""" A barricade with a larger radius runs every tick, wherever everybody is. """
+
 
 # Functions
 def write_barricade_hooks() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	## One @e sweep for every barricade display.
+	mark_near: str = f"run tag @e[type=minecraft:block_display,tag={ns}.barricade_display,distance=..{NEAR_RANGE}] add {ns}.barricade_near"
 	write_versioned_function("zombies/game_tick", f"""
 # Speeds frozen last tick are restored first.
 execute as @e[tag={ns}.zombie_round,tag={ns}.barricade_frozen] run function {ns}:v{version}/zombies/barricades/restore_zombie_speed
-execute as @e[type=minecraft:block_display,tag={ns}.barricade_display] at @s run function {ns}:v{version}/zombies/barricades/tick
+
+# Only the barricades somebody can act on are run, as a map has hundreds of them.
+execute at @e[tag={ns}.zombie_round] {mark_near}
+execute at @a[scores={{{ns}.zb.in_game=1}}] {mark_near}
+execute at @e[type=minecraft:mannequin,tag={ns}.downed_mannequin] {mark_near}
+execute as @e[type=minecraft:block_display,tag={ns}.barricade_near] at @s run function {ns}:v{version}/zombies/barricades/tick
+
+# One being torn off or repaired stays, to free its zombie or player once they are far away.
+tag @e[type=minecraft:block_display,tag={ns}.barricade_near,scores={{{ns}.zb.barricade.r_timer=0,{ns}.zb.barricade.rp_timer=0,{ns}.zb.barricade.radius=..{NEAR_MAX_RADIUS}}}] remove {ns}.barricade_near
 
 # Every 5 s, since local light can change (doors, power, placed lights).
 scoreboard players add #barricade_bright_timer {ns}.data 1
