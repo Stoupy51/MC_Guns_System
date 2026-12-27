@@ -3,7 +3,7 @@
 #
 # @within	mgs:v5.6.0/dialog/close_then
 #			mgs:v5.6.0/zombies/mystery_box/sync_presence_display {extra_tags:""} [ as @n[tag=mgs.mystery_box_active] & at @s & positioned ~ ~-0.9 ~ ]
-#			mgs:v5.6.0/zombies/mystery_box/summon_sale_boxes {extra_tags:',"mgs.mb_temp"'} [ as @e[tag=...] & at @s & positioned ~ ~-0.9 ~ ]
+#			mgs:v5.6.0/zombies/mystery_box/summon_sale_box {extra_tags:',"mgs.mb_temp"'}
 #			mgs:v5.6.0/zombies/mystery_box/move_anim_transition {extra_tags:""} [ as @n[tag=mgs.mystery_box_active] & at @s & positioned ~ ~-0.9 ~ ]
 #
 # @args		extra_tags (string)

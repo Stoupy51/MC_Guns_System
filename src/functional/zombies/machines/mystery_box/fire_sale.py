@@ -24,7 +24,11 @@ function {ns}:v{version}/zombies/mystery_box/summon_sale_boxes
 """)
 	## A spot may still hold the box of the sale before.
 	write_versioned_function("zombies/mystery_box/summon_sale_boxes", f"""
-execute as @e[tag={ns}.mystery_box_pos,tag=!{ns}.mystery_box_active] at @s unless entity @e[tag={ns}.mb_presence,distance=..3] positioned ~ ~-{INTERACTION_LIFT} ~ run function {ns}:v{version}/zombies/mystery_box/summon_presence {{extra_tags:',"{ns}.mb_temp"'}}
+execute as @e[tag={ns}.mystery_box_pos,tag=!{ns}.mystery_box_active] at @s unless entity @e[tag={ns}.mb_presence,distance=..3] positioned ~ ~-{INTERACTION_LIFT} ~ run function {ns}:v{version}/zombies/mystery_box/summon_sale_box
+""")
+	write_versioned_function("zombies/mystery_box/summon_sale_box", f"""
+function {ns}:v{version}/zombies/mystery_box/summon_presence {{extra_tags:',"{ns}.mb_temp"'}}
+{ZombiesFeedback.zb_sound('box_land')}
 """)
 
 	write_versioned_function("zombies/mystery_box/fire_sale_end", f"""
