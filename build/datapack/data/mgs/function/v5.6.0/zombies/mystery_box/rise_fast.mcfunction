@@ -2,8 +2,7 @@
 #> mgs:v5.6.0/zombies/mystery_box/rise_fast
 #
 # @within	mgs:v5.6.0/dialog/close_then
-#			mgs:v5.6.0/zombies/mystery_box/move_anim_ascend_step [ as @e[tag=...] & at @s ]
-#			mgs:v5.6.0/zombies/mystery_box/move_anim_ascend_step [ as @e[tag=mgs.mb_bear] & at @s ]
+#			mgs:v5.6.0/zombies/mystery_box/move_anim_leave_step [ as @e[tag=mgs.mb_bear] & at @s ]
 #
 
 execute if score @s mgs.mb.roll matches 0 run tp @s ^ ^0.18 ^

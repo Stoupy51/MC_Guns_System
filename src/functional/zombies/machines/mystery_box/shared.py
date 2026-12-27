@@ -1,4 +1,4 @@
-""" Move animation timings, the frame of a turned box and the owned-gun predicate. """
+""" The frame of a turned box, what its parts are drawn around and the owned-gun predicate. """
 # Imports
 import math
 from collections.abc import Callable
@@ -6,17 +6,6 @@ from collections.abc import Callable
 from stewbeet import Mem
 
 # Constants
-MOVE_BEAR_TICKS: int = 30
-""" Bear visible before ascend starts. """
-MOVE_ASCEND_TICKS: int = 80
-""" Ascend at old location. """
-MOVE_WAIT_TICKS: int = 100
-""" 5-second wait before descending. """
-MOVE_DESCEND_TICKS: int = 70
-""" Descend at new location. """
-MOVE_TOTAL_TICKS: int = MOVE_BEAR_TICKS + MOVE_ASCEND_TICKS + MOVE_WAIT_TICKS + MOVE_DESCEND_TICKS
-""" 280. """
-
 PAIRS: tuple[str, ...] = ("makarov", "m9", "glock17", "deagle", "glock18", "vz61", "mp5", "sten")
 """ Guns too weak to be worth a pull alone: the box gives two of them, half as often as another gun. """
 
@@ -85,13 +74,14 @@ def box_transformation(
 	quaternion: tuple[float, ...] = (
 		half_cos * qx - half_sin * qy, half_cos * qy + half_sin * qx, half_cos * qz + half_sin * qw, half_cos * qw - half_sin * qz,
 	)
-	def floats(values: tuple[float, ...]) -> str:
-		return "[" + ",".join(f"{round(v, 4) + 0.0:g}f" for v in values) + "]"
 	return (
 		f"{{left_rotation:{floats(quaternion)},right_rotation:[0f,0f,0f,1f],"
 		f"translation:{floats(turned)},scale:{floats((scale, scale, scale))}}}"
 	)
 
+
+def floats(values: tuple[float, ...]) -> str:
+	return "[" + ",".join(f"{round(v, 4) + 0.0:g}f" for v in values) + "]"
 
 def per_roll(command: Callable[[int], str]) -> str:
 	""" One line per roll, running command(roll) as an entity whose mb.roll is that roll. """

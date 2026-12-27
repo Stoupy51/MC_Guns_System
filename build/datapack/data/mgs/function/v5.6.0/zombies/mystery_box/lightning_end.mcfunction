@@ -6,5 +6,7 @@
 #
 
 kill @e[tag=mgs.mb_lightning]
-execute as @e[tag=mgs.mb_beam,tag=!mgs.mb_temp] run data merge entity @s {start_interpolation:0,interpolation_duration:50,transformation:{scale:[1f,48000f,1f]}}
+
+# Once landed only: a box in the sky has no light.
+execute if score #mb_move_timer mgs.data matches 0 as @e[tag=mgs.mb_beam,tag=!mgs.mb_temp] run data merge entity @s {start_interpolation:0,interpolation_duration:50,transformation:{scale:[1f,48000f,1f]}}
 

@@ -3,7 +3,6 @@
 #
 # @within	mgs:v5.6.0/dialog/close_then
 #			mgs:v5.6.0/zombies/mystery_box/summon_presence [ as @n[tag=mgs.mb_beam] ]
-#			mgs:v5.6.0/zombies/mystery_box/move_anim_land [ as @n[tag=mgs.mystery_box_active] & at @s & positioned ~ ~-0.9 ~ & as @e[tag=...] ]
 #
 
 execute if score @s mgs.mb.roll matches 0 run execute positioned ^ ^-0.7 ^-0.05 run tp @s ~ ~ ~ ~ 0
