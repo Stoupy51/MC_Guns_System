@@ -19,12 +19,12 @@ execute if data entity @s data.config.model_override run function mgs:v5.6.0/gre
 
 execute store result score @s mgs.data run data get entity @s data.config.grenade_fuse
 
-# The zombies module owns the attraction.
-execute if data entity @s data.config{grenade_type:"monkey_bomb"} run function mgs:v5.6.0/zombies/monkey/on_throw
-
 # No entity collision for 3 ticks, so it never sticks to the thrower.
 scoreboard players set @s mgs.grenade_launch 3
 
 # From the look direction, then back.
 function mgs:v5.6.0/shared/calc_velocity
+
+# The zombies module owns the attraction. After the velocity, which turns the grenade as the throw: the monkey stays upright.
+execute if data entity @s data.config{grenade_type:"monkey_bomb"} run function mgs:v5.6.0/zombies/monkey/on_throw
 

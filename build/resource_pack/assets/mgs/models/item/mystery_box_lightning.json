@@ -1,0 +1,20 @@
+{
+	"parent": "item/generated",
+	"textures": {
+		"0": "mgs:item/mystery_box_lightning",
+		"particle": "mgs:item/mystery_box_lightning"
+	},
+	"credit": "MGS mystery box, the lightning it moves in",
+	"elements": [
+		{"name": "light","from": [-16.0,8.008,5.7082],"to": [32.0,8.008,10.2918],"rotation": {"x": 0.2,"y": 0,"z": 0,"origin": [8,8.008,8]},"light_emission": 15,"faces": {"up": {"uv": [0,0.0,16,5.3333],"texture": "#0"}}},
+		{"name": "light","from": [-16.0,8.008,5.7082],"to": [32.0,8.008,10.2918],"rotation": {"x": -0.2,"y": 0,"z": 0,"origin": [8,8.008,8]},"light_emission": 15,"faces": {"up": {"uv": [0,5.3333,16,0.0],"texture": "#0"}}},
+		{"name": "light","from": [-16.0,8.008,5.7082],"to": [32.0,8.008,10.2918],"rotation": {"x": 0.2,"y": 60,"z": 0,"origin": [8,8.008,8]},"light_emission": 15,"faces": {"up": {"uv": [0,5.3333,16,10.6667],"texture": "#0"}}},
+		{"name": "light","from": [-16.0,8.008,5.7082],"to": [32.0,8.008,10.2918],"rotation": {"x": -0.2,"y": 60,"z": 0,"origin": [8,8.008,8]},"light_emission": 15,"faces": {"up": {"uv": [0,10.6667,16,5.3333],"texture": "#0"}}},
+		{"name": "light","from": [-16.0,8.008,5.7082],"to": [32.0,8.008,10.2918],"rotation": {"x": 0.2,"y": -60,"z": 0,"origin": [8,8.008,8]},"light_emission": 15,"faces": {"up": {"uv": [0,10.6667,16,16.0],"texture": "#0"}}},
+		{"name": "light","from": [-16.0,8.008,5.7082],"to": [32.0,8.008,10.2918],"rotation": {"x": -0.2,"y": -60,"z": 0,"origin": [8,8.008,8]},"light_emission": 15,"faces": {"up": {"uv": [0,16.0,16,10.6667],"texture": "#0"}}}
+	],
+	"display": {
+		"gui": {"rotation": [90,0,0],"scale": [0.5,1,0.5]},
+		"fixed": {"rotation": [0,0,0]}
+	}
+}

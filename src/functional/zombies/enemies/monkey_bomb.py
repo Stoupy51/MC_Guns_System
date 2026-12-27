@@ -1,7 +1,7 @@
 """ Monkey Bomb (zombies-only tactical, hotbar.6).
 
 Thrown through the grenade framework (grenade_type "monkey_bomb", frag blast); this module owns its music and the zombie attraction.
-It lands on its feet, then claps its cymbals while its tune plays, by swapping its two models, and screams as it bursts.
+It lands upright, then hops around and claps its cymbals while its tune plays, by swapping its two models, and screams as it bursts.
 Every half-second the monkey redirects nearby zombies through the escort taxi: escorted ones by flagging their trader, the rest with a new escort.
 On arrival a zombie holds, frozen: the monkey has no aggro of its own, so a released zombie would walk straight back to the player.
 Everything reverts once the monkey is gone.
@@ -9,6 +9,9 @@ Everything reverts once the monkey is gone.
 Special rounds are left out: their packs outrun the escort trader.
 """
 # Imports
+import math
+from dataclasses import dataclass
+
 from stewbeet import Mem, write_load_file, write_versioned_function
 
 from ....config.stats.keys import GRENADE_TYPE
@@ -25,10 +28,34 @@ REST_SPEED: int = 300
 """ `#gr_speed` of a monkey that stopped bouncing: gravity leaves it 88 on the ground. """
 SONG_TICKS: int = 152
 """ Length of the tunes: the fuse starts over with them. """
-CLAPS: tuple[int, int] = (0, 4)
-CLAP_LOOP: int = 9
-""" In Black Ops the cymbals clap eleven times in 2.5 seconds: twice every nine ticks. """
 MONKEY_SCALE: float = 0.7
+
+DANCE_TICKS: int = 50
+""" Length of the dance of Black Ops, which starts over until the monkey bursts. """
+CLAPS: tuple[int, ...] = (0, 4, 9, 13, 18, 23, 27, 32, 36, 41, 45)
+""" Ticks of the dance its cymbals clap at. """
+HOP_HEIGHTS: tuple[float, ...] = (0.06, 0.19, 0.32, 0.39, 0.33, 0.12, 0.0)
+""" How high it is at each tick of a hop, in blocks. It then sits until the next one. """
+
+
+# Classes
+@dataclass(frozen=True)
+class Landing:
+	""" Where a hop ends, in blocks from the spot the monkey dances on. """
+	left: float
+	forward: float
+	turn: int
+	""" Degrees turned since the dance began, clockwise ones negative. """
+
+
+LANDINGS: tuple[Landing, ...] = (
+	Landing(left=-0.07, forward=-0.01, turn=-57),
+	Landing(left=-0.12, forward=0.13, turn=-124),
+	Landing(left=0.01, forward=0.13, turn=-179),
+	Landing(left=0.05, forward=0.23, turn=-262),
+	Landing(left=0.0, forward=0.0, turn=-360),
+)
+
 
 # Functions
 def generate_monkey_bomb() -> None:
@@ -54,7 +81,7 @@ execute if data storage {ns}:signals on_switch.weapon.stats{{{GRENADE_TYPE}:"mon
 # Read by the attraction hook (grenade/tick) and by cleanup.
 tag @s add {ns}.monkey_bomb
 
-# On its feet, its back to the thrower.
+# Upright on the ground, its back to the thrower.
 data modify entity @s transformation.translation set value [0f,{MONKEY_SCALE / 2}f,0f]
 data modify entity @s transformation.scale set value [{MONKEY_SCALE}f,{MONKEY_SCALE}f,{MONKEY_SCALE}f]
 rotate @s ~ 0
@@ -72,7 +99,7 @@ playsound {sounds}/land ambient @a[distance=..24] ~ ~ ~ 1.5
 	write_versioned_function("zombies/monkey/start", f"""
 tag @s add {ns}.monkey_plays
 scoreboard players set @s {ns}.data {SONG_TICKS}
-scoreboard players set @s {ns}.monkey_beat {CLAP_LOOP - 1}
+scoreboard players set @s {ns}.monkey_beat {DANCE_TICKS - 1}
 playsound {sounds}/song ambient @a[distance=..48] ~ ~ ~ 3
 """)
 
@@ -85,10 +112,12 @@ playsound {sounds}/song ambient @a[distance=..48] ~ ~ ~ 3
 	)
 	write_versioned_function("zombies/monkey/play", f"""
 scoreboard players operation @s {ns}.monkey_beat += #tick_delta {ns}.data
-execute if score @s {ns}.monkey_beat matches {CLAP_LOOP}.. run scoreboard players remove @s {ns}.monkey_beat {CLAP_LOOP}
+execute if score @s {ns}.monkey_beat matches {DANCE_TICKS}.. run scoreboard players remove @s {ns}.monkey_beat {DANCE_TICKS}
+function {ns}:v{version}/zombies/monkey/dance
 {clap_lines}
 {open_lines}
 """)
+	write_versioned_function("zombies/monkey/dance", dance_lines())
 	write_versioned_function("zombies/monkey/clap", f"""
 data modify entity @s item.components."minecraft:item_model" set value "{ns}:monkey_bomb_clap"
 playsound {sounds}/cymbals ambient @a[distance=..32] ~ ~ ~ 2
@@ -100,6 +129,29 @@ particle minecraft:note ~ ~{MONKEY_SCALE} ~ 0.3 0.1 0.3 1 1 force @a[distance=..
 playsound {sounds}/explode ambient @a[distance=..48] ~ ~ ~ 3
 function {ns}:v{version}/grenade/detonate_frag
 """)
+
+
+def dance_lines() -> str:
+	""" One line per tick a dancing monkey is in the air, run as it: only what is seen moves, the zombies come to the spot. """
+	ns: str = Mem.ctx.project_id
+	hop_ticks: int = DANCE_TICKS // len(LANDINGS)
+	lines: list[str] = []
+	for hop, end in enumerate(LANDINGS):
+		# The last landing is where the dance begins, a whole turn being none
+		start: Landing = LANDINGS[hop - 1]
+		start_turn: int = start.turn % -360
+		for tick, height in enumerate(HOP_HEIGHTS, start=1):
+			# On a slow server the beat skips ticks, so the landing holds until the next hop
+			beats: str = f"{hop * hop_ticks + tick}" if height else f"{hop * hop_ticks + tick}..{(hop + 1) * hop_ticks}"
+			done: float = tick / len(HOP_HEIGHTS)
+			left, forward = start.left + (end.left - start.left) * done, start.forward + (end.forward - start.forward) * done
+			angle: float = math.radians(start_turn + (end.turn - start_turn) * done)
+			lines.append(
+				f"execute if score @s {ns}.monkey_beat matches {beats} run return run data merge entity @s "
+				f"{{start_interpolation:0,interpolation_duration:1,transformation:{{"
+				f"translation:[{left:.3f}f,{MONKEY_SCALE / 2 + height:.3f}f,{forward:.3f}f],left_rotation:{{axis:[0f,1f,0f],angle:{angle:.3f}f}}}}}}"
+			)
+	return "\n".join(lines)
 
 
 def write_monkey_attraction() -> None:

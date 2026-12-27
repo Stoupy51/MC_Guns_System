@@ -2,40 +2,16 @@
 only ONE active at a time and travel after a few uses.
 
 The Mystery Box (mystery_box.py) and Der Wunderfizz (wunderfizz.py) each keep their own move
-animation but share the teddy-bear head loot table, the ±512 interaction hide/show trick, and the
-"should this use move the box?" roll. Grayed-out disabled models live in src/database/items.py.
+animation but share the teddy bear, the ±512 interaction hide/show trick, and the
+"should this use move the box?" roll. The bear and the grayed-out disabled models live in src/database/items.py.
 """
 # Imports
-from stewbeet import LootTable, Mem, set_json_encoder, write_versioned_function
+from stewbeet import Mem, write_versioned_function
 
-# Constants
-BEAR_HEAD_TEXTURE: str = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvY2RiNjZjZjlmMTdlMTQ4OTMxMGM3YWNjNjgxMDE2MDUxMTk2YTg0OGUwNzZkYjZmYzA5MzkxYjkyODcyYTc3NyJ9fX0="
-""" Teddy bear player head (Black Ops easter egg): the head that rises out of a box before it roams. """
 
 # Functions
 def generate_roaming() -> None:
 	ns: str = Mem.ctx.project_id
-
-	Mem.ctx.data[ns].loot_tables["zombies/roaming_bear"] = set_json_encoder(LootTable({
-		"pools": [{
-			"rolls": 1,
-			"entries": [{
-				"type": "minecraft:item",
-				"name": "minecraft:player_head",
-				"modifier": [{
-					"type": "minecraft:set_components",
-					"components": {
-						"minecraft:profile": {
-							"properties": [{
-								"name": "textures",
-								"value": BEAR_HEAD_TEXTURE,
-							}],
-						},
-					},
-				}],
-			}],
-		}],
-	}))
 
 	# Exactly 512 blocks, so the real position stays exact; a hidden entity cannot be clicked or eat a gun click.
 	write_versioned_function("zombies/roaming/interaction_hide", f"""

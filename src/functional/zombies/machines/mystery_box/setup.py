@@ -34,8 +34,6 @@ scoreboard objectives add {ns}.mb.paid dummy
 scoreboard objectives add {ns}.mb.hover dummy
 """)
 
-	# The move animation uses the shared teddy bear loot table (mgs:zombies/roaming_bear, see roaming).
-
 	## The catalog and the default pool are the pack's own data, rewritten at each load; a pool names weapons of the catalog by id.
 	catalog: list[str] = []
 	weights: dict[str, int] = {}

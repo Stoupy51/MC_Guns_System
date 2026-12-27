@@ -5,6 +5,7 @@ from stewbeet import Mem, write_versioned_function
 from ....core.feedback import ZombiesFeedback
 from ....helpers import MGS_TAG
 from .shared import (
+	BEAM_STRETCH,
 	INTERACTION_LIFT,
 	MOVE_ASCEND_TICKS,
 	MOVE_DESCEND_TICKS,
@@ -31,7 +32,7 @@ tag @s add {ns}.mb_bear
 
 # Only the destination's grayed crate goes, once it is known (move_anim_transition).
 
-loot replace entity @s contents loot {ns}:zombies/roaming_bear
+loot replace entity @s contents loot {ns}:i/teddy_bear
 {per_roll(lambda roll: f"data merge entity @s {{transformation:{box_transformation(roll, (0.0, 1.25 - PULL_DROP, 0.0), scale=0.75)}}}")}
 
 # The moving box eats the pull: refund the buyer.
@@ -63,6 +64,7 @@ execute if score #mb_move_timer {ns}.data matches {ascend_start} run function {n
 execute if score #mb_move_timer {ns}.data matches {ascend_end}..{ascend_start} run function {ns}:v{version}/zombies/mystery_box/move_anim_ascend_step
 
 # Only the moving bear and the old box, not the temporary Fire Sale boxes.
+execute if score #mb_move_timer {ns}.data matches {ascend_end - 1} at @n[tag={ns}.mb_base,tag=!{ns}.mb_temp] run function {ns}:v{version}/zombies/mystery_box/lightning
 execute if score #mb_move_timer {ns}.data matches {ascend_end - 1} run kill @e[tag={ns}.mb_bear]
 execute if score #mb_move_timer {ns}.data matches {ascend_end - 1} run kill @e[tag={ns}.mb_presence,tag=!{ns}.mb_temp]
 # A Fire Sale that ended while this bear was the last pull finishes its cleanup now.
@@ -73,6 +75,8 @@ execute if score #mb_move_timer {ns}.data matches {transition} run function {ns}
 # Fast, then slow.
 execute if score #mb_move_timer {ns}.data matches {descend_end}..{transition - 1} run function {ns}:v{version}/zombies/mystery_box/move_anim_descend_step
 
+# The column goes out as the box lands, or it would hide the lightning.
+execute if score #mb_move_timer {ns}.data matches {descend_end} as @e[tag={ns}.mb_beam,tag=!{ns}.mb_temp] run data merge entity @s {{transformation:{{scale:[0.001f,{BEAM_STRETCH}f,0.001f]}}}}
 execute if score #mb_move_timer {ns}.data matches 0 run function {ns}:v{version}/zombies/mystery_box/move_anim_land
 """)
 
@@ -138,11 +142,16 @@ execute if score #mb_move_timer {ns}.data matches {descend_mid}..{transition - 1
 
 execute if score #mb_move_timer {ns}.data matches {descend_end}..{descend_mid - 1} as {moving} at @s run function {ns}:v{version}/zombies/mystery_box/sink_slow
 
-execute at @n[tag={ns}.mb_presence,tag=!{ns}.mb_temp] run particle minecraft:end_rod ~ ~-0.5 ~ 0.2 0.1 0.2 0.01 1 force @a[distance=..48]
+execute at @n[tag={ns}.mb_base,tag=!{ns}.mb_temp] run particle minecraft:end_rod ~ ~-0.5 ~ 0.2 0.1 0.2 0.01 1 force @a[distance=..48]
 """)
 
 	write_versioned_function("zombies/mystery_box/move_anim_land", f"""
 execute as @n[tag={ns}.mystery_box_active] at @s positioned ~ ~-{INTERACTION_LIFT} ~ as {moving} run tp @s ~ ~ ~
+execute as @n[tag={ns}.mystery_box_active] at @s positioned ~ ~-{INTERACTION_LIFT} ~ as @e[tag={ns}.mb_beam,tag=!{ns}.mb_temp] run function {ns}:v{version}/zombies/mystery_box/raise_beam
+
+# Half a second later the column comes back as a flare, until lightning_end.
+execute as @n[tag={ns}.mystery_box_active] at @s positioned ~ ~-{INTERACTION_LIFT} ~ run function {ns}:v{version}/zombies/mystery_box/lightning
+execute as @e[tag={ns}.mb_beam,tag=!{ns}.mb_temp] run data merge entity @s {{start_interpolation:9,interpolation_duration:2,transformation:{{scale:[2f,{BEAM_STRETCH}f,2f]}}}}
 
 scoreboard players set #mb_move_timer {ns}.data 0
 data remove storage {ns}:zombies mystery_box.result
@@ -156,6 +165,17 @@ function {ns}:v{version}/zombies/mystery_box/read_location_name
 execute unless data storage {ns}:zombies mystery_box.current_name run tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"The Mystery Box has arrived at a new location!","color":"yellow"}}]
 execute if data storage {ns}:zombies mystery_box.current_name run tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"text":"The Mystery Box has arrived at ","color":"yellow"}},{{"storage":"{ns}:zombies","nbt":"mystery_box.current_name","color":"gold","bold":true}},"!"]
 execute as @n[tag={ns}.mystery_box_active] at @s run {ZombiesFeedback.zb_sound('box_land')}
+""")
+
+	## Run at the centre of a box that vanishes or lands: 0.7 second of lightning, as in Black Ops. Its planes are drawn like the column's.
+	write_versioned_function("zombies/mystery_box/lightning", f"""
+summon minecraft:item_display ~ ~ ~ {{Tags:["{ns}.mb_lightning","{ns}.zombies_entity"],item_display:"fixed",item:{{id:"minecraft:chest",count:1,components:{{"minecraft:item_model":"{ns}:mystery_box_lightning"}}}},transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,-1.9f,0f],scale:[1.67f,4000f,1.67f]}}}}
+particle minecraft:end_rod ~ ~-0.5 ~ 1.2 0.6 1.2 0.02 25 force @a[distance=..64]
+schedule function {ns}:v{version}/zombies/mystery_box/lightning_end 14t
+""")
+	write_versioned_function("zombies/mystery_box/lightning_end", f"""
+kill @e[tag={ns}.mb_lightning]
+execute as @e[tag={ns}.mb_beam,tag=!{ns}.mb_temp] run data merge entity @s {{start_interpolation:0,interpolation_duration:50,transformation:{{scale:[1f,{BEAM_STRETCH}f,1f]}}}}
 """)
 
 	## Two functions because the list index is dynamic. The macro only moves NBT, so no `text:` literal holds a macro argument

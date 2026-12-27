@@ -1,0 +1,16 @@
+{
+	"credit": "MGS mystery box, its column of light",
+	"textures": {"0": "mgs:item/mystery_box_beam", "particle": "mgs:item/mystery_box_beam"},
+	"elements": [
+		{"name": "light", "from": [-11.2, 8.008, 5.7082], "to": [27.2, 8.008, 10.2918], "rotation": {"x": 0.2, "y": 0, "z": 0, "origin": [8, 8.008, 8]}, "light_emission": 15, "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#0"}}},
+		{"name": "light", "from": [-11.2, 8.008, 5.7082], "to": [27.2, 8.008, 10.2918], "rotation": {"x": -0.2, "y": 0, "z": 0, "origin": [8, 8.008, 8]}, "light_emission": 15, "faces": {"up": {"uv": [0, 16, 16, 0], "texture": "#0"}}},
+		{"name": "light", "from": [-11.2, 8.008, 5.7082], "to": [27.2, 8.008, 10.2918], "rotation": {"x": 0.2, "y": 60, "z": 0, "origin": [8, 8.008, 8]}, "light_emission": 15, "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#0"}}},
+		{"name": "light", "from": [-11.2, 8.008, 5.7082], "to": [27.2, 8.008, 10.2918], "rotation": {"x": -0.2, "y": 60, "z": 0, "origin": [8, 8.008, 8]}, "light_emission": 15, "faces": {"up": {"uv": [0, 16, 16, 0], "texture": "#0"}}},
+		{"name": "light", "from": [-11.2, 8.008, 5.7082], "to": [27.2, 8.008, 10.2918], "rotation": {"x": 0.2, "y": -60, "z": 0, "origin": [8, 8.008, 8]}, "light_emission": 15, "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#0"}}},
+		{"name": "light", "from": [-11.2, 8.008, 5.7082], "to": [27.2, 8.008, 10.2918], "rotation": {"x": -0.2, "y": -60, "z": 0, "origin": [8, 8.008, 8]}, "light_emission": 15, "faces": {"up": {"uv": [0, 16, 16, 0], "texture": "#0"}}}
+	],
+	"display": {
+		"gui": {"rotation": [90, 0, 0], "scale": [0.9, 1, 0.9]},
+		"fixed": {"rotation": [0, 0, 0]}
+	}
+}

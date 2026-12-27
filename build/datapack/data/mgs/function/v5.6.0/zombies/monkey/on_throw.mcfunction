@@ -8,7 +8,7 @@
 # Read by the attraction hook (grenade/tick) and by cleanup.
 tag @s add mgs.monkey_bomb
 
-# On its feet, its back to the thrower.
+# Upright on the ground, its back to the thrower.
 data modify entity @s transformation.translation set value [0f,0.35f,0f]
 data modify entity @s transformation.scale set value [0.7f,0.7f,0.7f]
 rotate @s ~ 0

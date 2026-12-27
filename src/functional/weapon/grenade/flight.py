@@ -27,7 +27,7 @@ scoreboard players operation #gr_sv {ns}.data = @s bs.vel.z
 execute if score #gr_sv {ns}.data matches ..-1 run scoreboard players operation #gr_sv {ns}.data *= #minus_one {ns}.data
 scoreboard players operation #gr_speed {ns}.data += #gr_sv {ns}.data
 
-# About 0.44 rad per block/tick of speed, in 1e-4 rad units; no update at rest, nor for the monkey, which stays on its feet.
+# About 0.44 rad per block/tick of speed, in 1e-4 rad units; no update at rest, nor for the monkey, which stays upright.
 scoreboard players operation #gr_speed {ns}.data *= #44 {ns}.data
 scoreboard players operation #gr_speed {ns}.data /= #10 {ns}.data
 execute if score #gr_speed {ns}.data matches 1.. unless entity @s[tag={ns}.monkey_bomb] run function {ns}:v{version}/grenade/spin_tick
@@ -40,8 +40,8 @@ execute if data entity @s data.config{{{GRENADE_TYPE}:"semtex"}} run return run 
 execute if data entity @s data.config{{{GRENADE_TYPE}:"web"}} run return run function {ns}:v{version}/grenade/move_semtex
 function #bs.move:apply_vel {{scale:0.001,with:{{blocks:true,entities:false,ignored_blocks:"#{ns}:v{version}/projectile_pass_through",on_collision:"function {ns}:v{version}/grenade/on_bounce"}}}}
 
-# white_smoke, which the shader marker detection does not mistake for a marker.
-particle white_smoke ~ ~ ~ 0.05 0.05 0.05 0.01 1 force @a[distance=..64]
+# white_smoke, which the shader marker detection does not mistake for a marker. A dancing monkey is not to be hidden by it.
+execute unless entity @s[tag={ns}.monkey_plays] run particle white_smoke ~ ~ ~ 0.05 0.05 0.05 0.01 1 force @a[distance=..64]
 
 # Attraction (taunt and aggro pulses); does nothing outside zombies.
 execute if entity @s[tag={ns}.monkey_bomb] at @s run function {ns}:v{version}/zombies/monkey/tick

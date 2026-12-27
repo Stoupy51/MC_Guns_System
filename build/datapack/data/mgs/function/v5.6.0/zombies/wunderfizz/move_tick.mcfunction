@@ -8,7 +8,7 @@
 scoreboard players remove #wf_move_timer mgs.data 1
 
 # It grows once clients have seen it at size 0.
-execute if score #wf_move_timer mgs.data matches 98 run data merge entity @n[type=minecraft:item_display,tag=mgs.wf_bear] {start_interpolation:0,interpolation_duration:6,transformation:{scale:[0.9f,0.9f,0.9f]}}
+execute if score #wf_move_timer mgs.data matches 98 run data merge entity @n[type=minecraft:item_display,tag=mgs.wf_bear] {start_interpolation:0,interpolation_duration:6,transformation:{scale:[0.62f,0.62f,0.62f]}}
 
 # Midpoint: model swap and interaction visibility.
 execute if score #wf_move_timer mgs.data matches 55 run function mgs:v5.6.0/zombies/wunderfizz/do_relocate

@@ -29,8 +29,8 @@ kill @s
 	## Run as the active interaction entity, at it: a teddy bear in place of the perk, facing the players, and the move timer.
 	## It stands forward of the middle, clear of the stone behind it.
 	write_versioned_function("zombies/wunderfizz/move_start", f"""
-execute positioned ^ ^ ^0.22 run summon minecraft:item_display ~ ~-0.82 ~ {{Tags:["{ns}.wf_bear","{ns}.zombies_entity"],item_display:"fixed",billboard:"fixed",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0f,0f,0f]}}}}
-loot replace entity @n[type=minecraft:item_display,tag={ns}.wf_bear] contents loot {ns}:zombies/roaming_bear
+execute positioned ^ ^ ^0.22 run summon minecraft:item_display ~ ~-0.72 ~ {{Tags:["{ns}.wf_bear","{ns}.zombies_entity"],item_display:"fixed",billboard:"fixed",transformation:{{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[0f,0f,0f]}}}}
+loot replace entity @n[type=minecraft:item_display,tag={ns}.wf_bear] contents loot {ns}:i/teddy_bear
 data modify entity @n[type=minecraft:item_display,tag={ns}.wf_bear] Rotation set from entity @s Rotation
 scoreboard players set #wf_move_timer {ns}.data {WF_MOVE_TICKS}
 """)
@@ -40,7 +40,7 @@ scoreboard players set #wf_move_timer {ns}.data {WF_MOVE_TICKS}
 scoreboard players remove #wf_move_timer {ns}.data 1
 
 # It grows once clients have seen it at size 0.
-execute if score #wf_move_timer {ns}.data matches {WF_MOVE_TICKS - 2} run data merge entity @n[type=minecraft:item_display,tag={ns}.wf_bear] {{start_interpolation:0,interpolation_duration:6,transformation:{{scale:[0.9f,0.9f,0.9f]}}}}
+execute if score #wf_move_timer {ns}.data matches {WF_MOVE_TICKS - 2} run data merge entity @n[type=minecraft:item_display,tag={ns}.wf_bear] {{start_interpolation:0,interpolation_duration:6,transformation:{{scale:[0.62f,0.62f,0.62f]}}}}
 
 # Midpoint: model swap and interaction visibility.
 execute if score #wf_move_timer {ns}.data matches {WF_MOVE_RELOCATE} run function {ns}:v{version}/zombies/wunderfizz/do_relocate

@@ -7,6 +7,6 @@
 
 tag @s add mgs.monkey_plays
 scoreboard players set @s mgs.data 152
-scoreboard players set @s mgs.monkey_beat 8
+scoreboard players set @s mgs.monkey_beat 49
 playsound mgs:zombies/monkey_bomb/song ambient @a[distance=..48] ~ ~ ~ 3
 

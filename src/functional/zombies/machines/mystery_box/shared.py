@@ -26,16 +26,16 @@ MONKEY_BOMB_WEIGHT: int = 2
 RAY_GUN_DRY_PULLS: int = 5
 """ Pulls without a Ray Gun after which it counts double, until round 25 (BO1 `default_ray_gun_weighting_func`). """
 
-MB_SCALE: float = 2.4
-""" Uniform scale of the two item_displays a presence box is made of.
-The chest model is full-width, so 2.4 makes the box about 2.4 blocks across.
-"""
+LID_HINGE: tuple[float, float, float] = (0.0, -0.41, -0.56)
+""" From the centre of a box to the hinge of its lid. All its parts are drawn around the hinge, so the lid turns in place. """
 LID_OPEN_ROTATION: tuple[float, float, float, float] = (-0.766, 0.0, 0.0, 0.643)
-LID_OPEN_TRANSLATION: tuple[float, float, float] = (0.0, 0.415, -0.652)
-""" The open lid, hinged about 100 degrees about X at its front-bottom edge, like a real chest opening toward the front.
-An item_display rotates about the model centre, so the translation cancels that out to keep the hinge edge fixed
-(T = p - R p, with p = (0, -0.15, -0.6) the hinge's scaled offset from the centre).
-"""
+""" The open lid, about 100 degrees back. """
+BEAM_FOOT: tuple[float, float, float] = (0.0, -0.7, -0.05)
+""" From the centre of a box to the foot of its column of light, in the middle of the crate. """
+BEAM_HEIGHT: int = 48
+""" Blocks the column rises, to show above the roofs. """
+BEAM_STRETCH: int = 1000 * BEAM_HEIGHT
+""" The planes of its model lie flat but for a thousandth of a block, so once stretched they keep the full light of faces that look up. """
 
 ROLLS: int = 4
 """ A box's roll is a whole number of quarter turns about its front axis, kept on its entities as mb.roll 0 to 3. """
@@ -45,12 +45,12 @@ QUARTER_TURNS: tuple[tuple[int, int], ...] = ((1, 0), (0, 1), (-1, 0), (0, -1))
 PIVOT: str = "~ ~0.5 ~"
 """ A box turns about the centre of the block of its map position, so a box flipped under a ceiling hangs from it. """
 CENTER: tuple[float, float, float] = (0.0, 0.6, 0.3)
-""" From that pivot to the centre of the box, in the box's frame. """
+""" From that pivot to the centre of the box, gun above it included, in the box's frame. """
 INTERACTION_LIFT: float = 0.9
 """ The box's interaction stands this far above its centre, in world Y: interactions do not turn, so it straddles the box. """
 
 PULL_DROP: float = 0.6
-""" The pull display starts this far below the box's centre, inside the box, and floats up from there. """
+""" The pull display starts this far below the box's centre, inside the crate, and floats up from there. """
 
 
 # Functions
@@ -68,9 +68,9 @@ def box_offset(roll: int, x: float, y: float, z: float) -> str:
 
 def box_transformation(
 	roll: int,
-	translation: tuple[float, float, float] = (0.0, 0.0, 0.0),
+	translation: tuple[float, float, float] = LID_HINGE,
 	rotation: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 1.0),
-	scale: float = MB_SCALE,
+	scale: float = 1.0,
 ) -> str:
 	""" Transformation of a box part given in the frame of a box rolled by roll quarter turns, its roll folded in.
 

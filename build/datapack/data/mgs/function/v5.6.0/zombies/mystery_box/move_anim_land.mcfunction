@@ -6,6 +6,11 @@
 #
 
 execute as @n[tag=mgs.mystery_box_active] at @s positioned ~ ~-0.9 ~ as @e[tag=mgs.mb_presence,tag=!mgs.mb_temp] run tp @s ~ ~ ~
+execute as @n[tag=mgs.mystery_box_active] at @s positioned ~ ~-0.9 ~ as @e[tag=mgs.mb_beam,tag=!mgs.mb_temp] run function mgs:v5.6.0/zombies/mystery_box/raise_beam
+
+# Half a second later the column comes back as a flare, until lightning_end.
+execute as @n[tag=mgs.mystery_box_active] at @s positioned ~ ~-0.9 ~ run function mgs:v5.6.0/zombies/mystery_box/lightning
+execute as @e[tag=mgs.mb_beam,tag=!mgs.mb_temp] run data merge entity @s {start_interpolation:9,interpolation_duration:2,transformation:{scale:[2f,48000f,2f]}}
 
 scoreboard players set #mb_move_timer mgs.data 0
 data remove storage mgs:zombies mystery_box.result

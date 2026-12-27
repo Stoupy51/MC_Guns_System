@@ -201,8 +201,14 @@ def add_machines_and_props() -> None:
 	# Base and lid, so the lid can open.
 	Item(id="mystery_box_base", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("mystery_box_base")))
 	Item(id="mystery_box_lid", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("mystery_box_lid")))
+	# The column of light over the box in use.
+	Item(id="mystery_box_beam", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("mystery_box_beam")))
+	# The lightning it vanishes and lands in when it moves.
+	Item(id="mystery_box_lightning", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("mystery_box_lightning")))
 	# The crate without its lid at the inactive roam spots.
 	Item(id="mystery_box_disabled", override_model=unlit_model("mystery_box_base", "_disabled"))
+	# What comes out in place of a gun or a perk when the Mystery Box or Der Wunderfizz moves.
+	Item(id="teddy_bear", override_model=ItemBuilder.load_model(ItemBuilder.get_model_path("teddy_bear")))
 
 	# Der Wunderfizz sells any perk, so it is the machine of none; open in the middle, where the perk floats.
 	wunderfizz: str = f"{Mem.ctx.project_id}:item/der_wunderfizz"

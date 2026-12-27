@@ -3,10 +3,12 @@
 from stewbeet import Mem, write_load_file, write_versioned_function
 
 from .shared import (
+	BEAM_FOOT,
+	BEAM_HEIGHT,
+	BEAM_STRETCH,
 	CENTER,
 	INTERACTION_LIFT,
 	LID_OPEN_ROTATION,
-	LID_OPEN_TRANSLATION,
 	PIVOT,
 	ROLLS,
 	box_offset,
@@ -113,12 +115,20 @@ tag @n[tag={ns}.mb_part_new] remove {ns}.mb_part_new
 		for roll in range(1, ROLLS)
 	))
 
-	## Run as a box interaction, at the box's centre. Base and lid share mb_presence, so they move and despawn together.
+	## Run as a box interaction, at the box's centre. Base, lid and beam share mb_presence, so they move and despawn together.
 	write_versioned_function("zombies/mystery_box/summon_presence", "\n".join(
 		f'$function {ns}:v{version}/zombies/mystery_box/summon_part {{tags:["{ns}.mb_presence","{ns}.mb_{part}","{ns}.zombies_entity","{ns}.mb_part_new"$(extra_tags)],'
 		f'model:"{ns}:mystery_box_{part}"}}'
-		for part in ("base", "lid")
-	))
+		for part in ("base", "lid", "beam")
+	) + f"\nexecute as @n[tag={ns}.mb_beam] run function {ns}:v{version}/zombies/mystery_box/raise_beam")
+	## Run as the column of light of a box, at the box's centre: it stands upright on any box.
+	write_versioned_function("zombies/mystery_box/raise_beam", per_roll(
+		lambda roll: f"execute positioned {box_offset(roll, *BEAM_FOOT)} run tp @s ~ ~ ~ ~ 0"
+	) + f"""
+
+# Sodium looks for it in its width and height, and without them hides it with the box behind a wall.
+data merge entity @s {{view_range:4f,width:2.4f,height:{BEAM_HEIGHT}f,transformation:{{left_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,{BEAM_STRETCH}f,1f]}}}}
+""")
 
 	## Unusable boxes (not active, no Fire Sale, no pull in progress) have their interaction moved 512 blocks away, so it cannot be hovered or eat a gun click.
 	## Run on every state change (setup, move, Fire Sale, collect), never per tick.
@@ -173,7 +183,7 @@ execute as @n[tag={ns}.mb_lid,distance=..4] run function {ns}:v{version}/zombies
 execute as @n[tag={ns}.mb_lid,distance=..4] run function {ns}:v{version}/zombies/mystery_box/lid_close
 """)
 	write_versioned_function("zombies/mystery_box/lid_open", per_roll(lambda roll: (
-		f"data merge entity @s {{transformation:{box_transformation(roll, LID_OPEN_TRANSLATION, LID_OPEN_ROTATION)},start_interpolation:0,interpolation_duration:8}}"
+		f"data merge entity @s {{transformation:{box_transformation(roll, rotation=LID_OPEN_ROTATION)},start_interpolation:0,interpolation_duration:8}}"
 	)))
 	write_versioned_function("zombies/mystery_box/lid_close", per_roll(lambda roll: (
 		f"data merge entity @s {{transformation:{box_transformation(roll)},start_interpolation:0,interpolation_duration:8}}"
