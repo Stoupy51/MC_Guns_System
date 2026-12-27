@@ -27,7 +27,8 @@ execute store result storage {ns}:temp _tp.y double 1 run data get entity @s Pos
 execute store result storage {ns}:temp _tp.z double 1 run data get entity @s Pos[2]
 data modify storage {ns}:temp _tp.yaw set from entity @s data.yaw
 
-execute as @p[tag={ns}.spawn_pending] run function {ns}:v{version}/shared/tp_player_at with storage {ns}:temp _tp
+# `at @s` for the dimension of the marker: a player back from a vanilla death is still in the lobby's.
+execute at @s as @p[tag={ns}.spawn_pending] run function {ns}:v{version}/shared/tp_player_at with storage {ns}:temp _tp
 
 # Only during prep: the spawn is used, so no two players get it.
 $execute unless data storage {ns}:$(mode) game{{state:"active"}} run tag @s add {ns}.spawn_used

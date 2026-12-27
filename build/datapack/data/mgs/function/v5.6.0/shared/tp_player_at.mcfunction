@@ -2,7 +2,7 @@
 #> mgs:v5.6.0/shared/tp_player_at
 #
 # @within	mgs:v5.6.0/dialog/close_then
-#			mgs:v5.6.0/shared/tp_to_spawn with storage mgs:temp _tp [ as @p[tag=mgs.spawn_pending] ]
+#			mgs:v5.6.0/shared/tp_to_spawn with storage mgs:temp _tp [ at @s & as @p[tag=mgs.spawn_pending] ]
 #
 # @args		x (unknown)
 #			y (unknown)

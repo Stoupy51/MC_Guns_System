@@ -1,8 +1,8 @@
-""" Weapon recoil: the view climbs over the ticks after a shot, from the weapon's kick level down to level 0. """
+""" Weapon recoil: the view climbs over the ticks after a shot, from the weapon's kick level down to level 0, and a few guns push the shooter back. """
 # Imports
 from stewbeet import Mem, write_load_file, write_versioned_function
 
-from ....config.stats.keys import KICK
+from ....config.stats.keys import KICK, PUSH
 
 
 # Functions
@@ -30,6 +30,14 @@ execute if score #kick {ns}.data matches ..-1 run scoreboard players set #kick {
 execute if score #kick {ns}.data matches 6.. run scoreboard players set #kick {ns}.data 5
 scoreboard players operation @s {ns}.kick = #kick {ns}.data
 execute store result score @s {ns}.kick_dir run random value 1..5
+execute if data storage {ns}:gun all.stats.{PUSH} run function {ns}:v{version}/kicks/push
+""")
+
+	# Level whatever the pitch, or a shot at the feet would add to a jump.
+	write_versioned_function("kicks/push", f"""
+execute store result score $strength player_motion.api.launch run data get storage {ns}:gun all.stats.{PUSH} -1
+execute if score @s {ns}.special.deadshot matches 1 store result score $strength player_motion.api.launch run data get storage {ns}:gun all.stats.{PUSH} -0.65
+execute rotated ~ 0 run function player_motion:api/launch_looking
 """)
 
 	# Deadshot Daiquiri (zombies): the 65% kick tables.

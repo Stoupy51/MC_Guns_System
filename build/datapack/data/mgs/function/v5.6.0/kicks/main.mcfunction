@@ -11,4 +11,5 @@ execute if score #kick mgs.data matches ..-1 run scoreboard players set #kick mg
 execute if score #kick mgs.data matches 6.. run scoreboard players set #kick mgs.data 5
 scoreboard players operation @s mgs.kick = #kick mgs.data
 execute store result score @s mgs.kick_dir run random value 1..5
+execute if data storage mgs:gun all.stats.push run function mgs:v5.6.0/kicks/push
 

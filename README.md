@@ -50,7 +50,7 @@ About thirty guns, [listed here](https://github.com/Stoupy51/MC_Guns_System/blob
 
 - Hitscan bullets with spread, damage falloff and headshots. Rockets travel and explode.
 - Each gun keeps its original fire modes (auto, semi, burst, pump). Drop the gun (`Q`) to switch.
-- Magazines and reserve ammo, quick swap and quick reload, recoil, ejected casings, an ammo HUD in the actionbar.
+- Magazines and reserve ammo, quick swap and quick reload, recoil that pushes the shooter back with the Ray Gun and Mustang & Sally, ejected casings, an ammo HUD in the actionbar.
 - Shaders for the scope zoom, the muzzle flash, crosshair spread and low health.
 - Every gun has Pack-a-Punch stats for Zombies. The M1911 comes back as Mustang & Sally, one in each hand with its own magazine: the right click fires Mustang, the left click Sally, and `F` reloads them.
 

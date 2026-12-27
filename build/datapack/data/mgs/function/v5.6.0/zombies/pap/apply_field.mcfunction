@@ -18,6 +18,7 @@
 #			mgs:v5.6.0/zombies/pap/apply_runtime_overrides {field:"acc_jump"}
 #			mgs:v5.6.0/zombies/pap/apply_runtime_overrides {field:"switch"}
 #			mgs:v5.6.0/zombies/pap/apply_runtime_overrides {field:"kick"}
+#			mgs:v5.6.0/zombies/pap/apply_runtime_overrides {field:"push"}
 #			mgs:v5.6.0/zombies/pap/apply_runtime_overrides {field:"weight"}
 #			mgs:v5.6.0/zombies/pap/apply_runtime_overrides {field:"speed_multiply_base"}
 #			mgs:v5.6.0/zombies/pap/apply_runtime_overrides {field:"dual_wield"}

@@ -60,6 +60,9 @@ Controls how quickly the player can change weapons in combat. """
 KICK: str = "kick"
 """ Intensity of the weapon's recoil effect.
 Higher values create stronger visual kick when firing. """
+PUSH: str = "push"
+""" Optional speed the shooter is pushed back at by each shot, in ten-thousandths of blocks/tick (1000 slides about 0.2 block on the ground).
+Only the guns that do it in Call of Duty. Player Motion teleports the player, so one firing every other tick would pin them. """
 CASING_MODEL: str = "casing_model"
 """ Type of bullet casing ejected when firing.
 Determines the visual model and properties of the ejected casing. """
@@ -143,6 +146,7 @@ STATS_FIELDS: tuple[str, ...] = (
 	ACCURACY_JUMP,
 	SWITCH,
 	KICK,
+	PUSH,
 	WEIGHT,
 	SPEED_MULTIPLY_BASE,
 	DUAL_WIELD,

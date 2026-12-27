@@ -29,7 +29,8 @@ ride @s dismount
 gamemode adventure @s
 
 # Mannequin not found: a safe spawn near a teammate instead of a stale position.
-execute if score #rv_pos_ok mgs.data matches 1 run function mgs:v5.6.0/zombies/revive/tp_revive_pos with storage mgs:temp
+# `at @s` for the dimension of the map: a round end revives from the overworld.
+execute if score #rv_pos_ok mgs.data matches 1 at @s run function mgs:v5.6.0/zombies/revive/tp_revive_pos with storage mgs:temp
 execute unless score #rv_pos_ok mgs.data matches 1 run function mgs:v5.6.0/zombies/revive/respawn_near_player
 
 execute if score @s mgs.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 40
