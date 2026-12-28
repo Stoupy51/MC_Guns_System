@@ -7,12 +7,11 @@
 #
 
 tag @p[tag=mgs.pu_collecting] add mgs.pool_target
-scoreboard players set #pool_all_perks mgs.data 0
+execute store success score #pool_all_perks mgs.data if data storage mgs:zombies game.map.wunderfizz[{all_perks:1b}]
 function mgs:v5.8.0/zombies/perks/pool/choose
 tag @a[tag=mgs.pool_target] remove mgs.pool_target
 
-# The collector already owns every perk placed on this map.
-execute if score #pool_chosen mgs.data matches ..-1 run return run tellraw @p[tag=mgs.pu_collecting] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.you_already_own_every_perk_on_the_map","fallback":"You already own every perk on the map!","color":"yellow"}]
+execute if score #pool_chosen mgs.data matches ..-1 run return run tellraw @p[tag=mgs.pu_collecting] [[{"text":"","color":"gold"},"[",{"translate":"mgs","fallback":"MGS"},"] "],{"translate":"mgs.you_already_own_every_available_perk","fallback":"You already own every available perk!","color":"yellow"}]
 
 execute as @p[tag=mgs.pu_collecting] run function mgs:v5.8.0/zombies/perks/apply with storage mgs:temp _pool
 

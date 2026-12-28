@@ -57,15 +57,14 @@ particle minecraft:flame ~ ~1 ~ 0.3 0.5 0.3 0.02 12 force @a[scores={{{ns}.zb.in
 particle minecraft:soul_fire_flame ~ ~1 ~ 0.3 0.5 0.3 0.02 6 force @a[scores={{{ns}.zb.in_game=1}},distance=..48]
 """)
 
-	## Random Perk: one of the perks placed on this map that the collector does not own (see perks pool/*).
+	## Random Perk: one the collector does not own, out of those the machines of this map can give, Der Wunderfizz included (see perks pool/*).
 	write_versioned_function("zombies/powerups/activate/random_perk", f"""
 tag @p[tag={ns}.pu_collecting] add {ns}.pool_target
-scoreboard players set #pool_all_perks {ns}.data 0
+execute store success score #pool_all_perks {ns}.data if data storage {ns}:zombies game.map.wunderfizz[{{all_perks:1b}}]
 function {ns}:v{version}/zombies/perks/pool/choose
 tag @a[tag={ns}.pool_target] remove {ns}.pool_target
 
-# The collector already owns every perk placed on this map.
-execute if score #pool_chosen {ns}.data matches ..-1 run return run tellraw @p[tag={ns}.pu_collecting] [{MGS_TAG},{{"text":"You already own every perk on the map!","color":"yellow"}}]
+execute if score #pool_chosen {ns}.data matches ..-1 run return run tellraw @p[tag={ns}.pu_collecting] [{MGS_TAG},{{"text":"You already own every available perk!","color":"yellow"}}]
 
 execute as @p[tag={ns}.pu_collecting] run function {ns}:v{version}/zombies/perks/apply with storage {ns}:temp _pool
 
