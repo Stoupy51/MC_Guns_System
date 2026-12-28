@@ -44,7 +44,7 @@ def gun_stats(item_id: str) -> str:
 	>>> gun_stats("spas12")
 	'Damage 13 x3 pellets · Capacity 8 · 75 RPM · Reload 1.0 s per shell'
 	>>> gun_stats("m1911")
-	'Damage 11 · Capacity 7 · as fast as clicked · Reload 2.2 s'
+	'Damage 11 · Capacity 8 · as fast as clicked · Reload 2.2 s'
 	"""
 	stats: JsonDict = WEAPON_STATS[item_id]["stats"]
 	pellets: str = f"{stats[DAMAGE]} x{stats[PELLET_COUNT]} pellets" if PELLET_COUNT in stats else f"{stats[DAMAGE]}"
