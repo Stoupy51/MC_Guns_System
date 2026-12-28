@@ -93,16 +93,24 @@ function {ns}:v{version}/zombies/powerups/queue_extract with storage {ns}:temp _
 		if v.tier == "common"
 	)
 	# From round 6, each rare has an independent 25% chance to join the cycle.
+	rare_types: list[int] = [v.type_num for v in POWERUP_TYPES.values() if v.tier == "rare"]
+	queue_refill_roll_lines: str = "\n".join(
+		f"execute if score #zb_round {ns}.data matches 6.. store result score #pu_rare_roll_{number} {ns}.data run random value 1..100"
+		for number in rare_types
+	)
 	queue_refill_rare_lines: str = "\n".join(
-		f"execute if score #zb_round {ns}.data matches 6.. store result score #pu_rare_roll_{v.type_num} {ns}.data run random value 1..100\n"
-		f"execute if score #zb_round {ns}.data matches 6.. if score #pu_rare_roll_{v.type_num} {ns}.data matches 1..25 run data modify storage {ns}:data _pu_queue append value {v.type_num}"
-		for v in POWERUP_TYPES.values()
-		if v.tier == "rare"
+		f"execute if score #zb_round {ns}.data matches 6.. if score #pu_rare_roll_{number} {ns}.data matches 1..25 run data modify storage {ns}:data _pu_queue append value {number}"
+		for number in rare_types
 	)
 	write_versioned_function("zombies/powerups/queue_refill", f"""
 data modify storage {ns}:data _pu_queue set value []
 
 {queue_refill_common_lines}
+
+{queue_refill_roll_lines}
+
+# No Random Perk on a map without a perk to give (see activate/random_perk).
+execute unless data storage {ns}:zombies game.map.perks[0] unless data storage {ns}:zombies game.map.wunderfizz[{{all_perks:1b}}] run scoreboard players set #pu_rare_roll_{POWERUP_TYPES["random_perk"].type_num} {ns}.data 0
 
 {queue_refill_rare_lines}
 """)
