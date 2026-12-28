@@ -65,25 +65,21 @@ scoreboard players set @s {ns}.zb.revive_p 0
 tag @s remove {ns}.downed_spectator
 """)
 
-	## Run as the player: where they went down. On the unlocked player spawn within SPAWN_NEAR_BODY blocks of that spot, else on the alive teammate nearest to it.
+	## Run as the player. On the unlocked player spawn within SPAWN_NEAR_BODY blocks of where they went down or left the map, else on the alive teammate nearest to that spot.
 	write_versioned_function("zombies/revive/respawn_near_player", f"""
-execute unless data entity @s LastDeathLocation run return run function {ns}:v{version}/zombies/revive/respawn_at_random_spawn
-
 # The player is excluded from the teammates they join.
 tag @s add {ns}.spawn_pending
-data modify storage {ns}:temp _body set value {{}}
-data modify storage {ns}:temp _body.dimension set from entity @s LastDeathLocation.dimension
-execute store result storage {ns}:temp _body.x int 1 run data get entity @s LastDeathLocation.pos[0]
-execute store result storage {ns}:temp _body.y int 1 run data get entity @s LastDeathLocation.pos[1]
-execute store result storage {ns}:temp _body.z int 1 run data get entity @s LastDeathLocation.pos[2]
+execute store result storage {ns}:temp _body.x int 1 run scoreboard players get @s {ns}.mp.bx
+execute store result storage {ns}:temp _body.y int 1 run scoreboard players get @s {ns}.mp.by
+execute store result storage {ns}:temp _body.z int 1 run scoreboard players get @s {ns}.mp.bz
 scoreboard players set #respawn_done {ns}.data 0
-function {ns}:v{version}/zombies/revive/respawn_at_body with storage {ns}:temp _body
+execute at @s run function {ns}:v{version}/zombies/revive/respawn_at_body with storage {ns}:temp _body
 tag @s remove {ns}.spawn_pending
 execute if score #respawn_done {ns}.data matches 0 run function {ns}:v{version}/zombies/revive/respawn_at_random_spawn
 """)
 
 	write_versioned_function("zombies/revive/respawn_at_body", f"""
-$execute in $(dimension) positioned $(x) $(y) $(z) run function {ns}:v{version}/zombies/revive/respawn_from_body
+$execute positioned $(x) $(y) $(z) run function {ns}:v{version}/zombies/revive/respawn_from_body
 """)
 
 	## Run as the player, at the spot where they went down.

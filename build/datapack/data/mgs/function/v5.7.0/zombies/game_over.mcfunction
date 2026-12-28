@@ -11,10 +11,14 @@ data modify storage mgs:zombies game.state set value "ended"
 tag @a remove mgs.zb_last_roster
 tag @a[scores={mgs.zb.in_game=1}] add mgs.zb_last_roster
 
+# Their bodies stay on the floor until the stop, but nobody will revive them.
+scoreboard players add @a[scores={mgs.zb.in_game=1,mgs.zb.downed=1}] mgs.st.zb.deaths 1
+
 title @a[scores={mgs.zb.in_game=1..}] times 10 80 20
 execute store result score #final_round mgs.data run data get storage mgs:zombies game.round
 title @a[scores={mgs.zb.in_game=1..}] subtitle [{"translate":"mgs.round_2","fallback":"Round ","color":"gray"},{"score":{"name":"#final_round","objective":"mgs.data"},"color":"white","bold":true}]
 title @a[scores={mgs.zb.in_game=1..}] title {"translate":"mgs.game_over","fallback":"GAME OVER","color":"red","bold":true}
+title @a[scores={mgs.zb.in_game=1..}] actionbar ""
 
 # Paid here so the line below can show the amount.
 function mgs:v5.7.0/zombies/xp/on_game_over

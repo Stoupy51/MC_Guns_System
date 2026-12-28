@@ -5,5 +5,5 @@
 #			mgs:v5.7.0/zombies/game_tick
 #
 
-execute as @a[tag=mgs.ww_active,scores={mgs.zb.in_game=1}] at @s run function mgs:v5.7.0/zombies/whos_who/owner_tick
+execute as @a[tag=mgs.ww_active,scores={mgs.zb.in_game=1,mgs.zb.downed=0}] at @s run function mgs:v5.7.0/zombies/whos_who/owner_tick
 

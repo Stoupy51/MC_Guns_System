@@ -23,13 +23,17 @@ execute if entity @s[predicate=mgs:v5.7.0/input/backward] run scoreboard players
 execute if entity @s[predicate=mgs:v5.7.0/input/left] run scoreboard players set #crawl_vx mgs.data 60
 execute if entity @s[predicate=mgs:v5.7.0/input/right] run scoreboard players set #crawl_vx mgs.data -60
 
-# Camera 2 up and 3 behind the mannequin's rotation from before this tick's yaw sync, then the player re-mounts it.
-execute at @n[tag=mgs.downed_mine_temp] as @e[tag=mgs.downed_cam,predicate=mgs:v5.7.0/zombies/revive/downed_id_match] run tp @s ^ ^2 ^-3
+# Camera on the mannequin's rotation from before this tick's yaw sync, then the player re-mounts it.
+scoreboard players set #crawl_vy mgs.data -400
+execute at @n[tag=mgs.downed_mine_temp] as @e[tag=mgs.downed_cam,predicate=mgs:v5.7.0/zombies/revive/downed_id_match] run function mgs:v5.7.0/zombies/revive/move_camera
 ride @s mount @n[tag=mgs.downed_cam,predicate=mgs:v5.7.0/zombies/revive/downed_id_match]
 
 execute as @n[tag=mgs.downed_mine_temp] at @s run function mgs:v5.7.0/zombies/revive/move_mannequin
 
 tag @e[tag=mgs.downed_mine_temp] remove mgs.downed_mine_temp
+
+# Game over: nobody is left to revive them, only the view of the body stays.
+execute if data storage mgs:zombies game{state:"ended"} run return 0
 
 # Body upkeep (revive_body_detect).
 scoreboard players operation @s mgs.zb.bleed -= #tick_delta mgs.data
@@ -67,8 +71,5 @@ execute if score #zb_reviving mgs.data matches 1 as @e[type=minecraft:mannequin,
 execute if score #zb_reviving mgs.data matches 1 if score #rv_qr_near mgs.data matches 1 if score @s mgs.zb.revive_p matches 30.. run return run function mgs:v5.7.0/zombies/revive/revive_complete
 execute if score #zb_reviving mgs.data matches 1 if score #rv_qr_near mgs.data matches 0 if score @s mgs.zb.revive_p matches 60.. run return run function mgs:v5.7.0/zombies/revive/revive_complete
 
-execute if score @s mgs.zb.bleed matches ..0 run return run function mgs:v5.7.0/zombies/revive/bleed_out
-
-# No healthy player left and no solo revive running: bleed out now.
-execute if score #zb_reviving mgs.data matches 0 unless entity @a[scores={mgs.zb.in_game=1,mgs.zb.downed=0},gamemode=!spectator] run function mgs:v5.7.0/zombies/revive/bleed_out
+execute if score @s mgs.zb.bleed matches ..0 run function mgs:v5.7.0/zombies/revive/bleed_out
 

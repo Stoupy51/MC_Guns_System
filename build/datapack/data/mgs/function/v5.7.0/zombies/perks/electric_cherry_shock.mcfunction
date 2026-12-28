@@ -2,8 +2,8 @@
 #> mgs:v5.7.0/zombies/perks/electric_cherry_shock
 #
 # @within	mgs:v5.7.0/dialog/close_then
+#			mgs:v5.7.0/zombies/revive/on_down
 #			mgs:v5.7.0/zombies/perks/electric_cherry_on_reload [ at @s ]
-#			mgs:v5.7.0/zombies/revive/on_down [ at @s ]
 #
 
 particle minecraft:electric_spark ~ ~1 ~ 2 1 2 0.25 80 force @a[distance=..48]

@@ -99,9 +99,14 @@ execute store result score #victim_hp {ns}.data run data get entity @s Health 10
 execute if score #mp_end_tick {ns}.data matches 1.. if entity @s[type=player,scores={{{ns}.mp.in_game=1}}] run return fail
 execute if entity @s[type=player,scores={{{ns}.mp.in_game=1}}] {lethal_hit}/multiplayer/simulate_death
 execute if data storage {ns}:missions game{{state:"active"}} if entity @s[type=player,scores={{{ns}.mi.in_game=1}}] {lethal_hit}/missions/simulate_death
+
+# Zombies holds the last hit of its traps and of its enemies' blows back the same way (see zombies/player/hurt).
+data modify storage {ns}:temp _hit.amount set from storage {ns}:input with.amount
+execute if entity @s[type=player,scores={{{ns}.zb.in_game=1}}] if data storage {ns}:zombies game{{state:"active"}} if function {ns}:v{version}/zombies/hurt_player/goes_down run return 1
 """.strip()
 
 	write_versioned_function("utils/signal_and_damage", f"""
+data modify storage {ns}:temp _hit set value {{source:"{ns}:bullet by @n[tag={ns}.ticking]",scaled:true}}
 {lethal_handoff}
 
 # Otherwise normal damage and signals.
@@ -110,6 +115,7 @@ function #{ns}:signals/damage with storage {ns}:input with
 """)
 	# Same flow with plain, unattributed damage.
 	write_versioned_function("utils/signal_and_damage_plain", f"""
+data modify storage {ns}:temp _hit set value {{source:"minecraft:explosion",scaled:true}}
 {lethal_handoff}
 
 # Otherwise plain damage and signals.

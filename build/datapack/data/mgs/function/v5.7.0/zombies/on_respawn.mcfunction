@@ -8,11 +8,6 @@
 #
 
 scoreboard players set @s mgs.mp.death_count 0
-
-scoreboard players add @s mgs.zb.downs 1
-scoreboard players add @s mgs.st.zb.downs 1
-
-function mgs:v5.7.0/zombies/revive/on_down
-
-tag @s remove mgs.zb_in_pap_room
+function mgs:v5.7.0/multiplayer/return_to_death_spot
+execute at @s run function mgs:v5.7.0/zombies/revive/on_down
 

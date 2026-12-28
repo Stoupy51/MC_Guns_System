@@ -15,6 +15,8 @@ def write_zombies_tick() -> None:
 	# #zb_freeze swaps in the freeze tick: 1 for the admin pause, 2 for a suspended run. Every zombies timer lives in game_tick,
 	# so skipping it pauses the round. Offline players keep their scores, so the roster survives a restart.
 	write_tick_file(f"""
+# The last player to go down ends the game while they are still falling.
+execute if data storage {ns}:zombies game{{state:"ended"}} run function {ns}:v{version}/zombies/revive/tick
 execute if data storage {ns}:zombies game{{state:"active"}} unless score #zb_freeze {ns}.data matches 1.. unless entity @a[scores={{{ns}.zb.in_game=1}}] run function {ns}:v{version}/zombies/suspend
 execute if data storage {ns}:zombies game{{state:"active"}} unless score #zb_freeze {ns}.data matches 1.. run function {ns}:v{version}/zombies/game_tick
 execute if data storage {ns}:zombies game{{state:"active"}} if score #zb_freeze {ns}.data matches 1.. run function {ns}:v{version}/zombies/freeze_tick
@@ -185,17 +187,14 @@ tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{{"selector":"@s"}},{{"tex
 # A body is removed while its owner is away (revive/orphan_check). A downed player then comes back as at a round end, a doppelganger without a body forfeits it.
 scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.downed_id
 execute if entity @s[tag={ns}.downed_spectator] unless entity @e[type=minecraft:mannequin,tag={ns}.downed_mannequin,predicate={ns}:v{version}/zombies/revive/downed_id_match] run function {ns}:v{version}/zombies/revive/do_round_respawn
-scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.ww.id
 execute if entity @s[tag={ns}.ww_active] unless entity @e[type=minecraft:mannequin,tag={ns}.downed_mannequin,predicate={ns}:v{version}/zombies/revive/downed_id_match] run function {ns}:v{version}/zombies/whos_who/forfeit
 """)
 
+	## What zombies/hurt_player cannot hold back, such as a fall or lava: vanilla has moved the player to their respawn point, the lobby.
 	write_versioned_function("zombies/on_respawn", f"""
 scoreboard players set @s {ns}.mp.death_count 0
-
-scoreboard players add @s {ns}.zb.downs 1
-scoreboard players add @s {ns}.st.zb.downs 1
-
-function {ns}:v{version}/zombies/revive/on_down
+function {ns}:v{version}/multiplayer/return_to_death_spot
+execute at @s run function {ns}:v{version}/zombies/revive/on_down
 """)
 
 	write_versioned_function("player/tick", f"""

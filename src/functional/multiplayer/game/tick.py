@@ -140,10 +140,7 @@ function {ns}:v{version}/multiplayer/request_end
 
 	## Run as each in-game player, at them.
 	write_versioned_function("multiplayer/check_bounds", f"""
-{Probe.pos()}
-execute store result score @s {ns}.mp.bx run data get storage {ns}:temp _probe_pos[0]
-execute store result score @s {ns}.mp.by run data get storage {ns}:temp _probe_pos[1]
-execute store result score @s {ns}.mp.bz run data get storage {ns}:temp _probe_pos[2]
+{Probe.block()}
 
 # Any axis out of range is out of bounds.
 execute if score @s {ns}.mp.bx < #bound_x1 {ns}.data run return run function {ns}:v{version}/multiplayer/bounds_kill

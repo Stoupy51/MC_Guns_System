@@ -3,7 +3,6 @@
 from stewbeet import Mem, write_versioned_function
 
 from ....helpers import MGS_TAG
-from ....helpers.probes import Probe
 from ....helpers.text import Text
 from ....helpers.titles import TitleTimes
 from .shared import SOLO_QR_MAX, watch_teammate
@@ -16,8 +15,8 @@ def write_void_deaths() -> None:
 
 	# Instant elimination with no mannequin (falling out of the world): straight to bled-out spectator until the round ends.
 	write_versioned_function("zombies/revive/full_death", f"""
-# A doppelganger forfeits their unrevived body, as when going down again.
-execute if entity @s[tag={ns}.ww_active] run function {ns}:v{version}/zombies/whos_who/forfeit
+# A doppelganger who rebought Who's Who leaves a new body, and forfeits the first one.
+execute if entity @s[tag={ns}.ww_active] if score @s {ns}.zb.perk.whos_who matches 1 run function {ns}:v{version}/zombies/whos_who/forfeit
 
 # A revive perk saves the player instead, checked before lose_all. Who's Who first (as in on_down): the body drops at a spawn;
 # then solo Quick Revive with uses left: spend one and respawn at a spawn.
@@ -28,6 +27,7 @@ execute if entity @s[tag={ns}.perk.quick_revive] if score #zb_ingame_total {ns}.
 # Counts as a down and strips perks.
 scoreboard players add @s {ns}.zb.downs 1
 scoreboard players add @s {ns}.st.zb.downs 1
+execute if entity @s[tag={ns}.ww_active] run return run function {ns}:v{version}/zombies/whos_who/back_to_body
 function {ns}:v{version}/zombies/perks/lose_all
 
 # No mannequin exists on this path.
@@ -50,9 +50,7 @@ tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{Text.player(ns, "@s", sid
 	write_versioned_function("zombies/revive/void_revive_whos_who", f"""
 gamemode adventure @s
 function {ns}:v{version}/zombies/revive/respawn_near_player
-{Probe.pos()}
-data modify storage {ns}:temp _body_at set from storage {ns}:temp _probe_pos
-function {ns}:v{version}/zombies/whos_who/on_down
+execute at @s run function {ns}:v{version}/zombies/whos_who/on_down
 """)
 
 	## Run as the falling player, solo with uses left. Perks are still stripped, as on any down.

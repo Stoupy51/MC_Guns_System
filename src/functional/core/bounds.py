@@ -120,10 +120,7 @@ $function {ns}:v{version}/shared/release_chunks {{mode:"$(mode)"}}
 
 		# Run as an entity at its position; missions and zombies use it, multiplayer uses bounds_kill for kill tracking.
 		write_versioned_function("shared/check_bounds", f"""
-{Probe.pos()}
-execute store result score @s {ns}.mp.bx run data get storage {ns}:temp _probe_pos[0]
-execute store result score @s {ns}.mp.by run data get storage {ns}:temp _probe_pos[1]
-execute store result score @s {ns}.mp.bz run data get storage {ns}:temp _probe_pos[2]
+{Probe.block()}
 
 execute if score @s {ns}.mp.bx < #bound_x1 {ns}.data run return run damage @s 10000 out_of_world
 execute if score @s {ns}.mp.bx > #bound_x2 {ns}.data run return run damage @s 10000 out_of_world

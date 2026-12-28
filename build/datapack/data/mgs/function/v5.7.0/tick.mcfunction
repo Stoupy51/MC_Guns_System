@@ -46,6 +46,8 @@ scoreboard players operation #xp_sec_tick mgs.data = #total_tick mgs.data
 scoreboard players operation #xp_sec_tick mgs.data %= #20 mgs.data
 execute if score #xp_sec_tick mgs.data matches 0 as @a run function mgs:v5.7.0/progression/tick_player
 
+# The last player to go down ends the game while they are still falling.
+execute if data storage mgs:zombies game{state:"ended"} run function mgs:v5.7.0/zombies/revive/tick
 execute if data storage mgs:zombies game{state:"active"} unless score #zb_freeze mgs.data matches 1.. unless entity @a[scores={mgs.zb.in_game=1}] run function mgs:v5.7.0/zombies/suspend
 execute if data storage mgs:zombies game{state:"active"} unless score #zb_freeze mgs.data matches 1.. run function mgs:v5.7.0/zombies/game_tick
 execute if data storage mgs:zombies game{state:"active"} if score #zb_freeze mgs.data matches 1.. run function mgs:v5.7.0/zombies/freeze_tick

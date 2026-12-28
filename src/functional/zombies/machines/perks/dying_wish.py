@@ -1,4 +1,4 @@
-""" Dying Wish: the owner is restored at their death spot and goes berserk instead of going down. """
+""" Dying Wish: the owner goes berserk on the spot instead of going down. """
 # Imports
 from stewbeet import Mem, write_versioned_function
 
@@ -12,35 +12,18 @@ def write_dying_wish() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	# Dying Wish: instead of going down, the owner is restored where they died and goes berserk for 9 s (invulnerable,
-	# heavy melee), then is left at 1 HP, with a cooldown of 60 s per use. Triggered from revive/on_down.
+	# Dying Wish: instead of going down, the owner goes berserk on the spot for 9 s (invulnerable, heavy melee),
+	# then is left at 1 HP, with a cooldown of 60 s per use. Triggered from revive/on_down.
 
-	## Run as the player who would have gone down (already respawned, LastDeathLocation set).
+	## Run as the player who would have gone down, at full health.
 	write_versioned_function("zombies/perks/dying_wish_trigger", f"""
-# Not a real down: undo the downs++ that on_respawn added.
-scoreboard players remove @s {ns}.zb.downs 1
-scoreboard players remove @s {ns}.st.zb.downs 1
-
 # 60 s x uses.
 scoreboard players add @s {ns}.zb.dw_uses 1
 scoreboard players operation @s {ns}.zb.dw_cd = @s {ns}.zb.dw_uses
 scoreboard players operation @s {ns}.zb.dw_cd *= #1200 {ns}.data
 
-# Reuses the revive teleport macro.
-data modify storage {ns}:temp rv_dim set from entity @s LastDeathLocation.dimension
-execute store result storage {ns}:temp rv_x double 0.001 run data get entity @s LastDeathLocation.pos[0] 1000
-execute store result storage {ns}:temp rv_y double 0.001 run data get entity @s LastDeathLocation.pos[1] 1000
-execute store result storage {ns}:temp rv_z double 0.001 run data get entity @s LastDeathLocation.pos[2] 1000
-function {ns}:v{version}/zombies/revive/tp_to_body with storage {ns}:temp
-
-# Juggernog's health is respected.
-gamemode adventure @s
-execute if score @s {ns}.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 40
-execute unless score @s {ns}.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 20
-effect give @s minecraft:instant_health 1 10 true
+# 9 s: full stamina, resistance V, one-shot melee, mobility.
 scoreboard players set @s {ns}.stam_seen 0
-
-# 9 s: resistance V, one-shot melee, mobility.
 scoreboard players set @s {ns}.zb.dw_timer 180
 tag @s add {ns}.dying_wish_active
 effect give @s minecraft:resistance 10 4 true

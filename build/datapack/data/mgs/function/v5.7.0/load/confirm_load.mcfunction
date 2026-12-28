@@ -579,9 +579,6 @@ scoreboard objectives add mgs.zb.wf.paid dummy
 # Stable buyer id, assigned on first use.
 scoreboard objectives add mgs.zb.wf_pid dummy
 
-# zb.ww.id links the owner to the body and survives later normal downs, unlike zb.downed_id.
-# Bleed and revive progress use the owner's normal zb.bleed and zb.revive_p scores.
-scoreboard objectives add mgs.zb.ww.id dummy
 scoreboard objectives add mgs.zb.wwp.juggernog dummy
 scoreboard objectives add mgs.zb.wwp.speed_cola dummy
 scoreboard objectives add mgs.zb.wwp.double_tap dummy

@@ -73,9 +73,7 @@ scoreboard players set @s mgs.special.tracker 0
 scoreboard players set @s mgs.special.tactical_mask 0
 scoreboard players set @s mgs.special.overkill 0
 scoreboard players set @s mgs.special.quick_fix 0
-
 tag @s remove mgs.ww_active
-scoreboard players set @s mgs.zb.ww.id 0
 
 scoreboard players set @s mgs.zb.downed 0
 scoreboard players set @s mgs.zb.bleed 0

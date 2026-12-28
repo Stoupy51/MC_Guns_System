@@ -2,13 +2,12 @@
 #> mgs:v5.7.0/zombies/revive/respawn_at_body
 #
 # @within	mgs:v5.7.0/dialog/close_then
-#			mgs:v5.7.0/zombies/revive/respawn_near_player with storage mgs:temp _body
+#			mgs:v5.7.0/zombies/revive/respawn_near_player with storage mgs:temp _body [ at @s ]
 #
-# @args		dimension (unknown)
-#			x (unknown)
+# @args		x (unknown)
 #			y (unknown)
 #			z (unknown)
 #
 
-$execute in $(dimension) positioned $(x) $(y) $(z) run function mgs:v5.7.0/zombies/revive/respawn_from_body
+$execute positioned $(x) $(y) $(z) run function mgs:v5.7.0/zombies/revive/respawn_from_body
 

@@ -46,7 +46,7 @@ execute if score #zb_lure {ns}.data matches 1 if score #zb_escort_count {ns}.dat
 	write_versioned_function("zombies/start", f"tag @a remove {room_tag}")
 	write_versioned_function("zombies/join_game", f"tag @s remove {room_tag}")
 	write_versioned_function("zombies/on_rejoin", f"tag @s remove {room_tag}", prepend=True)
-	write_versioned_function("zombies/on_respawn", f"tag @s remove {room_tag}")
+	write_versioned_function("zombies/revive/on_down", f"tag @s remove {room_tag}", prepend=True)
 	write_versioned_function("zombies/revive/full_death", f"tag @s remove {room_tag}", prepend=True)
 	write_versioned_function("zombies/reset_player", f"tag @s remove {room_tag}")
 

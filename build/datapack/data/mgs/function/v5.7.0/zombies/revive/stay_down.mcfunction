@@ -17,6 +17,7 @@ scoreboard players operation #my_downed_id mgs.data = @s mgs.zb.downed_id
 # Tombstone: snapshot the inventory while it is intact.
 function mgs:v5.7.0/zombies/perks/tombstone_on_bleed_out
 
+execute if entity @s[tag=mgs.ww_active] run function mgs:v5.7.0/zombies/whos_who/forfeit
 function mgs:v5.7.0/zombies/revive/hide_body
 
 # Full spectator until the next round.

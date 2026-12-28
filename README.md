@@ -88,7 +88,7 @@ The server difficulty is never forced and scales what hits players: a zombie hit
 - Points from kills and repairs pay for doors, wallbuys, the power switch, traps and the Mystery Box.
 - A column of light shows from afar where the Mystery Box is. The box leaves out the guns sold on the walls of the map. Its small guns come out in pairs, one in each hand and half as often as the others, even where a wall sells one alone. `/function mgs:config` sets the weight of each weapon, for every map or for one.
 - 14 perks: Juggernog, Speed Cola, Double Tap, Quick Revive, Mule Kick, Stamin-Up, PhD Flopper, Deadshot Daiquiri, Timeslip, Electric Cherry, Tombstone, Who's Who, Dying Wish and Widow's Wine, from their machines or from Der Wunderfizz. A machine that needs the power stays dark until it is on.
-- Pack-a-Punch, barricades, downs and revives, monkey bombs.
+- Pack-a-Punch, barricades, monkey bombs, downs and revives. A player who goes down does not die: no death screen, no respawn, the view pulls back from their eyes to their body on the floor.
 - 11 power-ups: Max Ammo, Insta Kill, Double Points, Carpenter, Nuke, Unlimited Ammo, Random Perk, Free PAP, Cash Drop, Fire Sale and Bonfire Sale.
 - A run survives players disconnecting and a server restart, and resumes when they come back.
 - Leaderboards keep the best round per map and player count. The Zombies level unlocks knife camos.

@@ -4,7 +4,7 @@
 # @within	mgs:v5.7.0/dialog/close_then
 #			mgs:v5.7.0/zombies/revive/full_death
 #			mgs:v5.7.0/zombies/whos_who/on_down
-#			mgs:v5.7.0/zombies/revive/on_down
+#			mgs:v5.7.0/zombies/revive/lie_down
 #			mgs:v5.7.0/zombies/revive/void_revive_solo_qr
 #
 

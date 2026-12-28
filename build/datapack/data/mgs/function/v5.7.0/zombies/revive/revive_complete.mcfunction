@@ -33,6 +33,9 @@ gamemode adventure @s
 execute if score #rv_pos_ok mgs.data matches 1 at @s run function mgs:v5.7.0/zombies/revive/tp_revive_pos with storage mgs:temp
 execute unless score #rv_pos_ok mgs.data matches 1 run function mgs:v5.7.0/zombies/revive/respawn_near_player
 
+# The body of a doppelganger who died gives back what it held.
+execute if entity @s[tag=mgs.ww_active] at @s run function mgs:v5.7.0/zombies/whos_who/recover
+
 execute if score @s mgs.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 40
 execute unless score @s mgs.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 20
 

@@ -28,10 +28,14 @@ data modify storage {ns}:zombies game.state set value "ended"
 tag @a remove {ns}.zb_last_roster
 tag @a[scores={{{ns}.zb.in_game=1}}] add {ns}.zb_last_roster
 
+# Their bodies stay on the floor until the stop, but nobody will revive them.
+scoreboard players add @a[scores={{{ns}.zb.in_game=1,{ns}.zb.downed=1}}] {ns}.st.zb.deaths 1
+
 {TitleTimes.BANNER.cmd(f'@a[scores={{{ns}.zb.in_game=1..}}]')}
 execute store result score #final_round {ns}.data run data get storage {ns}:zombies game.round
 title @a[scores={{{ns}.zb.in_game=1..}}] subtitle [{{"text":"Round ","color":"gray"}},{{"score":{{"name":"#final_round","objective":"{ns}.data"}},"color":"white","bold":true}}]
 title @a[scores={{{ns}.zb.in_game=1..}}] title {{"text":"GAME OVER","color":"red","bold":true}}
+title @a[scores={{{ns}.zb.in_game=1..}}] actionbar ""
 
 # Paid here so the line below can show the amount.
 function {ns}:v{version}/zombies/xp/on_game_over
@@ -62,6 +66,8 @@ scoreboard players set #zb_to_spawn {ns}.data 0
 scoreboard players set #zb_freeze {ns}.data 0
 scoreboard players set #zb_resume_timer {ns}.data 0
 tag @e[tag={ns}.zb_frozen_ai] remove {ns}.zb_frozen_ai
+# Gone at their next tick: killed, they would be saved with the chunks released below in the middle of their death, a pose the game cannot write.
+execute as @e[type=minecraft:mannequin,tag={ns}.downed_mannequin] run data merge entity @s {{Health:0f,DeathTime:19s}}
 kill @e[tag={ns}.zombie_round]
 kill @e[tag={ns}.zombies_entity]
 

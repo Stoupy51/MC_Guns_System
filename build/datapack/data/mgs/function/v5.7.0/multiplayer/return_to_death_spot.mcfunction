@@ -2,6 +2,7 @@
 #> mgs:v5.7.0/multiplayer/return_to_death_spot
 #
 # @within	mgs:v5.7.0/dialog/close_then
+#			mgs:v5.7.0/zombies/on_respawn
 #			mgs:v5.7.0/multiplayer/on_respawn
 #
 

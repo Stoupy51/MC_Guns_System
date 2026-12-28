@@ -67,6 +67,9 @@ gamemode adventure @s
 execute if score #rv_pos_ok {ns}.data matches 1 at @s run function {ns}:v{version}/zombies/revive/tp_revive_pos with storage {ns}:temp
 execute unless score #rv_pos_ok {ns}.data matches 1 run function {ns}:v{version}/zombies/revive/respawn_near_player
 
+# The body of a doppelganger who died gives back what it held.
+execute if entity @s[tag={ns}.ww_active] at @s run function {ns}:v{version}/zombies/whos_who/recover
+
 execute if score @s {ns}.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 40
 execute unless score @s {ns}.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 20
 
@@ -114,6 +117,7 @@ scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.downed_id
 # Tombstone: snapshot the inventory while it is intact.
 function {ns}:v{version}/zombies/perks/tombstone_on_bleed_out
 
+execute if entity @s[tag={ns}.ww_active] run function {ns}:v{version}/zombies/whos_who/forfeit
 function {ns}:v{version}/zombies/revive/hide_body
 
 # Full spectator until the next round.

@@ -46,6 +46,7 @@ scoreboard players set @s mgs.zb.stuck_dist 4
 scoreboard players operation @s mgs.zb.stuck_ticks = #total_tick mgs.data
 
 execute if data storage mgs:temp _mob.gun unless data storage mgs:temp _mob{gun:0b} run function mgs:v5.7.0/zombies/mob/arm
+function mgs:v5.7.0/zombies/mob/simulate_hits
 execute if data storage mgs:temp _mob.riders[0] run function mgs:v5.7.0/zombies/mob/riders
 execute if entity @s[tag=mgs.zb_jockey_mount] run function mgs:v5.7.0/zombies/jockey/seat_marker
 

@@ -1,0 +1,47 @@
+{
+	"description": "",
+	"supported_items": [],
+	"weight": 1,
+	"max_level": 1,
+	"min_cost": {
+		"base": 0,
+		"per_level_above_first": 0
+	},
+	"max_cost": {
+		"base": 0,
+		"per_level_above_first": 0
+	},
+	"anvil_cost": 0,
+	"slots": [
+		"mainhand"
+	],
+	"effects": {
+		"minecraft:damage": [
+			{
+				"effect": {
+					"type": "minecraft:multiply",
+					"factor": 1e-05
+				},
+				"requirements": {
+					"type": "minecraft:all_of",
+					"terms": [
+						{
+							"type": "minecraft:entity_scores",
+							"entity": "this",
+							"scores": {
+								"mgs.zb.in_game": 1
+							}
+						},
+						{
+							"type": "minecraft:damage_source_properties",
+							"predicate": {
+								"is_direct": true
+							}
+						}
+					]
+				}
+			}
+		],
+		"minecraft:prevent_equipment_drop": {}
+	}
+}

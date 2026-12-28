@@ -139,10 +139,7 @@ tag @s remove {ns}.zb_rescue_new
 	## A player leaving the play area is eliminated with no mannequin and respawns at the next round end.
 	## Uses the #bound_* scores from shared/load_bounds.
 	write_versioned_function("zombies/check_bounds_player", f"""
-{Probe.pos()}
-execute store result score @s {ns}.mp.bx run data get storage {ns}:temp _probe_pos[0]
-execute store result score @s {ns}.mp.by run data get storage {ns}:temp _probe_pos[1]
-execute store result score @s {ns}.mp.bz run data get storage {ns}:temp _probe_pos[2]
+{Probe.block()}
 
 execute if score @s {ns}.mp.bx < #bound_x1 {ns}.data run return run function {ns}:v{version}/zombies/revive/full_death
 execute if score @s {ns}.mp.bx > #bound_x2 {ns}.data run return run function {ns}:v{version}/zombies/revive/full_death

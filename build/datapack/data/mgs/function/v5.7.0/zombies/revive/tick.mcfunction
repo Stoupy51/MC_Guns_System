@@ -1,7 +1,8 @@
 
 #> mgs:v5.7.0/zombies/revive/tick
 #
-# @within	mgs:v5.7.0/dialog/close_then
+# @within	mgs:v5.7.0/tick
+#			mgs:v5.7.0/dialog/close_then
 #			mgs:v5.7.0/zombies/game_tick
 #
 

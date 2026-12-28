@@ -59,8 +59,8 @@ M1911: JsonDict = {
 		PAP_STATS: {
 			PAP_NAME: "Mustang & Sally",
 			DUAL_WIELD: {"name": {"text": "Sally", "color": "gold"}},
-			CAPACITY: 12,
-			REMAINING_BULLETS: 12,
+			CAPACITY: 8,
+			REMAINING_BULLETS: 8,
 			RELOAD_TIME: 32,
 			RELOAD_END: 8,
 			COOLDOWN: 4,

@@ -2,6 +2,7 @@
 #> mgs:v5.7.0/zombies/vocals/attack
 #
 # @within	mgs:v5.7.0/dialog/close_then
+#			mgs:v5.7.0/zombies/hurt_player/goes_down
 #			mgs:v5.7.0/zombies/hurt_player/on_hurt
 #
 

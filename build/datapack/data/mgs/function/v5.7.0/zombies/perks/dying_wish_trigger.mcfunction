@@ -5,30 +5,13 @@
 #			mgs:v5.7.0/zombies/revive/on_down
 #
 
-# Not a real down: undo the downs++ that on_respawn added.
-scoreboard players remove @s mgs.zb.downs 1
-scoreboard players remove @s mgs.st.zb.downs 1
-
 # 60 s x uses.
 scoreboard players add @s mgs.zb.dw_uses 1
 scoreboard players operation @s mgs.zb.dw_cd = @s mgs.zb.dw_uses
 scoreboard players operation @s mgs.zb.dw_cd *= #1200 mgs.data
 
-# Reuses the revive teleport macro.
-data modify storage mgs:temp rv_dim set from entity @s LastDeathLocation.dimension
-execute store result storage mgs:temp rv_x double 0.001 run data get entity @s LastDeathLocation.pos[0] 1000
-execute store result storage mgs:temp rv_y double 0.001 run data get entity @s LastDeathLocation.pos[1] 1000
-execute store result storage mgs:temp rv_z double 0.001 run data get entity @s LastDeathLocation.pos[2] 1000
-function mgs:v5.7.0/zombies/revive/tp_to_body with storage mgs:temp
-
-# Juggernog's health is respected.
-gamemode adventure @s
-execute if score @s mgs.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 40
-execute unless score @s mgs.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 20
-effect give @s minecraft:instant_health 1 10 true
+# 9 s: full stamina, resistance V, one-shot melee, mobility.
 scoreboard players set @s mgs.stam_seen 0
-
-# 9 s: resistance V, one-shot melee, mobility.
 scoreboard players set @s mgs.zb.dw_timer 180
 tag @s add mgs.dying_wish_active
 effect give @s minecraft:resistance 10 4 true

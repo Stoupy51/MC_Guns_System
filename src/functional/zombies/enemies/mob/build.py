@@ -66,8 +66,17 @@ scoreboard players set @s {ns}.zb.stuck_dist 4
 scoreboard players operation @s {ns}.zb.stuck_ticks = #total_tick {ns}.data
 
 execute if data storage {ns}:temp _mob.gun unless data storage {ns}:temp _mob{{gun:0b}} run function {ns}:v{version}/zombies/mob/arm
+function {ns}:v{version}/zombies/mob/simulate_hits
 execute if data storage {ns}:temp _mob.riders[0] run function {ns}:v{version}/zombies/mob/riders
 execute if entity @s[tag={ns}.zb_jockey_mount] run function {ns}:v{version}/zombies/jockey/seat_marker
+""")
+
+	## Its blows on the players of the game are dealt by the pack (see player/hurt), through an enchantment on what it holds, an invisible item if nothing.
+	## A function of its own: the game only learns an enchantment when the server starts, so after a mere /reload this one alone fails to load.
+	write_versioned_function("zombies/mob/simulate_hits", f"""
+execute unless items entity @s weapon.mainhand * run item replace entity @s weapon.mainhand with minecraft:stone[item_model="minecraft:air"]
+execute if items entity @s weapon.mainhand *[enchantments={{}}] run item modify entity @s weapon.mainhand {{"type":"minecraft:set_components","components":{{"minecraft:enchantment_glint_override":false}}}}
+item modify entity @s weapon.mainhand {{"type":"minecraft:set_enchantments","enchantments":{{"{ns}:simulated_hit":1}},"add":true}}
 """)
 
 	## The Missions gun AI with the duty cycle of Zonweeb armed zombies, 60 ticks firing then 40 resting.

@@ -220,7 +220,6 @@ scoreboard players set #wf_uses mgs.data 0
 scoreboard players set #wf_move_timer mgs.data 0
 
 tag @a remove mgs.ww_active
-scoreboard players set @a mgs.zb.ww.id 0
 data modify storage mgs:zombies ww_inv set value {}
 
 scoreboard players set @a mgs.zb.downed 0

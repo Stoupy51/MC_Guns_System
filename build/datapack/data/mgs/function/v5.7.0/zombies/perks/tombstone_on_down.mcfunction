@@ -2,7 +2,7 @@
 #> mgs:v5.7.0/zombies/perks/tombstone_on_down
 #
 # @within	mgs:v5.7.0/dialog/close_then
-#			mgs:v5.7.0/zombies/revive/on_down [ at @s ]
+#			mgs:v5.7.0/zombies/revive/lie_down
 #
 
 # A solo bleed-out is game over, so there is nothing to recover to.

@@ -19,8 +19,14 @@ SOLO_QR_MAX: int = 3
 """ Total solo self-revives allowed per game; each use requires rebuying QR. """
 CRAWL_SPEED: float = 0.06
 """ Blocks per tick for downed crawl movement. """
-HUD_OFFSET_Y_THOUSANDTHS: int = 2000
-""" HUD text height above the mannequin: 2.0 blocks * 1000, for scoreboard math. """
+FALL_TICKS: int = 11
+""" Ticks the client takes to lay a body down, and the camera to get behind it. """
+FALL_HEIGHT: float = 0.5
+""" Blocks a body starts above the ground: a model that lies down first sinks a whole block into it. """
+CAMERA_IN_EYES: float = 0.6
+""" Blocks from the feet of a player up to a camera whose rider sees from the same place as them. """
+CAMERA_OVER_HEAD: float = 0.8
+""" The same for a player who sneaks, a little higher than their eyes, which are inside the head of their body. """
 
 
 # Functions

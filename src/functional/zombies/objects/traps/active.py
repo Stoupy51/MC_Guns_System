@@ -73,7 +73,7 @@ data modify storage {ns}:temp _trap_dmg.type set value "minecraft:on_fire"
 $execute positioned ~-$(rx) ~-$(ry) ~-$(rz) as @e[tag={ns}.zombie_round,dx=$(sx),dy=$(sy),dz=$(sz)] run function {ns}:v{version}/zombies/traps/kill_zombie
 
 # Players inside take 5 fire damage, unless they own PhD Flopper.
-$execute positioned ~-$(rx) ~-$(ry) ~-$(rz) as @a[scores={{{ns}.zb.in_game=1,{ns}.special.phd_flopper=0}},gamemode=!creative,gamemode=!spectator,dx=$(sx),dy=$(sy),dz=$(sz)] run damage @s 5 minecraft:on_fire
+$execute positioned ~-$(rx) ~-$(ry) ~-$(rz) as @a[scores={{{ns}.zb.in_game=1,{ns}.special.phd_flopper=0}},gamemode=!creative,gamemode=!spectator,dx=$(sx),dy=$(sy),dz=$(sz)] run function {ns}:v{version}/zombies/hurt_player/take {{amount:5,source:"minecraft:on_fire"}}
 """)
 
 	write_versioned_function("zombies/traps/damage_electric", f"""
@@ -82,7 +82,7 @@ data modify storage {ns}:temp _trap_dmg.type set value "minecraft:lightning_bolt
 $execute positioned ~-$(rx) ~-$(ry) ~-$(rz) as @e[tag={ns}.zombie_round,dx=$(sx),dy=$(sy),dz=$(sz)] run function {ns}:v{version}/zombies/traps/kill_zombie
 
 # Players inside take 5 electric damage, unless they own PhD Flopper.
-$execute positioned ~-$(rx) ~-$(ry) ~-$(rz) as @a[scores={{{ns}.zb.in_game=1,{ns}.special.phd_flopper=0}},gamemode=!creative,gamemode=!spectator,dx=$(sx),dy=$(sy),dz=$(sz)] run damage @s 5 minecraft:lightning_bolt
+$execute positioned ~-$(rx) ~-$(ry) ~-$(rz) as @a[scores={{{ns}.zb.in_game=1,{ns}.special.phd_flopper=0}},gamemode=!creative,gamemode=!spectator,dx=$(sx),dy=$(sy),dz=$(sz)] run function {ns}:v{version}/zombies/hurt_player/take {{amount:5,source:"minecraft:lightning_bolt"}}
 """)
 
 	## The caller sets _trap_dmg.type.

@@ -2,11 +2,10 @@
 
 The body drops as a normal revivable mannequin, so the shared revive core handles detection, progress, HUD and Quick Revive.
 On revive the owner gets their inventory and perks back minus Who's Who; if the body bleeds out, the doppelganger keeps only the pistol.
-Going down again forfeits the unrevived body (BO2 rule). Works solo, and outranks solo Quick Revive and Tombstone.
+A doppelganger who goes down is back in that body, downed like anyone else, for the time it has left. Works solo, and outranks solo Quick Revive and Tombstone.
 
-The owner stays a normal alive player (never zb.downed), tagged ww_active.
-The body link lives in zb.ww.id, not zb.downed_id, which a later normal down would overwrite.
-Bleed and revive progress use the owner's normal scores, so the revive core works unchanged.
+The owner is tagged ww_active as long as their body waits: a normal alive player at first, then zb.downed once the doppelganger is gone.
+The body link, bleed and revive progress use the owner's normal scores, so the revive core works unchanged.
 """
 # Imports
 from stewbeet import McFunction, Mem, write_load_file, write_versioned_function
@@ -17,7 +16,7 @@ from ...helpers.text import Text
 from ...helpers.titles import TitleTimes
 from ...progression import Xp
 from ..machines.perks.definitions import PERK_DEFINITIONS
-from .revive.shared import BLEED_OUT_TICKS, revive_body_detect, revive_body_progress
+from .revive.shared import BLEED_OUT_TICKS, FALL_TICKS, revive_body_detect, revive_body_progress
 
 
 # Functions
@@ -44,23 +43,16 @@ execute if score @s {ns}.zb.wwp.{pid} matches 1 run scoreboard players set @s {n
 {reapply}
 """
 
-	write_load_file(f"""
-# zb.ww.id links the owner to the body and survives later normal downs, unlike zb.downed_id.
-# Bleed and revive progress use the owner's normal zb.bleed and zb.revive_p scores.
-scoreboard objectives add {ns}.zb.ww.id dummy
-{chr(10).join(f"scoreboard objectives add {ns}.zb.wwp.{pid} dummy" for pid in perk_ids)}
-""")
+	write_load_file("\n".join(f"scoreboard objectives add {ns}.zb.wwp.{pid} dummy" for pid in perk_ids))
 
 	# Run from revive/on_down as the player; replaces the down entirely.
 	write_versioned_function("zombies/whos_who/on_down", f"""
 # Before anything is stripped.
 {ww_snapshot}
 
-# Kept in zb.ww.id, since a later normal down assigns a new zb.downed_id.
 scoreboard players add #downed_id_next {ns}.data 1
 scoreboard players operation @s {ns}.zb.downed_id = #downed_id_next {ns}.data
-scoreboard players operation @s {ns}.zb.ww.id = #downed_id_next {ns}.data
-execute store result storage {ns}:temp _ww_id.id int 1 run scoreboard players get @s {ns}.zb.ww.id
+execute store result storage {ns}:temp _ww_id.id int 1 run scoreboard players get @s {ns}.zb.downed_id
 # The bullets of the held gun live in the scores, which the pistol takes over.
 function {ns}:v{version}/ammo/update_old_weapon
 function {ns}:v{version}/zombies/whos_who/snapshot_inv with storage {ns}:temp _ww_id
@@ -77,13 +69,16 @@ function {ns}:v{version}/zombies/inventory/give_respawn_loadout
 
 # At the unlocked player spawn nearest the body but at least 10 blocks away (else the nearest one).
 tag @s add {ns}.spawn_pending
-scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.ww.id
+scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.downed_id
 scoreboard players set #has_candidate {ns}.data 0
 execute as @e[type=minecraft:mannequin,tag={ns}.downed_mannequin,predicate={ns}:v{version}/zombies/revive/downed_id_match] at @s store success score #has_candidate {ns}.data run tag @n[tag={ns}.spawn_point,tag={ns}.spawn_zb_player,tag={ns}.spawn_unlocked,distance=10..] add {ns}.spawn_candidate
 execute if score #has_candidate {ns}.data matches 0 as @e[type=minecraft:mannequin,tag={ns}.downed_mannequin,predicate={ns}:v{version}/zombies/revive/downed_id_match] at @s run tag @n[tag={ns}.spawn_point,tag={ns}.spawn_zb_player,tag={ns}.spawn_unlocked] add {ns}.spawn_candidate
 execute as @n[tag={ns}.spawn_candidate] run function {ns}:v{version}/shared/tp_to_spawn {{mode:"zombies"}}
 tag @e[tag={ns}.spawn_candidate] remove {ns}.spawn_candidate
 tag @a[tag={ns}.spawn_pending] remove {ns}.spawn_pending
+
+# A second of grace: the shot that put them down may still have pellets to fire, and their health only comes back next tick.
+effect give @s minecraft:resistance 1 4 true
 
 tag @s add {ns}.ww_active
 scoreboard players set @s {ns}.zb.bleed {BLEED_OUT_TICKS}
@@ -109,15 +104,25 @@ $data remove storage {ns}:zombies ww_inv."$(id)"
 $data remove storage {ns}:zombies ww_inv."$(id)"
 """)
 
-	# Run as each ww_active owner.
+	## Run as a doppelganger who goes down, the body still waiting.
+	write_versioned_function("zombies/whos_who/back_to_body", f"""
+scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.downed_id
+
+# Already behind the body: the fall is for a camera that leaves the player's eyes.
+scoreboard players set @e[tag={ns}.downed_cam,predicate={ns}:v{version}/zombies/revive/downed_id_match] {ns}.data {FALL_TICKS}
+execute at @n[tag={ns}.downed_mannequin,predicate={ns}:v{version}/zombies/revive/downed_id_match] run tp @s ~ ~ ~
+execute at @s run function {ns}:v{version}/zombies/revive/lie_down
+title @s subtitle [{{"text":"Back in your body! You can be revived.","color":"gray"}}]
+""")
+
+	# Run as each owner whose doppelganger is alive: once they are down, revive/downed_tick looks after the body.
 	write_versioned_function("zombies/whos_who/tick", f"""
-execute as @a[tag={ns}.ww_active,scores={{{ns}.zb.in_game=1}}] at @s run function {ns}:v{version}/zombies/whos_who/owner_tick
+execute as @a[tag={ns}.ww_active,scores={{{ns}.zb.in_game=1,{ns}.zb.downed=0}}] at @s run function {ns}:v{version}/zombies/whos_who/owner_tick
 """)
 
 	# The revive flow is the shared core; only the outcomes differ.
 	write_versioned_function("zombies/whos_who/owner_tick", f"""
-# zb.ww.id, not zb.downed_id, which a later normal down overwrites.
-scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.ww.id
+scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.downed_id
 
 {revive_body_detect()}
 
@@ -127,23 +132,26 @@ scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.ww.id
 execute if score @s {ns}.zb.bleed matches ..0 run function {ns}:v{version}/zombies/whos_who/bleed_out
 """)
 
-	# Restores perks (minus Who's Who), the inventory and health.
-	write_versioned_function("zombies/whos_who/revive_complete", f"""
+	## Run as an owner whose body is revived, at them: gives back the perks (minus Who's Who) and the inventory.
+	write_versioned_function("zombies/whos_who/recover", f"""
 {ww_restore}
-execute if score @s {ns}.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 40
+{ww_clear}
+tag @s remove {ns}.ww_active
 
 # Players cannot be data-modified, so the inventory goes back through inventory/restore_inventory.
-execute store result storage {ns}:temp _ww_id.id int 1 run scoreboard players get @s {ns}.zb.ww.id
+execute store result storage {ns}:temp _ww_id.id int 1 run scoreboard players get @s {ns}.zb.downed_id
 function {ns}:v{version}/zombies/whos_who/load_snapshot with storage {ns}:temp _ww_id
 function {ns}:v{version}/zombies/inventory/restore_inventory
 function {ns}:v{version}/zombies/inventory/refresh_perk_items
+""")
+
+	write_versioned_function("zombies/whos_who/revive_complete", f"""
+function {ns}:v{version}/zombies/whos_who/recover
+execute if score @s {ns}.zb.perk.juggernog matches 1.. run attribute @s minecraft:max_health base set 40
 effect give @s minecraft:instant_health 1 10 true
 
-scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.ww.id
+scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.downed_id
 function {ns}:v{version}/zombies/revive/hide_body
-{ww_clear}
-tag @s remove {ns}.ww_active
-scoreboard players set @s {ns}.zb.ww.id 0
 scoreboard players set @s {ns}.zb.bleed 0
 scoreboard players set @s {ns}.zb.revive_p 0
 
@@ -166,15 +174,14 @@ title @s subtitle [{{"text":"Your body bled out. Fight on with your pistol.","co
 tellraw @a[scores={{{ns}.zb.in_game=1..}}] [{MGS_TAG},{Text.player(ns, "@s", side="zb", color="dark_aqua")},{{"text":"'s body bled out.","color":"gray"}}]
 """)
 
-	# Silently drop the body and snapshot. Runs on bleed out, and on a new down while a body is unrevived.
+	# Silently drop the body and snapshot. Runs on bleed out, and when a rebought Who's Who leaves a new body.
 	write_versioned_function("zombies/whos_who/forfeit", f"""
-scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.ww.id
+scoreboard players operation #my_downed_id {ns}.data = @s {ns}.zb.downed_id
 function {ns}:v{version}/zombies/revive/hide_body
-execute store result storage {ns}:temp _ww_id.id int 1 run scoreboard players get @s {ns}.zb.ww.id
+execute store result storage {ns}:temp _ww_id.id int 1 run scoreboard players get @s {ns}.zb.downed_id
 function {ns}:v{version}/zombies/whos_who/discard_snapshot with storage {ns}:temp _ww_id
 {ww_clear}
 tag @s remove {ns}.ww_active
-scoreboard players set @s {ns}.zb.ww.id 0
 scoreboard players set @s {ns}.zb.bleed 0
 scoreboard players set @s {ns}.zb.revive_p 0
 """)
@@ -186,13 +193,9 @@ execute if data storage {ns}:zombies game{{state:"active"}} run function {ns}:v{
 	# Bodies carry the downed_mannequin tags, so the revive start and stop hooks already kill them.
 	write_versioned_function("zombies/start", f"""
 tag @a remove {ns}.ww_active
-scoreboard players set @a {ns}.zb.ww.id 0
 data modify storage {ns}:zombies ww_inv set value {{}}
 """)
-	write_versioned_function("zombies/reset_player", f"""
-tag @s remove {ns}.ww_active
-scoreboard players set @s {ns}.zb.ww.id 0
-""")
+	write_versioned_function("zombies/reset_player", f"tag @s remove {ns}.ww_active")
 	write_versioned_function("zombies/stop", f"""
 data modify storage {ns}:zombies ww_inv set value {{}}
 """)

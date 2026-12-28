@@ -41,6 +41,17 @@ kill @s
 		return f"execute at {target} summon minecraft:marker run function {Mem.ctx.project_id}:v{Mem.ctx.project_version}/shared/probe_pos"
 
 	@staticmethod
+	def block() -> str:
+		""" Commands leaving the block @s stands in as its scores mp.bx, mp.by and mp.bz. """
+		ns: str = Mem.ctx.project_id
+		return f"""
+{Probe.pos()}
+execute store result score @s {ns}.mp.bx run data get storage {ns}:temp {Probe.POS_PATH}[0]
+execute store result score @s {ns}.mp.by run data get storage {ns}:temp {Probe.POS_PATH}[1]
+execute store result score @s {ns}.mp.bz run data get storage {ns}:temp {Probe.POS_PATH}[2]
+""".strip()
+
+	@staticmethod
 	def item(slot: str, target: str = "@s") -> str:
 		""" One command loading a target inventory slot into the shared item_display.
 

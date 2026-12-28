@@ -23,6 +23,8 @@ scoreboard players set #zb_to_spawn mgs.data 0
 scoreboard players set #zb_freeze mgs.data 0
 scoreboard players set #zb_resume_timer mgs.data 0
 tag @e[tag=mgs.zb_frozen_ai] remove mgs.zb_frozen_ai
+# Gone at their next tick: killed, they would be saved with the chunks released below in the middle of their death, a pose the game cannot write.
+execute as @e[type=minecraft:mannequin,tag=mgs.downed_mannequin] run data merge entity @s {Health:0f,DeathTime:19s}
 kill @e[tag=mgs.zombie_round]
 kill @e[tag=mgs.zombies_entity]
 

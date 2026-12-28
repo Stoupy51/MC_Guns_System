@@ -5,8 +5,7 @@
 #			mgs:v5.7.0/zombies/whos_who/tick [ at @s ]
 #
 
-# zb.ww.id, not zb.downed_id, which a later normal down overwrites.
-scoreboard players operation #my_downed_id mgs.data = @s mgs.zb.ww.id
+scoreboard players operation #my_downed_id mgs.data = @s mgs.zb.downed_id
 
 # Body upkeep (revive_body_detect).
 scoreboard players operation @s mgs.zb.bleed -= #tick_delta mgs.data

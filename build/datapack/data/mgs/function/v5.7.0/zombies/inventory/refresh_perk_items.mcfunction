@@ -6,7 +6,7 @@
 #			mgs:v5.7.0/zombies/inventory/refresh_info_item
 #			mgs:v5.7.0/zombies/perks/tombstone_collect
 #			mgs:v5.7.0/zombies/perks/lose_all
-#			mgs:v5.7.0/zombies/whos_who/revive_complete
+#			mgs:v5.7.0/zombies/whos_who/recover
 #			mgs:v5.7.0/zombies/save/restore_player
 #
 
