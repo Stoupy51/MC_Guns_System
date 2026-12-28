@@ -17,6 +17,7 @@ data modify storage mgs:temp map_menu.notice set value {"translate":"mgs.not_del
 execute if score #being_played mgs.data matches 1 run return run function mgs:v5.7.0/maps/editor/map/page with storage mgs:temp map_menu
 
 $data remove storage mgs:maps $(mode)[$(idx)]
+scoreboard players add #maps_revision mgs.data 1
 data modify storage mgs:temp map_menu.notice set value {"translate":"mgs.map_deleted","fallback":"Map deleted.","color":"red"}
 $function mgs:v5.7.0/maps/editor/list/$(mode)
 

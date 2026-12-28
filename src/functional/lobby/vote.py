@@ -20,9 +20,10 @@ def write_vote_helpers() -> None:
 	version: str = Mem.ctx.project_version
 	path: str = f"{ns}:v{version}/lobby/vote"
 
-	## Macro: mode. Leaves in _lv_maps its maps that no editor has open.
+	## Macro: mode. Leaves in _lv_maps its maps that no editor has open, and in _lv_busy the names of the others.
 	write_versioned_function("lobby/vote/free_maps", f"""
 $data modify storage {ns}:temp _lv_maps set from storage {ns}:maps $(mode)
+data modify storage {ns}:temp _lv_busy set value []
 execute unless entity @a[tag={ns}.map_editor] run return 0
 
 data modify storage {ns}:temp _lv_iter set from storage {ns}:temp _lv_maps
@@ -32,6 +33,7 @@ execute if data storage {ns}:temp _lv_iter[0] run function {path}/free_map
 	write_versioned_function("lobby/vote/free_map", f"""
 function {ns}:v{version}/shared/maps/being_edited {{map:"{ns}:temp _lv_iter[0]"}}
 execute if score #being_edited {ns}.data matches 0 run data modify storage {ns}:temp _lv_maps append from storage {ns}:temp _lv_iter[0]
+execute if score #being_edited {ns}.data matches 1 run data modify storage {ns}:temp _lv_busy append from storage {ns}:temp _lv_iter[0].name
 data remove storage {ns}:temp _lv_iter[0]
 execute if data storage {ns}:temp _lv_iter[0] run function {path}/free_map
 """)
@@ -44,6 +46,7 @@ data modify storage {ns}:temp _lv_opts set value []
 $execute if data storage {ns}:temp _lv_iter[0] run function {path}/collect_map {{field:"$(field)"}}
 function {path}/trim_maps
 $data modify storage {ns}:lobby $(mode).options set from storage {ns}:temp _lv_opts
+$data modify storage {ns}:lobby $(mode).busy set from storage {ns}:temp _lv_busy
 """)
 
 	write_versioned_function("lobby/vote/collect_map", f"""
@@ -122,6 +125,7 @@ def write_queue_vote(queue: Queue) -> None:
 		options: str = f"""
 function {ns}:v{version}/lobby/vote/free_maps {{mode:"multiplayer"}}
 data modify storage {ns}:lobby multiplayer.options set value []
+data modify storage {ns}:lobby multiplayer.busy set value []
 """ + "".join(
 			f"execute if score #lv_mp_count {ns}.data matches {preset.min_players}.. if data storage {ns}:temp _lv_maps[].{preset.map_field}[0] "
 			f"run data modify storage {ns}:lobby multiplayer.options append value {preset.option_snbt()}\n"
@@ -129,9 +133,30 @@ data modify storage {ns}:lobby multiplayer.options set value []
 		)
 	else:
 		options = f'function {ns}:v{version}/lobby/vote/collect_maps {{mode:"{mode}",field:"{queue.map_field}"}}'
-	write_versioned_function(f"lobby/{mode}/open_vote", f"""
+	write_versioned_function(f"lobby/{mode}/collect_options", f"""
+scoreboard players operation #lv_{p}_revision {ns}.data = #maps_revision {ns}.data
 {options}
 function {ns}:v{version}/lobby/vote/finish_options {{mode:"{mode}"}}
+""")
+	write_versioned_function(f"lobby/{mode}/open_vote", f"""
+function {path}/collect_options
+function {path}/start_vote
+""")
+
+	## A vote nobody took part in yet has no end, so it follows the maps instead of keeping those of its opening.
+	write_versioned_function(f"lobby/{mode}/refresh_vote", f"""
+data modify storage {ns}:temp _lv_shown set from storage {ns}:lobby {mode}
+function {path}/collect_options
+
+# `data modify ... set` succeeds only when the value changes.
+execute store success score #lv_new_options {ns}.data run data modify storage {ns}:temp _lv_shown.options set from storage {ns}:lobby {mode}.options
+execute store success score #lv_new_busy {ns}.data run data modify storage {ns}:temp _lv_shown.busy set from storage {ns}:lobby {mode}.busy
+execute if score #lv_new_options {ns}.data matches 0 if score #lv_new_busy {ns}.data matches 0 run return 0
+function {path}/start_vote
+""")
+
+	write_versioned_function(f"lobby/{mode}/start_vote", f"""
+scoreboard players set #lv_{p}_round {ns}.data 0
 execute if score #lv_slots {ns}.data matches 0 run return run title {queue.idle_members} actionbar {{"text":"No {queue.label} map is ready to play.","color":"red"}}
 
 scoreboard players operation #lv_{p}_slots {ns}.data = #lv_slots {ns}.data
@@ -178,9 +203,14 @@ execute if score #lv_mp_round {ns}.data matches 2 run tellraw @s ["\\n",{MGS_TAG
 """
 	else:
 		header = f'tellraw @s ["\\n",{MGS_TAG},{{"text":"Vote for the next {queue.label} map:","color":"gold"}}]'
+	busy_line: str = (
+		f'["  ",{{"text":"[","color":"gray","hover_event":{{"action":"show_text","value":"Open in the map editor: it joins the vote once its editors leave"}},'
+		f'"extra":[{{"nbt":"{mode}.busy[]","storage":"{ns}:lobby","interpret":true}},"] being edited by ",{{"selector":"@a[tag={ns}.map_editor]"}}]}}]'
+	)
 	write_versioned_function(f"lobby/{mode}/message", f"""
 {header}
 {lines}
+execute if data storage {ns}:lobby {mode}.busy[0] run tellraw @s {busy_line}
 """)
 
 	## Each tick of a vote. The first round waits for a vote before counting down, the Multiplayer map round does not.
@@ -216,6 +246,9 @@ tellraw {members} [{MGS_TAG},{{"text":"Everyone has voted, the vote ends in 5 se
 	## Once a second, so a burst of clicks sends one message: the new counts, and the countdown.
 	write_versioned_function(f"lobby/{mode}/vote_second", f"""
 function {path}/count_votes
+execute if score #lv_{p}_round {ns}.data matches 1 if score #lv_{p}_voters {ns}.data matches 0 unless score #lv_{p}_revision {ns}.data = #maps_revision {ns}.data run function {path}/refresh_vote
+execute if score #lv_{p}_round {ns}.data matches 0 run return 0
+
 execute if score #lv_{p}_dirty {ns}.data matches 1 as {members} run function {path}/message
 scoreboard players set #lv_{p}_dirty {ns}.data 0
 

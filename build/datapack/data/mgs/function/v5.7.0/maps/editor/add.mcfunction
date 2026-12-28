@@ -15,6 +15,7 @@ $execute if data storage mgs:maps $(mode)[{id:"$(id)"}] run return run function 
 
 $data modify storage mgs:temp _new_map.map.id set value "$(id)"
 $data modify storage mgs:maps $(mode) append from storage mgs:temp _new_map.map
+scoreboard players add #maps_revision mgs.data 1
 data modify storage mgs:temp map_menu.notice set value [{"translate":"mgs.map_added_as","fallback":"Map added as ","color":"green"},{"text":"","color":"white"}]
 data modify storage mgs:temp map_menu.notice[1].text set from storage mgs:temp _new_map.map.id
 

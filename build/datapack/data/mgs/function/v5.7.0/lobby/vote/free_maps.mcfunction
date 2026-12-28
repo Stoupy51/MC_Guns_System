@@ -3,12 +3,13 @@
 #
 # @within	mgs:v5.7.0/dialog/close_then
 #			mgs:v5.7.0/lobby/vote/collect_maps {mode:"$(mode)"}
-#			mgs:v5.7.0/lobby/multiplayer/open_vote {mode:"multiplayer"}
+#			mgs:v5.7.0/lobby/multiplayer/collect_options {mode:"multiplayer"}
 #
 # @args		mode (string)
 #
 
 $data modify storage mgs:temp _lv_maps set from storage mgs:maps $(mode)
+data modify storage mgs:temp _lv_busy set value []
 execute unless entity @a[tag=mgs.map_editor] run return 0
 
 data modify storage mgs:temp _lv_iter set from storage mgs:temp _lv_maps

@@ -6,6 +6,9 @@
 #
 
 function mgs:v5.7.0/lobby/missions/count_votes
+execute if score #lv_mi_round mgs.data matches 1 if score #lv_mi_voters mgs.data matches 0 unless score #lv_mi_revision mgs.data = #maps_revision mgs.data run function mgs:v5.7.0/lobby/missions/refresh_vote
+execute if score #lv_mi_round mgs.data matches 0 run return 0
+
 execute if score #lv_mi_dirty mgs.data matches 1 as @a[scores={mgs.lobby.queue=3}] run function mgs:v5.7.0/lobby/missions/message
 scoreboard players set #lv_mi_dirty mgs.data 0
 

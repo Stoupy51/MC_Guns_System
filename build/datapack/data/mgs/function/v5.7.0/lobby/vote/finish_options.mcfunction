@@ -2,10 +2,10 @@
 #> mgs:v5.7.0/lobby/vote/finish_options
 #
 # @within	mgs:v5.7.0/dialog/close_then
-#			mgs:v5.7.0/lobby/multiplayer/open_vote {mode:"multiplayer"}
+#			mgs:v5.7.0/lobby/multiplayer/collect_options {mode:"multiplayer"}
 #			mgs:v5.7.0/lobby/multiplayer/map_round {mode:"multiplayer"}
-#			mgs:v5.7.0/lobby/zombies/open_vote {mode:"zombies"}
-#			mgs:v5.7.0/lobby/missions/open_vote {mode:"missions"}
+#			mgs:v5.7.0/lobby/zombies/collect_options {mode:"zombies"}
+#			mgs:v5.7.0/lobby/missions/collect_options {mode:"missions"}
 #
 # @args		mode (string)
 #

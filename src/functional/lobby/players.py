@@ -103,6 +103,11 @@ def write_lobby_players() -> None:
 		f"scoreboard players add #now {ns}.lobby.seen 1",
 		f"scoreboard players operation @a {ns}.lobby.seen = #now {ns}.lobby.seen",
 		"",
+		"# An editor who joins, leaves or disconnects changes which maps a vote offers, as a change to the maps does.",
+		f"execute store result score #lv_n {ns}.data if entity @a[tag={ns}.map_editor]",
+		f"execute unless score #lv_n {ns}.data = #lv_editors {ns}.data run scoreboard players add #maps_revision {ns}.data 1",
+		f"scoreboard players operation #lv_editors {ns}.data = #lv_n {ns}.data",
+		"",
 		*(f"function {path}/{queue.mode}/second" for queue in all_queues),
 	)))
 

@@ -2,7 +2,7 @@
 #> mgs:v5.7.0/lobby/multiplayer/begin_round
 #
 # @within	mgs:v5.7.0/dialog/close_then
-#			mgs:v5.7.0/lobby/multiplayer/open_vote
+#			mgs:v5.7.0/lobby/multiplayer/start_vote
 #			mgs:v5.7.0/lobby/multiplayer/map_round
 #
 

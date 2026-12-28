@@ -15,7 +15,7 @@
 									"mgs": {
 										"magazine": true,
 										"weapon": "m1911",
-										"stats": {"remaining_bullets": 7,"capacity": 7},
+										"stats": {"remaining_bullets": 8,"capacity": 8},
 										"m1911_mag": true
 									},
 									"smithed": {
@@ -44,9 +44,9 @@
 										{"text": " ","color": "#c67732"},
 										{"text": "➤","color": "#c67a34"},
 										{"text": " ","color": "#c77e36"},
-										"7",
+										"8",
 										{"text": "/","color": "#c77e36"},
-										"7"
+										"8"
 									],
 									[
 										"",

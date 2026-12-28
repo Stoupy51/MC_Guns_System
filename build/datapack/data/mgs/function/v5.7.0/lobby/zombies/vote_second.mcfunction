@@ -6,6 +6,9 @@
 #
 
 function mgs:v5.7.0/lobby/zombies/count_votes
+execute if score #lv_zb_round mgs.data matches 1 if score #lv_zb_voters mgs.data matches 0 unless score #lv_zb_revision mgs.data = #maps_revision mgs.data run function mgs:v5.7.0/lobby/zombies/refresh_vote
+execute if score #lv_zb_round mgs.data matches 0 run return 0
+
 execute if score #lv_zb_dirty mgs.data matches 1 as @a[scores={mgs.lobby.queue=2}] run function mgs:v5.7.0/lobby/zombies/message
 scoreboard players set #lv_zb_dirty mgs.data 0
 

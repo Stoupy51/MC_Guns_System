@@ -238,6 +238,7 @@ $function {ns}:v{version}/maps/compact/$(etype)
 	## At the map's index, in its mode.
 	write_versioned_function("maps/editor/write_back", f"""
 $data modify storage {ns}:maps $(mode)[$(idx)] set from storage {ns}:temp map_edit.map
+scoreboard players add #maps_revision {ns}.data 1
 """)
 
 

@@ -14,6 +14,7 @@ execute if score #being_played mgs.data matches 1 run return run function mgs:v5
 
 $data remove storage mgs:maps $(mode)[$(idx)].time
 $data modify storage mgs:maps $(mode)[$(idx)] merge from storage mgs:temp map_settings.fields
+scoreboard players add #maps_revision mgs.data 1
 data modify storage mgs:temp map_menu.notice set value {"translate":"mgs.map_settings_saved","fallback":"Map settings saved.","color":"green"}
 function mgs:v5.7.0/maps/editor/map/page with storage mgs:temp map_menu
 

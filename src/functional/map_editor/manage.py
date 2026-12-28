@@ -129,6 +129,7 @@ $execute if data storage {ns}:maps $(mode)[{{id:"$(id)"}}] run return run functi
 
 $data modify storage {ns}:temp _new_map.map.id set value "$(id)"
 $data modify storage {ns}:maps $(mode) append from storage {ns}:temp _new_map.map
+scoreboard players add #maps_revision {ns}.data 1
 data modify storage {ns}:temp map_menu.notice set value [{{"text":"Map added as ","color":"green"}},{{"text":"","color":"white"}}]
 data modify storage {ns}:temp map_menu.notice[1].text set from storage {ns}:temp _new_map.map.id
 
@@ -177,6 +178,7 @@ execute if score #being_played {ns}.data matches 1 run return run {show_page}
 
 $data remove storage {ns}:maps $(mode)[$(idx)].time
 $data modify storage {ns}:maps $(mode)[$(idx)] merge from storage {ns}:temp map_settings.fields
+scoreboard players add #maps_revision {ns}.data 1
 data modify storage {ns}:temp map_menu.notice set value {{"text":"Map settings saved.","color":"green"}}
 {show_page}
 """)
@@ -218,6 +220,7 @@ data modify storage {ns}:temp map_menu.notice set value {{"text":"Not deleted: a
 execute if score #being_played {ns}.data matches 1 run return run {show_page}
 
 $data remove storage {ns}:maps $(mode)[$(idx)]
+scoreboard players add #maps_revision {ns}.data 1
 data modify storage {ns}:temp map_menu.notice set value {{"text":"Map deleted.","color":"red"}}
 $function {editor}/list/$(mode)
 

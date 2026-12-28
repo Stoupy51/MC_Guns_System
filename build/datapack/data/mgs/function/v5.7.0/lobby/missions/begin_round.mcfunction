@@ -2,7 +2,7 @@
 #> mgs:v5.7.0/lobby/missions/begin_round
 #
 # @within	mgs:v5.7.0/dialog/close_then
-#			mgs:v5.7.0/lobby/missions/open_vote
+#			mgs:v5.7.0/lobby/missions/start_vote
 #
 
 scoreboard players set @a[scores={mgs.lobby.queue=3}] mgs.lobby.choice 0
