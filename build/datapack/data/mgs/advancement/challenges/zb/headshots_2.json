@@ -23,6 +23,6 @@
 		}
 	},
 	"rewards": {
-		"function": "mgs:v5.8.0/progression/adv/zb/headshots/reward_2"
+		"function": "mgs:v5.8.1/progression/adv/zb/headshots/reward_2"
 	}
 }
