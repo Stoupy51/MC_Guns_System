@@ -1,0 +1,8 @@
+
+#> mgs:v5.7.0/maps/zombies/kino_der_toten/respawn
+#
+# @within	mgs:v5.7.0/dialog/close_then
+#			mgs:v5.7.0/maps/zombies/kino_der_toten/calls/respawn
+#
+
+
