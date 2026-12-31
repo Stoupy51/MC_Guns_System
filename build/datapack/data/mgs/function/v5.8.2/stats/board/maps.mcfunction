@@ -2,8 +2,8 @@
 #> mgs:v5.8.2/stats/board/maps
 #
 # @within	mgs:v5.8.2/dialog/close_then
-#			mgs:v5.8.2/stats/board/dispatch {mode:"zombies",base:3000,step:8}
-#			mgs:v5.8.2/stats/board/dispatch {mode:"missions",base:2000,step:1}
+#			mgs:v5.8.2/stats/board/dispatch {mode:"zombies",base:3000,step:17}
+#			mgs:v5.8.2/stats/board/dispatch {mode:"missions",base:2000,step:17}
 #
 # @args		mode (string)
 #			base (int)

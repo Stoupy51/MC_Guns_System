@@ -185,6 +185,7 @@ execute if score @s {ns}.cooldown > #total_tick {ns}.data run return fail
 execute if score @s {ns}.pending_clicks matches ..-1 run return fail
 
 execute unless data storage {ns}:gun all.gun run return fail
+execute if items entity @s weapon.mainhand *[custom_data~{{mgs_loan:true}}] unless entity @s[tag={ns}.practice,y_rotation=-82..82,x=-56,y=69,z=2,dx=38,dy=3,dz=0] run return run title @s actionbar {{text:"Shoot south from the yellow line",color:"yellow"}}
 
 # Empty: a reload, unless the button held down also fires the other gun of a dual wield, which still has bullets.
 execute unless score @s {ns}.special.infinite_ammo matches 1.. if score @s {ns}.{REMAINING_BULLETS} matches ..0 if score @s {ns}.held_click matches 1.. if score @s {ns}.left_bullets matches 1.. run return fail

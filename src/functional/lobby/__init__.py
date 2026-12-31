@@ -7,6 +7,7 @@ from stewbeet import Mem, write_load_file, write_tick_file
 
 from .admin import write_lobby_admin
 from .players import write_lobby_players, write_queue_players
+from .practice import write_practice
 from .queues import queues
 from .vote import write_queue_vote, write_vote_helpers
 from .watch import write_watching
@@ -33,4 +34,5 @@ scoreboard objectives add {ns}.lobby.seen dummy
 	write_lobby_players()
 	write_lobby_admin()
 	write_watching()
+	write_practice()
 

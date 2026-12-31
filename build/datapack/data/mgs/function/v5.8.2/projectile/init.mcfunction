@@ -9,6 +9,8 @@
 #
 
 tag @s add mgs.slow_bullet
+execute if score #practice mgs.data matches 1 run tag @s add mgs.practice
+execute if score #practice mgs.data matches 1 run data modify entity @s data.origin set from entity @s Pos
 
 # For damage attribution.
 data modify entity @s data.shooter set from entity @n[tag=mgs.ticking] UUID

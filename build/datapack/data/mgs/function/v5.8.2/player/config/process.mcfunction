@@ -86,6 +86,7 @@ execute if score @s mgs.player.config matches 1601 run function mgs:v5.8.2/multi
 execute if score @s mgs.player.config matches 1602 run function mgs:v5.8.2/multiplayer/marketplace/browse_likes
 execute if score @s mgs.player.config matches 1603 run function mgs:v5.8.2/multiplayer/my_loadouts/browse_fav_only
 # Public lobby.
+execute if score @s mgs.player.config matches 1800..1999 run function mgs:v5.8.2/lobby/practice/select
 # The setup and map editor menus only show things: their buttons run commands, which stay with the operators.
 execute if score @s mgs.player.config matches 1700 if entity @s[tag=mgs.config_access] run function mgs:v5.8.2/multiplayer/setup
 execute if score @s mgs.player.config matches 1701 if entity @s[tag=mgs.config_access] run function mgs:v5.8.2/zombies/setup

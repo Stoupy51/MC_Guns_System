@@ -150,6 +150,8 @@ execute unless data storage {ns}:gun all.gun run title @s actionbar ""
 	# previous_dps: damage x10 per second, snapshotted every 20 ticks.
 	write_versioned_function("actionbar/add_dps", f"""
 execute store result score #dps_raw {ns}.data run scoreboard players get @s {ns}.previous_dps
+execute if entity @s[tag={ns}.practice] unless score @s {ns}.range_m matches 1.. run return 0
+execute if entity @s[tag={ns}.practice] run scoreboard players operation #dps_raw {ns}.data = @s {ns}.range_dmg
 
 scoreboard players operation #dps_int {ns}.data = #dps_raw {ns}.data
 scoreboard players operation #dps_int {ns}.data /= #10 {ns}.data
@@ -163,6 +165,9 @@ data modify storage {ns}:temp actionbar.list append value {{"score":{{"name":"#d
 data modify storage {ns}:temp actionbar.list append value {{"text":"."}}
 data modify storage {ns}:temp actionbar.list append value {{"score":{{"name":"#dps_dec","objective":"{ns}.data"}}}}
 data modify storage {ns}:temp actionbar.list append value " "
-data modify storage {ns}:temp actionbar.list append value {{"text":"dps","color":"#{END_HEX}"}}
+execute unless entity @s[tag={ns}.practice] run return run data modify storage {ns}:temp actionbar.list append value {{"text":"dps","color":"#{END_HEX}"}}
+data modify storage {ns}:temp actionbar.list append value {{"text":"HP   /   ","color":"gold"}}
+data modify storage {ns}:temp actionbar.list append value {{"score":{{"name":"@s","objective":"{ns}.range_m"}}}}
+data modify storage {ns}:temp actionbar.list append value {{"text":" m","color":"aqua"}}
 """)
 

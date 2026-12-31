@@ -20,6 +20,7 @@ execute if score @s mgs.cooldown > #total_tick mgs.data run return fail
 execute if score @s mgs.pending_clicks matches ..-1 run return fail
 
 execute unless data storage mgs:gun all.gun run return fail
+execute if items entity @s weapon.mainhand *[custom_data~{mgs_loan:true}] unless entity @s[tag=mgs.practice,y_rotation=-82..82,x=-56,y=69,z=2,dx=38,dy=3,dz=0] run return run title @s actionbar {translate:"mgs.shoot_south_from_the_yellow_line",fallback:"Shoot south from the yellow line",color:"yellow"}
 
 # Empty: a reload, unless the button held down also fires the other gun of a dual wield, which still has bullets.
 execute unless score @s mgs.special.infinite_ammo matches 1.. if score @s mgs.remaining_bullets matches ..0 if score @s mgs.held_click matches 1.. if score @s mgs.left_bullets matches 1.. run return fail
@@ -51,7 +52,10 @@ execute if score @s mgs.special.timeslip matches 1 if data storage mgs:gun all.s
 scoreboard players operation #cooldown mgs.data += #total_tick mgs.data
 scoreboard players operation @s mgs.cooldown = #cooldown mgs.data
 
+execute store success score #practice mgs.data if items entity @s weapon.mainhand *[custom_data~{mgs_loan:true}]
+execute if score #practice mgs.data matches 1 run scoreboard players set #range_sum mgs.data 0
 function mgs:v5.8.2/player/fire_weapon
+scoreboard players reset #practice mgs.data
 
 # Weapon data in mgs:signals.
 data modify storage mgs:signals on_shoot set value {}

@@ -54,6 +54,8 @@ execute anchored eyes positioned ^ ^ ^ summon item_display run function {ns}:v{v
 
 	write_versioned_function("projectile/init", f"""
 tag @s add {ns}.slow_bullet
+execute if score #practice {ns}.data matches 1 run tag @s add {ns}.practice
+execute if score #practice {ns}.data matches 1 run data modify entity @s data.origin set from entity @s Pos
 
 # For damage attribution.
 data modify entity @s data.shooter set from entity @n[tag={ns}.ticking] UUID

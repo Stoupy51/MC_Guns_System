@@ -36,6 +36,7 @@ data modify storage mgs:input with.on_targeted_block set value "function mgs:v5.
 data modify storage mgs:input with.on_targeted_entity set value "function mgs:v5.8.2/raycast/on_targeted_entity"
 data modify storage mgs:input with.on_exit_point set value "function mgs:v5.8.2/raycast/on_exit_point"
 
+execute if score #practice mgs.data matches 1 run data modify storage mgs:input with set value {blocks:true,entities:"mgs.dummy",max_distance:72,ignored_blocks:"#mgs:v5.8.2/empty",on_targeted_entity:"function mgs:v5.8.2/raycast/on_targeted_entity",on_exit_point:"function mgs:v5.8.2/raycast/on_exit_point"}
 # https://docs.mcbookshelf.dev/en/latest/modules/raycast.html#run-the-raycast
 execute at @s run function #bs.raycast:run with storage mgs:input
 

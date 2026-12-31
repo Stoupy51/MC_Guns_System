@@ -5,7 +5,7 @@
 #			mgs:v5.8.2/stats/board/dispatch
 #
 
-scoreboard players set #lb_step mgs.data 8
+scoreboard players set #lb_step mgs.data 17
 scoreboard players operation #lb_t mgs.data = @s mgs.player.config
 scoreboard players remove #lb_t mgs.data 3000
 scoreboard players operation #lb_f mgs.data = #lb_t mgs.data

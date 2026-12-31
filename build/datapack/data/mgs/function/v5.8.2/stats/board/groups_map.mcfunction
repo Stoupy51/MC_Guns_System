@@ -15,5 +15,14 @@ $function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."4"'}
 $function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."5"'}
 $function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."6"'}
 $function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."7"'}
+$function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."8"'}
+$function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."9"'}
+$function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."10"'}
+$function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."11"'}
+$function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."12"'}
+$function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."13"'}
+$function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."14"'}
+$function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."15"'}
+$function mgs:v5.8.2/stats/board/groups_board {path:'zb_map."$(id)"."16"'}
 $function mgs:v5.8.2/stats/board/groups_times {id:"$(id)"}
 

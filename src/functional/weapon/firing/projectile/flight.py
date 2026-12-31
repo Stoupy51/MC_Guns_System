@@ -42,14 +42,13 @@ execute if score @s {ns}.data matches ..0 run function {ns}:v{version}/projectil
 
 	## Called by bs.move:apply_vel on a block or entity hit.
 	write_versioned_function("projectile/on_collision", f"""
-# The nearest non-immune entity takes the direct-hit damage in explode; 2.5 blocks covers feet to head at any height up to 2.5.
-tag @e[tag={ns}.direct_hit] remove {ns}.direct_hit
-execute as @n[distance=..2.5,type=!#{ns}:ignore,tag=!{ns}.slow_bullet,{Conventions.GLOBAL_KILL.avoid},nbt=!{{Invulnerable:true}}] run tag @s add {ns}.direct_hit
-
 tag @s add {ns}.exploding
-
 scoreboard players set $move.vel.x bs.lambda 0
 scoreboard players set $move.vel.y bs.lambda 0
 scoreboard players set $move.vel.z bs.lambda 0
+execute if entity @s[tag={ns}.practice] run return 1
+# The nearest non-immune entity takes the direct-hit damage in explode; 2.5 blocks covers feet to head at any height up to 2.5.
+tag @e[tag={ns}.direct_hit] remove {ns}.direct_hit
+execute as @n[distance=..2.5,type=!#{ns}:ignore,tag=!{ns}.slow_bullet,{Conventions.GLOBAL_KILL.avoid},nbt=!{{Invulnerable:true}}] run tag @s add {ns}.direct_hit
 """)
 

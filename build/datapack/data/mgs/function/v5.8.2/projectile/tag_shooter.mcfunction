@@ -5,6 +5,7 @@
 #			mgs:v5.8.2/projectile/explode
 #			mgs:v5.8.2/grenade/move_semtex
 #			mgs:v5.8.2/grenade/detonate_frag
+#			mgs:v5.8.2/lobby/practice/direct
 #
 
 data modify storage mgs:temp expl.shooter_uuid set from entity @s data.shooter

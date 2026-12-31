@@ -10,7 +10,8 @@
 #
 
 data modify storage mgs:temp _lb_lines set value []
-$data modify storage mgs:temp _lb_walk set from storage mgs:stats leaderboards.$(path)
+data modify storage mgs:temp _lb_walk set value []
+$data modify storage mgs:temp _lb_walk append from storage mgs:stats leaderboards.$(path)
 scoreboard players set #lb_k mgs.data 0
 $function mgs:v5.8.2/stats/board/render_next {kind:"$(kind)"}
 

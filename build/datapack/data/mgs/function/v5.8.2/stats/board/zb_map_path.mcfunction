@@ -9,7 +9,7 @@
 #			name (unknown)
 #
 
-$data modify storage mgs:temp _lb_view.path set value 'zb_map."$(id)"."$(bucket)"'
+$data modify storage mgs:temp _lb_view.path set value 'zb_map."$(id)"."$(bucket)"[]'
 $data modify storage mgs:temp _lb_view.title set value "$(name)"
 function mgs:v5.8.2/stats/board/show with storage mgs:temp _lb_view
 

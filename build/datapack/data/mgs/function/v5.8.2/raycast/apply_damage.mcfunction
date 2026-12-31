@@ -5,6 +5,7 @@
 #			mgs:v5.8.2/raycast/headshot_and_damage [ at @s ]
 #
 
+execute if score #practice mgs.data matches 1 run return run function mgs:v5.8.2/lobby/practice/hit
 execute unless entity @s[tag=mgs.no_instant_kill] if score @n[tag=mgs.ticking] mgs.special.instant_kill matches 1.. run scoreboard players set #damage mgs.data 99999
 
 execute if score #is_headshot mgs.data matches 1 run data modify storage mgs:signals on_headshot set value {}

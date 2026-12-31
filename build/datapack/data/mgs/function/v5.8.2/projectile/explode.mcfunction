@@ -5,6 +5,7 @@
 #			mgs:v5.8.2/projectile/post_vel
 #
 
+execute if entity @s[tag=mgs.practice] run return run function mgs:v5.8.2/lobby/practice/blast
 scoreboard players set #ray_gun mgs.data 0
 execute if data entity @s data.config{base_weapon:"ray_gun"} run scoreboard players set #ray_gun mgs.data 1
 execute if score #ray_gun mgs.data matches 1 if data entity @s data.config.pap_level run scoreboard players set #ray_gun mgs.data 2

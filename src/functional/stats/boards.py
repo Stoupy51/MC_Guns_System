@@ -9,7 +9,7 @@ from stewbeet import Mem, write_function, write_load_file, write_versioned_funct
 from ...config.catalogs import TRIG_LB_MI_MAP_BASE, TRIG_LB_ZB_MAP_BASE, TRIG_LEADERBOARDS
 from ..helpers import MGS_TAG
 from ..helpers.dialogs import Dialogs
-from ..helpers.table import at_right, backwards, blank
+from ..helpers.table import at_left, at_right, backwards, blank
 from .catalog import MISSIONS, MODES, ZOMBIES
 
 # Constants
@@ -17,8 +17,8 @@ TOP: int = 10
 """ Rows shown by a board. """
 GROUP_RECORDS: int = 100
 """ Groups kept by a map board, the rest falling off its end. """
-ZB_FILTERS: int = 8
-""" Trigger values per Zombies map: all players, then 1 to 7 players. """
+MAP_FILTERS: int = 17
+""" One trigger per map for all groups together and one per team size. """
 HOLOGRAM_RANGE: int = 24
 """ Blocks within which a player makes a hologram appear. """
 
@@ -88,7 +88,7 @@ function {base}/groups_next
 """)
 
 	boards: str = "\n".join(
-		f"""$function {base}/groups_board {{path:'zb_map."$(id)"."{bucket}"'}}""" for bucket in ("all", *range(1, ZB_FILTERS))
+		f"""$function {base}/groups_board {{path:'zb_map."$(id)"."{bucket}"'}}""" for bucket in ("all", *range(1, MAP_FILTERS))
 	)
 	write_versioned_function("stats/board/groups_map", f"""
 {boards}
@@ -277,7 +277,8 @@ def write_render(ns: str, version: str) -> None:
 	base: str = f"{ns}:v{version}/stats/board"
 	write_versioned_function("stats/board/render", f"""
 data modify storage {ns}:temp _lb_lines set value []
-$data modify storage {ns}:temp _lb_walk set from storage {ns}:stats leaderboards.$(path)
+data modify storage {ns}:temp _lb_walk set value []
+$data modify storage {ns}:temp _lb_walk append from storage {ns}:stats leaderboards.$(path)
 scoreboard players set #lb_k {ns}.data 0
 $function {base}/render_next {{kind:"$(kind)"}}
 """)
@@ -297,7 +298,8 @@ data modify storage {ns}:temp _lb_row.pad set value ""
 execute if score #lb_s {ns}.data matches ..9 run data modify storage {ns}:temp _lb_row.pad set value "0"
 execute store result storage {ns}:temp _lb_row.sec int 1 run scoreboard players get #lb_s {ns}.data
 execute if data storage {ns}:temp _lb_row.uuid run function {base}/row_player with storage {ns}:temp _lb_row
-$function {base}/row_$(kind) with storage {ns}:temp _lb_row
+$execute if score #lb_wall {ns}.data matches 1 run function {base}/wall_$(kind) with storage {ns}:temp _lb_row
+$execute unless score #lb_wall {ns}.data matches 1 run function {base}/row_$(kind) with storage {ns}:temp _lb_row
 
 data remove storage {ns}:temp _lb_walk[0]
 $function {base}/render_next {{kind:"$(kind)"}}
@@ -310,14 +312,19 @@ data modify storage {ns}:temp _lb_row.lzb set from storage {ns}:temp _lb_row.lev
 """)
 	## The record, then who holds it. A row ends on what gives it the same width as the others, which a menu needs to line them up.
 	name: str = '{text:"$(name)",color:"yellow"}'
-	players: str = at_right('{text:"$(players)P",color:"gray"}', 18)
+	players: str = '{text:"  /  $(players)P",color:"gray"}'
 	rows: dict[str, tuple[str, str]] = {
 		"level_mp": (f'{{text:"Level",color:"gray"}},{at_right('{text:"$(lmp)",color:"aqua"}', 20)}', name),
 		"level_zb": (f'{{text:"Level",color:"gray"}},{at_right('{text:"$(lzb)",color:"aqua"}', 20)}', name),
-		"zb_map": (f'{{text:"Round",color:"gray"}},{at_right('{text:"$(value)",color:"red"}', 20)},{players}', "$(members)"),
-		"mi_map": (f'{at_right('{text:"$(min):$(pad)$(sec)",color:"aqua"}', 26)},{players}', "$(members)"),
+		"zb_map": (f'{{text:"Round $(value)",color:"red"}},{players}', "$(members)"),
+		"mi_map": (f'{{text:"$(min):$(pad)$(sec)",color:"aqua"}},{players}', "$(members)"),
 	}
 	for kind, (record, holders) in rows.items():
+		if kind.endswith("_map"):
+			write_versioned_function(f"stats/board/row_{kind}", f"""
+$data modify storage {ns}:temp _lb_lines append value ["",{{text:"#$(rank)  ",color:"gold"}},{record},"\\n",{holders},"\\n\\n"]
+""")
+			continue
 		write_versioned_function(f"stats/board/row_{kind}", f"""
 $data modify storage {ns}:temp _lb_lines append value ["",{at_right('{text:"#$(rank)",color:"gold"}', 18)},{blank(6)},{record},{blank(6)},{holders},[{backwards(holders)},{blank(80)},"\\n"]]
 """)
@@ -342,10 +349,10 @@ function {ns}:v{version}/multiplayer/show_dialog with storage {ns}:temp
 	## Run from the trigger dispatch, as the viewer.
 	write_versioned_function("stats/board/dispatch", f"""
 execute if score @s {ns}.player.config matches {TRIG_LEADERBOARDS} run return run function {base}/menu
-execute if score @s {ns}.player.config matches {TRIG_LEADERBOARDS + 1} run return run function {base}/show {{path:"level_mp",kind:"level_mp",title:"Multiplayer Level",filters:0b}}
-execute if score @s {ns}.player.config matches {TRIG_LEADERBOARDS + 2} run return run function {base}/show {{path:"level_zb",kind:"level_zb",title:"Zombies Level",filters:0b}}
-execute if score @s {ns}.player.config matches {TRIG_LEADERBOARDS + 3} run return run function {base}/maps {{mode:"zombies",base:{TRIG_LB_ZB_MAP_BASE},step:{ZB_FILTERS}}}
-execute if score @s {ns}.player.config matches {TRIG_LEADERBOARDS + 4} run return run function {base}/maps {{mode:"missions",base:{TRIG_LB_MI_MAP_BASE},step:1}}
+execute if score @s {ns}.player.config matches {TRIG_LEADERBOARDS + 1} run return run function {base}/show {{path:"level_mp[]",kind:"level_mp",title:"Multiplayer Level",filters:0b}}
+execute if score @s {ns}.player.config matches {TRIG_LEADERBOARDS + 2} run return run function {base}/show {{path:"level_zb[]",kind:"level_zb",title:"Zombies Level",filters:0b}}
+execute if score @s {ns}.player.config matches {TRIG_LEADERBOARDS + 3} run return run function {base}/maps {{mode:"zombies",base:{TRIG_LB_ZB_MAP_BASE},step:{MAP_FILTERS}}}
+execute if score @s {ns}.player.config matches {TRIG_LEADERBOARDS + 4} run return run function {base}/maps {{mode:"missions",base:{TRIG_LB_MI_MAP_BASE},step:{MAP_FILTERS}}}
 execute if score @s {ns}.player.config matches {TRIG_LB_ZB_MAP_BASE}..{TRIG_LB_ZB_MAP_BASE + 999} run return run function {base}/zb_map_trigger
 execute if score @s {ns}.player.config matches {TRIG_LB_MI_MAP_BASE}..{TRIG_LB_ZB_MAP_BASE - 1} run return run function {base}/mi_map_trigger
 """)
@@ -371,15 +378,15 @@ function {base}/maps_next
 	write_versioned_function("stats/board/maps_button", f'$data modify storage {ns}:temp dialog.actions append value {{label:{{text:"$(name)",color:"yellow"}},action:{{type:"run_command",command:"{trigger} $(trigger)"}}}}')
 
 	## The map index and the filter come out of the trigger value; filter 0 is every player count.
-	for mode, trigger_base, step, filters in (("zb", TRIG_LB_ZB_MAP_BASE, ZB_FILTERS, "1b"), ("mi", TRIG_LB_MI_MAP_BASE, 1, "0b")):
+	for mode, trigger_base in (("zb", TRIG_LB_ZB_MAP_BASE), ("mi", TRIG_LB_MI_MAP_BASE)):
 		write_versioned_function(f"stats/board/{mode}_map_trigger", f"""
-scoreboard players set #lb_step {ns}.data {step}
+scoreboard players set #lb_step {ns}.data {MAP_FILTERS}
 scoreboard players operation #lb_t {ns}.data = @s {ns}.player.config
 scoreboard players remove #lb_t {ns}.data {trigger_base}
 scoreboard players operation #lb_f {ns}.data = #lb_t {ns}.data
 scoreboard players operation #lb_f {ns}.data %= #lb_step {ns}.data
 scoreboard players operation #lb_t {ns}.data /= #lb_step {ns}.data
-data modify storage {ns}:temp _lb_view set value {{kind:"{mode}_map",filters:{filters}}}
+data modify storage {ns}:temp _lb_view set value {{kind:"{mode}_map",filters:1b}}
 execute store result storage {ns}:temp _lb_view.i int 1 run scoreboard players get #lb_t {ns}.data
 execute store result storage {ns}:temp _lb_view.f int 1 run scoreboard players get #lb_f {ns}.data
 execute store result storage {ns}:temp _lb_view.trigger int 1 run scoreboard players operation #lb_t {ns}.data *= #lb_step {ns}.data
@@ -396,7 +403,7 @@ data remove storage {ns}:temp _lb_view.map
 function {base}/zb_map_path with storage {ns}:temp _lb_view
 """)
 	write_versioned_function("stats/board/zb_map_path", f"""
-$data modify storage {ns}:temp _lb_view.path set value 'zb_map."$(id)"."$(bucket)"'
+$data modify storage {ns}:temp _lb_view.path set value 'zb_map."$(id)"."$(bucket)"[]'
 $data modify storage {ns}:temp _lb_view.title set value "$(name)"
 function {base}/show with storage {ns}:temp _lb_view
 """)
@@ -408,16 +415,17 @@ data remove storage {ns}:temp _lb_view.map
 function {base}/mi_map_path with storage {ns}:temp _lb_view
 """)
 	write_versioned_function("stats/board/mi_map_path", f"""
-$data modify storage {ns}:temp _lb_view.path set value 'mi_map."$(id)"'
+$data modify storage {ns}:temp _lb_view.path set value 'mi_map."$(id)"[]'
+$execute unless data storage {ns}:temp _lb_view{{f:0}} run data modify storage {ns}:temp _lb_view.path set value 'mi_map."$(id)"[{{players:$(f)}}]'
 $data modify storage {ns}:temp _lb_view.title set value "$(name)"
 function {base}/show with storage {ns}:temp _lb_view
 """)
 
-	## Macro {path, kind, title, filters}, `filters` rendered as 1 or 0: the top rows, the viewer's rank, and for a Zombies map the player count filters.
+	## Macro {path, kind, title, filters}, `filters` rendered as 1 or 0: the top rows, the viewer's rank, and for a map the player count filters.
 	# Filters and Back sit in the body, above the rows: a dialog draws its buttons below its body, where they would move with each board's length.
 	filter_buttons: list[str] = [
 		Dialogs.btn(label, f"{trigger} $(f{index})", "aqua", action="run_command")
-		for index, label in enumerate(("All", "1 player", "2 players", "3 players", "4 players"))
+		for index, label in enumerate(("All", *(f"{n}P" for n in range(1, MAP_FILTERS))))
 	]
 	back: str = Dialogs.btn("Back", f"{trigger} {TRIG_LEADERBOARDS}", "gray", action="run_command")
 	write_versioned_function("stats/board/show", f"""
@@ -426,7 +434,8 @@ $data modify storage {ns}:temp dialog set value {{type:"minecraft:notice",title:
 data modify storage {ns}:temp dialog.body[1].contents append from storage {ns}:temp _lb_lines[]
 execute unless data storage {ns}:temp _lb_lines[0] run data modify storage {ns}:temp dialog.body[1].contents append value {{text:"No entries yet",color:"gray"}}
 
-$data modify storage {ns}:temp _lb_walk set from storage {ns}:stats leaderboards.$(path)
+data modify storage {ns}:temp _lb_walk set value []
+$data modify storage {ns}:temp _lb_walk append from storage {ns}:stats leaderboards.$(path)
 data modify storage {ns}:temp _lb_me set from entity @s UUID
 data modify storage {ns}:temp _lb_my.u set from entity @s UUID
 scoreboard players set #lb_k {ns}.data 1
@@ -460,7 +469,7 @@ return fail
 	write_versioned_function("stats/board/show_rank", f'$data modify storage {ns}:temp dialog.body append value {{type:"minecraft:plain_message",contents:["",{{text:"Your rank",color:"gray"}},": ",{{text:"#$(k)",color:"gold"}}]}}')
 	write_versioned_function("stats/board/filters", "\n".join((
 		f"$scoreboard players set #lb_t {ns}.data $(trigger)",
-		*(f"execute store result storage {ns}:temp _lb_view.f{index} int 1 run scoreboard players add #lb_t {ns}.data {min(index, 1)}" for index in range(5)),
+		*(f"execute store result storage {ns}:temp _lb_view.f{index} int 1 run scoreboard players add #lb_t {ns}.data {min(index, 1)}" for index in range(MAP_FILTERS)),
 		f"function {base}/filters_add with storage {ns}:temp _lb_view",
 	)))
 	write_versioned_function("stats/board/filters_add", "\n".join(f'$data modify storage {ns}:temp dialog.body[0].contents append value [{button},"  "]' for button in filter_buttons))
@@ -473,39 +482,64 @@ def write_holograms(ns: str, version: str) -> None:
 	boards: dict[str, tuple[str, str]] = {
 		"level_mp": ("level_mp", "Multiplayer Level"),
 		"level_zb": ("level_zb", "Zombies Level"),
-		"zb_map": ('zb_map."$(map)"."$(players)"', "Best Rounds: $(map)"),
-		"mi_map": ('mi_map."$(map)"', "Best Times: $(map)"),
+		"zb_map": ('zb_map."$(map)"."$(players)"', "$(map)"),
+		"mi_map": ('mi_map."$(map)"', "$(map)"),
 	}
 	for kind, (path, title) in boards.items():
 		macro: str = "$" if "$(" in path else ""
+		maps = "missions" if kind == "mi_map" else "zombies"
+		map_name = f'$data modify storage {ns}:temp _lb_cb.title set from storage {ns}:maps {maps}[{{id:"$(map)"}}].name' if macro else ""
 		write_function(f"{ns}:leaderboard/{kind}", f"""
 # A repeat command block runs this every tick; once a second is enough.
 scoreboard players operation #lb_tick {ns}.data = #total_tick {ns}.data
 scoreboard players operation #lb_tick {ns}.data %= #20 {ns}.data
 execute unless score #lb_tick {ns}.data matches 0 run return 0
-{macro}data modify storage {ns}:temp _lb_cb set value {{kind:"{kind}",path:'{path}',title:"{title}"}}
+{macro}data modify storage {ns}:temp _lb_cb set value {{kind:"{kind}",path:'{path}[]',title:"{title}",wall:{int(kind.endswith("_map"))}}}
+{map_name}
 execute positioned ~ ~0.5 ~ run function {base}/hologram
 """)
 
-	## Run on top of the command block: the board shows while a player is within HOLOGRAM_RANGE blocks.
+	rank = at_right('{text:"#$(rank)",color:"gold"}', 18)
+	size = at_right('{text:"$(players)P",color:"gray"}', 18)
+	for kind, record in (("zb_map", "Round $(value)"), ("mi_map", "$(min):$(pad)$(sec)")):
+		score = at_left(f'{{text:"{record}",color:"aqua"}}', 64)
+		write_versioned_function(f"stats/board/wall_{kind}", f"""
+$data modify storage {ns}:temp _lb_lines append value ["",{rank},{blank(7)},{score},{size},{blank(8)}]
+function {base}/wall_names
+data modify storage {ns}:temp _lb_lines append value "\\n"
+""")
+	# Two 16-character names and their separator fit beside the score. The dialog keeps the entire team.
+	names = "\n".join(f"data modify storage {ns}:temp _lb_lines append from storage {ns}:temp _lb_row.members[{i}]" for i in range(3))
+	write_versioned_function("stats/board/wall_names", f"""
+{names}
+execute unless data storage {ns}:temp _lb_row.members[4] run return 0
+execute store result score #lb_more {ns}.data run data get storage {ns}:temp _lb_row.players
+execute store result storage {ns}:temp _lb_row.more int 1 run scoreboard players remove #lb_more {ns}.data 2
+function {base}/wall_more with storage {ns}:temp _lb_row
+""")
+	write_versioned_function("stats/board/wall_more", f'$data modify storage {ns}:temp _lb_lines append value {{text:" +$(more)",color:"yellow"}}')
+
 	write_versioned_function("stats/board/hologram", f"""
 execute unless entity @a[distance=..{HOLOGRAM_RANGE}] run return run kill @e[type=minecraft:text_display,tag={ns}.lb_text,distance=..0.1]
 execute if entity @e[type=minecraft:text_display,tag={ns}.lb_text,distance=..0.1] run return 0
 
+execute store result score #lb_wall {ns}.data run data get storage {ns}:temp _lb_cb.wall
 function {base}/render with storage {ns}:temp _lb_cb
+scoreboard players set #lb_wall {ns}.data 0
 data modify storage {ns}:temp _lb_text set value ["",{{text:"",color:"gold",bold:true}},"\\n"]
 data modify storage {ns}:temp _lb_text[1].text set from storage {ns}:temp _lb_cb.title
-data modify storage {ns}:temp _lb_lines[][-1] set value "\\n"
+execute if data storage {ns}:temp _lb_cb{{wall:0}} run data modify storage {ns}:temp _lb_lines[][-1] set value "\\n"
 data modify storage {ns}:temp _lb_text append from storage {ns}:temp _lb_lines[]
 execute unless data storage {ns}:temp _lb_lines[0] run data modify storage {ns}:temp _lb_text append value {{text:"No entries yet",color:"gray"}}
-summon minecraft:text_display ~ ~ ~ {{Tags:["{ns}.lb_text","{ns}.lb_new"],billboard:"vertical",alignment:"left",line_width:400,default_background:true}}
+summon minecraft:text_display ~ ~ ~ {{Tags:["{ns}.lb_text","{ns}.lb_new"],billboard:"fixed",alignment:"center",line_width:250,background:0,shadow:true}}
+tp @n[type=minecraft:text_display,tag={ns}.lb_new] ~ ~ ~ ~ ~
+execute if data storage {ns}:temp _lb_cb{{wall:1}} run data merge entity @n[type=minecraft:text_display,tag={ns}.lb_new] {{alignment:"left",line_width:350,transformation:{{scale:[0.8f,0.8f,0.8f]}}}}
+execute if data storage {ns}:temp _lb_cb{{wall:0}} run data modify entity @n[type=minecraft:text_display,tag={ns}.lb_new] transformation.scale set value [0.75f,0.75f,0.75f]
 data modify entity @n[type=minecraft:text_display,tag={ns}.lb_new] text set from storage {ns}:temp _lb_text
 tag @e[type=minecraft:text_display,tag={ns}.lb_new] remove {ns}.lb_new
 """)
-	## After an update, so the command blocks rebuild every board within a second; a board whose command block is gone goes with it.
-	write_versioned_function("stats/board/refresh_holograms", f"""
-kill @e[type=minecraft:text_display,tag={ns}.lb_text]
-""")
+	write_load_file(f"execute in {ns}:multiplayer run function {base}/refresh_holograms")
+	write_versioned_function("stats/board/refresh_holograms", f"kill @e[type=minecraft:text_display,tag={ns}.lb_text]")
 
 
 def write_board_admin(ns: str, version: str) -> None:

@@ -2,8 +2,8 @@
 #> mgs:v5.8.2/stats/board/show
 #
 # @within	mgs:v5.8.2/dialog/close_then
-#			mgs:v5.8.2/stats/board/dispatch {path:"level_mp",kind:"level_mp",title:"Multiplayer Level",filters:0b}
-#			mgs:v5.8.2/stats/board/dispatch {path:"level_zb",kind:"level_zb",title:"Zombies Level",filters:0b}
+#			mgs:v5.8.2/stats/board/dispatch {path:"level_mp[]",kind:"level_mp",title:"Multiplayer Level",filters:0b}
+#			mgs:v5.8.2/stats/board/dispatch {path:"level_zb[]",kind:"level_zb",title:"Zombies Level",filters:0b}
 #			mgs:v5.8.2/stats/board/zb_map_path with storage mgs:temp _lb_view
 #			mgs:v5.8.2/stats/board/mi_map_path with storage mgs:temp _lb_view
 #
@@ -18,7 +18,8 @@ $data modify storage mgs:temp dialog set value {type:"minecraft:notice",title:["
 data modify storage mgs:temp dialog.body[1].contents append from storage mgs:temp _lb_lines[]
 execute unless data storage mgs:temp _lb_lines[0] run data modify storage mgs:temp dialog.body[1].contents append value {translate:"mgs.no_entries_yet",fallback:"No entries yet",color:"gray"}
 
-$data modify storage mgs:temp _lb_walk set from storage mgs:stats leaderboards.$(path)
+data modify storage mgs:temp _lb_walk set value []
+$data modify storage mgs:temp _lb_walk append from storage mgs:stats leaderboards.$(path)
 data modify storage mgs:temp _lb_me set from entity @s UUID
 data modify storage mgs:temp _lb_my.u set from entity @s UUID
 scoreboard players set #lb_k mgs.data 1

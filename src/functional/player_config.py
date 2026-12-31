@@ -47,6 +47,7 @@ from ..config.catalogs import (
 	TRIG_PERK_BASE,
 	TRIG_PLAYER_STATS_BASE,
 	TRIG_PLAYERS_PAGE_BASE,
+	TRIG_PRACTICE,
 	TRIG_PRIMARY_BASE,
 	TRIG_PRIMARY_CAMO_BASE,
 	TRIG_PRIMARY_MAGS_BASE,
@@ -196,6 +197,7 @@ execute if score @s {ns}.player.config matches {TRIG_MARKETPLACE_FAV_ONLY} run f
 execute if score @s {ns}.player.config matches {TRIG_MARKETPLACE_LIKES} run function {ns}:v{version}/multiplayer/marketplace/browse_likes
 execute if score @s {ns}.player.config matches {TRIG_MY_LOADOUTS_FAV_ONLY} run function {ns}:v{version}/multiplayer/my_loadouts/browse_fav_only
 # Public lobby.
+execute if score @s {ns}.player.config matches {TRIG_PRACTICE}..{TRIG_LB_MI_MAP_BASE - 1} run function {ns}:v{version}/lobby/practice/select
 # The setup and map editor menus only show things: their buttons run commands, which stay with the operators.
 {"".join(f"execute if score @s {ns}.player.config matches {TRIG_SETUP_BASE + index} if entity @s[tag={ns}.config_access] run function {ns}:v{version}/{mode}/setup{chr(10)}" for index, mode in enumerate(SETUP_MODES))}
 execute if score @s {ns}.player.config matches {TRIG_MAP_LIST_BASE}..{TRIG_MAP_PAGE + 3} if entity @s[tag={ns}.config_access] run function {ns}:v{version}/maps/editor/menu

@@ -45,7 +45,10 @@ execute if score @s {ns}.special.timeslip matches 1 if data storage {ns}:gun all
 scoreboard players operation #cooldown {ns}.data += #total_tick {ns}.data
 scoreboard players operation @s {ns}.cooldown = #cooldown {ns}.data
 
+execute store success score #practice {ns}.data if items entity @s weapon.mainhand *[custom_data~{{mgs_loan:true}}]
+execute if score #practice {ns}.data matches 1 run scoreboard players set #range_sum {ns}.data 0
 function {ns}:v{version}/player/fire_weapon
+scoreboard players reset #practice {ns}.data
 
 # Weapon data in mgs:signals.
 data modify storage {ns}:signals on_shoot set value {{}}
@@ -98,7 +101,7 @@ tag @s add bs.raycast.omit
 execute anchored eyes positioned ^ ^ ^2 run particle minecraft:cloud ~ ~ ~ ^ ^ ^1000000000 0.00000002 0 force @a[tag=!bs.raycast.omit,distance=..32]
 execute anchored eyes positioned ^ ^ ^ summon marker run function {ns}:v{version}/raycast/main
 tag @s remove bs.raycast.omit
-function {ns}:v{version}/stats/record_bullet
+execute unless score #practice {ns}.data matches 1 run function {ns}:v{version}/stats/record_bullet
 
 scoreboard players remove #bullets_to_fire {ns}.data 1
 execute if score #bullets_to_fire {ns}.data matches 1.. run function {ns}:v{version}/player/shoot
@@ -135,6 +138,7 @@ data modify storage {ns}:input with.on_targeted_block set value "function {ns}:v
 data modify storage {ns}:input with.on_targeted_entity set value "function {ns}:v{version}/raycast/on_targeted_entity"
 data modify storage {ns}:input with.on_exit_point set value "function {ns}:v{version}/raycast/on_exit_point"
 
+execute if score #practice {ns}.data matches 1 run data modify storage {ns}:input with set value {{blocks:true,entities:"{ns}.dummy",max_distance:72,ignored_blocks:"#{ns}:v{version}/empty",on_targeted_entity:"function {ns}:v{version}/raycast/on_targeted_entity",on_exit_point:"function {ns}:v{version}/raycast/on_exit_point"}}
 # https://docs.mcbookshelf.dev/en/latest/modules/raycast.html#run-the-raycast
 execute at @s run function #bs.raycast:run with storage {ns}:input
 

@@ -219,6 +219,7 @@ execute at @s run function {ns}:v{version}/raycast/apply_damage
 """)
 
 	write_versioned_function("raycast/apply_damage", f"""
+execute if score #practice {ns}.data matches 1 run return run function {ns}:v{version}/lobby/practice/hit
 execute unless entity @s[tag={ns}.no_instant_kill] if score @n[tag={ns}.ticking] {ns}.special.instant_kill matches 1.. run scoreboard players set #damage {ns}.data 99999
 
 execute if score #is_headshot {ns}.data matches 1 run data modify storage {ns}:signals on_headshot set value {{}}

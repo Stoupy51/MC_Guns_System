@@ -765,6 +765,7 @@ execute unless score #st_mp_game mgs.data matches 0.. run scoreboard players set
 execute unless score #st_mi_game mgs.data matches 0.. run scoreboard players set #st_mi_game mgs.data 0
 execute unless data storage mgs:stats {best_per_group:2b} run function mgs:v5.8.2/stats/board/groups
 execute unless data storage mgs:stats leaderboards.time run function mgs:v5.8.2/stats/board/time_all
+execute in mgs:multiplayer run function mgs:v5.8.2/stats/board/refresh_holograms
 scoreboard objectives add mgs.st.reset dummy
 
 scoreboard objectives add mgs.mp.map_edit dummy
@@ -819,4 +820,7 @@ team modify mgs.queue_mi prefix {"translate":"mgs.mission_queue","fallback":"[Mi
 
 scoreboard objectives add mgs.watch.id dummy
 scoreboard objectives add mgs.watch.follows dummy
+
+scoreboard objectives add mgs.range_dmg dummy
+scoreboard objectives add mgs.range_m dummy
 

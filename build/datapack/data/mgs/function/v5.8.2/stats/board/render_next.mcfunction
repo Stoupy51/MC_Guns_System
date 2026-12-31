@@ -23,7 +23,8 @@ data modify storage mgs:temp _lb_row.pad set value ""
 execute if score #lb_s mgs.data matches ..9 run data modify storage mgs:temp _lb_row.pad set value "0"
 execute store result storage mgs:temp _lb_row.sec int 1 run scoreboard players get #lb_s mgs.data
 execute if data storage mgs:temp _lb_row.uuid run function mgs:v5.8.2/stats/board/row_player with storage mgs:temp _lb_row
-$function mgs:v5.8.2/stats/board/row_$(kind) with storage mgs:temp _lb_row
+$execute if score #lb_wall mgs.data matches 1 run function mgs:v5.8.2/stats/board/wall_$(kind) with storage mgs:temp _lb_row
+$execute unless score #lb_wall mgs.data matches 1 run function mgs:v5.8.2/stats/board/row_$(kind) with storage mgs:temp _lb_row
 
 data remove storage mgs:temp _lb_walk[0]
 $function mgs:v5.8.2/stats/board/render_next {kind:"$(kind)"}

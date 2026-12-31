@@ -12,6 +12,7 @@ def write_projectile_explosion() -> None:
 	version: str = Mem.ctx.project_version
 
 	write_versioned_function("projectile/explode", f"""
+execute if entity @s[tag={ns}.practice] run return run function {ns}:v{version}/lobby/practice/blast
 scoreboard players set #ray_gun {ns}.data 0
 execute if data entity @s data.config{{{BASE_WEAPON}:"ray_gun"}} run scoreboard players set #ray_gun {ns}.data 1
 execute if score #ray_gun {ns}.data matches 1 if data entity @s data.config.pap_level run scoreboard players set #ray_gun {ns}.data 2

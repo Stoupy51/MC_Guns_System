@@ -7,6 +7,9 @@
 #			mgs:v5.8.2/dialog/close_then
 #
 
+execute if entity @s[tag=mgs.practice] run function mgs:v5.8.2/lobby/practice/check
+execute unless entity @s[tag=mgs.practice] if items entity @s weapon.mainhand *[custom_data~{mgs_loan:true}] run clear @s *[custom_data~{mgs_loan:true}]
+
 execute if score #public_lobby mgs.config matches 1 unless score @s mgs.lobby.seen = #now mgs.lobby.seen run function mgs:v5.8.2/lobby/login
 
 execute if score @s mgs.class_menu matches 1.. if items entity @s weapon.mainhand *[custom_data~{mgs:{coord_stick:true}}] run function mgs:v5.8.2/utils/coord_stick

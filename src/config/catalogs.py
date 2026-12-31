@@ -283,10 +283,12 @@ TRIG_MAP_CREATE_BASE          = 1720
 """ + editor mode index -> the form of a new map. """
 TRIG_MAP_PAGE                 = 1730
 """ The page of the map opened last; + 1 its settings, + 2 its export, + 3 its deletion. """
+TRIG_PRACTICE                 = 1800
+""" Open the firing range picker. Add the one-based weapon index to borrow a gun. """
 TRIG_LB_MI_MAP_BASE           = 2000
-""" + map index -> that Missions map's leaderboard. """
+""" + map index * 17 + player count (0 for all) -> the Missions board. """
 TRIG_LB_ZB_MAP_BASE           = 3000
-""" + map index * 8 + player count (0 for all) -> that Zombies map's leaderboard, up to 3999. """
+""" + map index * 17 + player count (0 for all) -> the Zombies board, up to 3999. """
 TRIG_MAP_BASE                 = 4000
 """ + editor mode index * 1000 + map index -> that map's page in the map editor, up to 6999. """
 TRIG_PLAYERS_PAGE_BASE        = 90000

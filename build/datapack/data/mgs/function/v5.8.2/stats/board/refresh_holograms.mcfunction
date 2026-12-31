@@ -1,7 +1,10 @@
 
 #> mgs:v5.8.2/stats/board/refresh_holograms
 #
-# @within	mgs:v5.8.2/dialog/close_then
+# @executed	in mgs:multiplayer
+#
+# @within	mgs:v5.8.2/load/confirm_load [ in mgs:multiplayer ]
+#			mgs:v5.8.2/dialog/close_then
 #			mgs:v5.8.2/stats/login_as
 #			mgs:v5.8.2/stats/zb/game_end
 #			mgs:v5.8.2/stats/mp/game_end
