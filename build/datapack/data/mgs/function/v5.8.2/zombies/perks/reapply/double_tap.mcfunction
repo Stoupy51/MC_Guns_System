@@ -1,0 +1,10 @@
+
+#> mgs:v5.8.2/zombies/perks/reapply/double_tap
+#
+# @within	mgs:v5.8.2/dialog/close_then
+#			mgs:v5.8.2/zombies/perks/tombstone_collect
+#			mgs:v5.8.2/zombies/whos_who/recover
+#
+
+scoreboard players set @s mgs.special.double_tap 1
+

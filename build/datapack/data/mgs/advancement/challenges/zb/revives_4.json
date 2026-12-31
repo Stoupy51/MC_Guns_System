@@ -23,6 +23,6 @@
 		}
 	},
 	"rewards": {
-		"function": "mgs:v5.8.1/progression/adv/zb/revives/reward_4"
+		"function": "mgs:v5.8.2/progression/adv/zb/revives/reward_4"
 	}
 }
