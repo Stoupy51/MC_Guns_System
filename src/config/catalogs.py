@@ -329,7 +329,7 @@ GRENADE_TYPES: list[GrenadeType] = [
 
 PERKS: list[Perk] = [
 	Perk(perk_id="quick_reload",  display_name="Sleight of Hand", description="Reload 50% faster",                       score_name="quick_reload"),
-	Perk(perk_id="quick_swap",    display_name="Fast Hands",      description="Swap weapons 50% faster",                 score_name="quick_swap"),
+	Perk(perk_id="quick_swap",    display_name="Fast Hands",      description="Swap weapons 30% faster",                 score_name="quick_swap"),
 	Perk(perk_id="juggernaut",    display_name="Juggernaut",      description="Increases health to survive more damage", score_name="juggernaut"),
 	Perk(perk_id="scavenger",     display_name="Scavenger",       description="Resupplies ammo on every kill",           score_name="scavenger"),
 	Perk(perk_id="flak_jacket",   display_name="Flak Jacket",     description="Halves damage from explosives",           score_name="flak_jacket"),
