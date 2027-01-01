@@ -1,0 +1,11 @@
+
+#> mgs:v5.9.1/stats/board/mi_game_present
+#
+# @within	mgs:v5.9.1/dialog/close_then
+#			mgs:v5.9.1/stats/board/mi_game with storage mgs:temp _lb
+#
+# @args		dimension (unknown)
+#
+
+$execute in $(dimension) positioned 0 0 0 as @a[scores={mgs.mi.in_game=1},distance=0..] run function mgs:v5.9.1/stats/board/game_player
+
