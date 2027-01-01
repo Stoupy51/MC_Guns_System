@@ -44,6 +44,7 @@ execute if score #mp_mode_owns_timer mgs.data matches 0 run scoreboard players o
 execute store result score #tick_mod mgs.data run scoreboard players get #total_tick mgs.data
 scoreboard players operation #tick_mod mgs.data %= #20 mgs.data
 execute if score #tick_mod mgs.data matches 0 run function mgs:v5.9.0/multiplayer/timer_display
+execute if score #tick_mod mgs.data matches 0 store result score #mp_players mgs.data if entity @a[scores={mgs.mp.in_game=1}]
 
 # Never for a mode that owns the score, where 0 is a round event it handles.
 # Returns, or a point scored below in the same tick would announce a second winner.

@@ -51,6 +51,7 @@ execute if score #mp_mode_owns_timer {ns}.data matches 0 run scoreboard players 
 execute store result score #tick_mod {ns}.data run scoreboard players get #total_tick {ns}.data
 scoreboard players operation #tick_mod {ns}.data %= #20 {ns}.data
 execute if score #tick_mod {ns}.data matches 0 run function {ns}:v{version}/multiplayer/timer_display
+execute if score #tick_mod {ns}.data matches 0 store result score #mp_players {ns}.data if entity @a[scores={{{ns}.mp.in_game=1}}]
 
 # Never for a mode that owns the score, where 0 is a round event it handles.
 # Returns, or a point scored below in the same tick would announce a second winner.

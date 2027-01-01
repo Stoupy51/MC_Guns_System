@@ -27,6 +27,8 @@ REST_DELAY: int = 20
 """ Ticks after the last sprint before regen starts. """
 RECOVER_AT: int = 120
 """ Winded players sprint again at this level (hysteresis), after 2s of resting. """
+FEW_PLAYERS: int = 10
+""" A multiplayer match of fewer players than this leaves the sprint unlimited. """
 
 FOOD_MIN: int = 6
 """ Vanilla no-sprint threshold = empty stamina. """
@@ -95,6 +97,9 @@ execute if score #stam_sprinting {ns}.data matches 0 if score @s {ns}.stam_rest 
 
 execute if score @s {ns}.stam matches ..-1 run scoreboard players set @s {ns}.stam 0
 scoreboard players operation @s {ns}.stam < @s {ns}.stam_max
+
+# A small multiplayer match leaves the sprint unlimited, its players being counted by multiplayer/game_tick.
+execute if score @s {ns}.mp.in_game matches 1 if score #mp_players {ns}.data matches ..{FEW_PLAYERS - 1} run scoreboard players operation @s {ns}.stam = @s {ns}.stam_max
 
 # Winded at 0, recovered silently past the hysteresis threshold: the empty bar is the only feedback.
 execute if score @s {ns}.stam_out matches 0 if score @s {ns}.stam matches 0 run scoreboard players set @s {ns}.stam_out 1

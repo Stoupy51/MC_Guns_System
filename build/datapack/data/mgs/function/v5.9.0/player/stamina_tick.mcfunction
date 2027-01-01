@@ -35,6 +35,9 @@ execute if score #stam_sprinting mgs.data matches 0 if score @s mgs.stam_rest ma
 execute if score @s mgs.stam matches ..-1 run scoreboard players set @s mgs.stam 0
 scoreboard players operation @s mgs.stam < @s mgs.stam_max
 
+# A small multiplayer match leaves the sprint unlimited, its players being counted by multiplayer/game_tick.
+execute if score @s mgs.mp.in_game matches 1 if score #mp_players mgs.data matches ..9 run scoreboard players operation @s mgs.stam = @s mgs.stam_max
+
 # Winded at 0, recovered silently past the hysteresis threshold: the empty bar is the only feedback.
 execute if score @s mgs.stam_out matches 0 if score @s mgs.stam matches 0 run scoreboard players set @s mgs.stam_out 1
 execute if score @s mgs.stam_out matches 1 if score @s mgs.stam matches 120.. run scoreboard players set @s mgs.stam_out 0
