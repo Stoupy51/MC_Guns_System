@@ -2,7 +2,7 @@
 #> mgs:v5.9.0/zombies/revive/hold_view
 #
 # @within	mgs:v5.9.0/dialog/close_then
-#			enchantment mgs:hold_view
+#			mgs:enchantment/hold_view
 #
 
 scoreboard players operation #my_downed_id mgs.data = @s mgs.zb.downed_id

@@ -9,6 +9,7 @@ from beet import Enchantment
 from stewbeet import Mem, write_versioned_function
 
 from ....config.stats.keys import DUAL_WIELD, RELOAD_TIME
+from ...helpers.enchantments import run_versioned_function
 
 # Constants
 ENCHANTMENT_ID: str = "left_click"
@@ -21,7 +22,7 @@ def main() -> None:
 	ns: str = Mem.ctx.project_id
 	version: str = Mem.ctx.project_version
 
-	# Not versioned: gun stacks persist across pack updates, so the embedded id must stay valid; only the function it points at is versioned.
+	# Not versioned: gun stacks persist across pack updates, so the embedded id must stay valid.
 	Mem.ctx.data[ns].enchantments[ENCHANTMENT_ID] = Enchantment({
 		"description": "",
 		"max_level": 1,
@@ -31,11 +32,7 @@ def main() -> None:
 		"anvil_cost": 0,
 		"min_cost": {"base": 0, "per_level_above_first": 0},
 		"max_cost": {"base": 0, "per_level_above_first": 0},
-		"effects": {
-			"minecraft:post_piercing_attack": [
-				{"effect": {"type": "run_function", "function": f"{ns}:v{version}/weapon/left_click"}}
-			]
-		},
+		"effects": {"minecraft:post_piercing_attack": [run_versioned_function(ENCHANTMENT_ID, "weapon/left_click")]},
 	})
 
 	# Run as the attacking player.

@@ -3,7 +3,7 @@
 from stewbeet import McFunction, Mem, write_versioned_function
 
 from ....helpers import MGS_TAG
-from ....helpers.enchantments import write_enchantment
+from ....helpers.enchantments import run_versioned_function, write_enchantment
 from ....helpers.gauges import Gauge
 from .shared import (
 	BLEED_OUT_TICKS,
@@ -119,9 +119,7 @@ execute if score @s {ns}.data matches {FALL_TICKS} run data modify entity @n[tag
 
 	## A rider who sneaks, as to aim, is put off by the game when the camera ticks: their view would tremble until the next tick of this pack.
 	## So the body, which ticks right after the camera, puts them back on.
-	write_enchantment("hold_view", {"minecraft:tick": [
-		{"effect": {"type": "minecraft:run_function", "function": f"{ns}:v{version}/zombies/revive/hold_view"}},
-	]})
+	write_enchantment("hold_view", {"minecraft:tick": [run_versioned_function("hold_view", "zombies/revive/hold_view")]})
 	write_versioned_function("zombies/revive/give_hold_view", f"""
 item replace entity @n[tag={ns}.downed_new] weapon.mainhand with minecraft:stone[item_model="minecraft:air",enchantments={{"{ns}:hold_view":1}}]
 """)

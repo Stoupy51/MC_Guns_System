@@ -19,8 +19,8 @@
     "minecraft:post_piercing_attack": [
       {
         "effect": {
-          "type": "run_function",
-          "function": "mgs:v5.9.0/weapon/left_click"
+          "type": "minecraft:run_function",
+          "function": "mgs:enchantment/left_click"
         }
       }
     ]

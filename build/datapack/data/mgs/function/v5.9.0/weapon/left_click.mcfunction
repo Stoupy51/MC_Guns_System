@@ -2,7 +2,7 @@
 #> mgs:v5.9.0/weapon/left_click
 #
 # @within	mgs:v5.9.0/dialog/close_then
-#			enchantment mgs:left_click
+#			mgs:enchantment/left_click
 #
 
 execute if score @s mgs.mb.hover >= #total_tick mgs.data if predicate mgs:v5.9.0/is_sneaking at @s at @n[type=interaction,tag=mgs.mystery_box_pos,distance=..7] run function mgs:v5.9.0/zombies/mystery_box/share_at_box
