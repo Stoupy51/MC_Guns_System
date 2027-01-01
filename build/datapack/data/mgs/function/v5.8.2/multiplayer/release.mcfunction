@@ -10,4 +10,5 @@ schedule clear mgs:v5.8.2/multiplayer/release
 data modify storage mgs:multiplayer game.state set value "lobby"
 execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.8.2/multiplayer/reset_player
 scoreboard players set #mp_has_boundary mgs.data 0
+scoreboard players set #mp_hosted mgs.data 0
 

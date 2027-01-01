@@ -168,6 +168,24 @@ Every map adds to the same tags, so each script first checks that its game is ru
 
 A script can hand out a dual wield of any two guns with `mgs:dual_wield/give`, run as the player. To choose the hand, put a gun in each with `loot replace`, then run `function mgs:dual_wield/pair` in the same function.
 
+### Host a match from another datapack
+
+A minigame datapack can play Multiplayer matches with its own players, through these function tags. Keep the public lobby off, as it sends players to its own matches.
+
+| Function tag                         | Called by        | What it does                                                                                                                        |
+|--------------------------------------|------------------|-------------------------------------------------------------------------------------------------------------------------------------|
+| `#mgs:multiplayer/host/start`        | you              | Starts a match, for example `{map_id:"hijacked",gamemode:"ffa",players:"@a[tag=playing]"}`, and fails when the map cannot be played |
+| `#mgs:multiplayer/on_players_placed` | MC Guns System   | The map is loaded and the players stand on their spawns with their class: play an intro here                                        |
+| `#mgs:multiplayer/host/begin`        | you              | Opens the class menu and starts the 10 second countdown                                                                             |
+| `#mgs:multiplayer/host/join`         | you, as a player | Puts a late player in the match; one who only disconnected keeps their place                                                        |
+| `#mgs:multiplayer/host/leave`        | you, as a player | Takes a player out of the match                                                                                                     |
+| `#mgs:multiplayer/host/stop`         | you              | Stops the match                                                                                                                     |
+| `#mgs:multiplayer/on_game_end`       | MC Guns System   | The match is over, after its kill cam: the winners have the tag `mgs.xp_winner`, which nobody has after a draw                      |
+
+Gamemodes are `ffa`, `tdm`, `dom`, `hp`, `snd` and `demo`, with the score and time limits of the public lobby.
+
+To count kills, listen to `#mgs:signals/on_kill`, run as the killer. The game counts a bullet kill in no `playerKillCount` objective, and a knife kill in all of them: `#mp_kill_vanilla mgs.data` is 1 during the signal of the second.
+
 ## Build from source
 
 Needs [uv](https://docs.astral.sh/uv/) 0.9 or newer, which fetches Python 3.14.

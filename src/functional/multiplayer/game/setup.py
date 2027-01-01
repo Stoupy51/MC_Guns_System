@@ -14,6 +14,8 @@ scoreboard objectives add {ns}.mp.kills dummy
 scoreboard objectives add {ns}.mp.deaths dummy
 # 1 while in an active game.
 scoreboard objectives add {ns}.mp.in_game dummy
+# The match a player is in, against #mp_match: one who was away comes back to a later match.
+scoreboard objectives add {ns}.mp.match dummy
 
 scoreboard objectives add {ns}.mp.bx dummy
 scoreboard objectives add {ns}.mp.by dummy

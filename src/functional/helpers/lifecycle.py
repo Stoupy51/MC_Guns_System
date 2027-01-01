@@ -141,10 +141,14 @@ effect clear {selector} night_vision
 		The class menu tag tells a player of the ended game from one who only waits in the lobby for the next.
 		"""
 		in_game: str = f"{ns}.{score_prefix}.in_game"
+		playing: str = f'execute if score @s {in_game} matches 1 if data storage {ns}:{storage} game{{state:"active"}}'
 		return f"""
 execute if entity @s[tag={ns}.give_class_menu,scores={{{in_game}=1}}] if data storage {ns}:{storage} game{{state:"lobby"}} run function {ns}:v{Mem.ctx.project_version}/{storage}/reset_player
-execute if score @s {in_game} matches 1 if data storage {ns}:{storage} game{{state:"active"}} run attribute @s minecraft:movement_speed base reset
-execute if score @s {in_game} matches 1 if data storage {ns}:{storage} game{{state:"active"}} run attribute @s minecraft:jump_strength base reset
+{playing} run attribute @s minecraft:movement_speed base reset
+{playing} run attribute @s minecraft:jump_strength base reset
+{playing} run effect clear @s darkness
+{playing} run effect clear @s blindness
+{playing} run effect clear @s night_vision
 """.strip()
 
 	@staticmethod

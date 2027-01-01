@@ -9,7 +9,11 @@
 scoreboard players set #mp_kill_headshot mgs.data 0
 data modify storage mgs:temp kill_icon set value ""
 execute if items entity @a[tag=mgs.temp_killer] weapon.mainhand *[custom_data~{mgs:{knife:true}}] run function mgs:v5.8.2/shared/set_kill_icon {base_weapon:"combat_knife"}
+
+# The game already added this kill to the playerKillCount objectives, unlike that of a bullet.
+scoreboard players set #mp_kill_vanilla mgs.data 1
 execute as @a[tag=mgs.temp_killer] run function #mgs:signals/on_kill
+scoreboard players set #mp_kill_vanilla mgs.data 0
 
 function mgs:v5.8.2/multiplayer/random_kill_message
 

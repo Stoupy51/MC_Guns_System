@@ -6,7 +6,7 @@
 #			mgs:v5.8.2/multiplayer/gamemodes/ffa/on_kill
 #
 
-# FFA has no team score for multiplayer/xp/on_game_end, so the winner is marked here.
+# FFA has no team score for multiplayer/stop to read, so the winner is marked here.
 tag @s add mgs.xp_winner
 
 tellraw @a[scores={mgs.mp.in_game=1..}] ["","🏆 ",["",{"text":"[","color":"dark_gray"},{"score":{"name":"@s","objective":"mgs.mp.xp_level"},"color":"gold"},{"text":"] ","color":"dark_gray"},{"selector":"@s","color":"gold","bold":true}]," ",{"translate":"mgs.wins","fallback":"wins!","color":"gold","bold":true}]

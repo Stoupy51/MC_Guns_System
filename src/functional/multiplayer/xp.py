@@ -13,8 +13,8 @@ from ..progression import Advancements, Xp
 
 # Constants
 WINNER_TAG: str = "xp_winner"
-""" Set on whoever took the match, just long enough for the bonus to be handed out.
-FFA tags its own winner in `ffa/player_wins`; team modes are decided from the final score. """
+""" Set on whoever took the match, until every listener of `multiplayer/on_game_end` has run.
+FFA tags its own winner in `ffa/player_wins`; `multiplayer/stop` tags a team from the final score. """
 
 
 # Functions
@@ -38,14 +38,8 @@ execute if score #mp_kill_headshot {ns}.data matches 1 run {Xp.give("mp", "heads
 	write_versioned_function("multiplayer/xp/on_game_end", f"""
 execute if score #mp_played {ns}.data matches 0 run return 0
 
-execute if score #red {ns}.mp.team > #blue {ns}.mp.team run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}}] add {ns}.{WINNER_TAG}
-execute if score #blue {ns}.mp.team > #red {ns}.mp.team run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}] add {ns}.{WINNER_TAG}
-
 {Xp.give("mp", "match_win", f"@a[scores={{{ns}.mp.in_game=1}},tag={ns}.{WINNER_TAG}]")}
 {Xp.give("mp", "match_loss", f"@a[scores={{{ns}.mp.in_game=1}},tag=!{ns}.{WINNER_TAG}]")}
-
-# Needs the winner tag, so it runs before the cleanup.
 {Advancements.match_end_lines(WINNER_TAG)}
-tag @a remove {ns}.{WINNER_TAG}
 """, tags=[f"{ns}:multiplayer/on_game_end"])
 

@@ -3,7 +3,7 @@
 #
 # @within	mgs:v5.8.2/dialog/close_then
 #			mgs:v5.8.2/players/mp_auto_one
-#			mgs:v5.8.2/multiplayer/start [ as @a[scores={mgs.mp.in_game=1}] ]
+#			mgs:v5.8.2/multiplayer/start [ as @a[scores={mgs.mp.in_game=1},sort=random] ]
 #			mgs:v5.8.2/multiplayer/join_game
 #			mgs:v5.8.2/multiplayer/gamemodes/tdm/setup [ as @a[scores={mgs.mp.in_game=1,mgs.mp.team=0}] ]
 #

@@ -14,6 +14,7 @@
 #			mgs:v5.8.2/missions/start [ as @a[scores={mgs.mi.in_game=1}] ]
 #			mgs:v5.8.2/missions/stop [ as @a[scores={mgs.mi.in_game=1}] ]
 #			mgs:v5.8.2/lobby/arrive
+#			mgs:v5.8.2/multiplayer/host/leave
 #
 
 scoreboard players set #hurt_was mgs.data 0

@@ -3,6 +3,7 @@
 #
 # @within	mgs:v5.8.2/dialog/close_then
 #			mgs:v5.8.2/lobby/multiplayer/launch [ as @r[scores={mgs.lobby.queue=1}] ]
+#			mgs:v5.8.2/multiplayer/host/start
 #
 
 execute unless score #in_multiplayer_map mgs.data matches 1 run return run function mgs:v5.8.2/shared/enter_map {mode:"multiplayer",fn:"mgs:v5.8.2/multiplayer/start"}
@@ -48,6 +49,9 @@ scoreboard players set @a mgs.mp.deaths 0
 scoreboard players set @a[scores={mgs.mp.in_game=1}] mgs.mp.death_count 0
 scoreboard players reset @a mgs.mp.killed_by
 
+scoreboard players add #mp_match mgs.data 1
+scoreboard players operation @a[scores={mgs.mp.in_game=1}] mgs.mp.match = #mp_match mgs.data
+
 # Per-match XP for the after-action line; lifetime totals stay, and so does the count of a mission under way.
 scoreboard players set @a[scores={mgs.mp.in_game=1}] mgs.mp.xp_session 0
 
@@ -59,7 +63,7 @@ scoreboard players set #mp_mode_owns_timer mgs.data 0
 execute if data storage mgs:multiplayer game{gamemode:"ffa"} run team join mgs.ffa @a[scores={mgs.mp.in_game=1}]
 execute unless data storage mgs:multiplayer game{gamemode:"ffa"} as @a[scores={mgs.mp.in_game=1}] if score @s mgs.mp.team matches 1 run team join mgs.red @s
 execute unless data storage mgs:multiplayer game{gamemode:"ffa"} as @a[scores={mgs.mp.in_game=1}] if score @s mgs.mp.team matches 2 run team join mgs.blue @s
-execute unless data storage mgs:multiplayer game{gamemode:"ffa"} as @a[scores={mgs.mp.in_game=1}] unless score @s mgs.mp.team matches 1.. run function mgs:v5.8.2/multiplayer/auto_assign_team
+execute unless data storage mgs:multiplayer game{gamemode:"ffa"} as @a[scores={mgs.mp.in_game=1},sort=random] unless score @s mgs.mp.team matches 1.. run function mgs:v5.8.2/multiplayer/auto_assign_team
 
 tag @a[scores={mgs.mp.in_game=1}] add mgs.give_class_menu
 

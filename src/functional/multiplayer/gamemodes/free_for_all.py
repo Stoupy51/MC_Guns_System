@@ -29,7 +29,7 @@ tellraw @a[scores={{{ns}.mp.in_game=1..}}] [{MGS_TAG},{{"text":"Free-For-All! Ev
 		self.sub("tick", "# FFA scoring handled by kill signal")
 
 		self.sub("player_wins", f"""
-# FFA has no team score for multiplayer/xp/on_game_end, so the winner is marked here.
+# FFA has no team score for multiplayer/stop to read, so the winner is marked here.
 tag @s add {ns}.{WINNER_TAG}
 
 tellraw @a[scores={{{ns}.mp.in_game=1..}}] ["","🏆 ",{Text.player(ns, "@s", color="gold", bold="true")}," ",{{"text":"wins!","color":"gold","bold":true}}]

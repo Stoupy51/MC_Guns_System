@@ -6,6 +6,7 @@
 #			mgs:v5.8.2/players/mp_to_blue
 #			mgs:v5.8.2/players/mp_auto_one
 #			mgs:v5.8.2/lobby/multiplayer/second [ as @a[scores={mgs.lobby.queue=1}] ]
+#			mgs:v5.8.2/multiplayer/host/join
 #
 
 execute unless score #in_multiplayer_map mgs.data matches 1 run return run function mgs:v5.8.2/shared/enter_map {mode:"multiplayer",fn:"mgs:v5.8.2/multiplayer/join_game"}
@@ -21,6 +22,7 @@ execute if score @s mgs.zb.in_game matches 1 run return run tellraw @s [[{"text"
 
 # Tag as in-game and reset stats
 scoreboard players set @s mgs.mp.in_game 1
+scoreboard players operation @s mgs.mp.match = #mp_match mgs.data
 scoreboard players set @s mgs.mp.kills 0
 scoreboard players set @s mgs.mp.deaths 0
 scoreboard players set @s mgs.mp.xp_session 0

@@ -2,7 +2,7 @@
 #> mgs:v5.8.2/multiplayer/countdown
 #
 # @within	mgs:v5.8.2/dialog/close_then
-#			mgs:v5.8.2/multiplayer/preload_complete
+#			mgs:v5.8.2/multiplayer/begin_prep
 #			mgs:v5.8.2/multiplayer/countdown 20t [ scheduled ]
 #
 

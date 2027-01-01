@@ -6,6 +6,7 @@ Off until an operator enables it from the configuration menu. The three modes ru
 from stewbeet import Mem, write_load_file, write_tick_file
 
 from .admin import write_lobby_admin
+from .host import write_host
 from .players import write_lobby_players, write_queue_players
 from .practice import write_practice
 from .queues import queues
@@ -35,4 +36,5 @@ scoreboard objectives add {ns}.lobby.seen dummy
 	write_lobby_admin()
 	write_watching()
 	write_practice()
+	write_host()
 

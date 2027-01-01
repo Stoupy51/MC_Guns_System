@@ -6,6 +6,7 @@
 #			mgs:v5.8.2/multiplayer/kill_cam/post_roll
 #			mgs:v5.8.2/lobby/multiplayer/leave
 #			mgs:v5.8.2/lobby/multiplayer/second
+#			mgs:v5.8.2/multiplayer/host/stop
 #
 
 execute unless score #in_multiplayer_map mgs.data matches 1 run return run function mgs:v5.8.2/shared/enter_map {mode:"multiplayer",fn:"mgs:v5.8.2/multiplayer/stop"}
@@ -23,8 +24,8 @@ execute store success score #mp_played mgs.data unless data storage mgs:multipla
 # Map scripts only run during a match, so the leave script comes before the lobby state.
 execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.8.2/shared/maps/call_script_at_base {mode:"multiplayer",script:"leave"}
 
-# A match that ended by itself holds its players 15 s on the stats, and only the release opens the lobby.
-execute store success score #mp_hold mgs.data if data storage mgs:multiplayer game{state:"ended"}
+# A match that ended by itself holds its players 15 s on the stats, unless another datapack hosts it, and only the release opens the lobby.
+execute store success score #mp_hold mgs.data unless score #mp_hosted mgs.data matches 1 if data storage mgs:multiplayer game{state:"ended"}
 execute if score #mp_hold mgs.data matches 0 run data modify storage mgs:multiplayer game.state set value "lobby"
 scoreboard players set #mp_end_tick mgs.data 0
 schedule clear mgs:v5.8.2/multiplayer/end_prep
@@ -39,7 +40,12 @@ execute if data storage mgs:multiplayer game{gamemode:"demo"} run function mgs:v
 function mgs:v5.8.2/multiplayer/gamemodes/bomb/restore_blocks
 kill @e[tag=mgs.multiplayer_entity]
 function mgs:v5.8.2/shared/release_chunks {mode:"multiplayer"}
+
+# Every listener of the signal reads the winners, which an FFA match marks by itself. A draw has none.
+execute if score #mp_played mgs.data matches 1 if score #red mgs.mp.team > #blue mgs.mp.team run tag @a[scores={mgs.mp.in_game=1,mgs.mp.team=1}] add mgs.xp_winner
+execute if score #mp_played mgs.data matches 1 if score #blue mgs.mp.team > #red mgs.mp.team run tag @a[scores={mgs.mp.in_game=1,mgs.mp.team=2}] add mgs.xp_winner
 function #mgs:multiplayer/on_game_end
+tag @a remove mgs.xp_winner
 
 scoreboard players set #any_game_active mgs.data 0
 execute if data storage mgs:multiplayer game.state unless data storage mgs:multiplayer game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1

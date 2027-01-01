@@ -624,6 +624,8 @@ scoreboard objectives add mgs.mp.kills dummy
 scoreboard objectives add mgs.mp.deaths dummy
 # 1 while in an active game.
 scoreboard objectives add mgs.mp.in_game dummy
+# The match a player is in, against #mp_match: one who was away comes back to a later match.
+scoreboard objectives add mgs.mp.match dummy
 
 scoreboard objectives add mgs.mp.bx dummy
 scoreboard objectives add mgs.mp.by dummy

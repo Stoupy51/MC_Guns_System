@@ -281,7 +281,11 @@ execute if data storage {ns}:temp _death.dimension run function {ns}:v{version}/
 scoreboard players set #mp_kill_headshot {ns}.data 0
 data modify storage {ns}:temp kill_icon set value ""
 execute if items entity @a[tag={ns}.temp_killer] weapon.mainhand *[custom_data~{{{ns}:{{knife:true}}}}] run function {ns}:v{version}/shared/set_kill_icon {{{BASE_WEAPON}:"combat_knife"}}
+
+# The game already added this kill to the playerKillCount objectives, unlike that of a bullet.
+scoreboard players set #mp_kill_vanilla {ns}.data 1
 execute as @a[tag={ns}.temp_killer] run function #{ns}:signals/on_kill
+scoreboard players set #mp_kill_vanilla {ns}.data 0
 
 function {ns}:v{version}/multiplayer/random_kill_message
 """)

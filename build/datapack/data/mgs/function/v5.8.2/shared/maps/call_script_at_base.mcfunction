@@ -19,6 +19,7 @@
 #			mgs:v5.8.2/zombies/revive/do_round_respawn {mode:"zombies",script:"respawn"}
 #			mgs:v5.8.2/missions/reset_player {mode:"missions",script:"leave"}
 #			mgs:v5.8.2/lobby/multiplayer/leave {mode:"multiplayer",script:"leave"}
+#			mgs:v5.8.2/multiplayer/host/leave {mode:"multiplayer",script:"leave"}
 #
 # @args		mode (string)
 #			script (string)

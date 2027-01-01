@@ -9,6 +9,7 @@ from ..gamemodes.base import team_score_text
 from ..gamemodes.bomb.sites import BombSites
 from ..gamemodes.dispatch import gm_dispatch
 from ..kill_cam.shared import END_WAIT
+from ..xp import WINNER_TAG
 
 
 # Functions
@@ -60,8 +61,8 @@ execute store success score #mp_played {ns}.data unless data storage {ns}:multip
 # Map scripts only run during a match, so the leave script comes before the lobby state.
 execute as @a[scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/shared/maps/call_script_at_base {{mode:"multiplayer",script:"leave"}}
 
-# A match that ended by itself holds its players 15 s on the stats, and only the release opens the lobby.
-execute store success score #mp_hold {ns}.data if data storage {ns}:multiplayer game{{state:"ended"}}
+# A match that ended by itself holds its players 15 s on the stats, unless another datapack hosts it, and only the release opens the lobby.
+execute store success score #mp_hold {ns}.data unless score #mp_hosted {ns}.data matches 1 if data storage {ns}:multiplayer game{{state:"ended"}}
 execute if score #mp_hold {ns}.data matches 0 run data modify storage {ns}:multiplayer game.state set value "lobby"
 scoreboard players set #mp_end_tick {ns}.data 0
 schedule clear {ns}:v{version}/multiplayer/end_prep
@@ -71,7 +72,12 @@ schedule clear {ns}:v{version}/multiplayer/end_prep
 function {ns}:v{version}/multiplayer/gamemodes/bomb/restore_blocks
 kill @e[tag={ns}.multiplayer_entity]
 function {ns}:v{version}/shared/release_chunks {{mode:"multiplayer"}}
+
+# Every listener of the signal reads the winners, which an FFA match marks by itself. A draw has none.
+execute if score #mp_played {ns}.data matches 1 if score #red {ns}.mp.team > #blue {ns}.mp.team run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=1}}] add {ns}.{WINNER_TAG}
+execute if score #mp_played {ns}.data matches 1 if score #blue {ns}.mp.team > #red {ns}.mp.team run tag @a[scores={{{ns}.mp.in_game=1,{ns}.mp.team=2}}] add {ns}.{WINNER_TAG}
 function #{ns}:multiplayer/on_game_end
+tag @a remove {ns}.{WINNER_TAG}
 
 {GameLifecycle.regen_disable_lines(ns, f"@a[scores={{{ns}.mp.in_game=1}}]")}
 
@@ -101,6 +107,7 @@ schedule clear {ns}:v{version}/multiplayer/release
 data modify storage {ns}:multiplayer game.state set value "lobby"
 execute as @a[scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/multiplayer/reset_player
 scoreboard players set #mp_has_boundary {ns}.data 0
+scoreboard players set #mp_hosted {ns}.data 0
 """)
 
 	## Run as each match player by release, at login for one who was away then, and when one leaves a match under way.
@@ -130,5 +137,9 @@ tag @s remove {ns}.snd_carrier
 tag @s remove {ns}.snd_alive
 tag @s remove {ns}.demo_atk
 """)
-	write_versioned_function("stats/login", GameLifecycle.login_lines(ns, "multiplayer", "mp"))
+	write_versioned_function("stats/login", f"""
+# Back during a later match than the one they left.
+execute if entity @s[tag={ns}.give_class_menu,scores={{{ns}.mp.in_game=1}}] unless score @s {ns}.mp.match = #mp_match {ns}.data run function {ns}:v{version}/multiplayer/reset_player
+{GameLifecycle.login_lines(ns, "multiplayer", "mp")}
+""")
 

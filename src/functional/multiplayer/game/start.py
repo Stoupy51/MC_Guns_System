@@ -41,6 +41,9 @@ scoreboard players set @a {ns}.mp.deaths 0
 scoreboard players set @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.death_count 0
 scoreboard players reset @a {ns}.mp.killed_by
 
+scoreboard players add #mp_match {ns}.data 1
+scoreboard players operation @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.match = #mp_match {ns}.data
+
 # Per-match XP for the after-action line; lifetime totals stay, and so does the count of a mission under way.
 scoreboard players set @a[scores={{{ns}.mp.in_game=1}}] {ns}.mp.xp_session 0
 
@@ -52,7 +55,7 @@ scoreboard players set #mp_mode_owns_timer {ns}.data 0
 execute if data storage {ns}:multiplayer game{{gamemode:"ffa"}} run team join {ns}.ffa @a[scores={{{ns}.mp.in_game=1}}]
 execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} as @a[scores={{{ns}.mp.in_game=1}}] if score @s {ns}.mp.team matches 1 run team join {ns}.red @s
 execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} as @a[scores={{{ns}.mp.in_game=1}}] if score @s {ns}.mp.team matches 2 run team join {ns}.blue @s
-execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} as @a[scores={{{ns}.mp.in_game=1}}] unless score @s {ns}.mp.team matches 1.. run function {ns}:v{version}/multiplayer/auto_assign_team
+execute unless data storage {ns}:multiplayer game{{gamemode:"ffa"}} as @a[scores={{{ns}.mp.in_game=1}},sort=random] unless score @s {ns}.mp.team matches 1.. run function {ns}:v{version}/multiplayer/auto_assign_team
 
 tag @a[scores={{{ns}.mp.in_game=1}}] add {ns}.give_class_menu
 
@@ -123,15 +126,19 @@ scoreboard objectives setdisplay list {ns}.mp.kills
 
 function {ns}:v{version}/multiplayer/tp_all_to_spawns
 
-{GameLifecycle.prep_freeze_lines(ns, "mp")}
-
 execute as @a[scores={{{ns}.mp.in_game=1}}] at @s run function {ns}:v{version}/multiplayer/apply_class
-
-# Everyone, so classes can change during prep.
-execute as @a[scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/multiplayer/select_class
 
 # For change detection during prep.
 execute as @a[scores={{{ns}.mp.in_game=1}}] run scoreboard players operation @s {ns}.mp.prev_class = @s {ns}.mp.class
+""")
+
+	## Last step of preload_complete, which a hosted match puts off (see lobby/host.py).
+	write_versioned_function("multiplayer/prep_freeze", GameLifecycle.prep_freeze_lines(ns, "mp"))
+	write_versioned_function("multiplayer/begin_prep", f"""
+function {ns}:v{version}/multiplayer/prep_freeze
+
+# Everyone, so classes can change during prep.
+execute as @a[scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/multiplayer/select_class
 
 # Prep lasts 10 s.
 schedule function {ns}:v{version}/multiplayer/end_prep 200t

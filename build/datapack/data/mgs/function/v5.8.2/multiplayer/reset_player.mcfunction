@@ -6,6 +6,8 @@
 #			mgs:v5.8.2/multiplayer/release [ as @a[scores={mgs.mp.in_game=1}] ]
 #			mgs:v5.8.2/stats/login
 #			mgs:v5.8.2/lobby/multiplayer/leave
+#			mgs:v5.8.2/multiplayer/host/join
+#			mgs:v5.8.2/multiplayer/host/leave
 #
 
 attribute @s minecraft:movement_speed base reset

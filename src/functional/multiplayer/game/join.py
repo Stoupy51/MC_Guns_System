@@ -18,6 +18,7 @@ def write_multiplayer_join() -> None:
 	"You are already in the game!",
 	f"""
 scoreboard players set @s {ns}.mp.in_game 1
+scoreboard players operation @s {ns}.mp.match = #mp_match {ns}.data
 scoreboard players set @s {ns}.mp.kills 0
 scoreboard players set @s {ns}.mp.deaths 0
 scoreboard players set @s {ns}.mp.xp_session 0

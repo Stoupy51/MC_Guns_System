@@ -6,12 +6,13 @@
 # @within	mgs:v5.8.2/player/tick
 #			mgs:v5.8.2/dialog/close_then
 #			mgs:v5.8.2/player/config/process
-#			mgs:v5.8.2/multiplayer/preload_complete [ as @a[scores={mgs.mp.in_game=1}] ]
 #			mgs:v5.8.2/multiplayer/join_game
 #			mgs:v5.8.2/missions/preload_complete [ as @a[scores={mgs.mi.in_game=1}] ]
 #			mgs:v5.8.2/missions/join_game
+#			mgs:v5.8.2/multiplayer/begin_prep [ as @a[scores={mgs.mp.in_game=1}] ]
 #			string in mgs:v5.8.2/multiplayer/show_setup
 #			string in mgs:v5.8.2/missions/show_setup
+#			mgs:v5.8.2/multiplayer/host/join_countdown
 #
 
 data modify storage mgs:temp dialog set value {type:"minecraft:multi_action",title:{translate:"mgs.select_your_class_2",fallback:"Select Your Class",color:"gold",bold:true},body:{type:"minecraft:plain_message",width:300,contents:{translate:"mgs.pick_a_class_or_build_your_own",fallback:"Pick a class, or build your own",color:"gray"}},actions:[],columns:2,pause:false,after_action:"none",exit_action:{"label": {"translate": "mgs.cancel","fallback": "Cancel"}, "action": {"type": "run_command", "command": "/trigger mgs.player.config set 1640"}}}
