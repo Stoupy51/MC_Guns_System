@@ -25,7 +25,8 @@ execute store success score #mp_played mgs.data unless data storage mgs:multipla
 execute as @a[scores={mgs.mp.in_game=1}] run function mgs:v5.9.0/shared/maps/call_script_at_base {mode:"multiplayer",script:"leave"}
 
 # A match that ended by itself holds its players 15 s on the stats, unless another datapack hosts it, and only the release opens the lobby.
-execute store success score #mp_hold mgs.data unless score #mp_hosted mgs.data matches 1 if data storage mgs:multiplayer game{state:"ended"}
+scoreboard players set #mp_hold mgs.data 0
+execute unless score #mp_hosted mgs.data matches 1 if data storage mgs:multiplayer game{state:"ended"} run scoreboard players set #mp_hold mgs.data 1
 execute if score #mp_hold mgs.data matches 0 run data modify storage mgs:multiplayer game.state set value "lobby"
 scoreboard players set #mp_end_tick mgs.data 0
 schedule clear mgs:v5.9.0/multiplayer/end_prep
@@ -48,7 +49,7 @@ function #mgs:multiplayer/on_game_end
 tag @a remove mgs.xp_winner
 
 scoreboard players set #any_game_active mgs.data 0
-execute if data storage mgs:multiplayer game.state unless data storage mgs:multiplayer game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
+execute if data storage mgs:multiplayer game.state unless data storage mgs:multiplayer game{state:"lobby"} unless data storage mgs:multiplayer game{state:"ended"} run scoreboard players set #any_game_active mgs.data 1
 execute if data storage mgs:missions game.state unless data storage mgs:missions game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
 execute if data storage mgs:zombies game.state unless data storage mgs:zombies game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
 execute if score #any_game_active mgs.data matches 0 run function mgs:v5.9.0/shared/world_rules/restore

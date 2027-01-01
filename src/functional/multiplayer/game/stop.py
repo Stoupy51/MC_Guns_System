@@ -62,7 +62,8 @@ execute store success score #mp_played {ns}.data unless data storage {ns}:multip
 execute as @a[scores={{{ns}.mp.in_game=1}}] run function {ns}:v{version}/shared/maps/call_script_at_base {{mode:"multiplayer",script:"leave"}}
 
 # A match that ended by itself holds its players 15 s on the stats, unless another datapack hosts it, and only the release opens the lobby.
-execute store success score #mp_hold {ns}.data unless score #mp_hosted {ns}.data matches 1 if data storage {ns}:multiplayer game{{state:"ended"}}
+scoreboard players set #mp_hold {ns}.data 0
+execute unless score #mp_hosted {ns}.data matches 1 if data storage {ns}:multiplayer game{{state:"ended"}} run scoreboard players set #mp_hold {ns}.data 1
 execute if score #mp_hold {ns}.data matches 0 run data modify storage {ns}:multiplayer game.state set value "lobby"
 scoreboard players set #mp_end_tick {ns}.data 0
 schedule clear {ns}:v{version}/multiplayer/end_prep

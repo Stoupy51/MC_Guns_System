@@ -263,14 +263,16 @@ execute as {players} run function {ns}:v{Mem.ctx.project_version}/player/fx_rese
 
 	@staticmethod
 	def regen_disable_lines(ns: str, players: str) -> str:
-		""" Lines to add at game stop, once the mode's state is "lobby": the rules of the world come back when no mode is left running.
+		""" Lines to add at game stop, once the mode's match is over: the rules of the world come back when no mode is left running.
+
+		A multiplayer match held on its stats is "ended" until its release, and counts as over.
 
 		Args:
 			players: Selector of the stopping mode's players, read before their in_game score is cleared.
 		"""
 		return f"""
 scoreboard players set #any_game_active {ns}.data 0
-execute if data storage {ns}:multiplayer game.state unless data storage {ns}:multiplayer game{{state:"lobby"}} run scoreboard players set #any_game_active {ns}.data 1
+execute if data storage {ns}:multiplayer game.state unless data storage {ns}:multiplayer game{{state:"lobby"}} unless data storage {ns}:multiplayer game{{state:"ended"}} run scoreboard players set #any_game_active {ns}.data 1
 execute if data storage {ns}:missions game.state unless data storage {ns}:missions game{{state:"lobby"}} run scoreboard players set #any_game_active {ns}.data 1
 execute if data storage {ns}:zombies game.state unless data storage {ns}:zombies game{{state:"lobby"}} run scoreboard players set #any_game_active {ns}.data 1
 execute if score #any_game_active {ns}.data matches 0 run function {ns}:v{Mem.ctx.project_version}/shared/world_rules/restore

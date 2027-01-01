@@ -24,7 +24,7 @@ function mgs:v5.9.0/shared/release_chunks {mode:"missions"}
 function #mgs:missions/on_mission_end
 
 scoreboard players set #any_game_active mgs.data 0
-execute if data storage mgs:multiplayer game.state unless data storage mgs:multiplayer game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
+execute if data storage mgs:multiplayer game.state unless data storage mgs:multiplayer game{state:"lobby"} unless data storage mgs:multiplayer game{state:"ended"} run scoreboard players set #any_game_active mgs.data 1
 execute if data storage mgs:missions game.state unless data storage mgs:missions game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
 execute if data storage mgs:zombies game.state unless data storage mgs:zombies game{state:"lobby"} run scoreboard players set #any_game_active mgs.data 1
 execute if score #any_game_active mgs.data matches 0 run function mgs:v5.9.0/shared/world_rules/restore
