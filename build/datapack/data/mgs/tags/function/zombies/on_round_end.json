@@ -1,7 +1,7 @@
 {
 	"values": [
-		"mgs:v5.8.2/zombies/adv/on_round_end",
-		"mgs:v5.8.2/zombies/xp/on_round_end",
-		"mgs:v5.8.2/stats/zb/on_round_end"
+		"mgs:v5.9.0/zombies/adv/on_round_end",
+		"mgs:v5.9.0/zombies/xp/on_round_end",
+		"mgs:v5.9.0/stats/zb/on_round_end"
 	]
 }
