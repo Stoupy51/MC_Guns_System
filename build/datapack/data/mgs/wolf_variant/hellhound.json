@@ -1,0 +1,13 @@
+{
+  "assets": {
+    "wild": "mgs:entity/wolf/hellhound",
+    "tame": "mgs:entity/wolf/hellhound",
+    "angry": "mgs:entity/wolf/hellhound"
+  },
+  "baby_assets": {
+    "wild": "minecraft:entity/wolf/wolf_black_baby",
+    "tame": "minecraft:entity/wolf/wolf_black_baby",
+    "angry": "minecraft:entity/wolf/wolf_black_baby"
+  },
+  "spawn_conditions": []
+}

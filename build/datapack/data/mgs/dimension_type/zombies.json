@@ -12,7 +12,8 @@
     "minecraft:visual/star_brightness": 0.5,
     "minecraft:visual/sun_angle": 180.0,
     "minecraft:visual/moon_angle": 360.0,
-    "minecraft:visual/star_angle": 180.0
+    "minecraft:visual/star_angle": 180.0,
+    "minecraft:visual/ambient_light_color": "#16161f"
   },
   "coordinate_scale": 1.0,
   "default_clock": "mgs:zombies",

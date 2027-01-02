@@ -2,6 +2,7 @@
 # Imports
 from stewbeet import Mem, write_load_file, write_versioned_function
 
+from ..hitboxes import HITBOX_FORWARD, HITBOX_OFFSETS, listen_hitboxes, summon_hitbox
 from .shared import (
 	BEAM_FOOT,
 	BEAM_HEIGHT,
@@ -82,9 +83,6 @@ data modify storage {ns}:zombies mystery_box.names append from storage {ns}:temp
 data modify storage {ns}:temp can_start_on set from storage {ns}:temp _mb_iter[0].can_start_on
 execute if data storage {ns}:temp {{can_start_on:1b}} run tag @n[tag={ns}.mb_new] add {ns}.mb_can_start
 
-execute as @n[tag={ns}.mb_new] run function #bs.interaction:on_right_click {{run:"function {ns}:v{version}/zombies/mystery_box/on_right_click",executor:"source"}}
-execute as @n[tag={ns}.mb_new] run function #bs.interaction:on_hover {{run:"function {ns}:v{version}/zombies/mystery_box/on_hover",executor:"source"}}
-execute as @n[tag={ns}.mb_new] run function #bs.interaction:on_left_click {{run:"function {ns}:v{version}/zombies/mystery_box/on_left_click",executor:"source"}}
 tag @n[tag={ns}.mb_new] remove {ns}.mb_new
 
 data remove storage {ns}:temp _mb_iter[0]
@@ -93,13 +91,18 @@ execute if data storage {ns}:temp _mb_iter[0] run function {ns}:v{version}/zombi
 
 	# The rotation is [yaw, pitch]: interactions keep it for the box's displays and its caret frame, though their hitbox never turns.
 	write_versioned_function("zombies/mystery_box/summon_pos_at", f"""
-$summon minecraft:interaction $(x) $(y) $(z) {{width:2.0f,height:-2.0f,response:true,Rotation:$(rotation),Tags:["{ns}.mystery_box_pos","{ns}.zombies_entity","{ns}.mb_new"]}}
+$summon minecraft:interaction $(x) $(y) $(z) {{width:0f,height:0f,Rotation:$(rotation),Tags:["{ns}.mystery_box_pos","{ns}.has_hitboxes","{ns}.zombies_entity","{ns}.mb_new"]}}
 """)
 
 	## Run as a new box interaction, at its map position and turned as the box: up to its centre, then above it.
-	write_versioned_function("zombies/mystery_box/place", per_roll(
-		lambda roll: f"execute positioned {PIVOT} positioned {box_offset(roll, *CENTER)} run tp @s ~ ~{INTERACTION_LIFT} ~"
-	))
+	hitboxes: str = "\n".join(per_roll(
+		lambda roll, side=side: f"execute positioned {PIVOT} positioned {box_offset(roll, side, CENTER[1], HITBOX_FORWARD)} run {summon_hitbox(f'~ ~{INTERACTION_LIFT} ~')}"
+	) for side in HITBOX_OFFSETS)
+	write_versioned_function("zombies/mystery_box/place", f"""
+{per_roll(lambda roll: f"execute positioned {PIVOT} positioned {box_offset(roll, *CENTER)} run tp @s ~ ~{INTERACTION_LIFT} ~")}
+{hitboxes}
+{listen_hitboxes({event: f"zombies/mystery_box/{event}" for event in ("on_right_click", "on_hover", "on_left_click")})}
+""")
 
 	## Run as a box interaction, positioned where the part goes: the part is turned like the box.
 	write_versioned_function("zombies/mystery_box/summon_part", f"""
@@ -136,6 +139,8 @@ data merge entity @s {{view_range:4f,width:2.4f,height:{BEAM_HEIGHT}f,transforma
 execute as @e[tag={ns}.mystery_box_pos] at @s run function {ns}:v{version}/zombies/mystery_box/sync_interaction_one
 """)
 
+	# Within reach of its own two only, half a block aside and a quarter behind.
+	hitboxes_here: str = f"@e[type=minecraft:interaction,tag={ns}.hitbox,distance=..0.6]"
 	write_versioned_function("zombies/mystery_box/sync_interaction_one", f"""
 # Run as a box interaction entity, at it.
 scoreboard players set #mb_vis {ns}.data 0
@@ -143,6 +148,9 @@ execute if entity @s[tag={ns}.mystery_box_active] run scoreboard players set #mb
 execute if score #zb_fire_sale_timer {ns}.data matches 1.. if entity @s[tag={ns}.mb_fs_active] run scoreboard players set #mb_vis {ns}.data 1
 execute if entity @n[tag={ns}.mb_display,distance=..3] run scoreboard players set #mb_vis {ns}.data 1
 
+# The hitboxes go first, found around it.
+execute if score #mb_vis {ns}.data matches 1 if entity @s[tag={ns}.roam_hidden] as {hitboxes_here} at @s run tp @s ~ ~512 ~
+execute if score #mb_vis {ns}.data matches 0 unless entity @s[tag={ns}.roam_hidden] as {hitboxes_here} at @s run tp @s ~ ~-512 ~
 execute if score #mb_vis {ns}.data matches 1 if entity @s[tag={ns}.roam_hidden] run function {ns}:v{version}/zombies/roaming/interaction_show
 execute if score #mb_vis {ns}.data matches 0 unless entity @s[tag={ns}.roam_hidden] run function {ns}:v{version}/zombies/roaming/interaction_hide
 """)
@@ -153,6 +161,7 @@ execute if score #mb_vis {ns}.data matches 0 unless entity @s[tag={ns}.roam_hidd
 kill @e[tag={ns}.mb_presence]
 kill @e[tag={ns}.mb_disabled]
 execute as @n[tag={ns}.mystery_box_active] at @s positioned ~ ~-{INTERACTION_LIFT} ~ run function {ns}:v{version}/zombies/mystery_box/summon_presence {{extra_tags:""}}
+execute at @n[tag={ns}.mystery_box_active] run function {ns}:v{version}/zombies/waypoints/mystery_box
 
 function {ns}:v{version}/zombies/mystery_box/refresh_disabled
 """)

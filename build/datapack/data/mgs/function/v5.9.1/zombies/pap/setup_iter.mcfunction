@@ -26,9 +26,6 @@ scoreboard players operation @n[tag=mgs.pap_new] mgs.zb.pap.id = #pap_counter mg
 execute store result score @n[tag=mgs.pap_new] mgs.zb.pap.price run data get storage mgs:temp _pap_iter[0].price
 execute store result score @n[tag=mgs.pap_new] mgs.zb.pap.power run data get storage mgs:temp _pap_iter[0].power
 
-execute as @n[tag=mgs.pap_new] run function #bs.interaction:on_right_click {run:"function mgs:v5.9.1/zombies/pap/on_right_click",executor:"source"}
-execute as @n[tag=mgs.pap_new] run function #bs.interaction:on_hover {run:"function mgs:v5.9.1/zombies/pap/on_hover",executor:"source"}
-
 # -1 is idle.
 scoreboard players set @n[tag=mgs.pap_new] mgs.pap_anim -1
 
@@ -51,6 +48,12 @@ execute if score @n[tag=mgs.pap_new] mgs.zb.pap.power matches 1 as @e[type=minec
 tag @e[type=minecraft:item_display,tag=mgs.pap_display] add mgs.pap_linked
 
 execute as @n[tag=mgs.pap_new] at @s run tp @s ~ ~2 ~
+execute at @n[tag=mgs.pap_new] run summon minecraft:interaction ^0.5 ^ ^0.05 {width:1.0f,height:-2.0f,response:true,Tags:["mgs.hitbox","mgs.hitbox_new","mgs.zombies_entity"]}
+execute at @n[tag=mgs.pap_new] run summon minecraft:interaction ^-0.5 ^ ^0.05 {width:1.0f,height:-2.0f,response:true,Tags:["mgs.hitbox","mgs.hitbox_new","mgs.zombies_entity"]}
+execute as @e[type=minecraft:interaction,tag=mgs.hitbox_new] run function #bs.interaction:on_right_click {run:'function mgs:v5.9.1/zombies/hitbox/relay {run:"mgs:v5.9.1/zombies/pap/on_right_click"}',executor:"source"}
+execute as @e[type=minecraft:interaction,tag=mgs.hitbox_new] run function #bs.interaction:on_hover {run:'function mgs:v5.9.1/zombies/hitbox/relay {run:"mgs:v5.9.1/zombies/pap/on_hover"}',executor:"source"}
+tag @e[type=minecraft:interaction,tag=mgs.hitbox_new] remove mgs.hitbox_new
+execute unless score @n[tag=mgs.pap_new] mgs.zb.pap.power matches 1 at @n[tag=mgs.pap_new] run function mgs:v5.9.1/zombies/waypoints/pack_a_punch
 
 execute store result storage mgs:temp _pap_store.id int 1 run scoreboard players get #pap_counter mgs.data
 data modify storage mgs:temp _pap_store.name set value "Pack-a-Punch"

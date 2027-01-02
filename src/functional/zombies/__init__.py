@@ -4,11 +4,13 @@ from .common import ZombiesCommon
 from .dimension import generate_zombies_dimension
 from .display_helpers import generate_display_helpers
 from .enemies.escort import generate_zombies_escort
+from .enemies.hounds import generate_hounds
 from .enemies.monkey_bomb import generate_monkey_bomb
 from .enemies.roaming import generate_roaming
 from .enemies.vocals import generate_vocals
 from .game.lifecycle import generate_zombies_game
 from .game.round import generate_zombies_rounds
+from .machines.hitboxes import write_hitboxes
 from .machines.mystery_box import generate_mystery_box
 from .machines.pap import generate_pap
 from .machines.perks import generate_perks
@@ -20,6 +22,7 @@ from .objects.doors import generate_doors
 from .objects.power import generate_power_switch
 from .objects.traps import generate_traps
 from .objects.wallbuys import generate_wallbuys
+from .objects.waypoints import generate_zombies_waypoints
 from .player.ability import generate_zombies_abilities
 from .player.hurt import generate_hurt_player
 from .player.inventory import generate_zombies_inventory
@@ -41,6 +44,7 @@ def main() -> None:
 	generate_zombies_menus()
 	generate_zombies_game()
 	generate_zombies_rounds()
+	generate_hounds()
 	generate_vocals()
 	generate_zombies_escort()
 	generate_zombies_abilities()
@@ -48,12 +52,14 @@ def main() -> None:
 	write_knife_camo()
 	generate_display_helpers()
 	generate_roaming()
+	write_hitboxes()
 	generate_mystery_box()
 	generate_monkey_bomb()
 	generate_pap()
 	generate_barricades()
 	generate_powerups()
 	generate_power_switch()
+	generate_zombies_waypoints()
 	generate_doors()
 	generate_wallbuys()
 	generate_perks()

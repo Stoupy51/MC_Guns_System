@@ -15,8 +15,9 @@ MIDNIGHT_ATTRIBUTES: dict[str, object] = {
 	"minecraft:gameplay/sky_light_level": 4.0,
 	**NIGHT.attributes,
 	"minecraft:visual/sky_light_color": "#2d2d5f",
+	"minecraft:visual/ambient_light_color": "#16161f",
 }
-""" The night of a map, under a darker moonlight. """
+""" The night of a map, under a darker moonlight, with a faint light where no lamp reaches: in pure black, the brightness setting of a player does nothing. """
 
 
 # Functions

@@ -28,8 +28,8 @@ class EnemyPreset:
 PRESETS: list[EnemyPreset] = [
 	# Silent: the zombie vocals are played for them (see vocals).
 	EnemyPreset(entity="minecraft:zombie", nbt="{Silent:1b}", attack_damage=8.5, scale=1.0),
-	# The hound: a black wolf 1.5x the size, biting below a zombie since it reaches you far more often.
-	EnemyPreset(entity="minecraft:wolf", nbt='{variant:"minecraft:black"}', attack_damage=7.0, scale=1.5),
+	# The hound: a burning wolf (see hounds) 1.5x the size, biting below a zombie since it reaches you far more often.
+	EnemyPreset(entity="minecraft:wolf", nbt="{HasVisualFire:true}", attack_damage=7.0, scale=1.5),
 ]
 
 HORDE_SPEEDS: list[RoundSpeed] = [

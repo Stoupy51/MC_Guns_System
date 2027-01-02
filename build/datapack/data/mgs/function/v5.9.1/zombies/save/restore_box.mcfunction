@@ -12,6 +12,8 @@ execute if score #sv_found mgs.data matches 0 run return run data modify storage
 
 tag @e[tag=mgs.mystery_box_active] remove mgs.mystery_box_active
 execute as @e[tag=mgs.mystery_box_pos] if score @s mgs.mb.box = #sv_id mgs.data run tag @s add mgs.mystery_box_active
-function mgs:v5.9.1/zombies/mystery_box/sync_presence_display
+
+# The box stands where its interaction is, which must be back from under the map first.
 function mgs:v5.9.1/zombies/mystery_box/sync_interaction_visibility
+function mgs:v5.9.1/zombies/mystery_box/sync_presence_display
 

@@ -68,6 +68,7 @@ execute if score #mb_move_timer {ns}.data matches {gone + 1}..{leave} run functi
 
 execute if score #mb_move_timer {ns}.data matches {gone} run kill {parts}
 execute if score #mb_move_timer {ns}.data matches {gone} run kill {beam}
+execute if score #mb_move_timer {ns}.data matches {gone} run kill @e[type=minecraft:armor_stand,tag={ns}.mystery_box_waypoint]
 execute if score #mb_move_timer {ns}.data matches {gone} {spot} run function {ns}:v{version}/zombies/mystery_box/lightning
 execute if score #mb_move_timer {ns}.data matches {gone} {spot} run {ZombiesFeedback.zb_sound('box_poof')}
 
@@ -174,6 +175,7 @@ execute as {beam} run data merge entity @s {{start_interpolation:4,interpolation
 
 scoreboard players set #mb_move_timer {ns}.data 0
 data remove storage {ns}:zombies mystery_box.result
+execute at @n[tag={ns}.mystery_box_active] run function {ns}:v{version}/zombies/waypoints/mystery_box
 
 # The old spot is now inactive: rebuild the grayed crates at every inactive spot.
 function {ns}:v{version}/zombies/mystery_box/refresh_disabled

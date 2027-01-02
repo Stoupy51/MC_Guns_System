@@ -12,6 +12,7 @@ execute if score #mb_move_timer mgs.data matches 200..350 run function mgs:v5.9.
 
 execute if score #mb_move_timer mgs.data matches 199 run kill @e[tag=mgs.mb_presence,tag=!mgs.mb_temp,tag=!mgs.mb_beam]
 execute if score #mb_move_timer mgs.data matches 199 run kill @e[tag=mgs.mb_beam,tag=!mgs.mb_temp]
+execute if score #mb_move_timer mgs.data matches 199 run kill @e[type=minecraft:armor_stand,tag=mgs.mystery_box_waypoint]
 execute if score #mb_move_timer mgs.data matches 199 as @n[tag=mgs.mystery_box_active] at @s positioned ~ ~-0.9 ~ run function mgs:v5.9.1/zombies/mystery_box/lightning
 execute if score #mb_move_timer mgs.data matches 199 as @n[tag=mgs.mystery_box_active] at @s positioned ~ ~-0.9 ~ run playsound mgs:zombies/mystery_box/poof ambient @a[scores={mgs.zb.in_game=1..}] ~ ~ ~ 1.0 1.0
 

@@ -2,7 +2,6 @@
 #> mgs:v5.9.1/zombies/pap/on_right_click
 #
 # @within	mgs:v5.9.1/dialog/close_then
-#			mgs:v5.9.1/zombies/pap/setup_iter {run:"function mgs:v5.9.1/zombies/pap/on_right_click",executor:"source"} [ as @n[tag=mgs.pap_new] ]
 #
 
 execute unless data storage mgs:zombies game{state:"active"} run return fail

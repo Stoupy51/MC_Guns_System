@@ -13,6 +13,7 @@ from stewbeet import (
 from .....config.catalogs import SCOPE_VARIANTS
 from .....database.camo import MATERIALS
 from ...common import NEEDS_POWER, ZombiesCommon
+from ..hitboxes import HITBOX_FORWARD, HITBOX_OFFSETS, listen_hitboxes, summon_hitbox
 from .shared import PAP_MAXED, REPAP_SCOPE_PRICE
 
 
@@ -71,6 +72,8 @@ data modify storage {ns}:temp _pap_iter set from storage {ns}:zombies game.map.p
 execute if data storage {ns}:temp _pap_iter[0] run function {ns}:v{version}/zombies/pap/setup_iter
 """)
 
+	hitboxes: str = "\n".join(f"execute at @n[tag={ns}.pap_new] run {summon_hitbox(f'^{side} ^ ^{HITBOX_FORWARD}')}" for side in HITBOX_OFFSETS)
+	hitboxes += "\n" + listen_hitboxes({"on_right_click": "zombies/pap/on_right_click", "on_hover": "zombies/pap/on_hover"})
 	write_versioned_function("zombies/pap/setup_iter", f"""
 scoreboard players add #pap_counter {ns}.data 1
 
@@ -91,9 +94,6 @@ function {ns}:v{version}/zombies/pap/place_at with storage {ns}:temp _pap_place
 scoreboard players operation @n[tag={ns}.pap_new] {ns}.zb.pap.id = #pap_counter {ns}.data
 execute store result score @n[tag={ns}.pap_new] {ns}.zb.pap.price run data get storage {ns}:temp _pap_iter[0].price
 execute store result score @n[tag={ns}.pap_new] {ns}.zb.pap.power run data get storage {ns}:temp _pap_iter[0].power
-
-execute as @n[tag={ns}.pap_new] run function #bs.interaction:on_right_click {{run:"function {ns}:v{version}/zombies/pap/on_right_click",executor:"source"}}
-execute as @n[tag={ns}.pap_new] run function #bs.interaction:on_hover {{run:"function {ns}:v{version}/zombies/pap/on_hover",executor:"source"}}
 
 # -1 is idle.
 scoreboard players set @n[tag={ns}.pap_new] {ns}.pap_anim -1
@@ -117,6 +117,8 @@ execute if score @n[tag={ns}.pap_new] {ns}.zb.pap.power matches 1 as @e[type=min
 tag @e[type=minecraft:item_display,tag={ns}.pap_display] add {ns}.pap_linked
 
 execute as @n[tag={ns}.pap_new] at @s run tp @s ~ ~2 ~
+{hitboxes}
+execute unless score @n[tag={ns}.pap_new] {ns}.zb.pap.power matches 1 at @n[tag={ns}.pap_new] run function {ns}:v{version}/zombies/waypoints/pack_a_punch
 
 execute store result storage {ns}:temp _pap_store.id int 1 run scoreboard players get #pap_counter {ns}.data
 data modify storage {ns}:temp _pap_store.name set value "Pack-a-Punch"
@@ -134,7 +136,7 @@ execute if data storage {ns}:temp _pap_iter[0] run function {ns}:v{version}/zomb
 """)
 
 	write_versioned_function("zombies/pap/place_at", f"""
-$summon minecraft:interaction $(x) $(y) $(z) {{width:1.69f,height:-2.0f,response:true,Rotation:$(rotation),Tags:["{ns}.pap_machine","{ns}.zombies_entity","{ns}.pap_new"]}}
+$summon minecraft:interaction $(x) $(y) $(z) {{width:0f,height:0f,Rotation:$(rotation),Tags:["{ns}.pap_machine","{ns}.has_hitboxes","{ns}.zombies_entity","{ns}.pap_new"]}}
 """)
 
 	write_versioned_function("zombies/pap/store_data", f"""

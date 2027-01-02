@@ -12,6 +12,7 @@ execute as @e[tag=mgs.mb_beam,tag=!mgs.mb_temp] run data merge entity @s {start_
 
 scoreboard players set #mb_move_timer mgs.data 0
 data remove storage mgs:zombies mystery_box.result
+execute at @n[tag=mgs.mystery_box_active] run function mgs:v5.9.1/zombies/waypoints/mystery_box
 
 # The old spot is now inactive: rebuild the grayed crates at every inactive spot.
 function mgs:v5.9.1/zombies/mystery_box/refresh_disabled

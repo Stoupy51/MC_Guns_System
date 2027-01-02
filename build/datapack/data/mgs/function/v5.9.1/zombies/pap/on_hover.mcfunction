@@ -2,7 +2,6 @@
 #> mgs:v5.9.1/zombies/pap/on_hover
 #
 # @within	mgs:v5.9.1/dialog/close_then
-#			mgs:v5.9.1/zombies/pap/setup_iter {run:"function mgs:v5.9.1/zombies/pap/on_hover",executor:"source"} [ as @n[tag=mgs.pap_new] ]
 #
 
 execute store result storage mgs:temp _pap_hover.id int 1 run scoreboard players get @n[tag=bs.interaction.target] mgs.zb.pap.id

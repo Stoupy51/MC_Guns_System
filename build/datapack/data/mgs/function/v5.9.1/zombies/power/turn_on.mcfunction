@@ -18,5 +18,8 @@ kill @e[tag=mgs.power_switch]
 
 function mgs:v5.9.1/shared/maps/call_script_at_base {mode:"zombies",script:"power"}
 
+kill @e[type=minecraft:armor_stand,tag=mgs.power_waypoint]
+execute as @e[type=minecraft:interaction,tag=mgs.pap_machine,scores={mgs.zb.pap.power=1}] at @s run function mgs:v5.9.1/zombies/waypoints/pack_a_punch
+
 function mgs:v5.9.1/zombies/wunderfizz/sync_displays
 

@@ -5,8 +5,9 @@ All take the color of the zone's state, such as the one of the team holding it.
 # Imports
 import math
 
-from stewbeet import Font, JsonDict, Mem, Texture, WaypointStyle, write_versioned_function
+from stewbeet import Font, JsonDict, Mem, Texture, write_versioned_function
 
+from ...helpers.locator_bar import summon_on_locator_bar, write_locator_icon
 from .zone_art import DASHES, DISC, LETTERS, RING, SHAPE_PIXELS, SQUARE, ZoneShape, draw_badge, draw_letter
 
 # Constants
@@ -47,8 +48,7 @@ def write_zones() -> None:
 		dot: str = f"zone_{letter.lower()}"
 		Mem.ctx.assets[ns].textures[f"font/{dot}"] = Texture(draw_badge(rows))
 		badges.append({"type": "bitmap", "file": f"{ns}:font/{dot}.png", "height": 14, "ascent": 11, "chars": [letter]})
-		Mem.ctx.assets[ns].textures[f"gui/sprites/hud/locator_bar_dot/{dot}"] = Texture(draw_letter(rows))
-		Mem.ctx.assets[ns].waypoint_styles[dot] = WaypointStyle({"sprites": [f"{ns}:{dot}"]})
+		write_locator_icon(dot, Texture(draw_letter(rows)))
 	Mem.ctx.assets.fonts[f"{ns}:zone_badges"] = Font({"providers": badges})
 
 	write_versioned_function("multiplayer/gamemodes/zones/paint", f"""
@@ -115,10 +115,7 @@ def summon_waypoint(tag: str, color: str = NEUTRAL) -> str:
 		tag: Suffix of its tag.
 	"""
 	ns: str = Mem.ctx.project_id
-	return (
-		f'$summon minecraft:armor_stand $(x) $(y) $(z) {{Tags:["{ns}.{tag}","{ns}.zone_waypoint","{ns}.multiplayer_entity"],Marker:true,Invisible:true,Invulnerable:true,NoGravity:true,'
-		f'attributes:[{{id:"minecraft:waypoint_transmit_range",base:512.0}}],locator_bar_icon:{{style:"$(dot)",color:{int(color, 16)}}}}}'
-	)
+	return "$" + summon_on_locator_bar("$(x) $(y) $(z)", f'"{ns}.{tag}","{ns}.zone_waypoint","{ns}.multiplayer_entity"', "$(dot)", color)
 
 
 def summon_zone(tag: str, shapes: tuple[ZoneShape, ...], blocks: float, color: str = NEUTRAL) -> str:

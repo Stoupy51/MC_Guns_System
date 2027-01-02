@@ -2,7 +2,6 @@
 #> mgs:v5.9.1/zombies/mystery_box/on_hover
 #
 # @within	mgs:v5.9.1/dialog/close_then
-#			mgs:v5.9.1/zombies/mystery_box/setup_pos_iter {run:"function mgs:v5.9.1/zombies/mystery_box/on_hover",executor:"source"} [ as @n[tag=mgs.mb_new] ]
 #
 
 # Only over a usable box (active, any box during a Fire Sale, a box with a pull in progress).

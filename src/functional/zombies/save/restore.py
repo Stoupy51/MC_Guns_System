@@ -148,8 +148,10 @@ execute if score #sv_found {ns}.data matches 0 run return run data modify storag
 
 tag @e[tag={ns}.mystery_box_active] remove {ns}.mystery_box_active
 execute as @e[tag={ns}.mystery_box_pos] if score @s {ns}.mb.box = #sv_id {ns}.data run tag @s add {ns}.mystery_box_active
-function {ns}:v{version}/zombies/mystery_box/sync_presence_display
+
+# The box stands where its interaction is, which must be back from under the map first.
 function {ns}:v{version}/zombies/mystery_box/sync_interaction_visibility
+function {ns}:v{version}/zombies/mystery_box/sync_presence_display
 """)
 
 	write_versioned_function("zombies/save/restore_wunderfizz", f"""
