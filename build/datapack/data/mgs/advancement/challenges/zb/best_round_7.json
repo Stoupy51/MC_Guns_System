@@ -29,6 +29,6 @@
 		}
 	},
 	"rewards": {
-		"function": "mgs:v5.9.1/progression/adv/zb/best_round/reward_7"
+		"function": "mgs:v5.10.0/progression/adv/zb/best_round/reward_7"
 	}
 }

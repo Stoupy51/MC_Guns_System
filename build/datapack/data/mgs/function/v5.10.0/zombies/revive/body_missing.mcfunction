@@ -1,0 +1,18 @@
+
+#> mgs:v5.10.0/zombies/revive/body_missing
+#
+# @within	mgs:v5.10.0/dialog/close_then
+#			mgs:v5.10.0/zombies/revive/downed_tick
+#
+
+execute unless score @s mgs.zb.bleed matches 1100.. run return run function mgs:v5.10.0/zombies/revive/body_lost
+scoreboard players operation @s mgs.zb.bleed -= #tick_delta mgs.data
+
+scoreboard players operation #my_downed_id mgs.data = @s mgs.zb.downed_id
+execute as @e[type=minecraft:text_display,tag=mgs.downed_hud,predicate=mgs:v5.10.0/zombies/revive/downed_id_match] run kill @s
+
+ride @s dismount
+execute as @e[tag=mgs.downed_cam,predicate=mgs:v5.10.0/zombies/revive/downed_id_match] run kill @s
+function mgs:v5.10.0/zombies/revive/respawn_near_player
+execute at @s run function mgs:v5.10.0/zombies/revive/spawn_downed_body
+

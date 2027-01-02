@@ -1,8 +1,0 @@
-
-#> mgs:v5.9.1/maps/zombies/kino_der_toten/join
-#
-# @within	mgs:v5.9.1/dialog/close_then
-#			mgs:v5.9.1/maps/zombies/kino_der_toten/calls/join
-#
-
-

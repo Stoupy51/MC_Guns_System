@@ -23,6 +23,6 @@
 		}
 	},
 	"rewards": {
-		"function": "mgs:v5.9.1/progression/adv/mp/wins/reward_1"
+		"function": "mgs:v5.10.0/progression/adv/mp/wins/reward_1"
 	}
 }
